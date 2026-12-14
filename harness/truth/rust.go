@@ -341,10 +341,13 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	return rustBuildIn(filepath.Join("fixtures", "rust"), root, id, tmp, wrapped, nil)
 }
 
+// rustComboFixtures is the directory of the combos set's Rust fixtures, below the repository root.
+var rustComboFixtures = filepath.Join("combos", "rust", "fixtures")
+
 // rustBuildExtra builds a fixture of the combos set: its files are in combos/rust/fixtures/<id>, and extra are its other wrapped files by
 // path (a module file, the library crate `ext/`). It is built in the layout of a fixture of fixtures/rust, whatever it is committed under.
 func rustBuildExtra(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
-	return rustBuildIn(filepath.Join("combos", "rust", "fixtures"), root, id, tmp, wrapped, extra)
+	return rustBuildIn(rustComboFixtures, root, id, tmp, wrapped, extra)
 }
 
 // rustExtras lists the .rs files of a combo fixture's directory besides fixture.rs and the driver main.rs, as paths below it.
@@ -379,7 +382,7 @@ var (
 // Cargo.toml says opt-level = 3, debug = 1, codegen-units = 1 (the runtime finds the caller's position in the debug info) and rustc is given those with the overflow checks and the debug assertions on.
 // The build of every fixture of the sets stays as it was (rustDevProfile).
 func RustBuildOptimized(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
-	return rustBuildWith(rustOptProfile, filepath.Join("combos", "rust", "fixtures"), root, id, tmp, wrapped, extra)
+	return rustBuildWith(rustOptProfile, rustComboFixtures, root, id, tmp, wrapped, extra)
 }
 
 // rustBuildIn is rustBuild for the fixture in dir0/<id> of the repository.
@@ -533,7 +536,7 @@ func rustCheckManifest(toml []byte, id string, prof rustProfile) error {
 const rustDebuginfo = "1"
 
 // rustcArgs is the command line of rustc for a fixture with no dependency: what cargo passes for its Cargo.toml (edition 2024, a bin
-// crate named like the package with `_` for `-`, opt-level 0, debuginfo, debug assertions and overflow checks on, panic=unwind) and the warnings of rustFlags.
+// crate named like the package with `_` for `-`, the opt-level and debuginfo of the profile, debug assertions and overflow checks on, panic=unwind) and the warnings of rustFlags.
 func rustcArgs(prof rustProfile, id, main, out string) []string {
 	args := []string{"--edition=2024", "--crate-type=bin", "--crate-name=" + strings.ReplaceAll(id, "-", "_"),
 		"-C", "opt-level=" + prof.optLevel, "-C", "debuginfo=" + prof.debuginfo, "-C", "debug-assertions=on", "-C", "overflow-checks=on",
