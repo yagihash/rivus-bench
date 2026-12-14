@@ -1,10 +1,11 @@
 // A small full-text search engine with two phases and state between them: documents are analysed into an inverted index (write), and the
 // snapshot of the index is flushed when the scenario ends.
-use crate::effects::{Effects, Mirror, Muted, Qlog, Quiet};
+use crate::effects::{Effects, Mirror, Muted, Outbox, Qlog, Quiet, Replica, Sidebox, Silent};
 use crate::feed::{article, faq, feed, file_name, ghost, manual, note, primer, request, revision, session, synonyms, wire};
 use crate::index::{Index, Options};
 use crate::model::Query;
 use crate::query::{self, Cache, Log};
+use crate::report;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -82,4 +83,46 @@ pub fn ds_repeat() {
     {{layer "sr2"}}query::search(&ix, &mut warm, &lg, query::Options::default(), &q, &[]);
     let second = Query { text: "search engine".into(), size: 5, tenant: "acme".into(), user: "guest".into(), ..Query::default() };
     query::search(&ix, &mut cold, &lg2, query::Options::default(), &second, &[]);
+}
+
+/// ds_report reports the page of one query of the primary tenant (the page, the export, the metric and the audit line), and of a constant
+/// query of the second tenant, whose out keeps only the metric and the audit line. The trace switch is off.
+pub fn ds_report() {
+    {{probe}}
+    let mut ix = Index::open(Box::new(Muted), Options::default());
+    load(&mut ix);
+    let q = session(request());
+    let lg: Rc<RefCell<dyn Log>> = Rc::new(RefCell::new(Silent));
+    let pg = {{layer "rpsearch"}}query::search(&ix, &mut Cache::log_to(&lg), &lg, query::Options::default(), &q, &synonyms());
+    {{layer "rprender"}}report::render(&ix, &mut Outbox::new(), report::Options { trace: false, ..report::Options::default() }, &q, &pg);
+    let second = Query { text: "manual engine".into(), size: 5, tenant: "acme".into(), user: "guest".into(), ..Query::default() };
+    let pg2 = query::search(&ix, &mut Cache::log_to(&lg), &lg, query::Options::default(), &second, &[]);
+    report::render(&ix, &mut Sidebox::new(), report::Options::default(), &second, &pg2);
+}
+
+/// ds_miss asks an index with no document: the page is empty, and the report is the error text.
+pub fn ds_miss() {
+    {{probe}}
+    let ix = Index::open(Box::new(Muted), Options::default());
+    let q = session(request());
+    let lg: Rc<RefCell<dyn Log>> = Rc::new(RefCell::new(Silent));
+    let pg = query::search(&ix, &mut Cache::log_to(&lg), &lg, query::Options::default(), &q, &[]);
+    {{layer "rpmiss"}}report::render(&ix, &mut Outbox::new(), report::Options::default(), &q, &pg);
+}
+
+/// ds_suggest lists the terms of the primary index, and of the mirror, which holds only the ghost.
+pub fn ds_suggest() {
+    {{probe}}
+    let mut ix = Index::open(Box::new(Muted), Options::default());
+    load(&mut ix);
+    let mut mx = Index::open(Box::new(Muted), Options::default());
+    mx.add(ghost());
+    {{layer "rpsg"}}report::suggest(&ix, &mut Outbox::new(), "terms", 20);
+    report::suggest(&mx, &mut Replica::new(), "terms", 20);
+}
+
+/// ds_slow raises the alert of a slow query: the switch is on, and nothing else is run.
+pub fn ds_slow() {
+    {{probe}}
+    {{layer "rpslow"}}report::slow(&mut Outbox::new(), report::Options { alert: true, ..report::Options::default() }, &session(request()));
 }

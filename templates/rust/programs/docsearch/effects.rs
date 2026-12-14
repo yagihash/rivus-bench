@@ -1,8 +1,11 @@
 // effects: the fake writes of the program: the snapshot, the audit file and the error log of the primary index, and the one snapshot file of
 // the mirror.
+use crate::fakes_conn::{Conn, Frame};
+use crate::fakes_db::{Db, Row};
 use crate::fakes_fs::Fs;
 use crate::index::Out;
 use crate::query::Log;
+use crate::report;
 
 /// Effects are the fake writes of the primary index: the snapshot, the audit file and the error log.
 pub struct Effects {
@@ -179,5 +182,116 @@ impl Log for Quiet {
         {{probe}}
         self.fs.append("cache2", key);
         {{sink "k-ckey2"}}sink_string_at("k-ckey2", key);
+    }
+}
+
+/// Silent is the query log of the report scenarios: the search that they run keeps no line.
+pub struct Silent;
+
+impl Log for Silent {}
+
+/// Outbox is the fake writes of the report of the primary tenant: the page, the suggestions and the alert go over the network, the export
+/// and the audit line into files, and the metric into the database.
+pub struct Outbox {
+    conn: Conn,
+    fs: Fs,
+    db: Db,
+}
+
+impl Outbox {
+    pub fn new() -> Outbox {
+        {{probe}}
+        Outbox { conn: Conn::new(), fs: Fs::new(), db: Db::new() }
+    }
+}
+
+impl report::Out for Outbox {
+    fn page(&mut self, body: &str) {
+        {{probe}}
+        self.conn.write(Frame { kind: 1, n: 0, text: body.to_string() });
+        {{sink "k-rpage"}}sink_string_at("k-rpage", body);
+    }
+
+    fn export(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("export", line);
+        {{sink "k-rexport"}}sink_string_at("k-rexport", line);
+    }
+
+    fn metric(&mut self, line: &str) {
+        {{probe}}
+        self.db.insert(Row { key: 0, name: line.to_string(), qty: 0, note: String::new() });
+        {{sink "k-rmetric"}}sink_string_at("k-rmetric", line);
+    }
+
+    fn audit(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("report-audit", line);
+        {{sink "k-raudit"}}sink_string_at("k-raudit", line);
+    }
+
+    fn err(&mut self, text: &str) {
+        {{probe}}
+        self.fs.append("report-errors", text);
+        {{sink "k-rerr"}}sink_string_at("k-rerr", text);
+    }
+
+    fn suggest(&mut self, list: &str) {
+        {{probe}}
+        self.conn.write(Frame { kind: 2, n: 0, text: list.to_string() });
+        {{sink "k-rsuggest"}}sink_string_at("k-rsuggest", list);
+    }
+
+    fn alert(&mut self, line: &str) {
+        {{probe}}
+        self.conn.write(Frame { kind: 3, n: 0, text: line.to_string() });
+        {{sink "k-ralert"}}sink_string_at("k-ralert", line);
+    }
+}
+
+/// Sidebox is the report out of the second tenant: it keeps its metric and its audit line, and nothing else.
+pub struct Sidebox {
+    fs: Fs,
+    db: Db,
+}
+
+impl Sidebox {
+    pub fn new() -> Sidebox {
+        {{probe}}
+        Sidebox { fs: Fs::new(), db: Db::new() }
+    }
+}
+
+impl report::Out for Sidebox {
+    fn metric(&mut self, line: &str) {
+        {{probe}}
+        self.db.insert(Row { key: 0, name: line.to_string(), qty: 0, note: String::new() });
+        {{sink "k-rmetric2"}}sink_string_at("k-rmetric2", line);
+    }
+
+    fn audit(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("report-audit2", line);
+        {{sink "k-raudit2"}}sink_string_at("k-raudit2", line);
+    }
+}
+
+/// Replica is the report out of the mirror: it keeps the suggestion list, and nothing else.
+pub struct Replica {
+    conn: Conn,
+}
+
+impl Replica {
+    pub fn new() -> Replica {
+        {{probe}}
+        Replica { conn: Conn::new() }
+    }
+}
+
+impl report::Out for Replica {
+    fn suggest(&mut self, list: &str) {
+        {{probe}}
+        self.conn.write(Frame { kind: 2, n: 0, text: list.to_string() });
+        {{sink "k-rsuggest2"}}sink_string_at("k-rsuggest2", list);
     }
 }
