@@ -129,7 +129,8 @@ truth_mode() {
   # or release/reasons.json). Pull requests only: main's own push must not fail on what a PR let through.
   if [ "${GITHUB_EVENT_NAME:-}" = pull_request ] && [ -n "$tag" ]; then
     group "Check the reasons of the truth changes"
-    "$HARNESS" truth-diff -check-reasons -old "$tag" -new HEAD -reasons release/reasons.json
+    # A pull request is checked out as GitHub's merge commit: HEAD^1 is its base, so the diff is the PR's own.
+    "$HARNESS" truth-diff -check-reasons -old HEAD^1 -new HEAD -pr-title "${PR_TITLE:-}" -reasons release/reasons.json
   fi
 
   # The release PR of tagpr (Release for vX.Y.Z): a patch version fails when the truth changed. Other PRs pass.

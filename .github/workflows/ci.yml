@@ -522,6 +522,8 @@ jobs:
           cache: true
 
       - name: Run the Go truth checks
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: ./scripts/ci/go.sh truth
 
   # G13: the combinations of a syntax and a context. One job per language, in parallel with the job of the same

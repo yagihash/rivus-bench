@@ -36,6 +36,7 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	maxBytes := fs.Int("max-bytes", 0, "-format md: drop the per-row lists, largest group first, until the report fits this many bytes (0: no limit)")
 	where := fs.String("trim-note", "", "-format md with -max-bytes: where the full report is, said in each trimmed group")
 	reasons := fs.String("reasons", "", "release/reasons.json: overrides every reason")
+	prTitle := fs.String("pr-title", "", "the title of the pull request when -new is GitHub's merge commit of it (its Conventional Commits prefix names the reason)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -153,7 +154,7 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	}
-	rctx := truthdiff.Context{Old: oldTree, New: newTree, OldRef: *oldRef, NewRef: *newRef, Toolchains: truthdiff.FingerprintReader{}, Git: truthdiff.ExecGitLog{Dir: *root}}
+	rctx := truthdiff.Context{Old: oldTree, New: newTree, OldRef: *oldRef, NewRef: *newRef, Toolchains: truthdiff.FingerprintReader{}, Git: truthdiff.ExecGitLog{Dir: *root}, PRTitle: *prTitle}
 	if *reasons != "" {
 		if rctx.Overrides, err = truthdiff.LoadReasons(*reasons); err != nil {
 			fmt.Fprintln(stderr, "truth-diff:", err)
