@@ -610,7 +610,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 			fes, _ := edgesOf([]rt.Run{{Calls: byFile[f]}})
 			if f == "" { // a listener of a default StreamController: no fixture frame, the site is the `add` (see listenerSite)
 				for _, c := range byFile[f] {
-					if e, ok := listenerSite(c, v); ok {
+					if e, ok := listenerSite(c, v, l.File); ok {
 						es, siteDerived[e] = append(es, e), true
 					}
 				}
@@ -753,15 +753,15 @@ func sdkCallbacks(vs []ComboVariant) map[string]bool {
 const DerivedSite = "site"
 
 // hopSiteRe splits a hop site "file:line:col".
-var hopSiteRe = regexp.MustCompile(`^[^:]+:([1-9]\d*):([1-9]\d*)$`)
+var hopSiteRe = regexp.MustCompile(`^([^:]+):([1-9]\d*):([1-9]\d*)$`)
 
 // listenerSite is the edge of the listener of a default (not sync) StreamController, which the SDK runs from a microtask: its stack has
 // no frame of the fixture (checked on the Dart 3 VM: the awaiter chain of `await sub.asFuture()` is not part of StackTrace.current there),
 // so the run gives no site. The site is the `add` that the variant's `stream-add` hop names, the call that delivers the event, as in the
 // sync case; the row says `derived: "site"`. It only applies to a call with no fixture frame (File "", Line 0) of the callee that the
 // variant's `stream-event` hop names, with the variant's `stream-add` hop: any other call of the fixture is not rewritten, and a listener
-// with no `stream-add` hop keeps having no site, which fails the take.
-func listenerSite(c rt.Call, v ComboVariant) (Edge, bool) {
+// with no `stream-add` hop keeps having no site, which fails the take. main is the fixture's own file: a hop in another file sets Edge.File.
+func listenerSite(c rt.Call, v ComboVariant, main string) (Edge, bool) {
 	if c.File != "" || c.Line != 0 || c.Init || c.Callee == "" {
 		return Edge{}, false
 	}
@@ -779,9 +779,13 @@ func listenerSite(c rt.Call, v ComboVariant) (Edge, bool) {
 	if !listens || m == nil {
 		return Edge{}, false
 	}
-	line, _ := strconv.Atoi(m[1])
-	col, _ := strconv.Atoi(m[2])
-	return Edge{Line: line, Col: col, Callee: c.Callee, Via: "std"}, true
+	line, _ := strconv.Atoi(m[2])
+	col, _ := strconv.Atoi(m[3])
+	e := Edge{Line: line, Col: col, Callee: c.Callee, Via: "std"}
+	if m[1] != main { // the `add` is in another file of the fixture (xmod): the edge is there, as for an observed call
+		e.File = m[1]
+	}
+	return e, true
 }
 
 // goStartHops are the hops of a Go async context that name the function a `go` statement starts: the argument of `go f(x)`, and the

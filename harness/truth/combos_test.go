@@ -728,9 +728,13 @@ func TestListenerSite(t *testing.T) {
 		{Edge: "stream-add", Site: "fixture.dart:12:7"},
 		{Edge: "stream-event", Site: "fixture.dart:8:56", Callee: listener},
 	}}
-	e, ok := listenerSite(rt.Call{Callee: listener}, v)
+	e, ok := listenerSite(rt.Call{Callee: listener}, v, "fixture.dart")
 	if !ok || e != (Edge{Line: 12, Col: 7, Callee: listener, Via: "std"}) {
 		t.Fatalf("got %+v, %v", e, ok)
+	}
+	other := ComboVariant{Func: "f", Hops: []Hop{{Edge: "stream-add", Site: "lib/a.dart:12:7"}, v.Hops[1]}}
+	if e, ok := listenerSite(rt.Call{Callee: listener}, other, "fixture.dart"); !ok || e.File != "lib/a.dart" || e.Line != 12 {
+		t.Errorf("an add in another file: got %+v, %v", e, ok)
 	}
 	for name, c := range map[string]rt.Call{
 		"a call with a site":    {File: "fixture.dart", Line: 3, Col: 1, Callee: listener},
@@ -738,11 +742,11 @@ func TestListenerSite(t *testing.T) {
 		"a package init call":   {Callee: listener, Init: true},
 		"a call of the nothing": {},
 	} {
-		if e, ok := listenerSite(c, v); ok {
+		if e, ok := listenerSite(c, v, "fixture.dart"); ok {
 			t.Errorf("%s: rewritten to %+v", name, e)
 		}
 	}
-	if e, ok := listenerSite(rt.Call{Callee: listener}, ComboVariant{Hops: v.Hops[1:]}); ok {
+	if e, ok := listenerSite(rt.Call{Callee: listener}, ComboVariant{Hops: v.Hops[1:]}, "fixture.dart"); ok {
 		t.Errorf("a variant with no stream-add hop: rewritten to %+v", e)
 	}
 	b, err := os.ReadFile("testdata/listen/fixture.dart")
