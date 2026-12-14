@@ -25,7 +25,11 @@ func ScanDart(src []byte) ([]ExprBody, error) {
 		case '(', '[':
 			stack = append(stack, frame{})
 		case '{':
-			stack = append(stack, frame{sw: s.isSwitchBrace(i)})
+			sw, err := s.isSwitchBrace(i)
+			if err != nil {
+				return nil, err
+			}
+			stack = append(stack, frame{sw: sw})
 		case ')', ']', '}':
 			if len(stack) > 0 {
 				stack = stack[:len(stack)-1]
@@ -63,22 +67,34 @@ func ScanDart(src []byte) ([]ExprBody, error) {
 	return out, nil
 }
 
-// isSwitchBrace tells whether the `{` at i opens the cases of `switch (e)`.
-func (s *scanner) isSwitchBrace(i int) bool {
+// isSwitchBrace tells whether the `{` at i opens the arms of a switch expression. The cases of a switch statement
+// (`switch (e) { case 1: … }`) have no arms: a `=>` there is a function's. A statement starts after `;`, `{` or `}`
+// or at the start of the file, an expression after anything else; after `:` or `)` (a case label, a conditional
+// expression, the body of an `if`) it cannot be told, which is an error.
+func (s *scanner) isSwitchBrace(i int) (bool, error) {
 	p := s.prev(i)
 	if p < 0 || s.code[p] != ')' {
-		return false
+		return false, nil
 	}
 	o := s.matchOpen(p)
 	if o < 0 {
-		return false
+		return false, nil
 	}
 	q := s.prev(o)
 	if q < 0 {
-		return false
+		return false, nil
 	}
-	_, w := s.wordBefore(q)
-	return w == "switch"
+	b, w := s.wordBefore(q)
+	if w != "switch" {
+		return false, nil
+	}
+	switch r := s.prev(b); {
+	case r < 0 || s.code[r] == ';' || s.code[r] == '{' || s.code[r] == '}':
+		return false, nil // a statement
+	case s.code[r] == ':' || s.code[r] == ')':
+		return false, fmt.Errorf("%s: cannot tell a switch statement from a switch expression here: put the switch in a block or in parentheses", s.where(b))
+	}
+	return true, nil
 }
 
 // dartKeywords are the words that may stand before a closure's `(`.
