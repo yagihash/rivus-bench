@@ -189,7 +189,7 @@ func TestCheckAlsoAxes(t *testing.T) {
 		{Scenario: "s", From: "a", To: "b", Reached: true, AlsoAxes: []string{"lookup"}},
 		{Scenario: "s", From: "a2", To: "b", Reason: "other-field", AlsoAxes: []string{"index"}},
 		{Scenario: "s", From: "a3", To: "b", Reason: "other-field", AlsoAxes: []string{"lookup", "lookup"}},
-		// a reason error comes first, and must not hide the two also_axes errors
+		// a row with a reason error as well as two also_axes errors: the reason error must not hide the also_axes ones (Check returns sorted errors)
 		{Scenario: "s", From: "a4", To: "b", Reached: true, Reason: "x", AlsoAxes: []string{"index"}},
 	}}
 	want := []string{
