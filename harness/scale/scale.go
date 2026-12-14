@@ -56,10 +56,12 @@ type Flow struct {
 
 // Counts are what a user plots a measurement against.
 type Counts struct {
-	Files     int `json:"files"`
-	Functions int `json:"functions"`
-	Lines     int `json:"lines"`
-	Rows      int `json:"rows"`
+	Files       int `json:"files"`
+	Functions   int `json:"functions"`
+	ImportEdges int `json:"import_edges,omitempty"` // -pkgs only: imports between the packages (see Shape.Pkgs)
+	Lines       int `json:"lines"`
+	Packages    int `json:"packages,omitempty"` // -pkgs only: the packages the units are split into, and the api package of dispatch
+	Rows        int `json:"rows"`
 	Sinks     int `json:"sinks"`
 	Sources   int `json:"sources"`
 	Types     int `json:"types"`
@@ -75,6 +77,7 @@ type Meta struct {
 	MaxN        int      `json:"max_n,omitempty"` // the largest N the language builds (a cap), 0 for none
 	N           int      `json:"n"`
 	PerFile     int      `json:"per_file"`
+	Pkgs        int      `json:"pkgs,omitempty"` // -pkgs P, only when the program is split (P > 1)
 	Schema      int      `json:"schema"`
 	Shape       string   `json:"shape"`
 	Toolchain   string   `json:"toolchain"`
@@ -236,7 +239,14 @@ func Generate(o Options) (Program, error) {
 	for _, s := range p.Sources {
 		c.Lines += bytes.Count(s.Text, []byte("\n"))
 	}
-	p.Meta = Meta{Complete: true, Counts: c, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
+	pkgs := 0
+	if o.Pkgs > 1 {
+		pkgs = o.Pkgs
+		if sh, ok := ShapeByName(o.Shape); ok && sh.Pkgs != nil {
+			c.Packages, c.ImportEdges = sh.Pkgs(o.Pkgs)
+		}
+	}
+	p.Meta = Meta{Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
 	return p, nil
 }

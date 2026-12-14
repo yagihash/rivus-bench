@@ -175,7 +175,7 @@ func rustSupport(files int) []Source {
 // rustSupportMods is rustSupport for the named top-level modules.
 func rustSupportMods(mods []string) []Source {
 	var main strings.Builder
-	main.WriteString("#![allow(dead_code)]\n\nmod bench;\nmod run;\n")
+	main.WriteString("#![allow(dead_code, non_camel_case_types)]\n\nmod bench;\nmod run;\n")
 	for _, m := range mods {
 		fmt.Fprintf(&main, "mod %s;\n", m)
 	}
