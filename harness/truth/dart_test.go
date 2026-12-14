@@ -42,7 +42,7 @@ func TestResolveDartExplicitAndFailures(t *testing.T) {
 	if _, err := ResolveDart([]byte(dartSrc), []string{"nope"}, nil); err == nil {
 		t.Error("an unknown kind passed")
 	}
-	dartConstructs["t-getter"] = func(text string, _ Edge) bool { return strings.HasPrefix(text, "'$x'") }
+	dartConstructs["t-getter"] = func(text string, _ dartEdge) bool { return strings.HasPrefix(text, "'$x'") }
 	defer delete(dartConstructs, "t-getter")
 	if _, err := ResolveDart([]byte(dartSrc), []string{"t-getter"}, nil); err == nil {
 		t.Error("a listed kind that is not observed passed")
@@ -269,12 +269,12 @@ func TestResolveDartSuperCtorSite(t *testing.T) {
 
 // The constructs of generators: what starts a generator body is told by the source at the site and by the std entry.
 func TestDartGeneratorConstructs(t *testing.T) {
-	src := []byte("Stream<int> s = null;\nfor (var x in gen(1)) {\nawait for (var y in g()) {\nyield* inner(n);\nvar l = await s.toList();\n")
+	src := []byte("Stream<int> s = null; Iterable<int> gen(int n) sync* {}\nfor (var x in gen(1)) {\nawait for (var y in g()) {\nyield* inner(n);\nvar l = await s.toList();\n")
 	cases := []struct {
 		kind string
 		e    Edge
 	}{
-		{"sync-star-iterate", Edge{Line: 2, Col: 15, Callee: "fixture.dart:1:1 gen", Via: "std"}},
+		{"sync-star-iterate", Edge{Line: 2, Col: 15, Callee: "fixture.dart:1:37 gen", Via: "std"}},
 		{"await-for", Edge{Line: 3, Col: 1, Callee: "fixture.dart:1:1 g"}},
 		{"yield-star", Edge{Line: 4, Col: 1, Callee: "fixture.dart:1:1 inner"}},
 		{"await-std", Edge{Line: 5, Col: 9, Callee: "fixture.dart:1:1 g", Via: "std"}},
@@ -290,6 +290,16 @@ func TestDartGeneratorConstructs(t *testing.T) {
 	var notObserved *NotObservedError // a listed kind that is not observed is allowed
 	if err != nil && !errors.As(err, &notObserved) || len(res) != 1 || res[0].Kind != "sync-star-iterate" {
 		t.Errorf("for-in iterable with std-callback listed: %+v %v", res, err)
+	}
+	// a for-in over an SDK call with a plain callback is std-callback's, even when sync-star-iterate is listed
+	cb := []byte("int f(int x) => x;\nvoid g() {\n  List<int> xs = [];\n  for (var x in xs.map(f)) {}\n}\n")
+	e := Edge{Line: 4, Col: 20, Callee: "fixture.dart:1:5 f", Via: "std"}
+	res, err = ResolveDart(cb, []string{"std-callback", "sync-star-iterate"}, []Edge{e})
+	if err != nil && !errors.As(err, &notObserved) || len(res) != 1 || res[0].Kind != "std-callback" {
+		t.Errorf("for-in over xs.map(f): %+v %v", res, err)
+	}
+	if _, err := ResolveDart(cb, []string{"sync-star-iterate"}, []Edge{e}); err == nil {
+		t.Error("a plain callback was claimed as sync-star-iterate")
 	}
 	// an edge that no listed kind claims fails
 	if _, err := ResolveDart(src, []string{"yield-star"}, []Edge{cases[1].e}); err == nil {
