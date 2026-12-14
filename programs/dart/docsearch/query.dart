@@ -254,7 +254,7 @@ List<Node> _synonyms(List<String> ws, List<Pair> table, tx.Analyzer an) {
   return (root, words(root));
 }
 
-/// Keeps pages under their keys. Every lookup reports its key to [out], the log of the cache's owner.
+/// Keeps pages under their keys. Every lookup reports its key to [out], the log of the cache's owner; the caller names the tear-off.
 class Cache {
   final void Function(String key) out;
   final List<String> _keys = [];
@@ -262,12 +262,6 @@ class Cache {
 
   Cache(this.out) {
     
-  }
-
-  /// A cache that reports its keys to [out]; the caller names the tear-off.
-  factory Cache.logTo(void Function(String key) out) {
-    
-    return Cache(out);
   }
 
   Page? get(String key) {
