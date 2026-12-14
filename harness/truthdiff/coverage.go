@@ -119,7 +119,7 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 	if err := walk(doc); err != nil {
 		return nil, err
 	}
-	// Base rows first (file order), then the programs cells (sorted by language, then id).
+	// Base rows first (file order), then the programs cells (the sort is stable: each group keeps the file order of coverage.json).
 	isProgRow := func(r Row) bool { return strings.HasPrefix(r.Fixture, "prog-") }
 	sort.SliceStable(rows, func(i, j int) bool { return !isProgRow(rows[i]) && isProgRow(rows[j]) })
 	return rows, nil
