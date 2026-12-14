@@ -78,6 +78,9 @@ type Reach struct {
 	Scenarios []string `json:"scenarios"`
 	Uses      Uses     `json:"uses"`
 	Reach     []Entry  `json:"reach"`
+	// Notes are free text for the reader of the table, such as why a pair that has no entry (an `unrelated` pair: it is not listed, and the
+	// take counts it) depends on a source anyway. The take does not read them.
+	Notes []string `json:"notes,omitempty"`
 	// Layers gives the edge (docs/SPEC.md §8: arg-param, closure-call, dispatch, field-store, ...) of each {{layer}} marker that a reached
 	// entry lists in via, and ImplicitCalls the implicit-call kinds of the program (the row's implicit_calls): the take's call check.
 	Layers        map[string]string `json:"layers,omitempty"`
@@ -147,6 +150,9 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 	ids := map[string]map[string]bool{"source": {}, "sink": {}, "layer": {}}
 	for _, m := range ms {
 		if m.ID == "" {
+			if m.Kind == "source" || m.Kind == "sink" || m.Kind == "layer" { // probe and fakes markers have no id
+				add("%s marker at %s:%d has an empty id", m.Kind, m.File, m.Line)
+			}
 			continue
 		}
 		if !idRE.MatchString(m.ID) {

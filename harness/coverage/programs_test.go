@@ -54,8 +54,8 @@ func TestProgramsCells(t *testing.T) {
 	if errs := CheckProgramsNoTodo(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "go-prog-reqhandler: state todo (no truth taken)") {
 		t.Errorf("todo: %v", errs)
 	}
-	md, err := programsSection(progSummary(t, root)), error(nil)
-	if err != nil || !strings.Contains(md, "## Programs (G15)") || !strings.Contains(md, "`go-prog-reqhandler` | todo: no truth taken") {
+	md := programsSection(progSummary(t, root))
+	if !strings.Contains(md, "## Programs (G15)") || !strings.Contains(md, "`go-prog-reqhandler` | todo: no truth taken") {
 		t.Errorf("section:\n%s", md)
 	}
 	js, err := RenderJSON(root)
