@@ -141,7 +141,8 @@ func (p *Program) callAt(kind, id string) (pos, typ string, err error) {
 // decision sequence that every value answers, at least three values (all of them, if there are fewer) give traces of the same length
 // that differ from each other. A count that the value sets (a loop that runs as often as the value says, a sink called that many times)
 // tells the values apart by its length alone and says nothing of the value arriving: that is only a branch deciding (implicit),
-// unless the elements themselves differ among the values at the same position. A value that arrives can still change the length for some values (a cap that it passes), so the length is compared among the values only.
+// unless the elements themselves differ among the values at the same position. A value that arrives can still change the length for
+// some values (a cap that it passes), so the length is compared among the values only.
 func reaches(perVal [][]prog.PassRun, sink string) (changed, explicit bool) {
 	var traces [][][]string
 	bySeq := map[string][][]string{}

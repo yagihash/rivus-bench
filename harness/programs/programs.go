@@ -202,12 +202,14 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 			add("reach %s: reason %q is not one of %v", key, e.Reason, Reasons)
 		case !e.Reached && len(e.Via) > 0:
 			add("reach %s: unreached, so no via", key)
-		case len(e.AlsoAxes) > 0 && e.Reached:
-			add("reach %s: also_axes is for a control, and this row is reached", key)
-		case !validAlsoAxes(e.AlsoAxes):
-			add("reach %s: also_axes %v is not a set of %v", key, e.AlsoAxes, alsoAxisValues)
 		}
 		// Not cases of the switch above: an earlier match must not hide them.
+		if len(e.AlsoAxes) > 0 && e.Reached {
+			add("reach %s: also_axes is for a control, and this row is reached", key)
+		}
+		if !validAlsoAxes(e.AlsoAxes) {
+			add("reach %s: also_axes %v is not a set of %v", key, e.AlsoAxes, alsoAxisValues)
+		}
 		if e.DataDependent && e.Reached {
 			add("reach %s: data_dependent is for a control, and this row is reached", key)
 		}

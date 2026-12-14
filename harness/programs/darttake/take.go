@@ -45,8 +45,9 @@ Future<void> main(List<String> args) => runProgDriver(args, {%s}, [%s], files: [
 `
 
 var (
-	classRE   = regexp.MustCompile(`^(?:(?:abstract|base|final|interface|sealed|mixin|const)\s+)*class\s+(\w+)`)
-	getRE     = regexp.MustCompile(`\bget\s+(\w+)\s*(?:async\*?|sync\*)?\s*\{$`)
+	classRE = regexp.MustCompile(`^(?:(?:abstract|base|final|interface|sealed|mixin|const)\s+)*class\s+(\w+)`)
+	getRE   = regexp.MustCompile(`\bget\s+(\w+)\s*(?:async\*?|sync\*)?\s*\{$`)
+	// closureRE names a closure by its parameter list, which must have no nested parentheses: `(void Function() f) {` is not named.
 	closureRE = regexp.MustCompile(`(?:^|[=(,:]|\breturn)\s*(\([^()]*\))\s*(?:async\*?|sync\*)?\s*\{$`)
 	namedRE   = regexp.MustCompile(`\b(\w+)\.(\w+)\s*\(`)
 	funcRE    = regexp.MustCompile(`(\w+)\s*\(`)
@@ -82,7 +83,7 @@ func declName(code, cls string, member bool) (name, tok string, err error) {
 		}
 		return qual(m[1]), m[1], nil
 	}
-	return "", "", fmt.Errorf("cannot name the function declared by %q (a function, method, getter, constructor or a closure)", code)
+	return "", "", fmt.Errorf("cannot name the function declared by %q (a function, method, getter, constructor or a closure whose parameter list has no nested parentheses)", code)
 }
 
 // fillProbes writes the probe of every probe line of file f.
@@ -191,6 +192,7 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		}
 		// The driver runs every scenario with each value one after the other, so the pass takes as long as it has values: the 9 values
 		// of the probe pass of a program with 9 scenarios (docsearch) took more than a fixed 120 s on a busy machine.
+		// A pass with one value now gets 60 s, not the old 120 s.
 		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(len(vals))*60*time.Second)
 		defer cancel()
 		var out, errb bytes.Buffer
