@@ -12,7 +12,7 @@ pub fn ctx_xmod_e(ctx_src: i64) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("lib/src/lib.rs:13:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("lib/src/lib.rs:17:27 closure");
@@ -35,7 +35,7 @@ pub fn ctx_xmod_c(ctx_src: i64) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("lib/src/lib.rs:36:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("lib/src/lib.rs:40:27 closure");
@@ -58,7 +58,7 @@ pub fn ctx_xmod_se(ctx_src: String) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("lib/src/lib.rs:59:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("lib/src/lib.rs:63:27 closure");
@@ -81,7 +81,7 @@ pub fn ctx_xmod_sc(ctx_src: String) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("lib/src/lib.rs:82:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("lib/src/lib.rs:86:27 closure");

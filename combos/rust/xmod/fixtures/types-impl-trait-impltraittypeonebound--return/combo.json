@@ -4,7 +4,7 @@
    "func": "flow_call_return_xmod",
    "base": "call-return",
    "ctx": "xmod",
-   "sink": "lib/src/lib.rs:39:5",
+   "sink": "lib/src/lib.rs:44:5",
    "hops": [
     {
      "edge": "arg-param",
@@ -17,12 +17,12 @@
    "func": "ctrl_1_xmod",
    "base": "ctrl-1",
    "ctx": "xmod",
-   "sink": "lib/src/lib.rs:75:5",
+   "sink": "lib/src/lib.rs:85:5",
    "hops": [
     {
      "edge": "arg-param",
      "site": "app/fixture.rs:21:5",
-     "callee": "lib/src/lib.rs:42:8 ctx_xmod_c"
+     "callee": "lib/src/lib.rs:47:8 ctx_xmod_c"
     }
    ]
   },
@@ -30,12 +30,12 @@
    "func": "flow_call_return_string_xmod",
    "base": "call-return-string",
    "ctx": "xmod",
-   "sink": "lib/src/lib.rs:111:5",
+   "sink": "lib/src/lib.rs:126:5",
    "hops": [
     {
      "edge": "arg-param",
      "site": "app/fixture.rs:27:5",
-     "callee": "lib/src/lib.rs:78:8 ctx_xmod_se"
+     "callee": "lib/src/lib.rs:88:8 ctx_xmod_se"
     }
    ]
   },
@@ -43,12 +43,12 @@
    "func": "ctrl_2_xmod",
    "base": "ctrl-2",
    "ctx": "xmod",
-   "sink": "lib/src/lib.rs:147:5",
+   "sink": "lib/src/lib.rs:167:5",
    "hops": [
     {
      "edge": "arg-param",
      "site": "app/fixture.rs:33:5",
-     "callee": "lib/src/lib.rs:114:8 ctx_xmod_sc"
+     "callee": "lib/src/lib.rs:129:8 ctx_xmod_sc"
     }
    ]
   }

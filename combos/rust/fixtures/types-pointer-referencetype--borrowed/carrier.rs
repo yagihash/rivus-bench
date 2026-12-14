@@ -3,10 +3,15 @@ use crate::rt::{p, sink, sink_string};
 pub fn ctx_file_e(ctx_src: i64) {
     let _a = p("carrier.rs:3:8 ctx_file_e");
     trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-    impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+    impl FlAcc for i64 {
+        fn fl_acc(&mut self, o: &i64) {
+            let _a = p("carrier.rs:7:12 FlAcc::fl_acc");
+            *self += *o;
+        }
+    }
     impl FlAcc for String {
         fn fl_acc(&mut self, o: &String) {
-            let _a = p("carrier.rs:8:12 FlAcc::fl_acc");
+            let _a = p("carrier.rs:13:12 FlAcc::fl_acc");
             self.push_str(o);
         }
     }
@@ -20,12 +25,17 @@ pub fn ctx_file_e(ctx_src: i64) {
 }
 
 pub fn ctx_file_c(ctx_src: i64) {
-    let _a = p("carrier.rs:22:8 ctx_file_c");
+    let _a = p("carrier.rs:27:8 ctx_file_c");
     trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-    impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+    impl FlAcc for i64 {
+        fn fl_acc(&mut self, o: &i64) {
+            let _a = p("carrier.rs:31:12 FlAcc::fl_acc");
+            *self += *o;
+        }
+    }
     impl FlAcc for String {
         fn fl_acc(&mut self, o: &String) {
-            let _a = p("carrier.rs:27:12 FlAcc::fl_acc");
+            let _a = p("carrier.rs:37:12 FlAcc::fl_acc");
             self.push_str(o);
         }
     }
@@ -39,12 +49,17 @@ pub fn ctx_file_c(ctx_src: i64) {
 }
 
 pub fn ctx_file_se(ctx_src: String) {
-    let _a = p("carrier.rs:41:8 ctx_file_se");
+    let _a = p("carrier.rs:51:8 ctx_file_se");
     trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-    impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+    impl FlAcc for i64 {
+        fn fl_acc(&mut self, o: &i64) {
+            let _a = p("carrier.rs:55:12 FlAcc::fl_acc");
+            *self += *o;
+        }
+    }
     impl FlAcc for String {
         fn fl_acc(&mut self, o: &String) {
-            let _a = p("carrier.rs:46:12 FlAcc::fl_acc");
+            let _a = p("carrier.rs:61:12 FlAcc::fl_acc");
             self.push_str(o);
         }
     }
@@ -58,12 +73,17 @@ pub fn ctx_file_se(ctx_src: String) {
 }
 
 pub fn ctx_file_sc(ctx_src: String) {
-    let _a = p("carrier.rs:60:8 ctx_file_sc");
+    let _a = p("carrier.rs:75:8 ctx_file_sc");
     trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-    impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+    impl FlAcc for i64 {
+        fn fl_acc(&mut self, o: &i64) {
+            let _a = p("carrier.rs:79:12 FlAcc::fl_acc");
+            *self += *o;
+        }
+    }
     impl FlAcc for String {
         fn fl_acc(&mut self, o: &String) {
-            let _a = p("carrier.rs:65:12 FlAcc::fl_acc");
+            let _a = p("carrier.rs:85:12 FlAcc::fl_acc");
             self.push_str(o);
         }
     }

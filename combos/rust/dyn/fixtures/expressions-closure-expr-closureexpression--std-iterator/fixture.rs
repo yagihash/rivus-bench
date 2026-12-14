@@ -23,7 +23,7 @@ pub fn flow_item_first_any_downcast() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:24:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:28:31 closure");
@@ -55,7 +55,7 @@ impl CtxObjE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:56:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:60:31 closure");
@@ -93,7 +93,7 @@ pub fn flow_filter_threshold_any_downcast() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:94:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:98:31 closure");
@@ -125,7 +125,7 @@ impl CtxObjI {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:126:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:130:31 closure");
@@ -163,7 +163,7 @@ pub fn ctrl_1_any_downcast() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:164:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:168:31 closure");
@@ -195,7 +195,7 @@ impl CtxObjC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:196:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:200:31 closure");
@@ -233,7 +233,7 @@ pub fn flow_item_first_string_any_downcast() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:234:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:238:31 closure");
@@ -265,7 +265,7 @@ impl CtxObjSE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:266:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:270:31 closure");
@@ -303,7 +303,7 @@ pub fn ctrl_2_any_downcast() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:304:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:308:31 closure");
@@ -335,7 +335,7 @@ impl CtxObjSC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:336:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:340:31 closure");

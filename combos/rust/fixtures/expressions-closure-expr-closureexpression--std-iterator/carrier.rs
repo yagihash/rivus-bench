@@ -9,7 +9,7 @@ pub fn ctx_file_e(ctx_src: i64) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("carrier.rs:10:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("carrier.rs:14:27 closure");
@@ -32,7 +32,7 @@ pub fn ctx_file_i(ctx_src: i64) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("carrier.rs:33:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("carrier.rs:37:27 closure");
@@ -55,7 +55,7 @@ pub fn ctx_file_c(ctx_src: i64) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("carrier.rs:56:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("carrier.rs:60:27 closure");
@@ -78,7 +78,7 @@ pub fn ctx_file_se(ctx_src: String) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("carrier.rs:79:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("carrier.rs:83:27 closure");
@@ -101,7 +101,7 @@ pub fn ctx_file_sc(ctx_src: String) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("carrier.rs:102:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("carrier.rs:106:27 closure");
