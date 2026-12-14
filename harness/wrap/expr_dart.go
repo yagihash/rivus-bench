@@ -1,0 +1,272 @@
+package wrap
+
+import (
+	"bytes"
+	"fmt"
+)
+
+// ScanDart finds the functions of a Dart source whose body is an expression: a named function, method or
+// getter (`f(x) => e;`, `get g => e;`, `operator ==(o) => e;`) and a closure (`(x) => e`). The arms of a
+// switch expression (`pattern => e`) are not functions. A named function ends at a depth-0 `;`, a closure at a
+// depth-0 `,`, `;` or the closer of the brackets it is in. A depth-0 `<` after a name in a closure may open
+// type arguments with a comma, which the scanner cannot tell from a comparison: that is an error, and the
+// author adds parentheses. What the scanner cannot decide is an error.
+func ScanDart(src []byte) ([]ExprBody, error) {
+	code, err := maskDart(src)
+	if err != nil {
+		return nil, err
+	}
+	s := newScanner(src, code)
+	type frame struct{ sw, arm bool } // a switch expression's brace; its arm's body is open
+	var stack []frame
+	var out []ExprBody
+	for i := 0; i < len(code); i++ {
+		switch c := code[i]; c {
+		case '(', '[':
+			stack = append(stack, frame{})
+		case '{':
+			stack = append(stack, frame{sw: s.isSwitchBrace(i)})
+		case ')', ']', '}':
+			if len(stack) > 0 {
+				stack = stack[:len(stack)-1]
+			}
+		case ',':
+			if n := len(stack); n > 0 {
+				stack[n-1].arm = false
+			}
+		case '=':
+			if i+1 >= len(code) || code[i+1] != '>' {
+				continue
+			}
+			if n := len(stack); n > 0 && stack[n-1].sw && !stack[n-1].arm {
+				stack[n-1].arm = true
+				i++
+				continue
+			}
+			head, closure, err := s.dartHead(i)
+			if err != nil {
+				return nil, err
+			}
+			from := s.skipSpace(i + 2)
+			stops, more := ";", func(i int) (int, error) { return i, nil }
+			if closure {
+				stops, more = ",;", s.dartMore
+			}
+			to, err := s.exprEnd(from, stops, more)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, s.body(head, from, to, closure))
+			i++
+		}
+	}
+	return out, nil
+}
+
+// isSwitchBrace tells whether the `{` at i opens the cases of `switch (e)`.
+func (s *scanner) isSwitchBrace(i int) bool {
+	p := s.prev(i)
+	if p < 0 || s.code[p] != ')' {
+		return false
+	}
+	o := s.matchOpen(p)
+	if o < 0 {
+		return false
+	}
+	q := s.prev(o)
+	if q < 0 {
+		return false
+	}
+	_, w := s.wordBefore(q)
+	return w == "switch"
+}
+
+// dartKeywords are the words that may stand before a closure's `(`.
+var dartKeywords = map[string]bool{"return": true, "await": true, "yield": true, "in": true, "case": true, "when": true, "else": true, "is": true, "as": true, "throw": true, "assert": true, "if": true, "while": true, "for": true, "switch": true}
+
+// dartHead is the head of the function whose `=>` is at i, and whether it is a closure.
+func (s *scanner) dartHead(i int) (head int, closure bool, err error) {
+	c := s.code
+	p := s.prev(i)
+	if p < 0 {
+		return 0, false, fmt.Errorf("%s: `=>` without a function", s.where(i))
+	}
+	if b, w := s.wordBefore(p); w == "async" {
+		if p = s.prev(b); p < 0 {
+			return 0, false, fmt.Errorf("%s: `=>` without a function", s.where(i))
+		}
+	}
+	if isIdent(c[p]) { // a getter: `get name =>`
+		b, _ := s.wordBefore(p)
+		if q := s.prev(b); q >= 0 {
+			if _, w := s.wordBefore(q); w == "get" {
+				return b, false, nil
+			}
+		}
+	}
+	if c[p] != ')' {
+		return 0, false, fmt.Errorf("%s: cannot tell which function this `=>` is of", s.where(i))
+	}
+	o := s.matchOpen(p)
+	q := s.prev(o)
+	switch {
+	case o < 0:
+		return 0, false, fmt.Errorf("%s: unbalanced parentheses before `=>`", s.where(i))
+	case q < 0, c[q] == '>' && q > 0 && c[q-1] == '=': // after `=>`
+		return o, true, nil
+	case isIdent(c[q]):
+		b, w := s.wordBefore(q)
+		if dartKeywords[w] {
+			return o, true, nil
+		}
+		return b, false, nil
+	case c[q] == '>': // `name<T>(x) =>`
+		for d, j := 0, q; j >= 0; j-- {
+			switch c[j] {
+			case '>':
+				d++
+			case '<':
+				if d--; d == 0 {
+					if r := s.prev(j); r >= 0 && isIdent(c[r]) {
+						b, _ := s.wordBefore(r)
+						return b, false, nil
+					}
+					return o, true, nil
+				}
+			}
+		}
+		return 0, false, fmt.Errorf("%s: unbalanced `<>` before `(`", s.where(o))
+	}
+	// `operator ==(o) =>`: the operator's characters, then the word
+	r := q
+	for r >= 0 && !isSpace(c[r]) && !isIdent(c[r]) && c[r] != '(' && c[r] != ',' {
+		r--
+	}
+	if r = s.prev(r + 1); r >= 0 && isIdent(c[r]) {
+		if b, w := s.wordBefore(r); w == "operator" {
+			return b, false, nil
+		}
+	}
+	return o, true, nil
+}
+
+// dartMore finds, at depth 0 of a closure's expression, a `<` that may open type arguments with a comma.
+func (s *scanner) dartMore(i int) (int, error) {
+	c := s.code
+	if c[i] != '<' {
+		return i, nil
+	}
+	if p := s.prev(i); p < 0 || !isIdent(c[p]) {
+		return i, nil
+	}
+	d, comma := 0, false
+	for j := i; j < len(c); j++ {
+		switch {
+		case c[j] == '<':
+			d++
+		case c[j] == '>':
+			if d--; d == 0 {
+				if comma {
+					return 0, fmt.Errorf("%s: type arguments with a comma in an expression body: put the expression in parentheses", s.where(i))
+				}
+				return i, nil
+			}
+		case c[j] == ',':
+			comma = true
+		case isIdent(c[j]) || isSpace(c[j]) || c[j] == '?' || c[j] == '.':
+		default:
+			return i, nil
+		}
+	}
+	return i, nil
+}
+
+// maskDart blanks the strings and comments of Dart code. An interpolation `${…}` is part of its string; it
+// cannot hold `=>`, because a function there would not be found.
+func maskDart(src []byte) ([]byte, error) {
+	m := bytes.Clone(src)
+	for i := 0; i < len(src); {
+		c := src[i]
+		switch {
+		case c == '/' && i+1 < len(src) && src[i+1] == '/':
+			j := bytes.IndexByte(src[i:], '\n')
+			if j < 0 {
+				j = len(src) - i
+			}
+			blank(m, i, i+j)
+			i += j
+		case c == '/' && i+1 < len(src) && src[i+1] == '*':
+			d, j := 1, i+2
+			for ; j < len(src) && d > 0; j++ {
+				switch {
+				case src[j] == '/' && j+1 < len(src) && src[j+1] == '*':
+					d, j = d+1, j+1
+				case src[j] == '*' && j+1 < len(src) && src[j+1] == '/':
+					d, j = d-1, j+1
+				}
+			}
+			if d > 0 {
+				return nil, fmt.Errorf("unterminated comment")
+			}
+			blank(m, i, j)
+			i = j
+		case c == '\'' || c == '"':
+			raw := i > 0 && src[i-1] == 'r' && (i < 2 || !isIdent(src[i-2]))
+			end, err := dartStringEnd(src, i, raw)
+			if err != nil {
+				return nil, err
+			}
+			blank(m, i, end)
+			if raw {
+				m[i-1] = ' '
+			}
+			i = end
+		default:
+			i++
+		}
+	}
+	return m, nil
+}
+
+// dartStringEnd is the offset after the string that starts at its quote at i.
+func dartStringEnd(src []byte, i int, raw bool) (int, error) {
+	q := src[i]
+	n := 1
+	if bytes.HasPrefix(src[i:], bytes.Repeat([]byte{q}, 3)) {
+		n = 3
+	}
+	end := bytes.Repeat([]byte{q}, n)
+	for j := i + n; j < len(src); j++ {
+		switch {
+		case bytes.HasPrefix(src[j:], end):
+			return j + n, nil
+		case raw:
+		case src[j] == '\\':
+			j++
+		case src[j] == '$' && j+1 < len(src) && src[j+1] == '{':
+			j++ // the `{`
+			for d := 1; d > 0; {
+				if j++; j >= len(src) {
+					return 0, fmt.Errorf("unterminated interpolation")
+				}
+				switch src[j] {
+				case '{':
+					d++
+				case '}':
+					d--
+				case '\'', '"':
+					e, err := dartStringEnd(src, j, false)
+					if err != nil {
+						return 0, err
+					}
+					j = e - 1
+				case '=':
+					if j+1 < len(src) && src[j+1] == '>' {
+						return 0, fmt.Errorf("`=>` inside a string interpolation cannot be wrapped")
+					}
+				}
+			}
+		}
+	}
+	return 0, fmt.Errorf("unterminated string")
+}
