@@ -442,7 +442,7 @@ harness check-scale -lang L [-only globs] [-root .]
 harness check-scale -dir DIR
 ```
 
-`-n` is 3 to 100000 (a Rust `nest` is capped at 2500; `meta.json` has `max_n`). `-out` must be empty or a directory an earlier `gen-scale` wrote. The output is a function of the options and of `truth/<lang>/_meta.json` only. The directory is valid code (Go `go build ./...`; Dart `dart compile kernel`; Rust `cargo build`), meant as input for a static analysis, not for running at a large N. `check-scale -dir <dir>` builds and runs a small one and checks its truth.
+`-n` is 3 to 100000 (a Rust `nest` is capped at 2500; `meta.json` has `max_n`). `-out` must be empty or a directory an earlier `gen-scale` wrote and nobody edited (it holds exactly the files its `meta.json` counts, else it is refused, not emptied). `gen-scale -committed` also removes a committed program that is no longer listed. `check-scale -only` takes comma-separated globs matched against the whole path (`perf/go/nest/*`); a malformed glob, or one that matches no program, fails. The output is a function of the options and of `truth/<lang>/_meta.json` only. The directory is valid code (Go `go build ./...`; Dart `dart compile kernel`; Rust `cargo build`), meant as input for a static analysis, not for running at a large N. `check-scale -dir <dir>` builds and runs a small one and checks its truth.
 
 **Output.** `bench.<ext>` (support code and entry point), `run.<ext>`, the unit files, the build file (Go `go.mod`, module `scalebench`; Rust `Cargo.toml` and `main.rs`), `flow.jsonl` and `meta.json`.
 
