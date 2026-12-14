@@ -687,6 +687,10 @@ jobs:
     if: needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [docsearch, rest] # docsearch alone is most of the time of the job (its probe pass runs 4 values of 9 scenarios)
     permissions:
       contents: read
 
@@ -707,8 +711,8 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Rust programs checks
-        run: ./scripts/ci/rust.sh programs
+      - name: Run the Rust programs checks (${{ matrix.part }})
+        run: ./scripts/ci/rust.sh programs ${{ matrix.part }}
 
   # G17: the combinations whose callee is in another module with its own manifest. One job per language, in parallel with the combos jobs;
   # what each checks is the `xmod` mode of scripts/ci/<lang>.sh (nothing while combos/<lang>/xmod does not exist).
