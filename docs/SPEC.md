@@ -331,9 +331,8 @@ A template may keep a shape that looks unlike the others when the language needs
 |---|---|---|---|
 | Typed bindings `let ctx_b: CtxFn<k> = ...`, `let ctx_f: &Box<dyn Fn(..)>` | Rust, `combos/dyn`, `any-downcast` (`any-downcast.tmpl`, `.ret.tmpl`) | `Any::downcast_ref::<T>` needs the type `T` named, so the closure's type is spelled out | the `any-downcast` rows of every context |
 | `let [ctx_src] = ctx_e;` (a pattern) instead of `ctx_e[0]` for a `String` | Rust, `combos/elem` (`rustElemLet` in `harness/combos/rustgen.go`) | a `String` cannot move out of an index (E0508) | the String variants of `elem`; the loop rows whose String variant would be moved twice (E0382) are `n/a` in `templates/rust/combos/na-string.json`, with that reason |
-| `NopOut` (Dart) and the default methods of `trait Out` (Rust) with an empty body | `programs/*` | an empty-body method is what real code writes for a sink that keeps nothing | none (a program's own scaffolding; no row names it) |
-| `darttake` cannot name a closure whose parameter list holds a function type (`(void Function() f) {`) | Dart, `programs/*` | a limit of the take (see `closureRE` in `harness/programs/darttake/take.go`), not of the language; a program does not use that shape | none today |
-| The edge mix of `docsearch`: `elem-*` 3-5 % (planned about 15 %), `dispatch` plus `closure-call` about 25 % (planned about 10 %) | `programs/*/docsearch` | a property of the program: its sinks and analyzers sit behind interfaces, and its postings are structs and maps | none |
+| `NopOut` (Dart) and the default methods of `trait Out` (Rust) with an empty body | `programs/*/docsearch` | an empty-body method is what real code writes for a sink that keeps nothing | none (a program's own scaffolding; no row names it) |
+| The measured edge mix of `docsearch`: `elem-*` 3-5 %, `dispatch` plus `closure-call` about 25 % | `programs/*/docsearch` | a property of the program: its sinks and analyzers sit behind interfaces, and its postings are structs and maps | none |
 
 ## 8. Combos, return direction and programs
 

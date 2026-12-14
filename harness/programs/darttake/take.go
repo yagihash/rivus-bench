@@ -48,7 +48,7 @@ Future<void> main(List<String> args) => runProgDriver(args, {%s}, [%s], files: [
 var (
 	classRE = regexp.MustCompile(`^(?:(?:abstract|base|final|interface|sealed|mixin|const)\s+)*class\s+(\w+)`)
 	getRE   = regexp.MustCompile(`\bget\s+(\w+)\s*(?:async\*?|sync\*)?\s*\{$`)
-	// closureRE names a closure by its parameter list, which must have no nested parentheses: `(void Function() f) {` is not named (no program has one; SPEC §7 "Shapes the language forces").
+	// closureRE names a closure by its parameter list, which must have no nested parentheses: `(void Function() f) {` is not named. This is a limit of the take, not of the language; no program has such a closure.
 	closureRE = regexp.MustCompile(`(?:^|[=(,:]|\breturn)\s*(\([^()]*\))\s*(?:async\*?|sync\*)?\s*\{$`)
 	namedRE   = regexp.MustCompile(`\b(\w+)\.(\w+)\s*\(`)
 	funcRE    = regexp.MustCompile(`(\w+)\s*\(`)
