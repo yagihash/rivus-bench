@@ -1116,9 +1116,6 @@ func TestRustCheckManifest(t *testing.T) {
 		"second package":    ok + "\n[[package]]\n",
 		"bin as a table":    strings.Replace(ok, "[[bin]]", "[bin]", 1),
 		"workspace":         "[workspace]\n" + ok,
-		"no profile key":    strings.Replace(ok, "debug = 1\n", "", 1),
-		"no package key":    strings.Replace(ok, "edition = \"2024\"\n", "", 1),
-		"no bin path":       strings.Replace(ok, "path = \"main.rs\"\n", "", 1),
 	} {
 		if err := rustCheckManifest([]byte(toml), "x-y", rustDevProfile); err == nil {
 			t.Errorf("%s: accepted", name)

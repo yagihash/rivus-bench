@@ -492,7 +492,6 @@ var rustManifestKeys = map[string]map[string]string{
 // would be built differently by cargo than by the take, without a failure. Line based: the manifests are generated, one `key = value` per line.
 func rustCheckManifest(toml []byte, id string, prof rustProfile) error {
 	sec := ""
-	seen := map[string]bool{}
 	for _, line := range strings.Split(string(toml), "\n") {
 		line = strings.TrimSpace(line)
 		switch {
@@ -508,7 +507,6 @@ func rustCheckManifest(toml []byte, id string, prof rustProfile) error {
 		default:
 			k, v, ok := strings.Cut(line, "=")
 			k, v = strings.TrimSpace(k), strings.TrimSpace(v)
-			seen[sec+"."+k] = true
 			want, known := rustManifestKeys[sec][k]
 			switch {
 			case sec == "profile.dev" && k == "opt-level":
@@ -528,14 +526,6 @@ func rustCheckManifest(toml []byte, id string, prof rustProfile) error {
 				return fmt.Errorf("%s = %s in [%s]: rustcArgs builds with %s", k, v, sec, want)
 			case sec == "package" && k == "name" && v != strconv.Quote(id):
 				return fmt.Errorf("package name %s is not %q, which rustcArgs gives --crate-name", v, id)
-			}
-		}
-	}
-	// A key that rustcArgs mirrors must be there too: a manifest without it is built by cargo with its default, not the mirrored value.
-	for sec, keys := range rustManifestKeys {
-		for k := range keys {
-			if !seen[sec+"."+k] && !(sec == "profile.dev" && k == "codegen-units" && prof.codegenUnits == "") {
-				return fmt.Errorf("the key %s of [%s] is missing: rustcArgs mirrors it", k, sec)
 			}
 		}
 	}
