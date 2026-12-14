@@ -1,6 +1,7 @@
 // The documents of the scenarios and the feed that reads them back from a fake connection.
 import 'fakes/net.dart';
 import 'model.dart';
+import 'query.dart' show Pair;
 
 String title() {
   {{probe}}
@@ -34,6 +35,52 @@ Doc article() {
 Doc note() {
   {{probe}}
   return Doc(title: 'Notes', body: 'to do', tags: ['docs'], author: 'nobody', file: 'note.txt');
+}
+
+/// The second document of the search scenarios: it holds no source.
+Doc manual() {
+  {{probe}}
+  return Doc(title: 'Search Manual', body: 'the search engine', tags: ['docs'], author: 'nobody', file: 'manual.txt');
+}
+
+/// The third and fourth documents that match the search scenarios' query: they hold no source, and the query ranks them after the manual
+/// and the article; a page of at most 3 hits leaves the faq out.
+Doc primer() {
+  {{probe}}
+  return Doc(title: 'Search Engine Primer', body: 'the engine', tags: ['docs'], author: 'nobody', file: 'primer.txt');
+}
+
+Doc faq() {
+  {{probe}}
+  return Doc(title: 'Manual FAQ', body: 'to do', tags: ['docs'], author: 'nobody', file: 'faq.txt');
+}
+
+/// The query of a client: its words, filter, page size, sort key, boost and cursor are sources.
+Query request() {
+  {{probe}}
+  return Query(
+    text: {{source "s-query"}}sourceString('s-query') + ' guides manual "search engine"',
+    filter: {{source "s-filter"}}sourceString('s-filter'),
+    size: {{source "s-size"}}source('s-size'),
+    sort: {{source "s-sort"}}sourceString('s-sort'),
+    boost: {{source "s-boost"}}source('s-boost'),
+    cursor: {{source "s-cursor"}}sourceString('s-cursor'),
+  );
+}
+
+/// Adds who asks and the cache salt to a query: the tenant, the user and the salt are sources.
+Query session(Query q) {
+  {{probe}}
+  q.tenant = {{source "s-tenant"}}sourceString('s-tenant');
+  q.user = {{source "s-user"}}sourceString('s-user');
+  q.salt = {{source "s-salt"}}source('s-salt');
+  return q;
+}
+
+/// The synonym table of the search: a query word "manual" is searched with an entry that is a source.
+List<Pair> synonyms() {
+  {{probe}}
+  return [Pair('manual', {{source "s-syn"}}sourceString('s-syn'))];
 }
 
 /// The document that replaces the note in dsUpdate: its title and its author are sources.

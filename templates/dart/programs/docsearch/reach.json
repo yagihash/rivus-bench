@@ -2,7 +2,9 @@
  "scenarios": [
   "ds-ingest",
   "ds-update",
-  "ds-delete"
+  "ds-delete",
+  "ds-search",
+  "ds-repeat"
  ],
  "uses": {
   "kinds": [
@@ -62,7 +64,66 @@
   "fsb": "field-store",
   "fsa": "field-store",
   "fsf": "field-store",
-  "fsl": "field-store"
+  "fsl": "field-store",
+  "ckey": "closure-call",
+  "hau": "field-store",
+  "hfi": "field-store",
+  "hhl": "arg-param",
+  "hhla": "arg-param",
+  "hhlf": "arg-param",
+  "hhll": "arg-param",
+  "hla": "field-store",
+  "hsl": "field-load",
+  "hsn": "field-store",
+  "hti": "field-store",
+  "ld": "return-result",
+  "lda": "arg-param",
+  "pget": "elem-load",
+  "qany": "dispatch",
+  "qfin": "dispatch",
+  "qfold": "dispatch",
+  "qlow": "dispatch",
+  "qmb": "field-load",
+  "qmc": "field-load",
+  "qmf": "field-load",
+  "qmn": "field-load",
+  "qmn2": "field-load",
+  "qms": "field-load",
+  "qmsa": "field-load",
+  "qmsk": "field-load",
+  "qmt": "field-load",
+  "qmu": "field-load",
+  "qnorm": "arg-param",
+  "qnormc": "arg-param",
+  "qpa": "arg-param",
+  "qparse": "arg-param",
+  "qpost": "arg-param",
+  "qpt": "field-load",
+  "qsyn": "dispatch",
+  "qvis": "closure-call",
+  "qwords": "arg-param",
+  "rhtok": "return-result",
+  "rlt": "field-load",
+  "rsn": "dispatch",
+  "rtok": "return-result",
+  "rtop": "closure-call",
+  "sdoc": "return-result",
+  "se": "arg-param",
+  "sget": "arg-param",
+  "shit": "dispatch",
+  "slog": "dispatch",
+  "smatch": "dispatch",
+  "spage": "dispatch",
+  "splain": "closure-call",
+  "splan": "arg-param",
+  "sprim": "closure-call",
+  "sr1": "arg-param",
+  "sr2": "arg-param",
+  "srec": "dispatch",
+  "ssn": "arg-param",
+  "ssnl": "dispatch",
+  "ssort": "closure-call",
+  "stop": "arg-param"
  },
  "implicit_calls": [
   "call",
@@ -395,6 +456,607 @@
    "to": "k-audit",
    "reached": false,
    "reason": "overwritten"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-query",
+   "to": "k-qlog",
+   "reached": true,
+   "via": [
+    "se",
+    "qmt",
+    "qnorm",
+    "slog=Qlog.query"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-user",
+   "to": "k-qlog",
+   "reached": true,
+   "via": [
+    "se",
+    "qmu",
+    "qlow=Lower.apply",
+    "slog=Qlog.query"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-filter",
+   "to": "k-qlog",
+   "reached": true,
+   "via": [
+    "se",
+    "qmf",
+    "slog=Qlog.query"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-size",
+   "to": "k-qpage",
+   "reached": true,
+   "via": [
+    "se",
+    "qms",
+    "spage=Qlog.page"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-cursor",
+   "to": "k-qpage",
+   "reached": true,
+   "via": [
+    "se",
+    "qmc",
+    "qnormc",
+    "spage=Qlog.page"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-title",
+   "to": "k-qhits",
+   "reached": true,
+   "via": [
+    "fst",
+    "ld",
+    "lda",
+    "dput",
+    "sdoc",
+    "hhl",
+    "rhtok",
+    "hti",
+    "stop",
+    "ssort",
+    "rlt",
+    "shit=Qlog.hit"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-boost",
+   "to": "k-qhits",
+   "reached": true,
+   "via": [
+    "se",
+    "qmb",
+    "sprim",
+    "shit=Qlog.hit"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-tenant",
+   "to": "k-qhits",
+   "reached": true,
+   "via": [
+    "se",
+    "qmn2",
+    "ssort",
+    "shit=Qlog.hit"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-body",
+   "to": "k-qsnip",
+   "reached": true,
+   "via": [
+    "fsb",
+    "ld",
+    "lda",
+    "dput",
+    "sdoc",
+    "ssn",
+    "rtok",
+    "hsn",
+    "stop",
+    "hsl",
+    "ssnl=Qlog.snippet"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-size",
+   "to": "k-qhits",
+   "reached": true,
+   "implicit": true,
+   "via": [
+    "se",
+    "qmsk",
+    "stop",
+    "shit=Qlog.hit"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-size",
+   "to": "k-qrec",
+   "reached": true,
+   "implicit": true,
+   "via": [
+    "se",
+    "qmsk",
+    "stop",
+    "srec=Qlog.recent"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-size",
+   "to": "k-qsnip",
+   "reached": true,
+   "implicit": true,
+   "via": [
+    "se",
+    "qmsk",
+    "stop",
+    "ssnl=Qlog.snippet"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-title",
+   "to": "k-qrec",
+   "reached": true,
+   "via": [
+    "fst",
+    "ld",
+    "lda",
+    "dput",
+    "sdoc",
+    "hhl",
+    "rhtok",
+    "hti",
+    "stop",
+    "splain",
+    "rlt",
+    "srec=Qlog.recent"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-tenant",
+   "to": "k-ckey",
+   "reached": true,
+   "via": [
+    "se",
+    "qmn",
+    "qfold=Fold.apply",
+    "sget",
+    "ckey=Qlog.cacheKey"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-salt",
+   "to": "k-ckey",
+   "reached": true,
+   "via": [
+    "se",
+    "qmsa",
+    "sget",
+    "ckey=Qlog.cacheKey"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-query",
+   "to": "k-ckey",
+   "reached": true,
+   "via": [
+    "se",
+    "splan",
+    "qpt",
+    "qparse",
+    "qpa",
+    "qwords",
+    "qvis",
+    "sget",
+    "ckey=Qlog.cacheKey"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-syn",
+   "to": "k-ckey",
+   "reached": true,
+   "via": [
+    "se",
+    "splan",
+    "qsyn=Stem.apply",
+    "qwords",
+    "qvis",
+    "sget",
+    "ckey=Qlog.cacheKey"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-repeat",
+   "from": "s-user",
+   "to": "k-qlog",
+   "reached": true,
+   "via": [
+    "sr1",
+    "qmu",
+    "qlow=Lower.apply",
+    "slog=Qlog.query"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-repeat",
+   "from": "s-tenant",
+   "to": "k-ckey",
+   "reached": true,
+   "via": [
+    "sr1",
+    "qmn",
+    "qfold=Fold.apply",
+    "sget",
+    "ckey=Qlog.cacheKey"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-repeat",
+   "from": "s-tenant",
+   "to": "k-qhits",
+   "reached": true,
+   "via": [
+    "sr1",
+    "qmn2",
+    "ssort",
+    "shit=Qlog.hit"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-repeat",
+   "from": "s-salt",
+   "to": "k-ckey",
+   "reached": true,
+   "via": [
+    "sr1",
+    "qmsa",
+    "sget",
+    "ckey=Qlog.cacheKey"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-filter",
+   "to": "k-qpage",
+   "reached": false,
+   "reason": "other-field"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-size",
+   "to": "k-qlog",
+   "reached": false,
+   "reason": "other-field"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-body",
+   "to": "k-qhits",
+   "reached": false,
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-title",
+   "to": "k-qsnip",
+   "reached": false,
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-query",
+   "to": "k-qpage",
+   "reached": false,
+   "reason": "other-call"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-cursor",
+   "to": "k-qlog",
+   "reached": false,
+   "reason": "other-call"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-query",
+   "to": "k-qsnip",
+   "reached": false,
+   "reason": "other-element"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-syn",
+   "to": "k-qsnip",
+   "reached": false,
+   "reason": "other-element"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-syn",
+   "to": "k-qlog",
+   "reached": false,
+   "reason": "other-receiver"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-user",
+   "to": "k-ckey",
+   "reached": false,
+   "reason": "other-receiver"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-sort",
+   "to": "k-qpage",
+   "reached": false,
+   "reason": "overwritten"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-query",
+   "to": "k-qslow",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-size",
+   "to": "k-qslow",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-user",
+   "to": "k-qslow",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-boost",
+   "to": "k-qrec",
+   "reached": false,
+   "reason": "other-closure"
+  },
+  {
+   "scenario": "ds-search",
+   "from": "s-tenant",
+   "to": "k-qrec",
+   "reached": false,
+   "reason": "other-closure"
+  },
+  {
+   "scenario": "ds-repeat",
+   "from": "s-user",
+   "to": "k-qlog2",
+   "reached": false,
+   "reason": "other-request"
+  },
+  {
+   "scenario": "ds-repeat",
+   "from": "s-tenant",
+   "to": "k-ckey2",
+   "reached": false,
+   "reason": "wrong-instance"
+  },
+  {
+   "scenario": "ds-repeat",
+   "from": "s-salt",
+   "to": "k-ckey2",
+   "reached": false,
+   "reason": "wrong-instance"
   }
  ]
 }
