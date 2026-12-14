@@ -36,7 +36,7 @@ func runGenCombos(args []string, stderr *os.File) int {
 			return 1
 		}
 		return 0
-	} else if *dir == "xmod" { // G17: a callee in another module; Dart so far
+	} else if *dir == "xmod" { // G17: a callee in another module
 		if *typ != "int" {
 			fmt.Fprintln(stderr, "gen-combos: -dir xmod has no -type", *typ, "(both types are generated from reps.json and reps-string.json)")
 			return 2

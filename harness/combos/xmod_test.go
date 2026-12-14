@@ -102,8 +102,8 @@ func TestGenerateXmodDartLeavesOtherTrees(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "combos", "dart", "fixtures")); err == nil {
 		t.Error("gen-combos -dir xmod wrote combos/dart/fixtures")
 	}
-	if err := GenerateXmod(root, "go"); err == nil {
-		t.Error("Go has no xmod generator yet, and must say so")
+	if err := GenerateXmod(root, "zig"); err == nil {
+		t.Error("a language with no xmod generator must say so")
 	}
 }
 
