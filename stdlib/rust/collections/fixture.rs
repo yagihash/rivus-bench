@@ -544,7 +544,7 @@ pub fn flow_iter_for_each_const() {
     let i = xs.iter();
     i.for_each(|_| {
     let _a = p("fixture.rs:545:16 flow_iter_for_each_const.cl");
-    let n = 1;
+    let _n = 1;
     });
     sink_string(got);
 }
@@ -557,7 +557,7 @@ pub fn ctrl_1_iter_for_each_const() {
     let i = xs.iter();
     i.for_each(|_| {
     let _a = p("fixture.rs:558:16 ctrl_1_iter_for_each_const.cl");
-    let n = 1;
+    let _n = 1;
     });
     sink_string(got);
 }
