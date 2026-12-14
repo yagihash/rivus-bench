@@ -90,7 +90,10 @@ func TestNoUnusedUnexportedFuncs(t *testing.T) {
 
 // listAllowed names, for a list that is written out in more than one place on purpose, the test that keeps the copies equal.
 // The key is the list's elements joined by ",".
-var listAllowed = map[string]string{}
+var listAllowed = map[string]string{
+	// harness/gen/rust.go is in the Rust shared inputs hash, so folding the two copies into one variable waits for a task that takes Rust
+	"sink,sink_string,source,source_string": "harness/gen/rust.go: the names of the runtime's flow functions, in the regexp map and in the import list",
+}
 
 // TestDuplicatedListsAreKeptEqual: a list of 4 or more string literals that is written out identically in 2 places of the
 // non-test code is either one shared variable, or listed in listAllowed with the test that keeps the copies equal.
