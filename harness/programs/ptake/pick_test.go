@@ -43,3 +43,25 @@ func TestRuns(t *testing.T) {
 		}
 	}
 }
+
+// callAt accepts the id in a matching pair of quotes only, and the call that the marker's kind names.
+func TestCallAt(t *testing.T) {
+	for _, c := range []struct {
+		text, kind string
+		typ        string // "" means an error
+	}{
+		{`source("a")`, "source", "int"},
+		{`source('a')`, "source", "int"},
+		{`sourceString("a")`, "source", "string"},
+		{`source("a')`, "source", ""},
+		{`source('a")`, "source", ""},
+		{`source("b")`, "source", ""},
+		{`sink("a", 1)`, "source", ""},
+	} {
+		p := &Program{Srcs: map[string][]byte{"f": []byte(c.text)}, Marker: map[string]programs.Marker{c.kind + " a": {Kind: c.kind, ID: "a", File: "f", Line: 1, Col: 1}}}
+		_, typ, err := p.callAt(c.kind, "a")
+		if (err == nil) != (c.typ != "") || typ != c.typ {
+			t.Errorf("%s: got %q, %v", c.text, typ, err)
+		}
+	}
+}

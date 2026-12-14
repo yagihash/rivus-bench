@@ -1,5 +1,5 @@
 #![recursion_limit = "131"]
-#![allow(dead_code)]
+#![allow(dead_code, non_camel_case_types)]
 
 mod bench;
 mod run;

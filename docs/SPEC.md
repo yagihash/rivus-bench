@@ -449,7 +449,7 @@ harness check-scale -dir DIR
 **Output.** `bench.<ext>` (support code and entry point), `run.<ext>`, the unit files, the build file (Go `go.mod`, module `scalebench`; Rust `Cargo.toml` and `main.rs`), `flow.jsonl` and `meta.json`.
 
 - `flow.jsonl` is the flow format of §2.3: `fixture` is `<shape>-n<N>`, `id` is `<lane>-<source id>-<sink id>`, `type` is the lane, `source` and `sink` are `file:line:col` of the `source(` and `sink(` token, `implicit` marks the branch flow of `chain`. The positive rows are **complete**: a pair that is not a positive row does not flow (`"complete": true` in `meta.json`). There is one control row per sink, a sample of a non-flow.
-- `meta.json` (sorted keys) has `schema`, `lang`, `lang_version`, `toolchain`, `shape`, `n`, `types`, `per_file`, `flow_sources`, `complete`, `counts` (`files`, `lines`, `functions`, `types`, `sources`, `sinks`, `rows`) and, for a capped shape, `max_n`.
+- `meta.json` (sorted keys) has `schema`, `lang`, `lang_version`, `toolchain`, `shape`, `n`, `types`, `per_file`, `flow_sources`, `complete`, `counts` (`files`, `lines`, `functions`, `types`, `sources`, `sinks`, `rows`) and, for a capped shape, `max_n`. A split program (`-pkgs P`, P > 1) also has `pkgs` (P) and in `counts` `packages` (the P unit packages, and the api package of dispatch) and `import_edges` (the imports between them: P-1 for chain, P for dispatch). Its rows keep the fixture name of the unsplit program (`chain-n12`); the directory (`n12-p3`) and `pkgs` tell them apart.
 
 **Committed.** `perf/<lang>/<shape>/n3` and `n12` (N = 12, 5 units per file) for every shape, and `perf/<lang>/{chain,dispatch}/n12-p3` (3 packages); a larger N is never committed.
 
