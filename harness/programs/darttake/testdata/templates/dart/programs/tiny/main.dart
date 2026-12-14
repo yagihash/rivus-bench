@@ -19,8 +19,9 @@ void reqOk() {
   final k = {{source "r-k"}}source('r-k');
   final b = Box();
   b.put(id);
+  final add = adder(0);
   final s = '${Tag()}';
-  final v = {{layer "svc"}}handle(b.fetch());
+  final v = {{layer "svc"}}handle(add{{layer "clo"}}(b.fetch()));
   {{sink "k-out"}}sink('k-out', v);
   {{sink "k-str"}}sinkString('k-str', name);
   if (k > 0) {

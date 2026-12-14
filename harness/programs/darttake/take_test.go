@@ -71,8 +71,8 @@ func TestTake(t *testing.T) {
 	}
 	flow := string(files["truth/tiny.flow.jsonl"])
 	for _, w := range []string{
-		`"id":"req-ok--r-id--k-out"`, `"prog":"dart-prog-tiny"`, `"func":"reqOk"`, `"source_id":"r-id"`, `"sink_id":"k-out"`, `"ctxs":["call","return"]`,
-		`"edge":"arg-param"`, `"callee":"main.dart:10:5 handle"`, `"site":"main.dart:23:13"`, `"type":"string"`, `"id":"req-ok--r-k--k-aud"`, `"implicit":true`,
+		`"id":"req-ok--r-id--k-out"`, `"prog":"dart-prog-tiny"`, `"func":"reqOk"`, `"source_id":"r-id"`, `"sink_id":"k-out"`, `"ctxs":["call","closure","return"]`,
+		`"edge":"arg-param"`, `"callee":"fakes/box.dart:19:10 func-lit"`, `"edge":"closure-call"`, `"callee":"main.dart:10:5 handle"`, `"site":"main.dart:24:13"`, `"type":"string"`, `"id":"req-ok--r-k--k-aud"`, `"implicit":true`,
 		`"flow":false`, `"reason":"overwritten"`, `"reason":"sanitised"`, `"func":"reqOw"`,
 	} {
 		if !strings.Contains(flow, w) {
@@ -109,14 +109,14 @@ func TestTakeFails(t *testing.T) {
 			"req-ow--r-id2--k-ow is listed as reached, but the sink's traces do not change"},
 		{"a reach the table does not list", `{"scenario": "req-ok", "from": "r-name", "to": "k-str", "reached": true},`, ``,
 			"req-ok--r-name--k-str: the run sees the source reach the sink, and reach.json does not list it as reached"},
-		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc"], "ctxs": ["return", "call"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
+		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc", "clo"], "ctxs": ["return", "call", "closure"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
 			"is listed as unreached (sanitised), but the sink's traces change"},
 		{"implicit, but the value reaches", `"from": "r-id", "to": "k-out", "reached": true,`, `"from": "r-id", "to": "k-out", "reached": true, "implicit": true,`,
 			"req-ok--r-id--k-out is listed with implicit=true, but the run sees the explicit"},
 		{"explicit, but only a branch", `"to": "k-aud", "reached": true, "implicit": true`, `"to": "k-aud", "reached": true`,
 			"req-ok--r-k--k-aud is listed with implicit=false, but the run sees the implicit"},
-		{"a hop that is no call the runs saw", `"via": ["svc"]`, `"via": ["dead"]`, "the arg-param hop at main.dart:30:5 is not a call the runs of req-ok saw"},
-		{"a layer with no edge", `"layers": {"svc": "arg-param", "dead": "arg-param"}`, `"layers": {"dead": "arg-param"}`, `the layer "svc" has no edge`},
+		{"a hop that is no call the runs saw", `"via": ["svc", "clo"]`, `"via": ["dead"]`, "the arg-param hop at main.dart:31:5 is not a call the runs of req-ok saw"},
+		{"a layer with no edge", `"layers": {"svc": "arg-param", "clo": "closure-call", "dead": "arg-param"}`, `"layers": {"clo": "closure-call", "dead": "arg-param"}`, `the layer "svc" has no edge`},
 		{"an observed implicit call that no kind claims", `"implicit_calls": ["tostring"],`, ``, "an observed implicit call that 0 of the implicit_calls kinds"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -154,6 +154,9 @@ func TestDeclName(t *testing.T) {
 		{"  Box.named() {", "Box", true, "Box.named", "named"},
 		{"  int get doubled {", "Box", true, "Box.doubled", "doubled"},
 		{"  fs.add(() {", "", false, "func-lit", "()"},
+		{"  return (Hit h) {", "", false, "func-lit", "(Hit h)"},
+		{"  final f = (int a, String b) async {", "", false, "func-lit", "(int a, String b)"},
+		{"int Function(Hit) boost(int by) {", "", false, "boost", "boost"},
 		{"    int local(int y) {", "Box", false, "local", "local"},
 	} {
 		name, tok, err := declName(c.code, c.cls, c.member)

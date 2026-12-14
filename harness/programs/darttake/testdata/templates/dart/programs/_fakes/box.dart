@@ -12,3 +12,12 @@ class Box {
     return v;
   }
 }
+
+/// adder makes a closure with a parameter, in a library other than the one that calls it.
+int Function(int) adder(int n) {
+  {{probe}}
+  return (int a) {
+    {{probe}}
+    return a + n;
+  };
+}
