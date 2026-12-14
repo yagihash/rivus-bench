@@ -4,16 +4,16 @@
    "func": "flow_range_value_any_downcast",
    "base": "range-value",
    "ctx": "any-downcast",
-   "sink": "fixture.rs:36:5",
+   "sink": "fixture.rs:31:5",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:35:17",
+     "site": "fixture.rs:30:17",
      "callee": "fixture.rs:17:34 closure"
     },
     {
      "edge": "return-result",
-     "site": "fixture.rs:35:17",
+     "site": "fixture.rs:30:17",
      "callee": "fixture.rs:17:34 closure"
     }
    ]
@@ -22,17 +22,17 @@
    "func": "flow_range_value_any_method",
    "base": "range-value",
    "ctx": "any-method",
-   "sink": "fixture.rs:65:5",
+   "sink": "fixture.rs:55:5",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:64:23",
-     "callee": "fixture.rs:42:8 CtxObjE::run"
+     "site": "fixture.rs:54:23",
+     "callee": "fixture.rs:37:8 CtxObjE::run"
     },
     {
      "edge": "return-result",
-     "site": "fixture.rs:64:23",
-     "callee": "fixture.rs:42:8 CtxObjE::run"
+     "site": "fixture.rs:54:23",
+     "callee": "fixture.rs:37:8 CtxObjE::run"
     }
    ]
   },
@@ -40,17 +40,17 @@
    "func": "ctrl_1_any_downcast",
    "base": "ctrl-1",
    "ctx": "any-downcast",
-   "sink": "fixture.rs:92:5",
+   "sink": "fixture.rs:77:5",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:91:17",
-     "callee": "fixture.rs:73:34 closure"
+     "site": "fixture.rs:76:17",
+     "callee": "fixture.rs:63:34 closure"
     },
     {
      "edge": "return-result",
-     "site": "fixture.rs:91:17",
-     "callee": "fixture.rs:73:34 closure"
+     "site": "fixture.rs:76:17",
+     "callee": "fixture.rs:63:34 closure"
     }
    ]
   },
@@ -58,17 +58,17 @@
    "func": "ctrl_1_any_method",
    "base": "ctrl-1",
    "ctx": "any-method",
-   "sink": "fixture.rs:121:5",
+   "sink": "fixture.rs:101:5",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:120:23",
-     "callee": "fixture.rs:98:8 CtxObjC::run"
+     "site": "fixture.rs:100:23",
+     "callee": "fixture.rs:83:8 CtxObjC::run"
     },
     {
      "edge": "return-result",
-     "site": "fixture.rs:120:23",
-     "callee": "fixture.rs:98:8 CtxObjC::run"
+     "site": "fixture.rs:100:23",
+     "callee": "fixture.rs:83:8 CtxObjC::run"
     }
    ]
   }

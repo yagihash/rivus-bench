@@ -21,7 +21,7 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:22:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:26:27 closure");
@@ -59,7 +59,7 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:60:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:64:27 closure");
@@ -99,7 +99,7 @@ pub fn flow_item_first_closure() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:100:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:104:31 closure");
@@ -132,7 +132,7 @@ impl CtxRunnerE for CtxImplE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:133:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:137:31 closure");
@@ -169,7 +169,7 @@ impl CtxBoxE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:170:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:174:31 closure");
@@ -202,7 +202,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:203:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:207:27 closure");
@@ -233,7 +233,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:234:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:238:27 closure");
@@ -265,7 +265,7 @@ pub fn ctx_call_i(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:266:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:270:27 closure");
@@ -303,7 +303,7 @@ pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:304:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:308:27 closure");
@@ -343,7 +343,7 @@ pub fn flow_filter_threshold_closure() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:344:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:348:31 closure");
@@ -376,7 +376,7 @@ impl CtxRunnerI for CtxImplI {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:377:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:381:31 closure");
@@ -413,7 +413,7 @@ impl CtxBoxI {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:414:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:418:31 closure");
@@ -446,7 +446,7 @@ pub fn ctx_elem_i(ctx_src: i64) -> [i64; 1] {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:447:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:451:27 closure");
@@ -477,7 +477,7 @@ pub fn ctx_out_i(ctx_src: i64, ctx_o: &mut i64) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:478:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:482:27 closure");
@@ -509,7 +509,7 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:510:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:514:27 closure");
@@ -547,7 +547,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:548:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:552:27 closure");
@@ -587,7 +587,7 @@ pub fn ctrl_1_closure() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:588:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:592:31 closure");
@@ -620,7 +620,7 @@ impl CtxRunnerC for CtxImplC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:621:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:625:31 closure");
@@ -657,7 +657,7 @@ impl CtxBoxC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:658:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:662:31 closure");
@@ -690,7 +690,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:691:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:695:27 closure");
@@ -721,7 +721,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:722:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:726:27 closure");
@@ -772,7 +772,7 @@ impl CtxBoundE for CtxBoundImplE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:773:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:777:31 closure");
@@ -815,7 +815,7 @@ impl CtxImplArgE for CtxImplArgImplE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:816:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:820:31 closure");
@@ -859,7 +859,7 @@ impl CtxMakeE for CtxMakeImplE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:860:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:864:31 closure");
@@ -902,7 +902,7 @@ impl CtxDynE for CtxDynImplE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:903:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:907:31 closure");
@@ -945,7 +945,7 @@ impl CtxBoundI for CtxBoundImplI {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:946:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:950:31 closure");
@@ -988,7 +988,7 @@ impl CtxImplArgI for CtxImplArgImplI {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:989:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:993:31 closure");
@@ -1032,7 +1032,7 @@ impl CtxMakeI for CtxMakeImplI {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:1033:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:1037:31 closure");
@@ -1075,7 +1075,7 @@ impl CtxDynI for CtxDynImplI {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:1076:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:1080:31 closure");
@@ -1118,7 +1118,7 @@ impl CtxBoundC for CtxBoundImplC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:1119:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:1123:31 closure");
@@ -1161,7 +1161,7 @@ impl CtxImplArgC for CtxImplArgImplC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:1162:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:1166:31 closure");
@@ -1205,7 +1205,7 @@ impl CtxMakeC for CtxMakeImplC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:1206:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:1210:31 closure");
@@ -1248,7 +1248,7 @@ impl CtxDynC for CtxDynImplC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:1249:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:1253:31 closure");

@@ -12,7 +12,7 @@ pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("ext/src/lib.rs:13:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("ext/src/lib.rs:17:27 closure");
@@ -35,7 +35,7 @@ pub fn ctx_pkg_i(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("ext/src/lib.rs:36:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("ext/src/lib.rs:40:27 closure");
@@ -58,7 +58,7 @@ pub fn ctx_pkg_c(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("ext/src/lib.rs:59:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("ext/src/lib.rs:63:27 closure");

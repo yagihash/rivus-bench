@@ -23,7 +23,7 @@ pub fn flow_item_first_any_downcast() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:24:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:28:31 closure");
@@ -56,7 +56,7 @@ impl CtxObjE {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:57:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:61:31 closure");
@@ -95,7 +95,7 @@ pub fn flow_filter_threshold_any_downcast() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:96:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:100:31 closure");
@@ -128,7 +128,7 @@ impl CtxObjI {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:129:30 closure");
-            ctx_src < 25 && **x == **x
+            ctx_src < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:133:31 closure");
@@ -167,7 +167,7 @@ pub fn ctrl_1_any_downcast() {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:168:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:172:31 closure");
@@ -200,7 +200,7 @@ impl CtxObjC {
         let it = items.iter();
         let kept = it.filter(|x| {
             let _a = p("fixture.rs:201:30 closure");
-            10 < 25 && **x == **x
+            10 < 25 && format!("{x}").len() % 4 != 1
         });
         let mapped = kept.map(|x| {
             let _a = p("fixture.rs:205:31 closure");

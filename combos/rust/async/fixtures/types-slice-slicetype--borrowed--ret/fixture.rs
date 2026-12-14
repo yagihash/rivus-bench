@@ -12,10 +12,15 @@ use crate::rt::{sink, source};
 pub fn ctx_thread_e(ctx_src: i64) -> i64 {
     let _a = p("fixture.rs:12:8 ctx_thread_e");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("fixture.rs:16:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("fixture.rs:17:12 FlMix::fl_mix");
+            let _a = p("fixture.rs:22:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -31,10 +36,10 @@ pub fn ctx_thread_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_elem_first_thread() {
-    let _a = p("fixture.rs:33:8 flow_elem_first_thread");
+    let _a = p("fixture.rs:38:8 flow_elem_first_thread");
     let ctx_s = source();
     let ctx_h = std::thread::spawn(move || -> i64 {
-        let _a = p("fixture.rs:36:36 closure");
+        let _a = p("fixture.rs:41:36 closure");
         ctx_thread_e(ctx_s)
     });
     let ctx_j = ctx_h.join();
@@ -43,12 +48,17 @@ pub fn flow_elem_first_thread() {
 }
 
 pub fn ctx_mpsc_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:45:8 ctx_mpsc_e");
+    let _a = p("fixture.rs:50:8 ctx_mpsc_e");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("fixture.rs:54:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("fixture.rs:50:12 FlMix::fl_mix");
+            let _a = p("fixture.rs:60:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -64,13 +74,13 @@ pub fn ctx_mpsc_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_elem_first_mpsc() {
-    let _a = p("fixture.rs:66:8 flow_elem_first_mpsc");
+    let _a = p("fixture.rs:76:8 flow_elem_first_mpsc");
     let ctx_s = source();
     let ctx_ch = std::sync::mpsc::channel::<i64>();
     let ctx_tx = ctx_ch.0;
     let ctx_rx = ctx_ch.1;
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:72:36 closure");
+        let _a = p("fixture.rs:82:36 closure");
         let ctx_v = ctx_mpsc_e(ctx_s);
         let ctx_sent = ctx_tx.send(ctx_v);
         ctx_sent.unwrap();
@@ -83,12 +93,17 @@ pub fn flow_elem_first_mpsc() {
 }
 
 pub fn ctx_scope_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:85:8 ctx_scope_e");
+    let _a = p("fixture.rs:95:8 ctx_scope_e");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("fixture.rs:99:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("fixture.rs:90:12 FlMix::fl_mix");
+            let _a = p("fixture.rs:105:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -104,12 +119,12 @@ pub fn ctx_scope_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_elem_first_scope() {
-    let _a = p("fixture.rs:106:8 flow_elem_first_scope");
+    let _a = p("fixture.rs:121:8 flow_elem_first_scope");
     let ctx_s = source();
     let ctx_r = std::thread::scope(|s| -> i64 {
-        let _a = p("fixture.rs:109:37 closure");
+        let _a = p("fixture.rs:124:37 closure");
         let ctx_h = s.spawn(|| -> i64 {
-            let _a = p("fixture.rs:111:29 closure");
+            let _a = p("fixture.rs:126:29 closure");
             ctx_scope_e(ctx_s)
         });
         let ctx_j = ctx_h.join();
@@ -119,12 +134,17 @@ pub fn flow_elem_first_scope() {
 }
 
 pub fn ctx_thread_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:121:8 ctx_thread_c");
+    let _a = p("fixture.rs:136:8 ctx_thread_c");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("fixture.rs:140:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("fixture.rs:126:12 FlMix::fl_mix");
+            let _a = p("fixture.rs:146:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -140,10 +160,10 @@ pub fn ctx_thread_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_thread() {
-    let _a = p("fixture.rs:142:8 ctrl_1_thread");
+    let _a = p("fixture.rs:162:8 ctrl_1_thread");
     let ctx_s = source();
     let ctx_h = std::thread::spawn(move || -> i64 {
-        let _a = p("fixture.rs:145:36 closure");
+        let _a = p("fixture.rs:165:36 closure");
         ctx_thread_c(ctx_s)
     });
     let ctx_j = ctx_h.join();
@@ -152,12 +172,17 @@ pub fn ctrl_1_thread() {
 }
 
 pub fn ctx_mpsc_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:154:8 ctx_mpsc_c");
+    let _a = p("fixture.rs:174:8 ctx_mpsc_c");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("fixture.rs:178:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("fixture.rs:159:12 FlMix::fl_mix");
+            let _a = p("fixture.rs:184:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -173,13 +198,13 @@ pub fn ctx_mpsc_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_mpsc() {
-    let _a = p("fixture.rs:175:8 ctrl_1_mpsc");
+    let _a = p("fixture.rs:200:8 ctrl_1_mpsc");
     let ctx_s = source();
     let ctx_ch = std::sync::mpsc::channel::<i64>();
     let ctx_tx = ctx_ch.0;
     let ctx_rx = ctx_ch.1;
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:181:36 closure");
+        let _a = p("fixture.rs:206:36 closure");
         let ctx_v = ctx_mpsc_c(ctx_s);
         let ctx_sent = ctx_tx.send(ctx_v);
         ctx_sent.unwrap();
@@ -192,12 +217,17 @@ pub fn ctrl_1_mpsc() {
 }
 
 pub fn ctx_scope_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:194:8 ctx_scope_c");
+    let _a = p("fixture.rs:219:8 ctx_scope_c");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("fixture.rs:223:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("fixture.rs:199:12 FlMix::fl_mix");
+            let _a = p("fixture.rs:229:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -213,12 +243,12 @@ pub fn ctx_scope_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_scope() {
-    let _a = p("fixture.rs:215:8 ctrl_1_scope");
+    let _a = p("fixture.rs:245:8 ctrl_1_scope");
     let ctx_s = source();
     let ctx_r = std::thread::scope(|s| -> i64 {
-        let _a = p("fixture.rs:218:37 closure");
+        let _a = p("fixture.rs:248:37 closure");
         let ctx_h = s.spawn(|| -> i64 {
-            let _a = p("fixture.rs:220:29 closure");
+            let _a = p("fixture.rs:250:29 closure");
             ctx_scope_c(ctx_s)
         });
         let ctx_j = ctx_h.join();

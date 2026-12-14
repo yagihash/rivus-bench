@@ -3,19 +3,29 @@ use crate::rt::{p, d};
 pub fn ctx_file_e(ctx_src: i64) -> i64 {
     let _a = p("carrier.rs:3:8 ctx_file_e");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("carrier.rs:7:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("carrier.rs:8:12 FlBump::fl_bump");
+            let _a = p("carrier.rs:13:12 FlBump::fl_bump");
             self.push('1');
             self
         }
     }
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("carrier.rs:21:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("carrier.rs:17:12 FlDbl::fl_dbl");
+            let _a = p("carrier.rs:27:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -23,7 +33,7 @@ pub fn ctx_file_e(ctx_src: i64) -> i64 {
     trait FlN<T: FlDbl> {
         fn fl_n(&self) -> T;
         fn fl_dbl(&self) -> T {
-            let _a = p("carrier.rs:25:12 FlN::fl_dbl");
+            let _a = p("carrier.rs:35:12 FlN::fl_dbl");
             let v = self.fl_n();
             v.fl_dbl()
         }
@@ -32,13 +42,13 @@ pub fn ctx_file_e(ctx_src: i64) -> i64 {
     struct FlCat<T> { v: T }
     impl<T: Clone + FlDbl> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("carrier.rs:34:12 FlDog::fl_n");
+            let _a = p("carrier.rs:44:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlDbl + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("carrier.rs:40:12 FlCat::fl_n");
+            let _a = p("carrier.rs:50:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -56,21 +66,31 @@ pub fn ctx_file_e(ctx_src: i64) -> i64 {
 }
 
 pub fn ctx_file_c(ctx_src: i64) -> i64 {
-    let _a = p("carrier.rs:58:8 ctx_file_c");
+    let _a = p("carrier.rs:68:8 ctx_file_c");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("carrier.rs:72:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("carrier.rs:63:12 FlBump::fl_bump");
+            let _a = p("carrier.rs:78:12 FlBump::fl_bump");
             self.push('1');
             self
         }
     }
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("carrier.rs:86:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("carrier.rs:72:12 FlDbl::fl_dbl");
+            let _a = p("carrier.rs:92:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -78,7 +98,7 @@ pub fn ctx_file_c(ctx_src: i64) -> i64 {
     trait FlN<T: FlDbl> {
         fn fl_n(&self) -> T;
         fn fl_dbl(&self) -> T {
-            let _a = p("carrier.rs:80:12 FlN::fl_dbl");
+            let _a = p("carrier.rs:100:12 FlN::fl_dbl");
             let v = self.fl_n();
             v.fl_dbl()
         }
@@ -87,13 +107,13 @@ pub fn ctx_file_c(ctx_src: i64) -> i64 {
     struct FlCat<T> { v: T }
     impl<T: Clone + FlDbl> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("carrier.rs:89:12 FlDog::fl_n");
+            let _a = p("carrier.rs:109:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlDbl + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("carrier.rs:95:12 FlCat::fl_n");
+            let _a = p("carrier.rs:115:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
