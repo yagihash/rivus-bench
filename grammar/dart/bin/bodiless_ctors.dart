@@ -261,6 +261,15 @@ void derive(
     add(target['$t|$c'], at, implicit: via, kind: via ? 'redirect-ctor' : null);
   }
 
+  // The match is by name, with no types: a call `B()` is a creation when the fixture declares a type B. A function, method, variable
+  // or parameter of the same name would be read as a creation too, so that is an error here (a fixture must not shadow a type).
+  final shadows = _Shadows();
+  unit.accept(shadows);
+  final shadowed = types.intersection(shadows.names);
+  if (shadowed.isNotEmpty) {
+    throw StateError('$id: ${shadowed.join(', ')} is a type and also a function, method, variable or parameter: a call by that name is not told apart from a creation');
+  }
+
   unit.accept(_Creations(types, target.keys, create, lines, id, flowLine));
 
   // `this(...)` and `super(...)` of an initializer list, and the implicit `super()`.
@@ -320,6 +329,36 @@ void derive(
   final t = c.type;
   if (c.name == null && t.importPrefix != null) return (t.importPrefix!.name.lexeme, t.name.lexeme);
   return (t.name.lexeme, c.name?.name ?? '');
+}
+
+/// The names that the unit declares as a function, method, variable or parameter.
+class _Shadows extends RecursiveAstVisitor<void> {
+  final names = <String>{};
+
+  @override
+  void visitFunctionDeclaration(FunctionDeclaration n) {
+    names.add(n.name.lexeme);
+    super.visitFunctionDeclaration(n);
+  }
+
+  @override
+  void visitMethodDeclaration(MethodDeclaration n) {
+    names.add(n.name.lexeme);
+    super.visitMethodDeclaration(n);
+  }
+
+  @override
+  void visitVariableDeclaration(VariableDeclaration n) {
+    names.add(n.name.lexeme);
+    super.visitVariableDeclaration(n);
+  }
+
+  @override
+  void visitRegularFormalParameter(RegularFormalParameter n) {
+    final name = n.name;
+    if (name != null) names.add(name.lexeme);
+    super.visitRegularFormalParameter(n);
+  }
 }
 
 class _Creations extends RecursiveAstVisitor<void> {

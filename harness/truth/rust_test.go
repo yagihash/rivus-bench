@@ -1364,3 +1364,12 @@ func TestRustAliasIsFn(t *testing.T) {
 		}
 	}
 }
+
+// A binding that the join up to the first `;` does not read (an arm with a statement in it) only misses the match: the call stays
+// unclaimed and the take fails, it is not taken for another call.
+func TestResolveRustFnPointerIfArmWithStatementIsMissed(t *testing.T) {
+	const src = "fn f(a: i64) -> i64 {\n    let f = if d() { g(); fl_inc } else { fl_dec };\n    f(a)\n}\n"
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:9:4 fl_inc"}}); err == nil {
+		t.Errorf("an arm with a statement was read: %+v", res)
+	}
+}

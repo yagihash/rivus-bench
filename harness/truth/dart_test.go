@@ -138,6 +138,14 @@ func TestTakeDartMatchesCommitted(t *testing.T) {
 	if err := Same(a, b); err != nil {
 		t.Fatal(err)
 	}
+	// the calls to constructors without a body are read from the source and added by take-truth (docs/SPEC.md §2.2)
+	derived, err := DartDerivedCalls(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := MergeDerivedCalls(a, derived); err != nil {
+		t.Fatal(err)
+	}
 	for n, want := range a {
 		got, err := os.ReadFile(filepath.Join(root, "truth", "dart", n))
 		if err != nil || string(got) != string(want) {
@@ -718,5 +726,23 @@ func TestResolveDartFilesTearOffInOtherLibrary(t *testing.T) {
 	}
 	if got[0].Implicit {
 		t.Errorf("plugins shape: got %+v, want an explicit call", got[0])
+	}
+}
+
+// A call by the name of a type is read as a creation (the derivation has no types), so a function, method, variable or parameter of
+// that name fails the derivation instead of being taken for a constructor call.
+func TestDartDerivedCallsShadowedTypeFails(t *testing.T) {
+	for _, src := range []string{
+		"class B { B(); }\nvoid B2() {}\nvoid f() {\n  void B() {}\n  B();\n}\n",
+		"class B { B(); }\nvoid f(int B) {}\n",
+		"class B { B(); }\nvoid f() {\n  var B = 1;\n}\n",
+	} {
+		_, err := DartDerivedCalls(dartScratchRoot(t, src))
+		if err == nil || !strings.Contains(err.Error(), "is a type and also a function") {
+			t.Errorf("%q: err = %v", src, err)
+		}
+	}
+	if _, err := DartDerivedCalls(dartScratchRoot(t, "class B { B(); }\nvoid f() {\n  B();\n}\n")); err != nil {
+		t.Errorf("no shadow: %v", err)
 	}
 }
