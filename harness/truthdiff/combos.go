@@ -14,14 +14,14 @@ func init() {
 		Name:           "combo-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-flow", "combos/", 4, "") },
 		PositionFields: comboFlowPos,
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
 	Register(Kind{
 		Name:           "combo-ret-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-ret-flow", "combos/", 5, "ret") },
 		PositionFields: comboFlowPos,
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
 	// G17: the xmod tree (combos/<lang>/xmod/truth/) holds the rows of the contexts xmod and xwork; the same fields are compared.
@@ -29,7 +29,7 @@ func init() {
 		Name:           "combo-xmod-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-xmod-flow", "combos/", 5, "xmod") },
 		PositionFields: comboFlowPos,
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
 	Register(Kind{
@@ -44,7 +44,7 @@ func init() {
 		Name:           "combo-async-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-async-flow", "combos/", 5, "async") },
 		PositionFields: comboFlowPos,
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
 	Register(Kind{
@@ -59,7 +59,7 @@ func init() {
 		Name:           "combo-dyn-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-dyn-flow", "combos/", 5, "dyn") },
 		PositionFields: comboFlowPos,
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
 	Register(Kind{
@@ -74,7 +74,7 @@ func init() {
 		Name:           "combo-nest-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-nest-flow", "combos/", 5, "nest") },
 		PositionFields: comboFlowPos,
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
 	Register(Kind{

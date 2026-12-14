@@ -16,10 +16,7 @@ import (
 // asyncRetSuffix is the suffix of the directory of a fixture's return direction in the async tree.
 const asyncRetSuffix = "--ret"
 
-// asyncDartDir is the Dart async set: combos/dart/async/fixtures, in the argument direction, or with ret in the return one.
-func asyncDartDir(root string, ret bool) (dartDir, error) { return treeDartDir(root, TreeAsync, ret) }
-
-// treeDartDir is asyncDartDir for either tree: the Dart dyn set (G22) is combos/dart/dyn/fixtures, built the same way.
+// treeDartDir is the Dart set of a tree: combos/dart/<tree>/fixtures (the async set, the dyn set of G22, ...), in the argument direction, or with ret in the return one.
 func treeDartDir(root, tree string, ret bool) (dartDir, error) {
 	d, err := argDartDir(root)
 	if err != nil {
@@ -62,12 +59,9 @@ func treeDartDir(root, tree string, ret bool) (dartDir, error) {
 	return d, nil
 }
 
-// asyncGoDir is the Go async set: combos/go/async/fixtures, one package like a base fixture, in the argument direction or (ret) the
-// return one, whose fixtures are <fixture>--ret. A fixture whose `pkg` cell is n/a has no fixture here either; the cells of
-// templates/go/combos/async/na.json and todo.json (`<fixture>@<ctx>` or `<ctx>`, with `:ret` for the return direction) are skipped.
-func asyncGoDir(root string, ret bool) (goDir, error) { return treeGoDir(root, TreeAsync, ret) }
-
-// treeGoDir is asyncGoDir for either tree: the Go dyn set (G22) is combos/go/dyn/fixtures, built the same way.
+// treeGoDir is the Go set of a tree: combos/go/<tree>/fixtures (the async set, the dyn set of G22, ...), one package like a base fixture, in the
+// argument direction or (ret) the return one, whose fixtures are <fixture>--ret. A fixture whose `pkg` cell is n/a has no fixture here
+// either; the cells of templates/go/combos/<tree>/na.json and todo.json (`<fixture>@<ctx>` or `<ctx>`, with `:ret` for the return direction) are skipped.
 func treeGoDir(root, tree string, ret bool) (goDir, error) {
 	d := argDir(root, "go")
 	cells := map[string]string{}

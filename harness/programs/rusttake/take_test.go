@@ -194,4 +194,20 @@ func TestWrapExprs(t *testing.T) {
 	if _, _, err := wrapExprs("a.rs", []byte("let g = |x| x;\n"), nil); err == nil {
 		t.Error("a closure on the first line: want an error")
 	}
+	// Block and expression closures in one function: only the expression one gets a block, and the block one is kept as written.
+	mixed := "// no call\nfn f() {\n    let a = move |c: &Cfg| { bind(c.clone()) };\n    let b = move |c: &Cfg| bind(c.clone());\n}\n"
+	w2, m2, err := wrap.Rust([]byte(imports + mixed))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out2, _, err := wrapExprs("a.rs", w2, m2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out2), "let a = move |c: &Cfg| { bind(c.clone()) };") {
+		t.Errorf("the block closure changed in\n%s", out2)
+	}
+	if want := "let b = move |c: &Cfg| { let _a = p(\"a.rs:4:"; !strings.Contains(string(out2), want) {
+		t.Errorf("missing %q in\n%s", want, out2)
+	}
 }

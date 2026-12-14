@@ -21,7 +21,7 @@ func init() {
 		Read:           readPerf,
 		Pair:           pairPerf,
 		PositionFields: []string{"source", "sink"},
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 	})
 }
 
