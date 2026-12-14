@@ -43,7 +43,7 @@ func ScanDart(src []byte) ([]ExprBody, error) {
 				i++
 				continue
 			}
-			head, closure, err := s.dartHead(i)
+			head, closure, async, err := s.dartHead(i)
 			if err != nil {
 				return nil, err
 			}
@@ -56,7 +56,9 @@ func ScanDart(src []byte) ([]ExprBody, error) {
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, s.body(head, from, to, closure))
+			b := s.body(head, from, to, closure)
+			b.Async = async
+			out = append(out, b)
 			i++
 		}
 	}
@@ -85,41 +87,42 @@ func (s *scanner) isSwitchBrace(i int) bool {
 var dartKeywords = map[string]bool{"return": true, "await": true, "yield": true, "in": true, "case": true, "when": true, "else": true, "is": true, "as": true, "throw": true, "assert": true, "if": true, "while": true, "for": true, "switch": true}
 
 // dartHead is the head of the function whose `=>` is at i, and whether it is a closure.
-func (s *scanner) dartHead(i int) (head int, closure bool, err error) {
+func (s *scanner) dartHead(i int) (head int, closure, async bool, err error) {
 	c := s.code
 	p := s.prev(i)
 	if p < 0 {
-		return 0, false, fmt.Errorf("%s: `=>` without a function", s.where(i))
+		return 0, false, false, fmt.Errorf("%s: `=>` without a function", s.where(i))
 	}
 	if b, w := s.wordBefore(p); w == "async" {
+		async = true
 		if p = s.prev(b); p < 0 {
-			return 0, false, fmt.Errorf("%s: `=>` without a function", s.where(i))
+			return 0, false, false, fmt.Errorf("%s: `=>` without a function", s.where(i))
 		}
 	}
 	if isIdent(c[p]) { // a getter: `get name =>`
 		b, _ := s.wordBefore(p)
 		if q := s.prev(b); q >= 0 {
 			if _, w := s.wordBefore(q); w == "get" {
-				return b, false, nil
+				return b, false, async, nil
 			}
 		}
 	}
 	if c[p] != ')' {
-		return 0, false, fmt.Errorf("%s: cannot tell which function this `=>` is of", s.where(i))
+		return 0, false, false, fmt.Errorf("%s: cannot tell which function this `=>` is of", s.where(i))
 	}
 	o := s.matchOpen(p)
 	q := s.prev(o)
 	switch {
 	case o < 0:
-		return 0, false, fmt.Errorf("%s: unbalanced parentheses before `=>`", s.where(i))
+		return 0, false, false, fmt.Errorf("%s: unbalanced parentheses before `=>`", s.where(i))
 	case q < 0, c[q] == '>' && q > 0 && c[q-1] == '=': // after `=>`
-		return o, true, nil
+		return o, true, async, nil
 	case isIdent(c[q]):
 		b, w := s.wordBefore(q)
 		if dartKeywords[w] {
-			return o, true, nil
+			return o, true, async, nil
 		}
-		return b, false, nil
+		return b, false, async, nil
 	case c[q] == '>': // `name<T>(x) =>`
 		for d, j := 0, q; j >= 0; j-- {
 			switch c[j] {
@@ -129,13 +132,13 @@ func (s *scanner) dartHead(i int) (head int, closure bool, err error) {
 				if d--; d == 0 {
 					if r := s.prev(j); r >= 0 && isIdent(c[r]) {
 						b, _ := s.wordBefore(r)
-						return b, false, nil
+						return b, false, async, nil
 					}
-					return o, true, nil
+					return o, true, async, nil
 				}
 			}
 		}
-		return 0, false, fmt.Errorf("%s: unbalanced `<>` before `(`", s.where(o))
+		return 0, false, false, fmt.Errorf("%s: unbalanced `<>` before `(`", s.where(o))
 	}
 	// `operator ==(o) =>`: the operator's characters, then the word
 	r := q
@@ -144,10 +147,10 @@ func (s *scanner) dartHead(i int) (head int, closure bool, err error) {
 	}
 	if r = s.prev(r + 1); r >= 0 && isIdent(c[r]) {
 		if b, w := s.wordBefore(r); w == "operator" {
-			return b, false, nil
+			return b, false, async, nil
 		}
 	}
-	return o, true, nil
+	return o, true, async, nil
 }
 
 // dartMore finds, at depth 0 of a closure's expression, a `<` that may open type arguments with a comma.
@@ -193,7 +196,7 @@ func maskDart(src []byte) ([]byte, error) {
 			if j < 0 {
 				j = len(src) - i
 			}
-			blank(m, i, i+j)
+			blank(m, i, i+j, ' ')
 			i += j
 		case c == '/' && i+1 < len(src) && src[i+1] == '*':
 			d, j := 1, i+2
@@ -208,7 +211,7 @@ func maskDart(src []byte) ([]byte, error) {
 			if d > 0 {
 				return nil, fmt.Errorf("unterminated comment")
 			}
-			blank(m, i, j)
+			blank(m, i, j, ' ')
 			i = j
 		case c == '\'' || c == '"':
 			raw := i > 0 && src[i-1] == 'r' && (i < 2 || !isIdent(src[i-2]))
@@ -216,9 +219,9 @@ func maskDart(src []byte) ([]byte, error) {
 			if err != nil {
 				return nil, err
 			}
-			blank(m, i, end)
+			blank(m, i, end, lit)
 			if raw {
-				m[i-1] = ' '
+				m[i-1] = lit
 			}
 			i = end
 		default:

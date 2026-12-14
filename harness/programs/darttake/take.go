@@ -5,7 +5,8 @@
 // A program file has a probe line (`{{probe}}` of the template) as the first line of every function body, as the Dart fixtures have: the
 // generator leaves it blank, and the take writes the probe on it from the declaration above, so that the program on disk holds no probe and
 // no line moves. A fake of the shared fakes (not expanded by the generator) has the literal line `{{probe}}`. A function written with `=>`
-// has no probe line: write it with a block body.
+// has no probe line: the take finds it (wrap.ScanDart) and wraps its expression on the copy, as it wraps the fixtures' `// @p` bodies. An
+// `async =>` function cannot be wrapped (the wrapper's `() => e` cannot await): write it with a block body.
 package darttake
 
 import (
@@ -120,11 +121,61 @@ func fillProbes(p *ptake.Program, f string) ([]byte, error) {
 		}
 		lines[i] = l[:len(l)-len(strings.TrimLeft(l, " \t"))] + "@@PROBE " + name + "|" + tok + "@@"
 	}
-	out, errs := gen.FillProbesFile([]byte(strings.Join(lines, "\n")), f)
+	out, errs := gen.FillProbesProgram([]byte(strings.Join(lines, "\n")), f)
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(errs, "; "))
 	}
 	return out, nil
+}
+
+// wrapExprs puts the entry probe and the exit hook around the expression of every function of src written with `=>`. The returned map
+// takes the columns of the wrapped text back to src.
+func wrapExprs(f string, src []byte) ([]byte, *wrap.Map, error) {
+	bs, err := wrap.ScanDart(src)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", f, err)
+	}
+	lines := strings.Split(string(src), "\n")
+	clsAt := make([]string, len(lines)) // the class that line i is in
+	cls := ""
+	for i, l := range lines {
+		if m := classRE.FindStringSubmatch(l); m != nil {
+			cls = m[1]
+		} else if strings.HasPrefix(l, "}") {
+			cls = ""
+		}
+		clsAt[i] = cls
+	}
+	var edits []wrap.Edit
+	for _, b := range bs {
+		at := fmt.Sprintf("%s:%d:%d", f, b.Head.Line, b.Head.Off+1)
+		if b.Async {
+			return nil, nil, fmt.Errorf("%s: a function written with `async =>` cannot be wrapped: write it with a block body", at)
+		}
+		decl := lines[b.Head.Line-1]
+		if k := strings.Index(decl[b.Head.Off:], "=>"); k >= 0 { // the declaration is what stands before its own `=>`
+			decl = decl[:b.Head.Off+k]
+		}
+		cls := clsAt[b.Head.Line-1]
+		name, _, err := declName(gen.Code(decl)+"{", cls, cls != "" && strings.HasPrefix(decl, "  ") && !strings.HasPrefix(decl, "   "))
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", at, err)
+		}
+		edits = append(edits, b.DartEdits(at+" "+name)...)
+	}
+	return wrap.Apply(src, edits)
+}
+
+// back takes a column of the copy that obs ran back to the program: through the wrapper of the take's own, then through the expression
+// wrapper.
+type back struct{ dart, exprs *wrap.Map }
+
+func (b back) Back(line, col int) (int, error) {
+	col, err := b.dart.Back(line, col)
+	if err != nil {
+		return 0, err
+	}
+	return b.exprs.Back(line, col)
 }
 
 // obs compiles the program with the driver and runs the pass loop with the values of truth.FlowSources. The call sites it returns are
@@ -132,9 +183,13 @@ func fillProbes(p *ptake.Program, f string) ([]byte, error) {
 func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	dir := filepath.Join(tmp, p.Name+".src")
 	var imports, files []string
-	maps := map[string]*wrap.Map{}
+	maps := map[string]back{}
 	for _, f := range ptake.SortedKeys(p.Srcs) {
 		filled, err := fillProbes(p, f)
+		if err != nil {
+			return prog.Obs{}, err
+		}
+		filled, em, err := wrapExprs(f, filled)
 		if err != nil {
 			return prog.Obs{}, err
 		}
@@ -142,7 +197,7 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		if err != nil {
 			return prog.Obs{}, fmt.Errorf("%s: wrap: %w", f, err)
 		}
-		maps[f] = m
+		maps[f] = back{m, em}
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, f)), 0o755); err != nil {
 			return prog.Obs{}, err
 		}

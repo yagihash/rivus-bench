@@ -12,10 +12,7 @@ class Event {
 
   /// The text of an event in the log: the interpolation calls it.
   @override
-  String toString() {
-    {{probe}}
-    return 'ev $name $n';
-  }
+  String toString() => 'ev $name $n';
 }
 
 /// A handler takes one event; a middleware wraps a handler in another one.
@@ -45,8 +42,5 @@ class Stats {
 
 /// The tag of an event in the log.
 extension EventTag on Event {
-  String get tag {
-    {{probe}}
-    return '$name#$n';
-  }
+  String get tag => '$name#$n';
 }

@@ -134,7 +134,16 @@ func FillProbes(src []byte) ([]byte, []string) { return FillProbesFile(src, dart
 
 // FillProbesFile is FillProbes for the file `file` (a path below the fixture's directory): the positions and callee ids it writes, and
 // the problems it reports, name that file.
-func FillProbesFile(src []byte, file string) ([]byte, []string) {
+func FillProbesFile(src []byte, file string) ([]byte, []string) { return fillProbes(src, file, false) }
+
+// FillProbesProgram is FillProbesFile for a file of a program (programs/dart): a function written with `=>` needs no
+// expression probe there. The take finds it in the text and wraps it on its copy (harness/wrap, ScanDart); the fixtures keep
+// the rule of FillProbesFile.
+func FillProbesProgram(src []byte, file string) ([]byte, []string) {
+	return fillProbes(src, file, true)
+}
+
+func fillProbes(src []byte, file string, program bool) ([]byte, []string) {
 	lines := strings.Split(string(src), "\n")
 	var errs []string
 	bad := func(i int, f string, a ...any) {
@@ -186,7 +195,7 @@ func FillProbesFile(src []byte, file string) ([]byte, []string) {
 		if m == nil {
 			if strings.Contains(l, "@@PROBE") {
 				bad(i, "a probe must stand alone on its line")
-			} else if arrowRe.MatchString(armBody(cl, inSwitchExpr)) {
+			} else if arrowRe.MatchString(armBody(cl, inSwitchExpr)) && !program {
 				bad(i, "function with an expression body (=>) without an expression probe ({{eprobe}}): %q", tl)
 			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !switchRe.MatchString(cl) && !classRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
 				bad(i, "function, closure or constructor without a probe on the next line: %q", tl)
