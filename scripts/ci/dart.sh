@@ -74,8 +74,8 @@ git diff --exit-code fixtures/dart
 # must give the truth it claims.
 group "Check the Dart scale programs"
 "$HARNESS" gen-scale -committed -lang dart
-git add -N perf/
-git diff --exit-code perf/
+git add -N perf/dart/
+git diff --exit-code perf/dart/
 
 group "Check the Dart scale truth by running"
 "$HARNESS" check-scale -lang dart

@@ -73,10 +73,15 @@ func TestDartSplitAtPerFile5(t *testing.T) {
 		t.Errorf("u0002.dart:\n%s", u)
 	}
 	// the control of sink 11 is source 0, which lives in the first file
+	var found bool
 	for _, r := range p.Flows {
+		found = found || r.ID == "int-0-11"
 		if r.ID == "int-0-11" && (r.Flow || !strings.HasPrefix(r.Source, "u0000.dart:") || !strings.HasPrefix(r.Sink, "u0002.dart:")) {
 			t.Errorf("control %+v", r)
 		}
+	}
+	if !found {
+		t.Error("no row int-0-11: the cross-file control was not checked")
 	}
 }
 
@@ -120,9 +125,14 @@ func TestDartDispatchText(t *testing.T) {
 	if !strings.Contains(u, "import 'u0000.dart';") || !strings.Contains(u, "class S_A11 implements S_Op {") || strings.Contains(u, "abstract class") {
 		t.Errorf("u0002.dart:\n%s", u)
 	}
+	var found bool
 	for _, r := range p.Flows {
+		found = found || r.ID == "int-0-11"
 		if r.ID == "int-0-11" && (r.Flow || !strings.HasPrefix(r.Source, "u0000.dart:") || !strings.HasPrefix(r.Sink, "u0002.dart:")) {
 			t.Errorf("control %+v", r)
 		}
+	}
+	if !found {
+		t.Error("no row int-0-11: the cross-file control was not checked")
 	}
 }

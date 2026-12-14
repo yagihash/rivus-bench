@@ -4,8 +4,10 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -170,6 +172,17 @@ func CheckPasses(dir string, passes []Pass) error {
 		return fmt.Errorf("the truth and the run differ:\n  %s", strings.Join(errs, "\n  "))
 	}
 	return nil
+}
+
+// runFlows runs the command of a `-flows` run and returns its stdout; when it fails, the error carries what it printed on stderr,
+// so CI shows why.
+func runFlows(cmd *exec.Cmd) ([]byte, error) {
+	out, err := cmd.Output()
+	var ee *exec.ExitError
+	if errors.As(err, &ee) && len(bytes.TrimSpace(ee.Stderr)) > 0 {
+		return out, fmt.Errorf("%v\n%s", err, bytes.TrimSpace(ee.Stderr))
+	}
+	return out, err
 }
 
 // DecodePasses reads the document a `-flows` run prints.

@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -326,7 +327,9 @@ func readToolchain(root, lang string) (version, toolchain string, err error) {
 }
 
 // WriteDir writes the program into dir. dir must not exist, or be empty, or hold a program that gen-scale wrote earlier (it has a
-// meta.json of this schema), which is then replaced; anything else is refused.
+// meta.json of this schema), which is then replaced; anything else is refused. A program of gen-scale holds exactly the files its
+// meta counts (the sources, flow.jsonl and meta.json): a directory with more or fewer files has been edited, and is refused rather
+// than emptied.
 func WriteDir(dir string, p Program) error {
 	ents, err := os.ReadDir(dir)
 	switch {
@@ -334,8 +337,16 @@ func WriteDir(dir string, p Program) error {
 	case err != nil:
 		return err
 	case len(ents) > 0:
-		if _, err := ReadMeta(dir); err != nil {
+		m, err := ReadMeta(dir)
+		if err != nil {
 			return fmt.Errorf("-out %s is not empty and holds no program of gen-scale (%v): refusing to write into it", dir, err)
+		}
+		have, err := countFiles(dir)
+		if err != nil {
+			return err
+		}
+		if want := m.Counts.Files + 2; have != want {
+			return fmt.Errorf("-out %s holds %d files, but its meta.json counts %d (the sources, %s and %s): it was edited, refusing to delete it", dir, have, want, FlowFile, MetaFile)
 		}
 		for _, e := range ents {
 			if err := os.RemoveAll(filepath.Join(dir, e.Name())); err != nil {
@@ -353,6 +364,17 @@ func WriteDir(dir string, p Program) error {
 		}
 	}
 	return nil
+}
+
+// countFiles counts the files below dir (not the directories).
+func countFiles(dir string) (n int, err error) {
+	err = filepath.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			n++
+		}
+		return err
+	})
+	return n, err
 }
 
 // ReadMeta reads the meta.json of a generated directory.
@@ -396,6 +418,44 @@ func Committed(root string) []Target {
 	}
 	sort.Slice(ts, func(i, j int) bool { return ts[i].Dir < ts[j].Dir })
 	return ts
+}
+
+// PruneCommitted removes the programs of perf/<lang>/<shape>/<size> that Committed no longer lists (a size or a shape that was
+// dropped), so the CI diff of perf/ shows them as deleted. Only a directory with a meta.json of gen-scale and of this language is
+// removed; anything else is left alone. It returns the directories it removed.
+func PruneCommitted(root, lang string) ([]string, error) {
+	keep := map[string]bool{}
+	for _, t := range Committed(root) {
+		keep[t.Dir] = true
+	}
+	var gone []string
+	shapes, err := os.ReadDir(filepath.Join(root, "perf", lang))
+	if os.IsNotExist(err) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	for _, sh := range shapes {
+		sizes, err := os.ReadDir(filepath.Join(root, "perf", lang, sh.Name()))
+		if err != nil {
+			continue // a file, not a shape directory
+		}
+		for _, sz := range sizes {
+			rel := filepath.ToSlash(filepath.Join("perf", lang, sh.Name(), sz.Name()))
+			dir := filepath.Join(root, rel)
+			if m, err := ReadMeta(dir); keep[rel] || err != nil || m.Lang != lang {
+				continue
+			}
+			if err := os.RemoveAll(dir); err != nil {
+				return gone, err
+			}
+			gone = append(gone, rel)
+		}
+		if rest, _ := os.ReadDir(filepath.Join(root, "perf", lang, sh.Name())); len(rest) == 0 {
+			os.Remove(filepath.Join(root, "perf", lang, sh.Name()))
+		}
+	}
+	return gone, nil
 }
 
 // CheckDir runs the language's checker on a generated directory.

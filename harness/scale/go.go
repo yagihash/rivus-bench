@@ -187,7 +187,7 @@ func checkGo(dir string, m Meta) error {
 	for i, v := range m.FlowSources {
 		vals[i] = strconv.Itoa(v)
 	}
-	out, err := exec.Command(bin, "-flows", strings.Join(vals, ",")).Output()
+	out, err := runFlows(exec.Command(bin, "-flows", strings.Join(vals, ",")))
 	if err != nil {
 		return fmt.Errorf("run -flows: %v", err)
 	}

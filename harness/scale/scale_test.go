@@ -154,6 +154,20 @@ func TestWriteDir(t *testing.T) {
 	if err := CheckDir(dir); err != nil {
 		t.Error(err)
 	}
+	// A file the user added to a program's directory is not deleted: the directory no longer holds what its meta counts.
+	extra := filepath.Join(dir, "notes", "mine.txt")
+	os.MkdirAll(filepath.Dir(extra), 0o755)
+	os.WriteFile(extra, []byte("y"), 0o644)
+	if err := WriteDir(dir, p); err == nil || !strings.Contains(err.Error(), "edited") {
+		t.Errorf("a program directory with an added file must be refused: %v", err)
+	}
+	if b, _ := os.ReadFile(extra); string(b) != "y" {
+		t.Error("added file touched")
+	}
+	os.RemoveAll(filepath.Dir(extra))
+	if err := WriteDir(dir, p); err != nil {
+		t.Errorf("the program is back to what it counts: %v", err)
+	}
 	foreign := t.TempDir()
 	os.WriteFile(filepath.Join(foreign, "mine.txt"), []byte("x"), 0o644)
 	if err := WriteDir(foreign, p); err == nil {
@@ -178,5 +192,42 @@ func TestTruthDoesNotImportScale(t *testing.T) {
 	}
 	if strings.Contains(string(b), "rivus-bench/harness/scale") {
 		t.Error("harness/truth imports harness/scale")
+	}
+}
+
+func TestPruneCommitted(t *testing.T) {
+	fake(t, false)
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "truth", "go"), 0o755)
+	b, _ := os.ReadFile(filepath.Join(repoRoot(t), "truth", "go", "_meta.json"))
+	os.WriteFile(filepath.Join(root, "truth", "go", "_meta.json"), b, 0o644)
+	for _, tg := range Committed(root) {
+		p, err := Generate(tg.Opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := WriteDir(filepath.Join(root, tg.Dir), p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stale := filepath.Join(root, "perf", "go", "chain", "n99")
+	p, _ := Generate(Options{Lang: "go", Shape: "chain", N: 99, Root: root})
+	if err := WriteDir(stale, p); err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(root, "perf", "go", "chain", "notes") // no meta.json: not ours
+	os.MkdirAll(other, 0o755)
+	gone, err := PruneCommitted(root, "go")
+	if err != nil || strings.Join(gone, " ") != "perf/go/chain/n99" {
+		t.Fatalf("pruned %v, %v", gone, err)
+	}
+	if _, err := os.Stat(stale); err == nil {
+		t.Error("stale program left")
+	}
+	if _, err := os.Stat(other); err != nil {
+		t.Error("a directory that is not a program was removed")
+	}
+	if gone, _ := PruneCommitted(root, "go"); len(gone) != 0 {
+		t.Errorf("a second run removed %v", gone)
 	}
 }

@@ -62,7 +62,7 @@ func TestGoSplitter(t *testing.T) {
 		!strings.Contains(text(p, "u0002.go"), "func u11() {") {
 		t.Error("units are not split 5 per file")
 	}
-	// ids 9 to 10 and a row whose source is in another file than its sink
+	// some row has its source in another file than its sink (the sources are in run.go, the sinks in the unit files)
 	var cross bool
 	for _, f := range p.Flows {
 		a, b, _ := strings.Cut(f.Source, ":")
