@@ -45,7 +45,8 @@ func goFiles(t *testing.T, dir string) map[string][]string {
 var unusedAllowed = map[string]string{}
 
 // TestNoUnusedUnexportedFuncs: an unexported top-level function must be named somewhere in its package (tests count). A function
-// that only its own body names (a recursion) is unused too.
+// that only its own body names (a recursion) is unused too. The match is by name (an identifier of the same name anywhere in the package),
+// not by type: it does not use go/types, so a method or a local of the same name hides an unused function.
 func TestNoUnusedUnexportedFuncs(t *testing.T) {
 	for dir, files := range goFiles(t, "harness") {
 		fset := token.NewFileSet()

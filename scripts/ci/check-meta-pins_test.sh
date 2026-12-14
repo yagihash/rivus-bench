@@ -31,6 +31,10 @@ meta truth/dart "3.14.1 (stable)"
 printf '          sdk: 3.14.2 # renovate: datasource=dart-version depName=dart\n' >> "$tmp/.github/workflows/ci.yml"
 want "two sdk pins fail" dart 1
 rm "$tmp/truth/rust/_meta.json"
+cp "$tmp/.github/workflows/ci.yml" "$tmp/ci.good"
+printf '          sdk: 3.14.1\n' >> "$tmp/.github/workflows/ci.yml"
+want "an sdk pin without the renovate comment fails" dart 1
+cp "$tmp/ci.good" "$tmp/.github/workflows/ci.yml"
 want "no _meta.json fails" rust 1
 want "unknown language fails" perl 2
 [ "$fail" = 0 ] && echo "check-meta-pins_test: ok"

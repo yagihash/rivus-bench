@@ -751,3 +751,32 @@ func TestDartDerivedCallsShadowedTypeFails(t *testing.T) {
 		t.Errorf("no shadow: %v", err)
 	}
 }
+
+// declaredSyncStar sees a `sync*` getter (no parameter list) and a function, and not a plain one.
+func TestDeclaredSyncStarGetter(t *testing.T) {
+	files := map[string][]string{"a.dart": {"Iterable<int> get g sync* { yield 1; }", "Iterable<int> f() sync* { yield 1; }", "int get h { return 1; }", "int k() { return 1; }"}}
+	for _, c := range []struct {
+		callee string
+		want   bool
+	}{{"a.dart:1:19 g", true}, {"a.dart:2:15 f", true}, {"a.dart:3:9 h", false}, {"a.dart:4:5 k", false}} {
+		if got := declaredSyncStar(files, c.callee); got != c.want {
+			t.Errorf("declaredSyncStar(%q) = %v, want %v", c.callee, got, c.want)
+		}
+	}
+}
+
+// prefixedFunction counts only a prefix of `dart:core` (SPEC: Function.apply through `core.Function`).
+func TestPrefixedFunctionDartCoreOnly(t *testing.T) {
+	core := "import 'dart:core' as core;\nimport 'dart:async' as a;\nimport 'package:p/p.dart' as p;\n"
+	for _, c := range []struct {
+		recv string
+		want bool
+	}{{"x = core.Function", true}, {"a.Function", false}, {"p.Function", false}, {"q.Function", false}, {"core.Function.", false}} {
+		if got := prefixedFunction(core, c.recv); got != c.want {
+			t.Errorf("prefixedFunction(%q) = %v, want %v", c.recv, got, c.want)
+		}
+	}
+	if prefixedFunction("", "core.Function") {
+		t.Error("a prefix with no import was read")
+	}
+}

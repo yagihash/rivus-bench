@@ -1256,8 +1256,8 @@ jobs:
       - name: Sum the code diff
         run: ./scripts/ci/pr-size.sh
 
-  # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
-  # when they passed or were skipped (no workflow changed). A job added above has to be added here.
+  # The one check that a ruleset requires. Every job above is in `needs`, except `pr-size` (warn-only, on purpose): it fails when one of them failed or was cancelled, and passes
+  # when they passed or were skipped (no workflow changed). A job added above has to be added here, unless it is warn-only like `pr-size`.
   ci-ok:
     if: always()
     needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, axes-go, axes-dart, axes-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, combos-dyn-go, combos-dyn-dart, combos-dyn-rust, combos-nest-go, combos-nest-dart, combos-nest-rust, stdlib-go, stdlib-dart, stdlib-rust]
