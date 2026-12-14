@@ -236,7 +236,7 @@ void ctrl_1_utf8_encode() {
 void flow_utf8_decode() {
   p('fixture.dart:236:6 flow_utf8_decode');
   var s = sourceString();
-  var bs = s.codeUnits;
+  var bs = utf8.encode(s);
   var r = utf8.decode(bs);
   sinkString(r);
 }
@@ -244,7 +244,7 @@ void flow_utf8_decode() {
 void ctrl_1_utf8_decode() {
   p('fixture.dart:244:6 ctrl_1_utf8_decode');
   var s = "c10";
-  var bs = s.codeUnits;
+  var bs = utf8.encode(s);
   var r = utf8.decode(bs);
   sinkString(r);
 }

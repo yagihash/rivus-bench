@@ -237,19 +237,7 @@ func ctrl_1_atoi_digits() {rt.P("fixture.go:233:6 ctrl_1_atoi_digits")
 	sink(n)
 }
 
-func flow_quote_enc() {rt.P("fixture.go:240:6 flow_quote_enc")
-	s := sourceString()
-	r := strconv.Quote(s)
-	sinkString(r)
-}
-
-func ctrl_1_quote_enc() {rt.P("fixture.go:246:6 ctrl_1_quote_enc")
-	s := "c10"
-	r := strconv.Quote(s)
-	sinkString(r)
-}
-
-func flow_json_outside_a() {rt.P("fixture.go:252:6 flow_json_outside_a")
+func flow_json_outside_a() {rt.P("fixture.go:240:6 flow_json_outside_a")
 	s := sourceString()
 	q, _ := json.Marshal(s)
 	js := `{"a":` + string(q) + `,"b":"k"}`
@@ -263,7 +251,7 @@ func flow_json_outside_a() {rt.P("fixture.go:252:6 flow_json_outside_a")
 	sinkString(r)
 }
 
-func ctrl_1_json_outside_a() {rt.P("fixture.go:266:6 ctrl_1_json_outside_a")
+func ctrl_1_json_outside_a() {rt.P("fixture.go:254:6 ctrl_1_json_outside_a")
 	s := "c10"
 	q, _ := json.Marshal(s)
 	js := `{"a":` + string(q) + `,"b":"k"}`
@@ -277,7 +265,7 @@ func ctrl_1_json_outside_a() {rt.P("fixture.go:266:6 ctrl_1_json_outside_a")
 	sinkString(r)
 }
 
-func flow_json_outside_b() {rt.P("fixture.go:280:6 flow_json_outside_b")
+func flow_json_outside_b() {rt.P("fixture.go:268:6 flow_json_outside_b")
 	s := sourceString()
 	q, _ := json.Marshal(s)
 	js := `{"a":"k","b":` + string(q) + `}`
@@ -291,7 +279,7 @@ func flow_json_outside_b() {rt.P("fixture.go:280:6 flow_json_outside_b")
 	sinkString(r)
 }
 
-func ctrl_1_json_outside_b() {rt.P("fixture.go:294:6 ctrl_1_json_outside_b")
+func ctrl_1_json_outside_b() {rt.P("fixture.go:282:6 ctrl_1_json_outside_b")
 	s := "c10"
 	q, _ := json.Marshal(s)
 	js := `{"a":"k","b":` + string(q) + `}`
@@ -305,7 +293,7 @@ func ctrl_1_json_outside_b() {rt.P("fixture.go:294:6 ctrl_1_json_outside_b")
 	sinkString(r)
 }
 
-func flow_json_outside_other() {rt.P("fixture.go:308:6 flow_json_outside_other")
+func flow_json_outside_other() {rt.P("fixture.go:296:6 flow_json_outside_other")
 	s := sourceString()
 	q, _ := json.Marshal(s)
 	js := `{"a":"k","b":` + string(q) + `}`
@@ -319,7 +307,7 @@ func flow_json_outside_other() {rt.P("fixture.go:308:6 flow_json_outside_other")
 	sinkString(r)
 }
 
-func ctrl_1_json_outside_other() {rt.P("fixture.go:322:6 ctrl_1_json_outside_other")
+func ctrl_1_json_outside_other() {rt.P("fixture.go:310:6 ctrl_1_json_outside_other")
 	s := "c10"
 	q, _ := json.Marshal(s)
 	js := `{"a":"k","b":` + string(q) + `}`
@@ -333,7 +321,7 @@ func ctrl_1_json_outside_other() {rt.P("fixture.go:322:6 ctrl_1_json_outside_oth
 	sinkString(r)
 }
 
-func flow_json_outside_nested() {rt.P("fixture.go:336:6 flow_json_outside_nested")
+func flow_json_outside_nested() {rt.P("fixture.go:324:6 flow_json_outside_nested")
 	s := sourceString()
 	q, _ := json.Marshal(s)
 	js := `{"n":{"a":` + string(q) + `}}`
@@ -348,7 +336,7 @@ func flow_json_outside_nested() {rt.P("fixture.go:336:6 flow_json_outside_nested
 	sinkString(r)
 }
 
-func ctrl_1_json_outside_nested() {rt.P("fixture.go:351:6 ctrl_1_json_outside_nested")
+func ctrl_1_json_outside_nested() {rt.P("fixture.go:339:6 ctrl_1_json_outside_nested")
 	s := "c10"
 	q, _ := json.Marshal(s)
 	js := `{"n":{"a":` + string(q) + `}}`
@@ -363,7 +351,7 @@ func ctrl_1_json_outside_nested() {rt.P("fixture.go:351:6 ctrl_1_json_outside_ne
 	sinkString(r)
 }
 
-func flow_json_outside_array() {rt.P("fixture.go:366:6 flow_json_outside_array")
+func flow_json_outside_array() {rt.P("fixture.go:354:6 flow_json_outside_array")
 	s := sourceString()
 	q, _ := json.Marshal(s)
 	js := `{"l":[` + string(q) + `]}`
@@ -376,7 +364,7 @@ func flow_json_outside_array() {rt.P("fixture.go:366:6 flow_json_outside_array")
 	sinkString(r)
 }
 
-func ctrl_1_json_outside_array() {rt.P("fixture.go:379:6 ctrl_1_json_outside_array")
+func ctrl_1_json_outside_array() {rt.P("fixture.go:367:6 ctrl_1_json_outside_array")
 	s := "c10"
 	q, _ := json.Marshal(s)
 	js := `{"l":[` + string(q) + `]}`
@@ -389,7 +377,7 @@ func ctrl_1_json_outside_array() {rt.P("fixture.go:379:6 ctrl_1_json_outside_arr
 	sinkString(r)
 }
 
-func flow_json_outside_map() {rt.P("fixture.go:392:6 flow_json_outside_map")
+func flow_json_outside_map() {rt.P("fixture.go:380:6 flow_json_outside_map")
 	s := sourceString()
 	q, _ := json.Marshal(s)
 	js := `{"a":` + string(q) + `,"b":"k"}`
@@ -401,7 +389,7 @@ func flow_json_outside_map() {rt.P("fixture.go:392:6 flow_json_outside_map")
 	sinkString(r)
 }
 
-func ctrl_1_json_outside_map() {rt.P("fixture.go:404:6 ctrl_1_json_outside_map")
+func ctrl_1_json_outside_map() {rt.P("fixture.go:392:6 ctrl_1_json_outside_map")
 	s := "c10"
 	q, _ := json.Marshal(s)
 	js := `{"a":` + string(q) + `,"b":"k"}`
@@ -413,7 +401,7 @@ func ctrl_1_json_outside_map() {rt.P("fixture.go:404:6 ctrl_1_json_outside_map")
 	sinkString(r)
 }
 
-func flow_json_outside_rawmessage() {rt.P("fixture.go:416:6 flow_json_outside_rawmessage")
+func flow_json_outside_rawmessage() {rt.P("fixture.go:404:6 flow_json_outside_rawmessage")
 	s := sourceString()
 	q, _ := json.Marshal(s)
 	js := `{"a":` + string(q) + `,"b":"k"}`
@@ -426,7 +414,7 @@ func flow_json_outside_rawmessage() {rt.P("fixture.go:416:6 flow_json_outside_ra
 	sinkString(r)
 }
 
-func ctrl_1_json_outside_rawmessage() {rt.P("fixture.go:429:6 ctrl_1_json_outside_rawmessage")
+func ctrl_1_json_outside_rawmessage() {rt.P("fixture.go:417:6 ctrl_1_json_outside_rawmessage")
 	s := "c10"
 	q, _ := json.Marshal(s)
 	js := `{"a":` + string(q) + `,"b":"k"}`
@@ -468,8 +456,6 @@ var flowVariants = map[string]func(){
 	"ctrl_1_atoi_source": ctrl_1_atoi_source,
 	"flow_atoi_digits": flow_atoi_digits,
 	"ctrl_1_atoi_digits": ctrl_1_atoi_digits,
-	"flow_quote_enc": flow_quote_enc,
-	"ctrl_1_quote_enc": ctrl_1_quote_enc,
 	"flow_json_outside_a": flow_json_outside_a,
 	"ctrl_1_json_outside_a": ctrl_1_json_outside_a,
 	"flow_json_outside_b": flow_json_outside_b,

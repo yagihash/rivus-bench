@@ -171,7 +171,7 @@ func ctrl_1_repeat() {rt.P("fixture.go:165:6 ctrl_1_repeat")
 func flow_has_prefix() {rt.P("fixture.go:171:6 flow_has_prefix")
 	s := sourceString()
 	n := 0
-	if strings.HasPrefix(s, "src") {
+	if strings.HasPrefix(s, "1") {
 		n = 1
 	}
 	sink(n)
@@ -180,7 +180,7 @@ func flow_has_prefix() {rt.P("fixture.go:171:6 flow_has_prefix")
 func ctrl_1_has_prefix() {rt.P("fixture.go:180:6 ctrl_1_has_prefix")
 	s := "c10"
 	n := 0
-	if strings.HasPrefix(s, "src") {
+	if strings.HasPrefix(s, "1") {
 		n = 1
 	}
 	sink(n)
