@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.41.0](https://github.com/yagihash/rivus-bench/compare/v0.40.0...v0.41.0) - 2026-12-14
+
+### Other changes
+- ci: run only the affected languages' jobs on pull requests by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/775
+- feat: read an untyped let of a function value as a call of a value (Rust) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/776
+- feat: untyped let of a function value in docsearch and axes closure by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/777
+- chore(programs): fix the TestCheckAlsoAxes comment; spot-check of the lookup marks by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/779
+- fix: find a Dart tear-off named in another library than the call by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/780
+- feat: name the Dart docsearch cache tear-off in main by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/781
+- fix: tell a Dart for-in iterable from an SDK callback in the take by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/782
+- feat: write the Dart combos for-in over the call, not a hoisted local by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/783
+
 ## [v0.40.0](https://github.com/yagihash/rivus-bench/compare/v0.39.0...v0.40.0) - 2026-12-14
 
 ### Features
