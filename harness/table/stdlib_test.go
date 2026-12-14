@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"testing"
 )
 
@@ -27,6 +29,17 @@ func TestLoadStdlibHyphenRowsAndImplicitCalls(t *testing.T) {
 	}
 }
 
+// The Rust stdlib crate is named after the kind (cargoToml in harness/gen), so a kind must be a valid Cargo package name that is not a
+// crate of the standard distribution.
+func TestStdKindsAreCargoNames(t *testing.T) {
+	re := regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
+	for _, k := range StdKinds {
+		if !re.MatchString(k) || slices.Contains([]string{"std", "core", "alloc", "test", "proc_macro"}, k) {
+			t.Errorf("kind %q is not usable as the name of a Cargo package", k)
+		}
+	}
+}
+
 // The row form stays bounded: a `-` may not start or end an operand, and an operand may not be empty.
 func TestStdRowReBounds(t *testing.T) {
 	for _, row := range []string{"f@-a", "f@a-", "f@", "f@A", "f@a b", "@a"} {
@@ -34,7 +47,7 @@ func TestStdRowReBounds(t *testing.T) {
 			t.Errorf("%q is accepted", row)
 		}
 	}
-	for _, row := range []string{"f@a-b", "map-value-write@range-values-ptr", "json.Unmarshal@outside-a"} {
+	for _, row := range []string{"f@a-b", "map-value-write@range-values-ptr", "json.Unmarshal@outside-a", "String.*@s"} {
 		if !stdRowRe.MatchString(row) {
 			t.Errorf("%q is rejected", row)
 		}

@@ -12,8 +12,8 @@ import (
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
-// runGenPrograms is `harness gen-programs -lang L [-root dir]`: it writes programs/<lang> from templates/<lang>/programs
-// . With no program template it writes nothing.
+// runGenPrograms is `harness gen-programs -lang L [-root dir]`: it writes programs/<lang> from templates/<lang>/programs.
+// With no program template it writes nothing.
 func runGenPrograms(args []string, stderr *os.File) int {
 	fs := flag.NewFlagSet("gen-programs", flag.ContinueOnError)
 	fs.SetOutput(stderr)

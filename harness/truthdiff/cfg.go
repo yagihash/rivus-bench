@@ -109,7 +109,7 @@ func funcPos(r Row) (int, int) {
 }
 
 // pairCfg pairs by exact key, then the leftovers of a shape by rank when the
-// old and new counts are equal; otherwise the surplus is added/removed, ambiguous.
+// old and new counts are equal; otherwise every unpaired old row is removed and every unpaired new row added, all ambiguous.
 func pairCfg(k Kind, old, new []Row) []Change {
 	oldBy := map[string]Row{}
 	newBy := map[string]bool{}

@@ -160,6 +160,24 @@ func TestNestRustAndDartNames(t *testing.T) {
 			t.Errorf("rust call+closure (ret %v) is not in snake case:\n%s", ret, n.Text)
 		}
 	}
+	// The pairs that declare types: the traits and the structs of the two interfaces have two names, and the generic's two functions too.
+	for pair, want := range map[string][]string{
+		"iface+iface":     {"trait CtxRunner{K}In ", "trait CtxRunner{K} ", "struct CtxImpl{K}In;", "struct CtxImpl{K};"},
+		"generic+generic": {"fn ctx_gen_{k}_in<CtxTIn", "fn ctx_gen_{k}<CtxT:", "ctx_arg"},
+	} {
+		n, err := nestTemplate(repoRoot, "rust", pair, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, w := range want {
+			if !strings.Contains(n.Text, w) {
+				t.Errorf("rust %s has no %q:\n%s", pair, w, n.Text)
+			}
+		}
+		if got := strings.Count(n.Text, "@@PROBE {FUNC}|"); got != 1 {
+			t.Errorf("rust %s has %d probes of {FUNC}, want one", pair, got)
+		}
+	}
 	n, err := nestTemplate(repoRoot, "dart", "iface+iface", false)
 	if err != nil {
 		t.Fatal(err)

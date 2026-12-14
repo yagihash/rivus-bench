@@ -6,7 +6,7 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/meta-pins.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/.github/workflows" "$tmp/truth/go" "$tmp/combos/go" "$tmp/truth/dart" "$tmp/truth/rust"
 printf 'module m\n\ngo 1.27\n\ntoolchain go1.27.5\n' > "$tmp/go.mod"
-printf '      - uses: x\n        with:\n          sdk: 3.14.1 # renovate\n      - with:\n          sdk: 3.14.1\n' > "$tmp/.github/workflows/ci.yml"
+printf '      - uses: x\n        with:\n          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart\n      - with:\n          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart\n      - with:\n          sdk: stable\n' > "$tmp/.github/workflows/ci.yml"
 printf '[toolchain]\nchannel = "1.100.0"\n' > "$tmp/rust-toolchain.toml"
 meta() { printf '{"lang":"x","toolchain":"%s"}\n' "$2" > "$tmp/$1/_meta.json"; }
 meta truth/go go1.27.5
@@ -28,7 +28,7 @@ meta combos/go go1.27.5
 meta truth/dart "3.14.10 (stable)"
 want "a longer version that starts with the pin fails" dart 1
 meta truth/dart "3.14.1 (stable)"
-printf '          sdk: 3.14.2\n' >> "$tmp/.github/workflows/ci.yml"
+printf '          sdk: 3.14.2 # renovate: datasource=dart-version depName=dart\n' >> "$tmp/.github/workflows/ci.yml"
 want "two sdk pins fail" dart 1
 rm "$tmp/truth/rust/_meta.json"
 want "no _meta.json fails" rust 1

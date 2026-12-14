@@ -84,7 +84,7 @@ func StdlibFiles(root, lang string) (files map[string][]byte, tables map[string]
 			files[kind+"/"+name] = data
 		}
 		if lang == "rust" {
-			files[kind+"/Cargo.toml"] = cargoToml(kind, nil)
+			files[kind+"/Cargo.toml"] = cargoToml(kind, nil) // the crate is named after the kind: table.StdKinds are valid Cargo names (TestStdKindsAreCargoNames)
 		}
 	}
 	if lang == "dart" && len(files) > 0 {
