@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"testing"
 )
 
@@ -23,6 +25,17 @@ func TestLoadStdlibHyphenRowsAndImplicitCalls(t *testing.T) {
 		ic, ierr := StdImplicitCalls(p)
 		if err != nil || ierr != nil || len(ms) != 1 || len(ic[c.row]) != 1 {
 			t.Errorf("%s: got %v, %v, %v, %v", c.row, ms, err, ic, ierr)
+		}
+	}
+}
+
+// The Rust stdlib crate is named after the kind (cargoToml in harness/gen), so a kind must be a valid Cargo package name that is not a
+// crate of the standard distribution.
+func TestStdKindsAreCargoNames(t *testing.T) {
+	re := regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
+	for _, k := range StdKinds {
+		if !re.MatchString(k) || slices.Contains([]string{"std", "core", "alloc", "test", "proc_macro"}, k) {
+			t.Errorf("kind %q is not usable as the name of a Cargo package", k)
 		}
 	}
 }

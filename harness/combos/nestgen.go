@@ -46,7 +46,7 @@ func nestGoDir(root string, ret bool) (goDir, error) {
 }
 
 // nestDartDir is the Dart nest set: combos/dart/nest/fixtures. The cells of templates/dart/combos/nest/na.json and todo.json are read as
-// in the other trees; the `ref` pairs are not contexts of Dart (NestContexts), whose reason is the one of `ref` in na.json.
+// in the other trees. NestContexts returns every pair for Dart too: its `ref` pairs are cells that na.json marks n/a, with the reason of `ref`.
 func nestDartDir(root string, ret bool) (dartDir, error) {
 	d, err := treeDartDir(root, TreeNest, ret)
 	if err != nil {

@@ -107,7 +107,7 @@ func (t DirTree) Files(prefixes ...string) ([]File, error) {
 			// Only truth and perf, as GitTree; and no directory that no prefix can match.
 			top, _, _ := strings.Cut(rel, "/")
 			if (top == "programs" || top == "stdlib") && strings.Count(rel, "/") == 2 && !strings.HasSuffix(rel, "/truth") {
-				return filepath.SkipDir // programs/<lang>/<name>: the program's files are not truth
+				return filepath.SkipDir // programs/<lang>/<name> and stdlib/<lang>/<kind>: their files are not truth
 			}
 			if top == "axes" && strings.HasSuffix(rel, "/fixtures") {
 				return filepath.SkipDir // axes/<lang>/fixtures: the fixtures are not truth
