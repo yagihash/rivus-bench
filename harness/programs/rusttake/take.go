@@ -246,7 +246,12 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		}
 		// The driver runs every scenario with each value one after the other, so the pass takes as long as it has values: the 4 values
 		// of the first pass of a program with 9 scenarios (docsearch) took more than a fixed 120 s on a busy machine.
-		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(len(vals))*180*time.Second)
+		// The pass is capped at 9 minutes: the CI job times out at 10, so a hung driver must fail here with its own error, not be killed with the job.
+		timeout := time.Duration(len(vals)) * 180 * time.Second
+		if timeout > 9*time.Minute {
+			timeout = 9 * time.Minute
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		defer cancel()
 		var out, errb bytes.Buffer
 		cmd := exec.CommandContext(ctx, bin, "--flows", strings.Join(vs, ","))

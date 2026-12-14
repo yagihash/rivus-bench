@@ -57,6 +57,7 @@ void render(Index ix, Out out, Options opt, Query q, Page pg) {
   var next = q.cursor;
   var salt = q.salt;
   var filter = q.filter;
+  // The control row of the overwritten sort key (order, shown in the page line) depends on this assignment: do not remove it.
   order = 'score';
   next = pg.hits.length.toString();
   salt = pg.total;
@@ -80,6 +81,7 @@ void render(Index ix, Out out, Options opt, Query q, Page pg) {
   out.{{layer "rpmet"}}metric('tenant=' + {{layer "rqn"}}q.tenant + ' hits=' + pg.total.toString() + ' score=' + base.toString() + ' unit=' + extra.toString() + ' salt=' + salt.toString());
   final who = named{{layer "rpnamed"}}(first);
   final ws = {{layer "rpwq"}}words({{layer "rqtq"}}q.text);
+  // Ids are given in load order (article 0, manual 1), so doc 1 is the manual.
   final file = ix.doc(1).file;
   out.{{layer "rpaud"}}audit(who + ' q=' + ws + ' filter=' + filter + ' score=' + base.toString() + ' file=' + file);
   if (opt.trace) {

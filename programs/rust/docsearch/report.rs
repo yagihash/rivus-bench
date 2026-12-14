@@ -5,7 +5,6 @@ use crate::index::Index;
 use crate::model::{Hit, Page, Query};
 use crate::rank;
 use crate::text::{analyze, analyzer_for};
-use std::rc::Rc;
 
 /// Out is where a report goes: the page and the suggestions (network), the export and the audit line (files), the metric (database), the
 /// error text and the alert (network). The entry gives it the fake writes. An out keeps the lines it cares for: the others are no-ops.
@@ -67,12 +66,12 @@ pub fn render(ix: &Index, out: &mut dyn Out, opt: Options, q: &Query, pg: &Page)
         return;
     }
     // The types of the six are written out: the take reads a call of a variable as a call of a function value from its `let`.
-    let by: Rc<dyn Fn(&Hit) -> i64> = rank::boost(q.boost);
-    let flat: Rc<dyn Fn(&Hit) -> i64> = rank::boost(0);
-    let named: Rc<dyn Fn(&Hit) -> String> = rank::label(&q.user);
-    let plain: Rc<dyn Fn(&Hit) -> String> = rank::label("hit");
-    let heavy: Rc<dyn Fn(&Hit) -> i64> = rank::weight(q.size);
-    let unit: Rc<dyn Fn(&Hit) -> i64> = rank::weight(1);
+    let by: Box<dyn Fn(&Hit) -> i64> = rank::boost(q.boost);
+    let flat: Box<dyn Fn(&Hit) -> i64> = rank::boost(0);
+    let named: Box<dyn Fn(&Hit) -> String> = rank::label(&q.user);
+    let plain: Box<dyn Fn(&Hit) -> String> = rank::label("hit");
+    let heavy: Box<dyn Fn(&Hit) -> i64> = rank::weight(q.size);
+    let unit: Box<dyn Fn(&Hit) -> i64> = rank::weight(1);
     #[allow(unused_assignments)]
     let mut order = q.sort.clone();
     #[allow(unused_assignments)]
@@ -81,6 +80,7 @@ pub fn render(ix: &Index, out: &mut dyn Out, opt: Options, q: &Query, pg: &Page)
     let mut salt = q.salt;
     #[allow(unused_assignments)]
     let mut filter = q.filter.clone();
+    // The control row of the overwritten sort key (order, shown in the page line) depends on this assignment: do not remove it.
     order = String::from("score");
     next = pg.hits.len().to_string();
     salt = pg.total as i64;
@@ -103,6 +103,7 @@ pub fn render(ix: &Index, out: &mut dyn Out, opt: Options, q: &Query, pg: &Page)
     out.metric(&format!("tenant={} hits={} score={} unit={} salt={}", q.tenant, pg.total, base, extra, salt));
     let who = named(first);
     let ws = words(&q.text);
+    // Ids are given in load order (article 0, manual 1), so doc 1 is the manual.
     let file = ix.doc(1).file;
     out.audit(&format!("{} q={} filter={} score={} file={}", who, ws, filter, base, file));
     if opt.trace {

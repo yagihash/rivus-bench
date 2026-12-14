@@ -318,10 +318,12 @@ Page search(Index ix, Cache c, Log lg, Options opt, Query m, List<Pair> table) {
   for (final post in posts) {
     final d = ix.doc(post.doc);
     final h = Hit(doc: post.doc, score: post.pos.length);
+    // The file name and the language hint are highlighted too, though the words rarely match them: this makes those Hit fields pass through text.
     h.title = rank.highlight(d.title, ws);
     h.author = rank.highlight(d.author, ws);
     h.file = rank.highlight(d.file, ws);
     h.lang = rank.highlight(d.lang, ws);
+    // Every query of the program has at least two words, so ws[1] is safe (a shorter one would throw).
     h.snip = rank.snippet(d.body, ws[1], 2);
     hits.add(h);
   }

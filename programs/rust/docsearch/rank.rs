@@ -1,20 +1,19 @@
 // rank: scores and orders hits. A scorer is a closure that a maker returns: the maker captures its weight or boost, so two scorers of one
-// maker differ only in what they captured. A scorer is shared (one of them is in two chains), so it is an Rc. top keeps the best hits and
+// maker differ only in what they captured. No scorer is shared (each chain owns its own), so a scorer is a Box. top keeps the best hits and
 // snippet cuts the text around a word. The corpus is ASCII, so the width of a window counts bytes, chars and UTF-16 units alike.
 use crate::model::Hit;
 use crate::text::{analyzer_for, tokens};
-use std::rc::Rc;
 
 /// Scorer gives the score of a hit.
-pub type Scorer = Rc<dyn Fn(&Hit) -> i64>;
+pub type Scorer = Box<dyn Fn(&Hit) -> i64>;
 
 /// Labeler shows a hit as text.
-pub type Labeler = Rc<dyn Fn(&Hit) -> String>;
+pub type Labeler = Box<dyn Fn(&Hit) -> String>;
 
 /// weight scores a hit as its term frequency times w.
 pub fn weight(w: i64) -> Scorer {
     
-    Rc::new(move |h: &Hit| {
+    Box::new(move |h: &Hit| {
         
         h.score * w
     })
@@ -23,7 +22,7 @@ pub fn weight(w: i64) -> Scorer {
 /// boost scores a hit as its term frequency plus by.
 pub fn boost(by: i64) -> Scorer {
     
-    Rc::new(move |h: &Hit| {
+    Box::new(move |h: &Hit| {
         
         h.score + by
     })
@@ -33,7 +32,7 @@ pub fn boost(by: i64) -> Scorer {
 pub fn label(tag: &str) -> Labeler {
     
     let tag = tag.to_string();
-    Rc::new(move |h: &Hit| {
+    Box::new(move |h: &Hit| {
         
         format!("{}:{}", tag, h.title)
     })

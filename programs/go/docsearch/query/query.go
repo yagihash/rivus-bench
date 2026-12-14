@@ -111,10 +111,12 @@ func Search(ix *index.Index, c *Cache, lg Log, opt Options, m model.Query, table
 	for _, post := range posts {
 		d := ix.Doc(post.Doc)
 		h := model.Hit{Doc: post.Doc, Score: len(post.Pos)}
+		// The file name and the language hint are highlighted too, though the words rarely match them: this makes those Hit fields pass through text.
 		h.Title = rank.Highlight(d.Title, words)
 		h.Author = rank.Highlight(d.Author, words)
 		h.File = rank.Highlight(d.File, words)
 		h.Lang = rank.Highlight(d.Lang, words)
+		// Every query of the program has at least two words, so words[1] is safe (a shorter one would panic).
 		h.Snip = rank.Snippet(d.Body, words[1], 2)
 		hits = append(hits, h)
 	}
