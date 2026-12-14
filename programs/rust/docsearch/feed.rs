@@ -1,6 +1,7 @@
 // feed: the documents of the scenarios, and the connection that they come over. The fields of a document are the sources.
 use crate::fakes_conn::{Conn, Frame};
-use crate::model::Doc;
+use crate::model::{Doc, Query};
+use crate::query::Pair;
 
 fn title() -> String {
     
@@ -41,6 +42,53 @@ pub fn note() -> Doc {
 pub fn revision() -> Doc {
     
     Doc { title: title(), body: "the engine".into(), tags: vec!["docs".into()], author: author(), file: "guides.txt".into(), ..Doc::default() }
+}
+
+/// manual is the second document of the search scenarios: it holds no source.
+pub fn manual() -> Doc {
+    
+    Doc { title: "Search Manual".into(), body: "the search engine".into(), tags: vec!["docs".into()], author: "nobody".into(), file: "manual.txt".into(), ..Doc::default() }
+}
+
+/// primer and faq are the third and fourth documents that match the search scenarios' query: they hold no source, and the query ranks
+/// them after the manual and the article; a page of at most 3 hits leaves the faq out.
+pub fn primer() -> Doc {
+    
+    Doc { title: "Search Engine Primer".into(), body: "the engine".into(), tags: vec!["docs".into()], author: "nobody".into(), file: "primer.txt".into(), ..Doc::default() }
+}
+
+pub fn faq() -> Doc {
+    
+    Doc { title: "Manual FAQ".into(), body: "to do".into(), tags: vec!["docs".into()], author: "nobody".into(), file: "faq.txt".into(), ..Doc::default() }
+}
+
+/// request is the query of a client: its words, filter, page size, sort key, boost and cursor are sources.
+pub fn request() -> Query {
+    
+    Query {
+        text: source_string_at("s-query") + " guides manual \"search engine\"",
+        filter: source_string_at("s-filter"),
+        size: source_at("s-size"),
+        sort: source_string_at("s-sort"),
+        boost: source_at("s-boost"),
+        cursor: source_string_at("s-cursor"),
+        ..Query::default()
+    }
+}
+
+/// session adds who asks and the cache salt to a query: the tenant, the user and the salt are sources.
+pub fn session(mut q: Query) -> Query {
+    
+    q.tenant = source_string_at("s-tenant");
+    q.user = source_string_at("s-user");
+    q.salt = source_at("s-salt");
+    q
+}
+
+/// synonyms is the synonym table of the search: a query word "manual" is searched with an entry that is a source.
+pub fn synonyms() -> Vec<Pair> {
+    
+    vec![Pair { from: "manual".into(), to: source_string_at("s-syn") }]
 }
 
 /// ghost is the document of the mirror: no source reaches the replica.
