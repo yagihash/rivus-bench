@@ -243,7 +243,9 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		for _, v := range vals {
 			vs = append(vs, fmt.Sprint(v))
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+		// The driver runs every scenario with each value one after the other, so the pass takes as long as it has values: the 4 values
+		// of the first pass of a program with 9 scenarios (docsearch) took more than a fixed 120 s on a busy machine.
+		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(len(vals))*180*time.Second)
 		defer cancel()
 		var out, errb bytes.Buffer
 		cmd := exec.CommandContext(ctx, bin, "--flows", strings.Join(vs, ","))
