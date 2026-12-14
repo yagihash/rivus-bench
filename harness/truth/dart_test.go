@@ -673,3 +673,33 @@ func TestResolveDartSetterProbeName(t *testing.T) {
 		t.Errorf("%+v %v", res, err)
 	}
 }
+
+// A tear-off named in another library than the call (a factory registers it, the call is in the library that runs it) is
+// still a tear-off: the call is explicit, not an implicit kind.
+func TestResolveDartFilesTearOffInOtherLibrary(t *testing.T) {
+	srcs := map[string][]byte{
+		"fixture.dart": []byte("import 'lib.dart';\nvoid main() {\n  run(sink);\n}\n"),
+		"lib.dart":     []byte("void run(void Function(int) f) {\n  f(1);\n}\n"),
+	}
+	e := Edge{File: "lib.dart", Line: 2, Col: 4, Callee: "fixture.dart:5:6 sink"}
+	got, err := ResolveDartFiles(srcs, "fixture.dart", nil, []Edge{e})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Implicit {
+		t.Errorf("got %+v, want an explicit call", got[0])
+	}
+	// the registration in another file than the call, as in programs/dart/plugins
+	srcs = map[string][]byte{
+		"main.dart": []byte("import 'reg.dart';\nvoid main() {\n  r.register('file', m.file);\n}\n"),
+		"reg.dart":  []byte("class R {\n  void go(void Function(String) h) {\n    h('x');\n  }\n}\n"),
+	}
+	e = Edge{File: "reg.dart", Line: 3, Col: 6, Callee: "mod.dart:3:8 M.file"}
+	got, err = ResolveDartFiles(srcs, "main.dart", nil, []Edge{e})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Implicit {
+		t.Errorf("plugins shape: got %+v, want an explicit call", got[0])
+	}
+}

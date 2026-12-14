@@ -271,6 +271,17 @@ func ResolveDartFiles(srcs map[string][]byte, main string, kinds []string, edges
 			return nil, fmt.Errorf("implicit_calls: unknown kind %q", k)
 		}
 	}
+	// a tear-off may be named in another library than the call (a factory or main registers it, the call is elsewhere)
+	var paths []string
+	for f := range srcs {
+		paths = append(paths, f)
+	}
+	sort.Strings(paths)
+	var every strings.Builder
+	for _, f := range paths {
+		every.Write(srcs[f])
+		every.WriteByte('\n')
+	}
 	var out []Resolved
 	used := map[string]bool{}
 	for _, e := range edges {
@@ -325,7 +336,7 @@ func ResolveDartFiles(srcs map[string][]byte, main string, kinds []string, edges
 		if e.Ctor != "" { // stmt is the same position as the site: the cause of the call is the constructor (§2.3)
 			r.Stmt, r.StmtCol = e.Line, e.Col
 		}
-		if e.Via != "" || e.Stmt != 0 || e.Ctor != "" || !explicitCall(string(src), text, e.Callee, cls, super) {
+		if e.Via != "" || e.Stmt != 0 || e.Ctor != "" || !explicitCall(every.String(), text, e.Callee, cls, super) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
