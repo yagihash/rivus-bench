@@ -6,10 +6,15 @@ use rivus_bench_rt::rt::{p, sink, sink_string};
 pub fn ctx_pkg_e(ctx_src: i64) {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
     trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-    impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+    impl FlAcc for i64 {
+        fn fl_acc(&mut self, o: &i64) {
+            let _a = p("ext/src/lib.rs:10:12 FlAcc::fl_acc");
+            *self += *o;
+        }
+    }
     impl FlAcc for String {
         fn fl_acc(&mut self, o: &String) {
-            let _a = p("ext/src/lib.rs:11:12 FlAcc::fl_acc");
+            let _a = p("ext/src/lib.rs:16:12 FlAcc::fl_acc");
             self.push_str(o);
         }
     }
@@ -23,12 +28,17 @@ pub fn ctx_pkg_e(ctx_src: i64) {
 }
 
 pub fn ctx_pkg_c(ctx_src: i64) {
-    let _a = p("ext/src/lib.rs:25:8 ctx_pkg_c");
+    let _a = p("ext/src/lib.rs:30:8 ctx_pkg_c");
     trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-    impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+    impl FlAcc for i64 {
+        fn fl_acc(&mut self, o: &i64) {
+            let _a = p("ext/src/lib.rs:34:12 FlAcc::fl_acc");
+            *self += *o;
+        }
+    }
     impl FlAcc for String {
         fn fl_acc(&mut self, o: &String) {
-            let _a = p("ext/src/lib.rs:30:12 FlAcc::fl_acc");
+            let _a = p("ext/src/lib.rs:40:12 FlAcc::fl_acc");
             self.push_str(o);
         }
     }
@@ -42,12 +52,17 @@ pub fn ctx_pkg_c(ctx_src: i64) {
 }
 
 pub fn ctx_pkg_se(ctx_src: String) {
-    let _a = p("ext/src/lib.rs:44:8 ctx_pkg_se");
+    let _a = p("ext/src/lib.rs:54:8 ctx_pkg_se");
     trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-    impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+    impl FlAcc for i64 {
+        fn fl_acc(&mut self, o: &i64) {
+            let _a = p("ext/src/lib.rs:58:12 FlAcc::fl_acc");
+            *self += *o;
+        }
+    }
     impl FlAcc for String {
         fn fl_acc(&mut self, o: &String) {
-            let _a = p("ext/src/lib.rs:49:12 FlAcc::fl_acc");
+            let _a = p("ext/src/lib.rs:64:12 FlAcc::fl_acc");
             self.push_str(o);
         }
     }
@@ -61,12 +76,17 @@ pub fn ctx_pkg_se(ctx_src: String) {
 }
 
 pub fn ctx_pkg_sc(ctx_src: String) {
-    let _a = p("ext/src/lib.rs:63:8 ctx_pkg_sc");
+    let _a = p("ext/src/lib.rs:78:8 ctx_pkg_sc");
     trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-    impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+    impl FlAcc for i64 {
+        fn fl_acc(&mut self, o: &i64) {
+            let _a = p("ext/src/lib.rs:82:12 FlAcc::fl_acc");
+            *self += *o;
+        }
+    }
     impl FlAcc for String {
         fn fl_acc(&mut self, o: &String) {
-            let _a = p("ext/src/lib.rs:68:12 FlAcc::fl_acc");
+            let _a = p("ext/src/lib.rs:88:12 FlAcc::fl_acc");
             self.push_str(o);
         }
     }

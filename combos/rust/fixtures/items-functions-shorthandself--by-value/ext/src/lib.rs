@@ -8,7 +8,10 @@ pub fn ctx_pkg_e(ctx_src: i64) {
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("ext/src/lib.rs:11:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: ctx_src };
     let u: i64 = 20;
@@ -17,11 +20,14 @@ pub fn ctx_pkg_e(ctx_src: i64) {
 }
 
 pub fn ctx_pkg_c(ctx_src: i64) {
-    let _a = p("ext/src/lib.rs:19:8 ctx_pkg_c");
+    let _a = p("ext/src/lib.rs:22:8 ctx_pkg_c");
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("ext/src/lib.rs:27:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: 10 };
     let u: i64 = ctx_src;
@@ -30,11 +36,14 @@ pub fn ctx_pkg_c(ctx_src: i64) {
 }
 
 pub fn ctx_pkg_se(ctx_src: String) {
-    let _a = p("ext/src/lib.rs:32:8 ctx_pkg_se");
+    let _a = p("ext/src/lib.rs:38:8 ctx_pkg_se");
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("ext/src/lib.rs:43:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: ctx_src };
     let u: String = "c20".to_string();
@@ -43,11 +52,14 @@ pub fn ctx_pkg_se(ctx_src: String) {
 }
 
 pub fn ctx_pkg_sc(ctx_src: String) {
-    let _a = p("ext/src/lib.rs:45:8 ctx_pkg_sc");
+    let _a = p("ext/src/lib.rs:54:8 ctx_pkg_sc");
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("ext/src/lib.rs:59:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: "c10".to_string() };
     let u: String = ctx_src;

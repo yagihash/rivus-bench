@@ -17,10 +17,15 @@ pub fn flow_elem_first_any_downcast() {
     let ctx_b: CtxFne = Box::new(|ctx_src: i64| -> i64 {
         let _a = p("fixture.rs:17:34 closure");
         trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for i64 {
+            fn fl_mix(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:21:16 FlMix::fl_mix");
+                self - o
+            }
+        }
         impl FlMix for String {
             fn fl_mix(self, o: String) -> String {
-                let _a = p("fixture.rs:22:16 FlMix::fl_mix");
+                let _a = p("fixture.rs:27:16 FlMix::fl_mix");
                 format!("{}{}", self, o)
             }
         }
@@ -46,12 +51,17 @@ struct CtxObjE;
 
 impl CtxObjE {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:48:8 CtxObjE::run");
+        let _a = p("fixture.rs:53:8 CtxObjE::run");
         trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for i64 {
+            fn fl_mix(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:57:16 FlMix::fl_mix");
+                self - o
+            }
+        }
         impl FlMix for String {
             fn fl_mix(self, o: String) -> String {
-                let _a = p("fixture.rs:53:16 FlMix::fl_mix");
+                let _a = p("fixture.rs:63:16 FlMix::fl_mix");
                 format!("{}{}", self, o)
             }
         }
@@ -68,7 +78,7 @@ impl CtxObjE {
 }
 
 pub fn flow_elem_first_any_method() {
-    let _a = p("fixture.rs:70:8 flow_elem_first_any_method");
+    let _a = p("fixture.rs:80:8 flow_elem_first_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
     let ctx_d = ctx_a.downcast::<CtxObjE>();
@@ -80,15 +90,20 @@ pub fn flow_elem_first_any_method() {
 type CtxFnc = Box<dyn Fn(i64) -> i64>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:82:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:92:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| -> i64 {
-        let _a = p("fixture.rs:85:34 closure");
+        let _a = p("fixture.rs:95:34 closure");
         trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for i64 {
+            fn fl_mix(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:99:16 FlMix::fl_mix");
+                self - o
+            }
+        }
         impl FlMix for String {
             fn fl_mix(self, o: String) -> String {
-                let _a = p("fixture.rs:90:16 FlMix::fl_mix");
+                let _a = p("fixture.rs:105:16 FlMix::fl_mix");
                 format!("{}{}", self, o)
             }
         }
@@ -114,12 +129,17 @@ struct CtxObjC;
 
 impl CtxObjC {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:116:8 CtxObjC::run");
+        let _a = p("fixture.rs:131:8 CtxObjC::run");
         trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for i64 {
+            fn fl_mix(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:135:16 FlMix::fl_mix");
+                self - o
+            }
+        }
         impl FlMix for String {
             fn fl_mix(self, o: String) -> String {
-                let _a = p("fixture.rs:121:16 FlMix::fl_mix");
+                let _a = p("fixture.rs:141:16 FlMix::fl_mix");
                 format!("{}{}", self, o)
             }
         }
@@ -136,7 +156,7 @@ impl CtxObjC {
 }
 
 pub fn ctrl_1_any_method() {
-    let _a = p("fixture.rs:138:8 ctrl_1_any_method");
+    let _a = p("fixture.rs:158:8 ctrl_1_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
     let ctx_d = ctx_a.downcast::<CtxObjC>();

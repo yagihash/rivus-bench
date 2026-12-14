@@ -5,7 +5,10 @@ pub fn ctx_file_e(ctx_src: i64) {
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("carrier.rs:8:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: ctx_src };
     let u: i64 = 20;
@@ -14,11 +17,14 @@ pub fn ctx_file_e(ctx_src: i64) {
 }
 
 pub fn ctx_file_c(ctx_src: i64) {
-    let _a = p("carrier.rs:16:8 ctx_file_c");
+    let _a = p("carrier.rs:19:8 ctx_file_c");
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("carrier.rs:24:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: 10 };
     let u: i64 = ctx_src;
@@ -27,11 +33,14 @@ pub fn ctx_file_c(ctx_src: i64) {
 }
 
 pub fn ctx_file_se(ctx_src: String) {
-    let _a = p("carrier.rs:29:8 ctx_file_se");
+    let _a = p("carrier.rs:35:8 ctx_file_se");
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("carrier.rs:40:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: ctx_src };
     let u: String = "c20".to_string();
@@ -40,11 +49,14 @@ pub fn ctx_file_se(ctx_src: String) {
 }
 
 pub fn ctx_file_sc(ctx_src: String) {
-    let _a = p("carrier.rs:42:8 ctx_file_sc");
+    let _a = p("carrier.rs:51:8 ctx_file_sc");
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("carrier.rs:56:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: "c10".to_string() };
     let u: String = ctx_src;

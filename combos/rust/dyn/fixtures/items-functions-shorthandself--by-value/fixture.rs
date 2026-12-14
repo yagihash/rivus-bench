@@ -19,7 +19,10 @@ pub fn flow_field_any_downcast() {
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
-            fn fl_take(self) -> T { self.v }
+            fn fl_take(self) -> T {
+                let _a = p("fixture.rs:22:16 FlCell::fl_take");
+                self.v
+            }
         }
         let c = FlCell { v: ctx_src };
         let u: i64 = 20;
@@ -37,11 +40,14 @@ struct CtxObjE;
 
 impl CtxObjE {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:39:8 CtxObjE::run");
+        let _a = p("fixture.rs:42:8 CtxObjE::run");
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
-            fn fl_take(self) -> T { self.v }
+            fn fl_take(self) -> T {
+                let _a = p("fixture.rs:47:16 FlCell::fl_take");
+                self.v
+            }
         }
         let c = FlCell { v: ctx_src };
         let u: i64 = 20;
@@ -51,7 +57,7 @@ impl CtxObjE {
 }
 
 pub fn flow_field_any_method() {
-    let _a = p("fixture.rs:53:8 flow_field_any_method");
+    let _a = p("fixture.rs:59:8 flow_field_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
     let ctx_d = ctx_a.downcast::<CtxObjE>();
@@ -62,14 +68,17 @@ pub fn flow_field_any_method() {
 type CtxFnc = Box<dyn Fn(i64)>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:64:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:70:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:67:34 closure");
+        let _a = p("fixture.rs:73:34 closure");
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
-            fn fl_take(self) -> T { self.v }
+            fn fl_take(self) -> T {
+                let _a = p("fixture.rs:78:16 FlCell::fl_take");
+                self.v
+            }
         }
         let c = FlCell { v: 10 };
         let u: i64 = ctx_src;
@@ -87,11 +96,14 @@ struct CtxObjC;
 
 impl CtxObjC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:89:8 CtxObjC::run");
+        let _a = p("fixture.rs:98:8 CtxObjC::run");
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
-            fn fl_take(self) -> T { self.v }
+            fn fl_take(self) -> T {
+                let _a = p("fixture.rs:103:16 FlCell::fl_take");
+                self.v
+            }
         }
         let c = FlCell { v: 10 };
         let u: i64 = ctx_src;
@@ -101,7 +113,7 @@ impl CtxObjC {
 }
 
 pub fn ctrl_1_any_method() {
-    let _a = p("fixture.rs:103:8 ctrl_1_any_method");
+    let _a = p("fixture.rs:115:8 ctrl_1_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
     let ctx_d = ctx_a.downcast::<CtxObjC>();
@@ -112,14 +124,17 @@ pub fn ctrl_1_any_method() {
 type CtxFnse = Box<dyn Fn(String)>;
 
 pub fn flow_field_string_any_downcast() {
-    let _a = p("fixture.rs:114:8 flow_field_string_any_downcast");
+    let _a = p("fixture.rs:126:8 flow_field_string_any_downcast");
     let ctx_s = source_string();
     let ctx_b: CtxFnse = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:117:35 closure");
+        let _a = p("fixture.rs:129:35 closure");
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
-            fn fl_take(self) -> T { self.v }
+            fn fl_take(self) -> T {
+                let _a = p("fixture.rs:134:16 FlCell::fl_take");
+                self.v
+            }
         }
         let c = FlCell { v: ctx_src };
         let u: String = "c20".to_string();
@@ -137,11 +152,14 @@ struct CtxObjSE;
 
 impl CtxObjSE {
     fn run(&self, ctx_src: String) {
-        let _a = p("fixture.rs:139:8 CtxObjSE::run");
+        let _a = p("fixture.rs:154:8 CtxObjSE::run");
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
-            fn fl_take(self) -> T { self.v }
+            fn fl_take(self) -> T {
+                let _a = p("fixture.rs:159:16 FlCell::fl_take");
+                self.v
+            }
         }
         let c = FlCell { v: ctx_src };
         let u: String = "c20".to_string();
@@ -151,7 +169,7 @@ impl CtxObjSE {
 }
 
 pub fn flow_field_string_any_method() {
-    let _a = p("fixture.rs:153:8 flow_field_string_any_method");
+    let _a = p("fixture.rs:171:8 flow_field_string_any_method");
     let ctx_s = source_string();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSE);
     let ctx_d = ctx_a.downcast::<CtxObjSE>();
@@ -162,14 +180,17 @@ pub fn flow_field_string_any_method() {
 type CtxFnsc = Box<dyn Fn(String)>;
 
 pub fn ctrl_2_any_downcast() {
-    let _a = p("fixture.rs:164:8 ctrl_2_any_downcast");
+    let _a = p("fixture.rs:182:8 ctrl_2_any_downcast");
     let ctx_s = source_string();
     let ctx_b: CtxFnsc = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:167:35 closure");
+        let _a = p("fixture.rs:185:35 closure");
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
-            fn fl_take(self) -> T { self.v }
+            fn fl_take(self) -> T {
+                let _a = p("fixture.rs:190:16 FlCell::fl_take");
+                self.v
+            }
         }
         let c = FlCell { v: "c10".to_string() };
         let u: String = ctx_src;
@@ -187,11 +208,14 @@ struct CtxObjSC;
 
 impl CtxObjSC {
     fn run(&self, ctx_src: String) {
-        let _a = p("fixture.rs:189:8 CtxObjSC::run");
+        let _a = p("fixture.rs:210:8 CtxObjSC::run");
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
-            fn fl_take(self) -> T { self.v }
+            fn fl_take(self) -> T {
+                let _a = p("fixture.rs:215:16 FlCell::fl_take");
+                self.v
+            }
         }
         let c = FlCell { v: "c10".to_string() };
         let u: String = ctx_src;
@@ -201,7 +225,7 @@ impl CtxObjSC {
 }
 
 pub fn ctrl_2_any_method() {
-    let _a = p("fixture.rs:203:8 ctrl_2_any_method");
+    let _a = p("fixture.rs:227:8 ctrl_2_any_method");
     let ctx_s = source_string();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSC);
     let ctx_d = ctx_a.downcast::<CtxObjSC>();

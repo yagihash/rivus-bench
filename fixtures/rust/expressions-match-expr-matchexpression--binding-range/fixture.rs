@@ -31,13 +31,8 @@ use crate::rt::{sink, source};
 
 pub fn flow_range_value() {
     let _a = p("fixture.rs:32:8 flow_range_value");
-    let c: i64 = if d() {
-        source()
-    } else {
-        -5
-    };
-    let x: i64 = match c {
-        n @ 0.. => n,
+    let x: i64 = match source() {
+        n @ 100.. => n,
         _ => 10,
     };
     let _u: i64 = 30;
@@ -45,14 +40,9 @@ pub fn flow_range_value() {
 }
 
 pub fn flow_range_other() {
-    let _a = p("fixture.rs:47:8 flow_range_other");
-    let c: i64 = if d() {
-        20
-    } else {
-        -5
-    };
-    let x: i64 = match c {
-        n @ 0.. => n,
+    let _a = p("fixture.rs:42:8 flow_range_other");
+    let x: i64 = match 20 {
+        n @ 100.. => n,
         _ => source(),
     };
     let _u: i64 = 30;
@@ -60,14 +50,9 @@ pub fn flow_range_other() {
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:62:8 ctrl_1");
-    let c: i64 = if d() {
-        20
-    } else {
-        -5
-    };
-    let x: i64 = match c {
-        n @ 0.. => n,
+    let _a = p("fixture.rs:52:8 ctrl_1");
+    let x: i64 = match 20 {
+        n @ 100.. => n,
         _ => 10,
     };
     let _u: i64 = source();

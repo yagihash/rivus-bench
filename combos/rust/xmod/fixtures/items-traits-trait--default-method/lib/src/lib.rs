@@ -6,10 +6,15 @@ use rivus_bench_rt::rt::{p, sink, sink_string};
 pub fn ctx_xmod_e(ctx_src: i64) {
     let _a = p("lib/src/lib.rs:6:8 ctx_xmod_e");
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("lib/src/lib.rs:10:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("lib/src/lib.rs:11:12 FlDbl::fl_dbl");
+            let _a = p("lib/src/lib.rs:16:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -17,7 +22,7 @@ pub fn ctx_xmod_e(ctx_src: i64) {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("lib/src/lib.rs:19:12 FlG::fl_twice");
+            let _a = p("lib/src/lib.rs:24:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -25,7 +30,7 @@ pub fn ctx_xmod_e(ctx_src: i64) {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("lib/src/lib.rs:27:12 FlCell::fl_v");
+            let _a = p("lib/src/lib.rs:32:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -36,12 +41,17 @@ pub fn ctx_xmod_e(ctx_src: i64) {
 }
 
 pub fn ctx_xmod_c(ctx_src: i64) {
-    let _a = p("lib/src/lib.rs:38:8 ctx_xmod_c");
+    let _a = p("lib/src/lib.rs:43:8 ctx_xmod_c");
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("lib/src/lib.rs:47:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("lib/src/lib.rs:43:12 FlDbl::fl_dbl");
+            let _a = p("lib/src/lib.rs:53:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -49,7 +59,7 @@ pub fn ctx_xmod_c(ctx_src: i64) {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("lib/src/lib.rs:51:12 FlG::fl_twice");
+            let _a = p("lib/src/lib.rs:61:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -57,7 +67,7 @@ pub fn ctx_xmod_c(ctx_src: i64) {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("lib/src/lib.rs:59:12 FlCell::fl_v");
+            let _a = p("lib/src/lib.rs:69:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -68,12 +78,17 @@ pub fn ctx_xmod_c(ctx_src: i64) {
 }
 
 pub fn ctx_xmod_se(ctx_src: String) {
-    let _a = p("lib/src/lib.rs:70:8 ctx_xmod_se");
+    let _a = p("lib/src/lib.rs:80:8 ctx_xmod_se");
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("lib/src/lib.rs:84:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("lib/src/lib.rs:75:12 FlDbl::fl_dbl");
+            let _a = p("lib/src/lib.rs:90:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -81,7 +96,7 @@ pub fn ctx_xmod_se(ctx_src: String) {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("lib/src/lib.rs:83:12 FlG::fl_twice");
+            let _a = p("lib/src/lib.rs:98:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -89,7 +104,7 @@ pub fn ctx_xmod_se(ctx_src: String) {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("lib/src/lib.rs:91:12 FlCell::fl_v");
+            let _a = p("lib/src/lib.rs:106:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -100,12 +115,17 @@ pub fn ctx_xmod_se(ctx_src: String) {
 }
 
 pub fn ctx_xmod_sc(ctx_src: String) {
-    let _a = p("lib/src/lib.rs:102:8 ctx_xmod_sc");
+    let _a = p("lib/src/lib.rs:117:8 ctx_xmod_sc");
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("lib/src/lib.rs:121:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("lib/src/lib.rs:107:12 FlDbl::fl_dbl");
+            let _a = p("lib/src/lib.rs:127:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -113,7 +133,7 @@ pub fn ctx_xmod_sc(ctx_src: String) {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("lib/src/lib.rs:115:12 FlG::fl_twice");
+            let _a = p("lib/src/lib.rs:135:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -121,7 +141,7 @@ pub fn ctx_xmod_sc(ctx_src: String) {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("lib/src/lib.rs:123:12 FlCell::fl_v");
+            let _a = p("lib/src/lib.rs:143:12 FlCell::fl_v");
             self.v.clone()
         }
     }

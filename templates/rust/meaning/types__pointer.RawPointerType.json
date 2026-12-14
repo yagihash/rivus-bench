@@ -3,7 +3,12 @@
     "row": "types/pointer.RawPointerType#borrowed", "slots": ["A", "B", "U", "SINK"], "control": "U",
     "decls": [
       "trait FlAcc { fn fl_acc(&mut self, o: &Self); }",
-      "impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }",
+      "impl FlAcc for i64 {",
+      "    fn fl_acc(&mut self, o: &i64) {",
+      "        @@PROBE FlAcc::fl_acc|fl_acc@@",
+      "        *self += *o;",
+      "    }",
+      "}",
       "impl FlAcc for String {",
       "    fn fl_acc(&mut self, o: &String) {",
       "        @@PROBE FlAcc::fl_acc|fl_acc@@",

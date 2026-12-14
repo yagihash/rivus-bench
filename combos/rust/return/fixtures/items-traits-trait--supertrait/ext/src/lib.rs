@@ -6,10 +6,15 @@ use rivus_bench_rt::rt::{p};
 pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("ext/src/lib.rs:10:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("ext/src/lib.rs:11:12 FlBump::fl_bump");
+            let _a = p("ext/src/lib.rs:16:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -20,7 +25,7 @@ pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
     }
     trait FlSub<T: FlBump>: FlSup<T> {
         fn fl_b(&self) -> T {
-            let _a = p("ext/src/lib.rs:22:12 FlSub::fl_b");
+            let _a = p("ext/src/lib.rs:27:12 FlSub::fl_b");
             let v = self.fl_a();
             v.fl_bump()
         }
@@ -28,7 +33,7 @@ pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
     struct FlCell<T> { v: T }
     impl<T: Clone> FlSup<T> for FlCell<T> {
         fn fl_a(&self) -> T {
-            let _a = p("ext/src/lib.rs:30:12 FlCell::fl_a");
+            let _a = p("ext/src/lib.rs:35:12 FlCell::fl_a");
             self.v.clone()
         }
     }
@@ -40,12 +45,17 @@ pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
 }
 
 pub fn ctx_pkg_c(ctx_src: i64) -> i64 {
-    let _a = p("ext/src/lib.rs:42:8 ctx_pkg_c");
+    let _a = p("ext/src/lib.rs:47:8 ctx_pkg_c");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("ext/src/lib.rs:51:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("ext/src/lib.rs:47:12 FlBump::fl_bump");
+            let _a = p("ext/src/lib.rs:57:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -56,7 +66,7 @@ pub fn ctx_pkg_c(ctx_src: i64) -> i64 {
     }
     trait FlSub<T: FlBump>: FlSup<T> {
         fn fl_b(&self) -> T {
-            let _a = p("ext/src/lib.rs:58:12 FlSub::fl_b");
+            let _a = p("ext/src/lib.rs:68:12 FlSub::fl_b");
             let v = self.fl_a();
             v.fl_bump()
         }
@@ -64,7 +74,7 @@ pub fn ctx_pkg_c(ctx_src: i64) -> i64 {
     struct FlCell<T> { v: T }
     impl<T: Clone> FlSup<T> for FlCell<T> {
         fn fl_a(&self) -> T {
-            let _a = p("ext/src/lib.rs:66:12 FlCell::fl_a");
+            let _a = p("ext/src/lib.rs:76:12 FlCell::fl_a");
             self.v.clone()
         }
     }
