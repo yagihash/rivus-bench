@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.42.0](https://github.com/yagihash/rivus-bench/compare/v0.41.0...v0.42.0) - 2026-12-14
+
+### Other changes
+- feat: scan expression-bodied functions and closures for the take wrapper by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/784
+- feat: wrap expression-bodied Dart functions in the programs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/785
+- feat: wrap expression-bodied Rust closures in the programs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/786
+- docs: record the shapes the language forces in SPEC by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/788
+- docs: fix wording of the forced-shapes table in SPEC by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/789
+- fix: claim sync-star-iterate only for sync* callees by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/790
+- feat: call the Cache constructor in the Dart docsearch program by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/791
+
 ## [v0.41.0](https://github.com/yagihash/rivus-bench/compare/v0.40.0...v0.41.0) - 2026-12-14
 
 ### Other changes
