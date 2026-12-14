@@ -62,9 +62,9 @@ type Counts struct {
 	Lines       int `json:"lines"`
 	Packages    int `json:"packages,omitempty"` // -pkgs only: the packages the units are split into, and the api package of dispatch
 	Rows        int `json:"rows"`
-	Sinks     int `json:"sinks"`
-	Sources   int `json:"sources"`
-	Types     int `json:"types"`
+	Sinks       int `json:"sinks"`
+	Sources     int `json:"sources"`
+	Types       int `json:"types"`
 }
 
 // Meta is meta.json (keys in alphabetical order, see Flow).
@@ -239,12 +239,10 @@ func Generate(o Options) (Program, error) {
 	for _, s := range p.Sources {
 		c.Lines += bytes.Count(s.Text, []byte("\n"))
 	}
-	pkgs := 0
-	if o.Pkgs > 1 {
+	pkgs := 0 // the shape table decides whether there is a packages form, and its counts
+	if sh, ok := ShapeByName(o.Shape); ok && o.Pkgs > 1 && sh.Pkgs != nil {
 		pkgs = o.Pkgs
-		if sh, ok := ShapeByName(o.Shape); ok && sh.Pkgs != nil {
-			c.Packages, c.ImportEdges = sh.Pkgs(o.Pkgs)
-		}
+		c.Packages, c.ImportEdges = sh.Pkgs(o.Pkgs)
 	}
 	p.Meta = Meta{Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
@@ -338,8 +336,8 @@ func readToolchain(root, lang string) (version, toolchain string, err error) {
 
 // WriteDir writes the program into dir. dir must not exist, or be empty, or hold a program that gen-scale wrote earlier (it has a
 // meta.json of this schema), which is then replaced; anything else is refused. A program of gen-scale holds exactly the files its
-// meta counts (the sources, flow.jsonl and meta.json): a directory with more or fewer files has been edited, and is refused rather
-// than emptied.
+// meta counts (the sources, flow.jsonl and meta.json): a directory with an added or removed file has been edited, and is refused
+// rather than emptied. Only the number of files is compared: an edit inside a file is not seen.
 func WriteDir(dir string, p Program) error {
 	ents, err := os.ReadDir(dir)
 	switch {
@@ -446,9 +444,12 @@ func PruneCommitted(root, lang string) ([]string, error) {
 		return nil, err
 	}
 	for _, sh := range shapes {
+		if !sh.IsDir() {
+			continue // a file, not a shape directory
+		}
 		sizes, err := os.ReadDir(filepath.Join(root, "perf", lang, sh.Name()))
 		if err != nil {
-			continue // a file, not a shape directory
+			return gone, err
 		}
 		for _, sz := range sizes {
 			rel := filepath.ToSlash(filepath.Join("perf", lang, sh.Name(), sz.Name()))
@@ -461,8 +462,15 @@ func PruneCommitted(root, lang string) ([]string, error) {
 			}
 			gone = append(gone, rel)
 		}
-		if rest, _ := os.ReadDir(filepath.Join(root, "perf", lang, sh.Name())); len(rest) == 0 {
-			os.Remove(filepath.Join(root, "perf", lang, sh.Name()))
+		shapeDir := filepath.Join(root, "perf", lang, sh.Name())
+		rest, err := os.ReadDir(shapeDir)
+		if err != nil {
+			return gone, err
+		}
+		if len(rest) == 0 {
+			if err := os.Remove(shapeDir); err != nil {
+				return gone, err
+			}
 		}
 	}
 	return gone, nil

@@ -736,6 +736,11 @@ func TestDartDerivedCallsShadowedTypeFails(t *testing.T) {
 		"class B { B(); }\nvoid B2() {}\nvoid f() {\n  void B() {}\n  B();\n}\n",
 		"class B { B(); }\nvoid f(int B) {}\n",
 		"class B { B(); }\nvoid f() {\n  var B = 1;\n}\n",
+		"class B { B(); }\nclass C {\n  void B() {}\n}\n", // a method
+		"class B { B(); }\nvoid f() {\n  try {} catch (B) {}\n}\n",
+		"class B { B(); }\nvoid f(List<int> xs) {\n  for (var B in xs) {}\n}\n",
+		"class B { B(); }\nvoid f(Object o) {\n  if (o case int B) {}\n}\n",
+		"class B { B(); }\nvoid f(int B()) {}\n", // a function-typed parameter
 	} {
 		_, err := DartDerivedCalls(dartScratchRoot(t, src))
 		if err == nil || !strings.Contains(err.Error(), "is a type and also a function") {

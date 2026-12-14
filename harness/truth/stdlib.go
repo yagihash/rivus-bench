@@ -371,17 +371,21 @@ func probePass(l Lang, art string, ms []table.Meaning) (map[string]bool, error) 
 	}
 	fns := map[string]bool{}
 	for _, m := range ms {
-		if f := m.Flows[0]; f.Carry == "none" {
+		if isNone(m) {
+			f := m.Flows[0]
 			fns[table.FuncName(f.ID)] = table.SinkType(f) == table.TypeString
 		}
 	}
 	return sinkMarks(obs, strs, fns), nil
 }
 
+// isNone reports whether the first flow of a meaning has the none carry: the one predicate for which meanings are probed.
+func isNone(m table.Meaning) bool { return m.Flows[0].Carry == "none" }
+
 // hasNone reports whether a meaning has a flow with the none carry, the only rows the probe pass marks.
 func hasNone(ms []table.Meaning) bool {
 	for _, m := range ms {
-		if m.Flows[0].Carry == "none" {
+		if isNone(m) {
 			return true
 		}
 	}

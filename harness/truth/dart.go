@@ -131,6 +131,9 @@ func declaredSet(files map[string][]string, callee string) bool {
 
 var syncStarRe = regexp.MustCompile(`^\s*sync\s*\*`)
 
+// getterSyncStarRe matches the name of a getter followed by `sync*`.
+var getterSyncStarRe = regexp.MustCompile(`^[\w$]+\s*sync\s*\*`)
+
 // declaredSyncStar reports whether the callee id "<file>:L:C name" is a function declared `sync*`: the text after the
 // parameter list (the parentheses that follow the name, balanced) starts with `sync*`.
 func declaredSyncStar(files map[string][]string, callee string) bool {
@@ -145,6 +148,9 @@ func declaredSyncStar(files map[string][]string, callee string) bool {
 		return false
 	}
 	text := strings.Join(lines[l-1:], "\n")[c-1:]
+	if getterSyncStarRe.MatchString(text) { // `get g sync* {...}`: a getter has no parameter list
+		return true
+	}
 	depth, started := 0, false
 	for i := 0; i < len(text); i++ {
 		switch text[i] {
@@ -395,8 +401,9 @@ func ResolveDartFiles(srcs map[string][]byte, main string, kinds []string, edges
 		if e.Via != "" || e.Stmt != 0 || e.Ctor != "" || !explicitCall(every.String(), text, e.Callee, cls, super) {
 			r.Implicit = true
 			var ks []string
+			syncStar := declaredSyncStar(all, e.Callee)
 			for _, k := range kinds {
-				if dartConstructs[k](text, dartEdge{e, declaredSyncStar(all, e.Callee)}) && (e.Ctor == "") == (k != "super-ctor") {
+				if dartConstructs[k](text, dartEdge{e, syncStar}) && (e.Ctor == "") == (k != "super-ctor") {
 					ks = append(ks, k)
 				}
 			}
