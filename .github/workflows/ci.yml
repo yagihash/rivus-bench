@@ -90,6 +90,7 @@ jobs:
               - 'go.mod'
               - 'go.sum'
               - 'scripts/ci/lib.sh'
+              - 'scripts/ci/check-meta-pins*.sh' # run by the go (truth), dart and rust jobs; reads go.mod, rust-toolchain.toml and every _meta.json
               # Files named for one language whose code another language's takes or generators call (found by a symbol cross-reference
               # of harness/: a name defined in one and used in a file of another language). A change to one runs every job. When a
               # language-named file gains a helper that another language uses, put the helper in a file with no language in its name
@@ -112,31 +113,32 @@ jobs:
             harness-go: &harness-go
               - 'harness/**/go*'
               - 'harness/**/go*/**'
+            # What the go and truth-go jobs both read: scripts/ci/go.sh, the Go fixtures and truth and scale programs, the release rules
+            # (release/key-changes.json, reasons.json: read by the row-key check and the truthdiff tests), the templates and the docs they read.
+            go-inputs: &go-inputs
+              - 'scripts/ci/go.sh'
+              - 'fixtures/go/**'
+              - 'truth/go/**'
+              - 'perf/go/**'
+              - 'release/**'
+              - 'templates/**'
+              - 'README.md'
+              - 'docs/SPEC.md' # read by a test of harness/truth
             go:
               - *common
+              - *go-inputs
               - 'harness/**' # the job tests all of harness/ (every language's Go code)
-              - 'scripts/ci/go.sh'
               # Tests of ./harness/... and ./grammar/... that read other languages' files: the row-key order and the kind categories
               # (templates/*/rows), the traps check, TestPubspecMatchesGrammar (grammar/dart/pubspec.yaml), the badge links (README.md).
               # The fixtures of the other languages are left out on purpose: the wrapper-free tests of harness/gen only repeat what the
               # `generate` + `git diff` step of the dart and rust jobs checks (a hand-edited fixture differs from the generated one).
               - 'grammar/**'
-              - 'fixtures/go/**'
-              - 'truth/go/**'
-              - 'templates/**'
-              - 'README.md'
-              - 'docs/SPEC.md' # read by a test of harness/truth
-            # The truth-go job (the takes of the go job's former half) reads the same files as the go job.
+            # The truth-go job (the takes of the go job's former half) reads the same files as the go job (go-inputs).
             truth-go:
               - *common
               - *harness-go
-              - 'scripts/ci/go.sh'
+              - *go-inputs
               - 'grammar/go/**'
-              - 'fixtures/go/**'
-              - 'truth/go/**'
-              - 'templates/**'
-              - 'README.md'
-              - 'docs/SPEC.md'
             dart:
               - *common
               - *harness-dart
@@ -144,6 +146,7 @@ jobs:
               - 'grammar/dart/**' # with pubspec.yaml and pubspec.lock
               - 'fixtures/dart/**'
               - 'truth/dart/**'
+              - 'perf/dart/**'
               - 'templates/dart/**'
             rust:
               - *common
@@ -153,6 +156,7 @@ jobs:
               - 'grammar/rust/**'
               - 'fixtures/rust/**'
               - 'truth/rust/**'
+              - 'perf/rust/**'
               - 'templates/rust/**'
               - 'docs/SPEC.md' # read by a test of harness/truth
 
@@ -1044,7 +1048,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2] # the takes of half of the fixtures each, to stay under 6 minutes
+        shard: [1, 2, 3] # the takes of a third of the fixtures each, to stay under 6 minutes
     permissions:
       contents: read
 
@@ -1070,7 +1074,7 @@ jobs:
           cache: true
 
       - name: Run the Dart async combos checks
-        run: ./scripts/ci/dart.sh async ${{ matrix.shard }} 2
+        run: ./scripts/ci/dart.sh async ${{ matrix.shard }} 3
 
   combos-async-rust:
     needs: changes
@@ -1232,9 +1236,28 @@ jobs:
       - name: Run the Rust stdlib checks (shard ${{ matrix.shard }} of 2)
         run: ./scripts/ci/rust.sh stdlib ${{ matrix.shard }} 2
 
+  # Warn-only: the size of the pull request's code diff (without tests, fixtures, truth and docs) over 250 lines. It never fails, so it is not
+  # in ci-ok's needs. The checkout of a pull request is the merge commit; two commits give HEAD^1, the base.
+  pr-size:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Sum the code diff
+        run: ./scripts/ci/pr-size.sh
+
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.
-  # The user's order for splitting jobs that near the 6 minute line: go (done: go + truth-go) -> combos-async-go -> combos-rust -> combos-go -> dart.
   ci-ok:
     if: always()
     needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, axes-go, axes-dart, axes-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, combos-dyn-go, combos-dyn-dart, combos-dyn-rust, combos-nest-go, combos-nest-dart, combos-nest-rust, stdlib-go, stdlib-dart, stdlib-rust]
