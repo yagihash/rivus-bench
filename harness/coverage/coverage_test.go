@@ -312,18 +312,27 @@ func TestCombosRetNotBuilt(t *testing.T) {
 		t.Fatal(err)
 	}
 	fp := filepath.Join(tmp, "combos", "go", "return", "truth", "ifstmt--if.flow.jsonl")
-	data, _ := os.ReadFile(fp)
+	data, err := os.ReadFile(fp)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(fp, append(data, []byte(`{"id":"x--iface--ret","combo":"go-ifstmt--if@iface:ret","ctx":"iface","dir":"ret"}`+"\n")...), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// the committed truth of the context is still there: the build fails and names the language and context
-	_, err := BuildSummary(tmp)
+	_, err = BuildSummary(tmp)
 	if err == nil || !strings.Contains(err.Error(), `combos/go/return holds truth for context "iface"`) {
 		t.Fatalf("a return context with truth and no template: %v", err)
 	}
-	files, _ := filepath.Glob(filepath.Join(tmp, "combos", "go", "return", "truth", "*.jsonl"))
+	files, err := filepath.Glob(filepath.Join(tmp, "combos", "go", "return", "truth", "*.jsonl"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no return truth files: %v", err)
+	}
 	for _, f := range files {
-		data, _ := os.ReadFile(f)
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
 		var keep []string
 		for _, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 			if l != "" && !strings.Contains(l, `"ctx":"iface"`) {
@@ -528,6 +537,8 @@ func TestCombosAsyncMatrix(t *testing.T) {
 	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
 	w("combos/go/fixtures/basiclit/fixture.go", "package x\n") // the pkg cell has its fixture and truth, so the cells below are not todo by it
 	w("combos/go/truth/basiclit.flow.jsonl", "")
+	w("combos/go/return/fixtures/basiclit/fixture.go", "package x\n") // and the return pkg cell, which the :ret cells follow
+	w("combos/go/return/truth/basiclit.flow.jsonl", "")
 	w("combos/go/async/truth/basiclit.flow.jsonl", `{"id":"x--go","ctx":"go"}`+"\n"+`{"id":"x--go--ret","ctx":"go","dir":"ret"}`+"\n"+`{"id":"y--go--ret","ctx":"go","dir":"ret"}`+"\n")
 	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
 	w("templates/go/combos/async/go.ret.tmpl", "{BODY}{RET}") // a context has return cells once it has a return template: go and chan do, wg does not
@@ -599,6 +610,8 @@ func TestCombosDynMatrix(t *testing.T) {
 	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
 	w("combos/go/fixtures/basiclit/fixture.go", "package x\n") // the pkg cell has its fixture and truth, so the cells below are not todo by it
 	w("combos/go/truth/basiclit.flow.jsonl", "")
+	w("combos/go/return/fixtures/basiclit/fixture.go", "package x\n") // and the return pkg cell, which the :ret cells follow
+	w("combos/go/return/truth/basiclit.flow.jsonl", "")
 	w("combos/go/dyn/truth/basiclit.flow.jsonl", `{"id":"x--reflect-call","ctx":"reflect-call"}`+"\n"+`{"id":"x--reflect-call--ret","ctx":"reflect-call","dir":"ret"}`+"\n")
 	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
 	w("templates/go/combos/dyn/reflect-call.ret.tmpl", "{BODY}{RET}") // a context has return cells once it has a return template
@@ -653,6 +666,8 @@ func TestCombosNestMatrix(t *testing.T) {
 	w("templates/go/combos/nest/fixtures.json", `{"basiclit":"literal"}`)
 	w("combos/go/fixtures/basiclit/fixture.go", "package x\n") // the pkg cell has its fixture and truth, so the cells below are not todo by it
 	w("combos/go/truth/basiclit.flow.jsonl", "")
+	w("combos/go/return/fixtures/basiclit/fixture.go", "package x\n") // and the return pkg cell, which the :ret cells follow
+	w("combos/go/return/truth/basiclit.flow.jsonl", "")
 	w("combos/go/nest/truth/basiclit.flow.jsonl", `{"id":"x--call+closure","ctx":"call+closure"}`+"\n"+`{"id":"x--call+closure--ret","ctx":"call+closure","dir":"ret"}`+"\n")
 	sum, err := BuildSummary(tmp)
 	if err != nil {
@@ -705,5 +720,39 @@ func TestComboTreeInheritsPkgTodo(t *testing.T) {
 		if r.ID == "go-basiclit@xmod" && r.State != "todo" {
 			t.Errorf("xmod cell of a fixture with no pkg cell = %+v", r)
 		}
+	}
+}
+
+// SPEC §7: the :ret cells of a tree follow the pkg cell of the return direction (combos/<lang>/return), not the argument one.
+func TestComboTreeRetInheritsReturnPkgTodo(t *testing.T) {
+	tmp := t.TempDir()
+	if err := copyTree("testdata", tmp); err != nil {
+		t.Fatal(err)
+	}
+	w := func(rel, s string) {
+		p := filepath.Join(tmp, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w("templates/go/combos/na.json", `{}`)
+	w("templates/go/combos/ret/na.json", `{}`)
+	w("templates/go/combos/nest/fixtures.json", `{"basiclit":"literal"}`)
+	w("combos/go/fixtures/basiclit/fixture.go", "package x\n") // only the argument pkg cell is built
+	w("combos/go/truth/basiclit.flow.jsonl", "")
+	w("combos/go/nest/truth/basiclit.flow.jsonl", `{"id":"x--call+closure","ctx":"call+closure"}`+"\n"+`{"id":"x--call+closure--ret","ctx":"call+closure","dir":"ret"}`+"\n")
+	sum, err := BuildSummary(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, r := range sum.CombosNest["go"].Rows {
+		got[r.ID] = r.State
+	}
+	if got["go-basiclit@call+closure"] != "template" || got["go-basiclit@call+closure:ret"] != "todo" {
+		t.Errorf("states = %q, %q: want template and todo", got["go-basiclit@call+closure"], got["go-basiclit@call+closure:ret"])
 	}
 }

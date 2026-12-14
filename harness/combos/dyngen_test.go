@@ -3,6 +3,7 @@ package combos
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -21,7 +22,7 @@ func TestDynContexts(t *testing.T) {
 			}
 		}
 		for _, c := range Contexts(lang) {
-			if IsDyn(c.Name) && (c.NA == "") != containsStr(DynContexts(lang), c.Name) {
+			if IsDyn(c.Name) && (c.NA == "") != slices.Contains(DynContexts(lang), c.Name) {
 				t.Errorf("%s: context %s has n/a %q", lang, c.Name, c.NA)
 			}
 		}
@@ -49,15 +50,6 @@ func TestGenerateTreeDyn(t *testing.T) {
 			t.Error("a second generation changed the fixture")
 		}
 	}
-}
-
-func containsStr(xs []string, s string) bool {
-	for _, x := range xs {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 // G22: the Go dyn set has one fixture per fixture of the base set whose pkg cell is not n/a (and one --ret next to it), with a variant per

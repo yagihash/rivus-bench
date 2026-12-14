@@ -278,18 +278,13 @@ func (c Change) fallbackPaths() []string {
 	if c.Kind != "coverage" || c.Ctx == "" || c.Lang == "" || c.Fixture == "" {
 		return nil
 	}
-	if c.isXmodCell() { // G17: the xmod contexts are cells of the xmod tree; their n/a and todo are in the tree's own files
-		return []string{"combos/" + c.Lang + "/xmod/fixtures/" + c.Fixture}
-	}
-	if c.isAsyncCell() { // G18: the async contexts are cells of the async tree, in both directions
-		return []string{"combos/" + c.Lang + "/async/fixtures/" + c.Fixture,
-			"templates/" + c.Lang + "/combos/async/na.json", "templates/" + c.Lang + "/combos/async/todo.json"}
-	}
-	if c.isDynCell() { // G22: the dyn contexts are cells of the dyn tree, in both directions
-		return []string{"combos/" + c.Lang + "/dyn/fixtures/" + c.Fixture}
-	}
-	if c.isNestCell() { // G23: the nest contexts are cells of the nest tree, in both directions
-		return []string{"combos/" + c.Lang + "/nest/fixtures/" + c.Fixture}
+	for _, t := range []struct {
+		tree string
+		is   bool
+	}{{"xmod", c.isXmodCell()}, {"async", c.isAsyncCell()}, {"dyn", c.isDynCell()}, {"nest", c.isNestCell()}} { // G17, G18, G22, G23: the contexts are cells of the tree
+		if t.is {
+			return c.treeFallbackPaths(t.tree)
+		}
 	}
 	if c.isRetCell() { // G14: the return direction has its own cell tables and fixtures
 		return []string{"combos/" + c.Lang + "/return/fixtures/" + c.Fixture,
@@ -297,6 +292,17 @@ func (c Change) fallbackPaths() []string {
 	}
 	return []string{"combos/" + c.Lang + "/fixtures/" + c.Fixture,
 		"templates/" + c.Lang + "/combos/na.json", "templates/" + c.Lang + "/combos/na-string.json", "templates/" + c.Lang + "/combos/todo.json"}
+}
+
+// treeFallbackPaths are the fallback paths of a cell of a combos tree (xmod, async, dyn or nest): the tree's fixture and its own n/a and todo
+// tables, and, for a tree that has the return direction, the return n/a table (form X), which is where its :ret cells get their state.
+func (c Change) treeFallbackPaths(tree string) []string {
+	t := "templates/" + c.Lang + "/combos/"
+	out := []string{"combos/" + c.Lang + "/" + tree + "/fixtures/" + c.Fixture, t + tree + "/na.json", t + tree + "/todo.json"}
+	if tree != "xmod" {
+		out = append(out, t+"ret/na.json")
+	}
+	return out
 }
 
 // progCoverage reports whether a change is a coverage row of a G15 program (id "<lang>-prog-<name>").

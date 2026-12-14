@@ -12,7 +12,6 @@ package darttake
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/url"
 	"os"
@@ -241,26 +240,12 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		return prog.Obs{}, fmt.Errorf("compile: %w\n%s", err, errb.Bytes())
 	}
 	run := func(vals []int) (prog.Obs, error) {
-		var vs []string
-		for _, v := range vals {
-			vs = append(vs, fmt.Sprint(v))
-		}
 		// The driver runs every scenario with each value one after the other, so the pass takes as long as it has values: the 9 values
 		// of the probe pass of a program with 9 scenarios (docsearch) took more than a fixed 120 s on a busy machine.
 		// A pass gets 60 s per value.
-		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(len(vals))*60*time.Second)
-		defer cancel()
-		var out, errb bytes.Buffer
-		cmd := exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", strings.Join(vs, ","))
-		cmd.Stdout, cmd.Stderr = &out, &errb
-		if err := cmd.Run(); err != nil {
-			return prog.Obs{}, fmt.Errorf("driver: %w: %s", err, strings.TrimSpace(errb.String()))
-		}
-		var o prog.Obs
-		if err := json.Unmarshal(out.Bytes(), &o); err != nil {
-			return o, fmt.Errorf("driver output: %w", err)
-		}
-		return o, nil
+		return ptake.RunDriver(time.Duration(len(vals))*60*time.Second, vals, func(ctx context.Context, flows string) *exec.Cmd {
+			return exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", flows)
+		})
 	}
 	o, err := run(truth.FlowSources)
 	if err != nil {

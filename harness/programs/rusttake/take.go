@@ -18,7 +18,6 @@
 package rusttake
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -277,30 +276,13 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		return prog.Obs{}, err
 	}
 	run := func(vals []int) (prog.Obs, error) {
-		var vs []string
-		for _, v := range vals {
-			vs = append(vs, fmt.Sprint(v))
-		}
 		// The driver runs every scenario with each value one after the other, so the pass takes as long as it has values: the 4 values
 		// of the first pass of a program with 9 scenarios (docsearch) took more than a fixed 120 s on a busy machine.
 		// The pass is capped at 9 minutes: the CI job times out at 10, so a hung driver must fail here with its own error, not be killed with the job.
-		timeout := time.Duration(len(vals)) * 180 * time.Second
-		if timeout > 9*time.Minute {
-			timeout = 9 * time.Minute
-		}
-		ctx, cancel := context.WithTimeout(context.Background(), timeout)
-		defer cancel()
-		var out, errb bytes.Buffer
-		cmd := exec.CommandContext(ctx, bin, "--flows", strings.Join(vs, ","))
-		cmd.Stdout, cmd.Stderr = &out, &errb
-		if err := cmd.Run(); err != nil {
-			return prog.Obs{}, fmt.Errorf("driver: %w: %s", err, strings.TrimSpace(errb.String()))
-		}
-		var o prog.Obs
-		if err := json.Unmarshal(bytes.TrimSpace(out.Bytes()), &o); err != nil {
-			return o, fmt.Errorf("driver output: %w", err)
-		}
-		return o, nil
+		timeout := min(time.Duration(len(vals))*180*time.Second, 9*time.Minute)
+		return ptake.RunDriver(timeout, vals, func(ctx context.Context, flows string) *exec.Cmd {
+			return exec.CommandContext(ctx, bin, "--flows", flows)
+		})
 	}
 	o, err := run(truth.FlowSources)
 	if err != nil {
