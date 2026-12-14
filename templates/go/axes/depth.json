@@ -1,0 +1,355 @@
+{
+  "axis": "depth",
+  "variants": [
+    {
+      "name": "fld-1",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }"
+      ],
+      "flow": [
+        "var o lv1{N}",
+        "o.a = {SRC}",
+        "o.b = {K}",
+        "{SINK}(o.a)"
+      ],
+      "ctrl": [
+        "var o lv1{N}",
+        "o.a = {SRC}",
+        "o.b = {K}",
+        "{SINK}(o.b)"
+      ]
+    },
+    {
+      "name": "fld-2",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }"
+      ],
+      "flow": [
+        "var o lv2{N}",
+        "o.x.a = {SRC}",
+        "o.x.b = {K}",
+        "{SINK}(o.x.a)"
+      ],
+      "ctrl": [
+        "var o lv2{N}",
+        "o.x.a = {SRC}",
+        "o.x.b = {K}",
+        "{SINK}(o.x.b)"
+      ]
+    },
+    {
+      "name": "fld-3",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }"
+      ],
+      "flow": [
+        "var o lv3{N}",
+        "o.x.x.a = {SRC}",
+        "o.x.x.b = {K}",
+        "{SINK}(o.x.x.a)"
+      ],
+      "ctrl": [
+        "var o lv3{N}",
+        "o.x.x.a = {SRC}",
+        "o.x.x.b = {K}",
+        "{SINK}(o.x.x.b)"
+      ]
+    },
+    {
+      "name": "fld-4",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }"
+      ],
+      "flow": [
+        "var o lv4{N}",
+        "o.x.x.x.a = {SRC}",
+        "o.x.x.x.b = {K}",
+        "{SINK}(o.x.x.x.a)"
+      ],
+      "ctrl": [
+        "var o lv4{N}",
+        "o.x.x.x.a = {SRC}",
+        "o.x.x.x.b = {K}",
+        "{SINK}(o.x.x.x.b)"
+      ]
+    },
+    {
+      "name": "fld-5",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }",
+        "",
+        "type lv5{N} struct{ x lv4{N} }"
+      ],
+      "flow": [
+        "var o lv5{N}",
+        "o.x.x.x.x.a = {SRC}",
+        "o.x.x.x.x.b = {K}",
+        "{SINK}(o.x.x.x.x.a)"
+      ],
+      "ctrl": [
+        "var o lv5{N}",
+        "o.x.x.x.x.a = {SRC}",
+        "o.x.x.x.x.b = {K}",
+        "{SINK}(o.x.x.x.x.b)"
+      ]
+    },
+    {
+      "name": "elfld-1",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }"
+      ],
+      "flow": [
+        "xs := make([]lv1{N}, 2)",
+        "xs[0].a = {SRC}",
+        "xs[0].b = {K}",
+        "{SINK}(xs[0].a)"
+      ],
+      "ctrl": [
+        "xs := make([]lv1{N}, 2)",
+        "xs[0].a = {SRC}",
+        "xs[0].b = {K}",
+        "{SINK}(xs[0].b)"
+      ]
+    },
+    {
+      "name": "elfld-2",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }"
+      ],
+      "flow": [
+        "xs := make([]lv2{N}, 2)",
+        "xs[0].x.a = {SRC}",
+        "xs[0].x.b = {K}",
+        "{SINK}(xs[0].x.a)"
+      ],
+      "ctrl": [
+        "xs := make([]lv2{N}, 2)",
+        "xs[0].x.a = {SRC}",
+        "xs[0].x.b = {K}",
+        "{SINK}(xs[0].x.b)"
+      ]
+    },
+    {
+      "name": "elfld-3",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }"
+      ],
+      "flow": [
+        "xs := make([]lv3{N}, 2)",
+        "xs[0].x.x.a = {SRC}",
+        "xs[0].x.x.b = {K}",
+        "{SINK}(xs[0].x.x.a)"
+      ],
+      "ctrl": [
+        "xs := make([]lv3{N}, 2)",
+        "xs[0].x.x.a = {SRC}",
+        "xs[0].x.x.b = {K}",
+        "{SINK}(xs[0].x.x.b)"
+      ]
+    },
+    {
+      "name": "elfld-4",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }"
+      ],
+      "flow": [
+        "xs := make([]lv4{N}, 2)",
+        "xs[0].x.x.x.a = {SRC}",
+        "xs[0].x.x.x.b = {K}",
+        "{SINK}(xs[0].x.x.x.a)"
+      ],
+      "ctrl": [
+        "xs := make([]lv4{N}, 2)",
+        "xs[0].x.x.x.a = {SRC}",
+        "xs[0].x.x.x.b = {K}",
+        "{SINK}(xs[0].x.x.x.b)"
+      ]
+    },
+    {
+      "name": "elfld-5",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }",
+        "",
+        "type lv5{N} struct{ x lv4{N} }"
+      ],
+      "flow": [
+        "xs := make([]lv5{N}, 2)",
+        "xs[0].x.x.x.x.a = {SRC}",
+        "xs[0].x.x.x.x.b = {K}",
+        "{SINK}(xs[0].x.x.x.x.a)"
+      ],
+      "ctrl": [
+        "xs := make([]lv5{N}, 2)",
+        "xs[0].x.x.x.x.a = {SRC}",
+        "xs[0].x.x.x.x.b = {K}",
+        "{SINK}(xs[0].x.x.x.x.b)"
+      ]
+    },
+    {
+      "name": "mapfld-1",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }"
+      ],
+      "flow": [
+        "m := map[string]lv1{N}{}",
+        "e := m[\"k\"]",
+        "e.a = {SRC}",
+        "e.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].a)"
+      ],
+      "ctrl": [
+        "m := map[string]lv1{N}{}",
+        "e := m[\"k\"]",
+        "e.a = {SRC}",
+        "e.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].b)"
+      ]
+    },
+    {
+      "name": "mapfld-2",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }"
+      ],
+      "flow": [
+        "m := map[string]lv2{N}{}",
+        "e := m[\"k\"]",
+        "e.x.a = {SRC}",
+        "e.x.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].x.a)"
+      ],
+      "ctrl": [
+        "m := map[string]lv2{N}{}",
+        "e := m[\"k\"]",
+        "e.x.a = {SRC}",
+        "e.x.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].x.b)"
+      ]
+    },
+    {
+      "name": "mapfld-3",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }"
+      ],
+      "flow": [
+        "m := map[string]lv3{N}{}",
+        "e := m[\"k\"]",
+        "e.x.x.a = {SRC}",
+        "e.x.x.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].x.x.a)"
+      ],
+      "ctrl": [
+        "m := map[string]lv3{N}{}",
+        "e := m[\"k\"]",
+        "e.x.x.a = {SRC}",
+        "e.x.x.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].x.x.b)"
+      ]
+    },
+    {
+      "name": "mapfld-4",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }"
+      ],
+      "flow": [
+        "m := map[string]lv4{N}{}",
+        "e := m[\"k\"]",
+        "e.x.x.x.a = {SRC}",
+        "e.x.x.x.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].x.x.x.a)"
+      ],
+      "ctrl": [
+        "m := map[string]lv4{N}{}",
+        "e := m[\"k\"]",
+        "e.x.x.x.a = {SRC}",
+        "e.x.x.x.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].x.x.x.b)"
+      ]
+    },
+    {
+      "name": "mapfld-5",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }",
+        "",
+        "type lv5{N} struct{ x lv4{N} }"
+      ],
+      "flow": [
+        "m := map[string]lv5{N}{}",
+        "e := m[\"k\"]",
+        "e.x.x.x.x.a = {SRC}",
+        "e.x.x.x.x.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].x.x.x.x.a)"
+      ],
+      "ctrl": [
+        "m := map[string]lv5{N}{}",
+        "e := m[\"k\"]",
+        "e.x.x.x.x.a = {SRC}",
+        "e.x.x.x.x.b = {K}",
+        "m[\"k\"] = e",
+        "{SINK}(m[\"k\"].x.x.x.x.b)"
+      ]
+    }
+  ]
+}

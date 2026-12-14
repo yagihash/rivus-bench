@@ -34,7 +34,7 @@ func buildAxes(root, lang string) (*AxisLang, error) {
 		return nil, err
 	}
 	out := &AxisLang{Rows: []AxisRow{}}
-	for _, p := range axes.Plan {
+	for _, p := range axes.PlanFor(lang) {
 		for _, name := range p.Variants {
 			r := AxisRow{ID: lang + "-axis-" + axes.ID(p.Axis, name), Axis: p.Axis, Variant: name}
 			var v *axes.Variant
