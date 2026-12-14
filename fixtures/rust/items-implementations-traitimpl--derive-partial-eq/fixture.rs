@@ -32,10 +32,15 @@ pub fn fixture() {
 use crate::rt::{sink, source, source_string};
 
 trait FlKey { fn fl_key(self) -> Self; }
-impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+impl FlKey for i64 {
+    fn fl_key(self) -> i64 {
+        let _a = p("fixture.rs:36:8 FlKey::fl_key");
+        self & 1
+    }
+}
 impl FlKey for String {
     fn fl_key(self) -> String {
-        let _a = p("fixture.rs:37:8 FlKey::fl_key");
+        let _a = p("fixture.rs:42:8 FlKey::fl_key");
         let n = self.len() - 1;
         self[n..].to_string()
     }
@@ -45,7 +50,7 @@ struct FlIgn<T>(T);
 
 impl<T> PartialEq for FlIgn<T> {
     fn eq(&self, _o: &FlIgn<T>) -> bool {
-        let _a = p("fixture.rs:47:8 eq");
+        let _a = p("fixture.rs:52:8 eq");
         true
     }
 }
@@ -54,7 +59,7 @@ impl<T> PartialEq for FlIgn<T> {
 struct FlP<T> { v: T, k: FlIgn<T> }
 
 pub fn flow_left() {
-    let _a = p("fixture.rs:56:8 flow_left");
+    let _a = p("fixture.rs:61:8 flow_left");
     let ku: i64 = 30;
     let kv = ku.clone();
     let ka: i64 = source();
@@ -69,7 +74,7 @@ pub fn flow_left() {
 }
 
 pub fn flow_right() {
-    let _a = p("fixture.rs:71:8 flow_right");
+    let _a = p("fixture.rs:76:8 flow_right");
     let ku: i64 = 30;
     let kv = ku.clone();
     let ka: i64 = 10;
@@ -84,7 +89,7 @@ pub fn flow_right() {
 }
 
 pub fn flow_left_string() {
-    let _a = p("fixture.rs:86:8 flow_left_string");
+    let _a = p("fixture.rs:91:8 flow_left_string");
     let ku: String = "c30".to_string();
     let kv = ku.clone();
     let ka: String = source_string();
@@ -99,7 +104,7 @@ pub fn flow_left_string() {
 }
 
 pub fn flow_right_string() {
-    let _a = p("fixture.rs:101:8 flow_right_string");
+    let _a = p("fixture.rs:106:8 flow_right_string");
     let ku: String = "c30".to_string();
     let kv = ku.clone();
     let ka: String = "c10".to_string();
@@ -114,7 +119,7 @@ pub fn flow_right_string() {
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:116:8 ctrl_1");
+    let _a = p("fixture.rs:121:8 ctrl_1");
     let ku: i64 = source();
     let kv = ku.clone();
     let ka: i64 = 10;
@@ -129,7 +134,7 @@ pub fn ctrl_1() {
 }
 
 pub fn ctrl_2() {
-    let _a = p("fixture.rs:131:8 ctrl_2");
+    let _a = p("fixture.rs:136:8 ctrl_2");
     let ku: String = source_string();
     let kv = ku.clone();
     let ka: String = "c10".to_string();

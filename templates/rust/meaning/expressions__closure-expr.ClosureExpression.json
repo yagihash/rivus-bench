@@ -96,7 +96,7 @@
       "let it = items.iter();",
       "let kept = it.filter(|x| {",
       "    @@PROBE closure||@@",
-      "    {C} < 25 && **x == **x",
+      "    {C} < 25 && format!(\"{x}\").len() % 4 != 1",
       "});",
       "let mapped = kept.map(|x| {",
       "    @@PROBE closure||@@",

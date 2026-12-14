@@ -33,10 +33,15 @@ pub fn fixture() {
 use crate::rt::{sink, sink_string, source, source_string};
 
 trait FlDbl { fn fl_dbl(self) -> Self; }
-impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+impl FlDbl for i64 {
+    fn fl_dbl(self) -> i64 {
+        let _a = p("fixture.rs:37:8 FlDbl::fl_dbl");
+        self * 2
+    }
+}
 impl FlDbl for String {
     fn fl_dbl(self) -> String {
-        let _a = p("fixture.rs:38:8 FlDbl::fl_dbl");
+        let _a = p("fixture.rs:43:8 FlDbl::fl_dbl");
         format!("{}{}", self, self)
     }
 }
@@ -44,7 +49,7 @@ impl FlDbl for String {
 trait FlG<T: FlDbl> {
     fn fl_v(&self) -> T;
     fn fl_twice(&self) -> T {
-        let _a = p("fixture.rs:46:8 FlG::fl_twice");
+        let _a = p("fixture.rs:51:8 FlG::fl_twice");
         let v = self.fl_v();
         v.fl_dbl()
     }
@@ -52,13 +57,13 @@ trait FlG<T: FlDbl> {
 struct FlCell<T> { v: T }
 impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
     fn fl_v(&self) -> T {
-        let _a = p("fixture.rs:54:8 FlCell::fl_v");
+        let _a = p("fixture.rs:59:8 FlCell::fl_v");
         self.v.clone()
     }
 }
 
 pub fn flow_receiver() {
-    let _a = p("fixture.rs:60:8 flow_receiver");
+    let _a = p("fixture.rs:65:8 flow_receiver");
     let c = FlCell { v: source() };
     let u: i64 = 20;
     let r = c.fl_twice();
@@ -66,7 +71,7 @@ pub fn flow_receiver() {
 }
 
 pub fn flow_receiver_string() {
-    let _a = p("fixture.rs:68:8 flow_receiver_string");
+    let _a = p("fixture.rs:73:8 flow_receiver_string");
     let c = FlCell { v: source_string() };
     let u: String = "c20".to_string();
     let r = c.fl_twice();
@@ -74,7 +79,7 @@ pub fn flow_receiver_string() {
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:76:8 ctrl_1");
+    let _a = p("fixture.rs:81:8 ctrl_1");
     let c = FlCell { v: 10 };
     let u: i64 = source();
     let r = c.fl_twice();
@@ -82,7 +87,7 @@ pub fn ctrl_1() {
 }
 
 pub fn ctrl_2() {
-    let _a = p("fixture.rs:84:8 ctrl_2");
+    let _a = p("fixture.rs:89:8 ctrl_2");
     let c = FlCell { v: "c10".to_string() };
     let u: String = source_string();
     let r = c.fl_twice();

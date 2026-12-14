@@ -18,7 +18,7 @@ pub fn ctx_thread_e(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:19:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:23:27 closure");
@@ -53,7 +53,7 @@ pub fn ctx_mpsc_e(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:54:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:58:27 closure");
@@ -95,7 +95,7 @@ pub fn ctx_scope_e(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:96:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:100:27 closure");
@@ -133,7 +133,7 @@ pub fn ctx_thread_i(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:134:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:138:27 closure");
@@ -168,7 +168,7 @@ pub fn ctx_mpsc_i(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:169:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:173:27 closure");
@@ -210,7 +210,7 @@ pub fn ctx_scope_i(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:211:26 closure");
-        ctx_src < 25 && **x == **x
+        ctx_src < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:215:27 closure");
@@ -248,7 +248,7 @@ pub fn ctx_thread_c(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:249:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:253:27 closure");
@@ -283,7 +283,7 @@ pub fn ctx_mpsc_c(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:284:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:288:27 closure");
@@ -325,7 +325,7 @@ pub fn ctx_scope_c(ctx_src: i64) -> i64 {
     let it = items.iter();
     let kept = it.filter(|x| {
         let _a = p("fixture.rs:326:26 closure");
-        10 < 25 && **x == **x
+        10 < 25 && format!("{x}").len() % 4 != 1
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:330:27 closure");

@@ -38,16 +38,21 @@ pub fn fixture() {
 use crate::rt::{sink, sink_string, source, source_string};
 
 trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+impl FlMix for i64 {
+    fn fl_mix(self, o: i64) -> i64 {
+        let _a = p("fixture.rs:42:8 FlMix::fl_mix");
+        self - o
+    }
+}
 impl FlMix for String {
     fn fl_mix(self, o: String) -> String {
-        let _a = p("fixture.rs:43:8 FlMix::fl_mix");
+        let _a = p("fixture.rs:48:8 FlMix::fl_mix");
         format!("{}{}", self, o)
     }
 }
 
 pub fn flow_elem_first() {
-    let _a = p("fixture.rs:49:8 flow_elem_first");
+    let _a = p("fixture.rs:54:8 flow_elem_first");
     let a: i64 = source();
     let b: i64 = 20;
     let arr: [i64; 2] = [a, b];
@@ -60,7 +65,7 @@ pub fn flow_elem_first() {
 }
 
 pub fn flow_elem_second() {
-    let _a = p("fixture.rs:62:8 flow_elem_second");
+    let _a = p("fixture.rs:67:8 flow_elem_second");
     let a: i64 = 10;
     let b: i64 = source();
     let arr: [i64; 2] = [a, b];
@@ -73,7 +78,7 @@ pub fn flow_elem_second() {
 }
 
 pub fn flow_elem_first_string() {
-    let _a = p("fixture.rs:75:8 flow_elem_first_string");
+    let _a = p("fixture.rs:80:8 flow_elem_first_string");
     let a: String = source_string();
     let b: String = "c20".to_string();
     let arr: [String; 2] = [a, b];
@@ -86,7 +91,7 @@ pub fn flow_elem_first_string() {
 }
 
 pub fn flow_elem_second_string() {
-    let _a = p("fixture.rs:88:8 flow_elem_second_string");
+    let _a = p("fixture.rs:93:8 flow_elem_second_string");
     let a: String = "c10".to_string();
     let b: String = source_string();
     let arr: [String; 2] = [a, b];
@@ -99,7 +104,7 @@ pub fn flow_elem_second_string() {
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:101:8 ctrl_1");
+    let _a = p("fixture.rs:106:8 ctrl_1");
     let a: i64 = 10;
     let b: i64 = 20;
     let arr: [i64; 2] = [a, b];
@@ -112,7 +117,7 @@ pub fn ctrl_1() {
 }
 
 pub fn ctrl_2() {
-    let _a = p("fixture.rs:114:8 ctrl_2");
+    let _a = p("fixture.rs:119:8 ctrl_2");
     let a: String = "c10".to_string();
     let b: String = "c20".to_string();
     let arr: [String; 2] = [a, b];

@@ -6,19 +6,29 @@ use rivus_bench_rt::rt::{p, d, sink, sink_string};
 pub fn ctx_pkg_e(ctx_src: i64) {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("ext/src/lib.rs:10:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("ext/src/lib.rs:11:12 FlBump::fl_bump");
+            let _a = p("ext/src/lib.rs:16:12 FlBump::fl_bump");
             self.push('1');
             self
         }
     }
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("ext/src/lib.rs:24:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("ext/src/lib.rs:20:12 FlDbl::fl_dbl");
+            let _a = p("ext/src/lib.rs:30:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -26,7 +36,7 @@ pub fn ctx_pkg_e(ctx_src: i64) {
     trait FlN<T: FlDbl> {
         fn fl_n(&self) -> T;
         fn fl_dbl(&self) -> T {
-            let _a = p("ext/src/lib.rs:28:12 FlN::fl_dbl");
+            let _a = p("ext/src/lib.rs:38:12 FlN::fl_dbl");
             let v = self.fl_n();
             v.fl_dbl()
         }
@@ -35,13 +45,13 @@ pub fn ctx_pkg_e(ctx_src: i64) {
     struct FlCat<T> { v: T }
     impl<T: Clone + FlDbl> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("ext/src/lib.rs:37:12 FlDog::fl_n");
+            let _a = p("ext/src/lib.rs:47:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlDbl + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("ext/src/lib.rs:43:12 FlCat::fl_n");
+            let _a = p("ext/src/lib.rs:53:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -59,21 +69,31 @@ pub fn ctx_pkg_e(ctx_src: i64) {
 }
 
 pub fn ctx_pkg_c(ctx_src: i64) {
-    let _a = p("ext/src/lib.rs:61:8 ctx_pkg_c");
+    let _a = p("ext/src/lib.rs:71:8 ctx_pkg_c");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("ext/src/lib.rs:75:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("ext/src/lib.rs:66:12 FlBump::fl_bump");
+            let _a = p("ext/src/lib.rs:81:12 FlBump::fl_bump");
             self.push('1');
             self
         }
     }
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("ext/src/lib.rs:89:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("ext/src/lib.rs:75:12 FlDbl::fl_dbl");
+            let _a = p("ext/src/lib.rs:95:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -81,7 +101,7 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     trait FlN<T: FlDbl> {
         fn fl_n(&self) -> T;
         fn fl_dbl(&self) -> T {
-            let _a = p("ext/src/lib.rs:83:12 FlN::fl_dbl");
+            let _a = p("ext/src/lib.rs:103:12 FlN::fl_dbl");
             let v = self.fl_n();
             v.fl_dbl()
         }
@@ -90,13 +110,13 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     struct FlCat<T> { v: T }
     impl<T: Clone + FlDbl> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("ext/src/lib.rs:92:12 FlDog::fl_n");
+            let _a = p("ext/src/lib.rs:112:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlDbl + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("ext/src/lib.rs:98:12 FlCat::fl_n");
+            let _a = p("ext/src/lib.rs:118:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -114,21 +134,31 @@ pub fn ctx_pkg_c(ctx_src: i64) {
 }
 
 pub fn ctx_pkg_se(ctx_src: String) {
-    let _a = p("ext/src/lib.rs:116:8 ctx_pkg_se");
+    let _a = p("ext/src/lib.rs:136:8 ctx_pkg_se");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("ext/src/lib.rs:140:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("ext/src/lib.rs:121:12 FlBump::fl_bump");
+            let _a = p("ext/src/lib.rs:146:12 FlBump::fl_bump");
             self.push('1');
             self
         }
     }
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("ext/src/lib.rs:154:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("ext/src/lib.rs:130:12 FlDbl::fl_dbl");
+            let _a = p("ext/src/lib.rs:160:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -136,7 +166,7 @@ pub fn ctx_pkg_se(ctx_src: String) {
     trait FlN<T: FlDbl> {
         fn fl_n(&self) -> T;
         fn fl_dbl(&self) -> T {
-            let _a = p("ext/src/lib.rs:138:12 FlN::fl_dbl");
+            let _a = p("ext/src/lib.rs:168:12 FlN::fl_dbl");
             let v = self.fl_n();
             v.fl_dbl()
         }
@@ -145,13 +175,13 @@ pub fn ctx_pkg_se(ctx_src: String) {
     struct FlCat<T> { v: T }
     impl<T: Clone + FlDbl> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("ext/src/lib.rs:147:12 FlDog::fl_n");
+            let _a = p("ext/src/lib.rs:177:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlDbl + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("ext/src/lib.rs:153:12 FlCat::fl_n");
+            let _a = p("ext/src/lib.rs:183:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -169,21 +199,31 @@ pub fn ctx_pkg_se(ctx_src: String) {
 }
 
 pub fn ctx_pkg_sc(ctx_src: String) {
-    let _a = p("ext/src/lib.rs:171:8 ctx_pkg_sc");
+    let _a = p("ext/src/lib.rs:201:8 ctx_pkg_sc");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("ext/src/lib.rs:205:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("ext/src/lib.rs:176:12 FlBump::fl_bump");
+            let _a = p("ext/src/lib.rs:211:12 FlBump::fl_bump");
             self.push('1');
             self
         }
     }
     trait FlDbl { fn fl_dbl(self) -> Self; }
-    impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+    impl FlDbl for i64 {
+        fn fl_dbl(self) -> i64 {
+            let _a = p("ext/src/lib.rs:219:12 FlDbl::fl_dbl");
+            self * 2
+        }
+    }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("ext/src/lib.rs:185:12 FlDbl::fl_dbl");
+            let _a = p("ext/src/lib.rs:225:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -191,7 +231,7 @@ pub fn ctx_pkg_sc(ctx_src: String) {
     trait FlN<T: FlDbl> {
         fn fl_n(&self) -> T;
         fn fl_dbl(&self) -> T {
-            let _a = p("ext/src/lib.rs:193:12 FlN::fl_dbl");
+            let _a = p("ext/src/lib.rs:233:12 FlN::fl_dbl");
             let v = self.fl_n();
             v.fl_dbl()
         }
@@ -200,13 +240,13 @@ pub fn ctx_pkg_sc(ctx_src: String) {
     struct FlCat<T> { v: T }
     impl<T: Clone + FlDbl> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("ext/src/lib.rs:202:12 FlDog::fl_n");
+            let _a = p("ext/src/lib.rs:242:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlDbl + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("ext/src/lib.rs:208:12 FlCat::fl_n");
+            let _a = p("ext/src/lib.rs:248:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
