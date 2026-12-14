@@ -1,6 +1,11 @@
 package truthdiff
 
-import "testing"
+import (
+	"os"
+	"os/exec"
+	"strings"
+	"testing"
+)
 
 type fakeGit struct {
 	log map[string][]Commit // by path
@@ -99,6 +104,27 @@ func TestPRRules(t *testing.T) {
 		got := classify(t, onFixture, Context{Git: tc.g})
 		if got.Reason != tc.want || got.PR != tc.pr {
 			t.Errorf("%s: %s #%d, want %s #%d", tc.name, got.Reason, got.PR, tc.want, tc.pr)
+		}
+	}
+}
+
+// GitHub's merge ref of a pull request: the newest commit is "Merge <head> into <base>"; the title is not in git.
+func TestSyntheticMergeOfAPullRequest(t *testing.T) {
+	sha := strings.Repeat("a", 40)
+	merge := Commit{"s", "Merge " + sha + " into " + strings.Repeat("b", 40), ""}
+	c := Change{Kind: "flow", Lang: "go", Fixture: "f", Class: Verdict, Key: "go/f/y"}
+	for _, tc := range []struct {
+		name, title string
+		commits     []string
+		want        string
+	}{
+		{"title", "fix: x", []string{"wip\n"}, TemplateFix},
+		{"trailer of any commit", "docs: x", []string{"wip\n", "a\n\nTruth-Reason: new-variant\n"}, NewVariant},
+		{"nothing", "docs: x", []string{"wip\n"}, Unknown},
+	} {
+		g := fakeGit{log: map[string][]Commit{"truth/go/f.flow.jsonl": {merge}}, pr: map[string][]string{"s": tc.commits}}
+		if got := classify(t, c, Context{Git: g, PRTitle: tc.title}); got.Reason != tc.want {
+			t.Errorf("%s: %s, want %s", tc.name, got.Reason, tc.want)
 		}
 	}
 }
@@ -250,5 +276,30 @@ func TestDeferredCellTakesReasonFromOwnContext(t *testing.T) {
 	}
 	if cs[2].Reason != Unknown {
 		t.Errorf("combo cell: %s, want unknown (no row of its own context)", cs[2].Reason)
+	}
+}
+
+// A commit with an empty body (GitHub's merge commit of a pull request, or a squash with no message) is
+// still read by ExecGitLog.Log.
+func TestExecGitLogEmptyBody(t *testing.T) {
+	dir := t.TempDir()
+	run := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false"}, args...)...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+	}
+	run("init", "-q")
+	run("commit", "-q", "--allow-empty", "-m", "base")
+	if err := os.WriteFile(dir+"/f", []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run("add", "f")
+	run("commit", "-q", "-m", "fix: only a subject")
+	cs, err := ExecGitLog{Dir: dir}.Log("HEAD~1", "HEAD", "f")
+	if err != nil || len(cs) != 1 || cs[0].Subject != "fix: only a subject" {
+		t.Fatalf("%+v %v", cs, err)
 	}
 }

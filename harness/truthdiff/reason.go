@@ -83,12 +83,17 @@ type Context struct {
 	Toolchains     ToolchainReader // nil: the toolchain rule is off
 	Git            GitLog          // nil: the PR rule is off
 	Overrides      []Override
+	// PRTitle is the title of the pull request being checked. It names the PR of a synthetic merge commit
+	// (GitHub's refs/pull/N/merge, "Merge <head> into <base>"), which has no title of its own.
+	PRTitle string
 }
 
 var (
-	mergeRe  = regexp.MustCompile(`^Merge pull request #(\d+) `)
-	prefixRe = regexp.MustCompile(`^(\w+)(\([^)]*\))?!?:`)
-	trailer  = regexp.MustCompile(`(?m)^Truth-Reason:\s*(\S+)\s*$`)
+	mergeRe = regexp.MustCompile(`^Merge pull request #(\d+) `)
+	// syntheticRe is the subject of the merge commit GitHub makes for a pull request's merge ref.
+	syntheticRe = regexp.MustCompile(`^Merge [0-9a-f]{40} into [0-9a-f]{40}$`)
+	prefixRe    = regexp.MustCompile(`^(\w+)(\([^)]*\))?!?:`)
+	trailer     = regexp.MustCompile(`(?m)^Truth-Reason:\s*(\S+)\s*$`)
 )
 
 // Classify sets Reason and PR of every change. The first rule that applies wins:
@@ -464,6 +469,12 @@ func lookupPR(ctx Context, paths []string) (prInfo, error) {
 			return info, err
 		}
 	}
+	if syntheticRe.MatchString(c.Subject) {
+		title = ctx.PRTitle
+		if msgs, err = ctx.Git.PRCommits(c.SHA); err != nil {
+			return info, err
+		}
+	}
 	for _, msg := range msgs {
 		if m := trailer.FindStringSubmatch(msg); m != nil && classes[m[1]] {
 			info.class, info.trailer = m[1], m[1]
@@ -521,6 +532,9 @@ func (g ExecGitLog) Log(old, new string, paths ...string) ([]Commit, error) {
 		return nil, nil
 	}
 	f := strings.Split(strings.TrimRight(out, "\x00\n"), "\x00")
+	for len(f)%3 != 0 {
+		f = append(f, "") // TrimRight took the NULs of an empty body: GitHub's merge commit of a PR has none
+	}
 	var cs []Commit
 	for i := 0; i+2 < len(f); i += 3 {
 		cs = append(cs, Commit{strings.TrimSpace(f[i]), f[i+1], f[i+2]})
