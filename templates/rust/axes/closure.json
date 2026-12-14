@@ -9,8 +9,8 @@
     {
       "name": "call",
       "decls": ["fn capture_{L}(v: {T}) -> Box<dyn Fn() -> {T}> {", "    @@PROBE capture_{L}|capture_{L}@@", "    Box::new(move || {", "        @@PROBE closure||@@", "        v.clone()", "    })", "}"],
-      "flow": ["let f: Box<dyn Fn() -> {T}> = capture_{L}({SRC});", "let g: Box<dyn Fn() -> {T}> = capture_{L}({K});", "{SINK}(f());"],
-      "ctrl": ["let f: Box<dyn Fn() -> {T}> = capture_{L}({SRC});", "let g: Box<dyn Fn() -> {T}> = capture_{L}({K});", "{SINK}(g());"]
+      "flow": ["let f = capture_{L}({SRC});", "let g = capture_{L}({K});", "{SINK}(f());"],
+      "ctrl": ["let f = capture_{L}({SRC});", "let g = capture_{L}({K});", "{SINK}(g());"]
     }
   ]
 }
