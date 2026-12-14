@@ -208,3 +208,17 @@ func TestCheckAlsoAxes(t *testing.T) {
 		t.Errorf("a marked control: %v", errs)
 	}
 }
+
+// A source, sink or layer marker with an empty id is a problem; the probe and fakes markers have no id and are fine.
+func TestCheckEmptyID(t *testing.T) {
+	_, ms := Expand("a.go", []byte(`{{source ""}}x {{sink ""}}y {{layer ""}}z {{probe}}{{fakes}}`))
+	got := (&Reach{}).Check("go", ms)
+	if len(got) != 3 {
+		t.Fatalf("want 3 problems, got %v", got)
+	}
+	for i, k := range []string{"layer", "sink", "source"} {
+		if !strings.Contains(got[i], k+" marker at a.go:1 has an empty id") {
+			t.Errorf("problem %d: %s", i, got[i])
+		}
+	}
+}

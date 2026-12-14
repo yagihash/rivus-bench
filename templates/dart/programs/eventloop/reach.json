@@ -1,5 +1,6 @@
 {
   "scenarios": ["ev-run", "ev-idle", "ev-lim"],
+  "notes": ["ev-run e-n2 -> k-count and k-prev are unrelated pairs (no row), yet they depend on e-n2 through the Limit branch at 2000: the pair check does not try a value on both sides of the limit, so it sees no change."],
   "uses": {"kinds": ["FunctionExpression", "GenericTypeAlias", "AwaitExpression", "ExtensionDeclaration", "SwitchStatement", "TryStatement", "ForStatement", "IfStatement", "RecordLiteral", "ListLiteral", "StringInterpolation", "MethodDeclaration", "ClassDeclaration"], "ctxs": ["call", "closure", "iface", "field", "elem", "file", "return"]},
   "layers": {"pull": "return-result", "route": "closure-call", "limit": "closure-call", "trim": "closure-call", "log-put": "closure-call", "num": "dispatch", "text": "dispatch"},
   "implicit_calls": ["tostring", "getter", "call"],

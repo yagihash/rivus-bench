@@ -116,7 +116,7 @@ func (p *Program) IDs(kind string) (out []string) {
 	return
 }
 
-var callRE = regexp.MustCompile(`^(source|sink)(String|_string)?(?:_at)?\(["']([^"']*)["']`)
+var callRE = regexp.MustCompile(`^(source|sink)(String|_string)?(?:_at)?\((?:"([^"]*)"|'([^']*)')`)
 
 // callAt checks that the text at a source or sink marker is its call, with the marker's id: the runtime takes the id from the call, so the
 // two cannot differ. It returns the position and the type of the call.
@@ -127,6 +127,9 @@ func (p *Program) callAt(kind, id string) (pos, typ string, err error) {
 		return "", "", fmt.Errorf("%s %q: its position %s:%d:%d is not in the file", kind, id, m.File, m.Line, m.Col)
 	}
 	g := callRE.FindStringSubmatch(lines[m.Line-1][m.Col-1:])
+	if g != nil && g[3] == "" {
+		g[3] = g[4] // a single-quoted id
+	}
 	if g == nil || g[1] != kind || g[3] != id {
 		return "", "", fmt.Errorf("%s:%d:%d: {{%s %q}} must be followed by the call %s(%q ...)", m.File, m.Line, m.Col, kind, id, kind, id)
 	}
@@ -143,6 +146,11 @@ func (p *Program) callAt(kind, id string) (pos, typ string, err error) {
 // tells the values apart by its length alone and says nothing of the value arriving: that is only a branch deciding (implicit),
 // unless the elements themselves differ among the values at the same position. A value that arrives can still change the length for
 // some values (a cap that it passes), so the length is compared among the values only.
+//
+// A guarded explicit flow (`if v > 0 { sink(v) }`) counts as implicit, on purpose (the operator's decision, #552): of the four values of
+// truth.FlowSources, -1 and -37 give an empty trace and only 6 and 1000 reach the sink, so fewer than three values give traces of the
+// same length that differ, and the take says that a branch decides. A flow whose sink every value reaches (no guard, or a guard that
+// every value passes) is explicit. A committed reach.json that shows a guarded flow labelled wrongly would be a reason to revisit this.
 func reaches(perVal [][]prog.PassRun, sink string) (changed, explicit bool) {
 	var traces [][][]string
 	bySeq := map[string][][]string{}
@@ -263,6 +271,17 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	}
 	u := &unit{}
 	for _, s := range p.Reach.Scenarios {
+		for _, src := range p.IDs("source") {
+			for _, runs := range obs.Flows[s][src] {
+				for _, r := range runs {
+					for _, k := range r.Sinks {
+						if _, ok := p.Marker["sink "+k.ID]; !ok {
+							fail("%s: the run recorded sink %q, which is not a {{sink}} marker of the program", s, k.ID)
+						}
+					}
+				}
+			}
+		}
 		for _, src := range p.IDs("source") {
 			for _, snk := range p.IDs("sink") {
 				id := s + "--" + src + "--" + snk
@@ -552,7 +571,9 @@ func Take(root string, l Lang, only []string) (map[string][]byte, error) {
 					files["truth/"+name+ext] = b
 				}
 			}
-			progs[name] = oldProgs[name]
+			if old, ok := oldProgs[name]; ok { // no key for a program that the old _meta.json lacks
+				progs[name] = old
+			}
 			continue
 		}
 		p, err := Load(root, l, name)
