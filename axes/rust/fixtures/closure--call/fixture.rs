@@ -12,15 +12,15 @@ fn capture_int(v: i64) -> Box<dyn Fn() -> i64> {
 
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:13:15 flow_int");
-    let f: Box<dyn Fn() -> i64> = capture_int(source());
-    let g: Box<dyn Fn() -> i64> = capture_int(20);
+    let f = capture_int(source());
+    let g = capture_int(20);
     sink(f());
 }
 
 pub(crate) fn ctrl_int() {
     let _a = p("fixture.rs:20:15 ctrl_int");
-    let f: Box<dyn Fn() -> i64> = capture_int(source());
-    let g: Box<dyn Fn() -> i64> = capture_int(20);
+    let f = capture_int(source());
+    let g = capture_int(20);
     sink(g());
 }
 
@@ -34,14 +34,14 @@ fn capture_string(v: String) -> Box<dyn Fn() -> String> {
 
 pub(crate) fn flow_string() {
     let _a = p("fixture.rs:35:15 flow_string");
-    let f: Box<dyn Fn() -> String> = capture_string(source_string());
-    let g: Box<dyn Fn() -> String> = capture_string("c20".to_string());
+    let f = capture_string(source_string());
+    let g = capture_string("c20".to_string());
     sink_string(f());
 }
 
 pub(crate) fn ctrl_string() {
     let _a = p("fixture.rs:42:15 ctrl_string");
-    let f: Box<dyn Fn() -> String> = capture_string(source_string());
-    let g: Box<dyn Fn() -> String> = capture_string("c20".to_string());
+    let f = capture_string(source_string());
+    let g = capture_string("c20".to_string());
     sink_string(g());
 }

@@ -65,13 +65,12 @@ pub fn render(ix: &Index, out: &mut dyn Out, opt: Options, q: &Query, pg: &Page)
         out.{{layer "rperr"}}err(&format!("no hits for {}", {{layer "rpwe"}}words({{layer "rqte"}}&q.text)));
         return;
     }
-    // The types of the six are written out: the take reads a call of a variable as a call of a function value from its `let`.
-    let by: Box<dyn Fn(&Hit) -> i64> = {{layer "rpboost"}}rank::boost({{layer "rqb"}}q.boost);
-    let flat: Box<dyn Fn(&Hit) -> i64> = rank::boost(0);
-    let named: Box<dyn Fn(&Hit) -> String> = {{layer "rpnamedc"}}rank::label({{layer "rqu"}}&q.user);
-    let plain: Box<dyn Fn(&Hit) -> String> = rank::label("hit");
-    let heavy: Box<dyn Fn(&Hit) -> i64> = {{layer "rpheavyc"}}rank::weight({{layer "rqs"}}q.size);
-    let unit: Box<dyn Fn(&Hit) -> i64> = rank::weight(1);
+    let by = {{layer "rpboost"}}rank::boost({{layer "rqb"}}q.boost);
+    let flat = rank::boost(0);
+    let named = {{layer "rpnamedc"}}rank::label({{layer "rqu"}}&q.user);
+    let plain = rank::label("hit");
+    let heavy = {{layer "rpheavyc"}}rank::weight({{layer "rqs"}}q.size);
+    let unit = rank::weight(1);
     #[allow(unused_assignments)]
     let mut order = q.sort.clone();
     #[allow(unused_assignments)]

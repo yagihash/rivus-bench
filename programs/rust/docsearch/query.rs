@@ -342,11 +342,10 @@ pub fn search(ix: &Index, c: &mut Cache, lg: &Rc<RefCell<dyn Log>>, opt: Options
         return pg;
     }
     // Every query of the program has at least two words, so ws[1] below is safe (a shorter one would panic).
-    // The types of the four are written out: the take reads a call of a variable as a call of a function value from its `let`.
-    let boost: Box<dyn Fn(&Hit) -> i64> = rank::boost(m.boost);
-    let soon: Box<dyn Fn(&Hit) -> i64> = rank::boost(3);
-    let tagged: Box<dyn Fn(&Hit) -> String> = rank::label(&m.tenant);
-    let plain: Box<dyn Fn(&Hit) -> String> = rank::label("rank");
+    let boost = rank::boost(m.boost);
+    let soon = rank::boost(3);
+    let tagged = rank::label(&m.tenant);
+    let plain = rank::label("rank");
     let mut hits = Vec::new();
     let posts: Vec<Posting> = root.matches(ix);
     for post in &posts {
