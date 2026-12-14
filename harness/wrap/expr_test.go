@@ -223,3 +223,17 @@ func TestScanLiteralBody(t *testing.T) {
 	ex, _ = parts(t, rs, bs)
 	eq(t, ex, []string{`"a"`, "'c'"})
 }
+
+// The cases of a switch statement have no arms: a function there is found. A switch that may be either is an error.
+func TestScanDartSwitchStatement(t *testing.T) {
+	src := "void m(int v) {\n  switch (v) {\n    case 1:\n      var f = (x) => x + 1;\n      int g(int x) => x;\n  }\n  var s = switch (v) { 1 => 'a', _ => 'b' };\n}\n"
+	bs, err := ScanDart([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ex, _ := parts(t, src, bs)
+	eq(t, ex, []string{"x + 1", "x"})
+	if _, err := ScanDart([]byte("void m(int v) {\n  case 1: switch (v) { 1 => 2 }\n}\n")); err == nil {
+		t.Error("an ambiguous switch: want an error")
+	}
+}
