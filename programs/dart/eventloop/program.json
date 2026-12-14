@@ -398,19 +398,7 @@
     {
       "kind": "probe",
       "file": "types.dart",
-      "line": 16,
-      "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "types.dart",
-      "line": 42,
-      "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "types.dart",
-      "line": 49,
+      "line": 39,
       "col": 5
     }
   ],

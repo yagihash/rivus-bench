@@ -430,3 +430,14 @@ func TestFillProbesFileNamesTheFile(t *testing.T) {
 		t.Errorf("errs %v, out %s", errs, out)
 	}
 }
+
+// A program (not a fixture) may write `=>` without an expression probe: the take wraps it.
+func TestFillProbesProgramAllowsArrow(t *testing.T) {
+	src := "int twice(int a) => a * 2;\n"
+	if _, errs := FillProbes([]byte(src)); len(errs) == 0 {
+		t.Error("a fixture: want an error")
+	}
+	if out, errs := FillProbesProgram([]byte(src), "a.dart"); len(errs) != 0 || string(out) != src {
+		t.Errorf("a program: %q %v", out, errs)
+	}
+}

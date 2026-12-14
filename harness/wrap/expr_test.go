@@ -155,6 +155,9 @@ void main() {
 		"x", "z", "await g()", "x", "x",
 	})
 	eq(t, heads, []string{"g", "f", "o", "i", "o", "t", "(", "(", "(", "(", "(", "(", "(", "(", "(", "("})
+	if !bs[13].Async || bs[12].Async {
+		t.Error("async flags")
+	}
 	if !bs[2].Closure && bs[0].Closure || !bs[6].Closure {
 		t.Error("closure flags")
 	}
@@ -201,6 +204,24 @@ func TestScanDartErrors(t *testing.T) {
 	if _, err := ScanDart([]byte("var a = f((x) => x < y, z);\n")); err != nil {
 		t.Error(err)
 	}
+}
+
+// An expression that is only a literal is not empty.
+func TestScanLiteralBody(t *testing.T) {
+	src := "String f() => '$a=$b';\nvar g = f(() => \"x\");\n"
+	bs, err := ScanDart([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ex, _ := parts(t, src, bs)
+	eq(t, ex, []string{"'$a=$b'", `"x"`})
+	rs := "fn f() { g(|x| \"a\", |y| 'c'); }\n"
+	bs, err = ScanRust([]byte(rs))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ex, _ = parts(t, rs, bs)
+	eq(t, ex, []string{`"a"`, "'c'"})
 }
 
 // The cases of a switch statement have no arms: a function there is found. A switch that may be either is an error.

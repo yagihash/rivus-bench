@@ -180,3 +180,24 @@ func TestAwaitThen(t *testing.T) {
 		}
 	}
 }
+
+// A function written with `=>` is wrapped on the copy, named as the block form is, and a column of the copy maps back.
+func TestWrapExprs(t *testing.T) {
+	src := "class Box {\n  int get doubled => v * 2;\n  void put(int x) => items.add(x);\n}\nint twice(int a) => a * 2;\nvoid run() {\n  xs.map((x) => x + 1).toList();\n}\n"
+	out, m, err := wrapExprs("a.dart", []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "class Box {\n  int get doubled => px(p('a.dart:2:11 Box.doubled'), () => v * 2);\n  void put(int x) => px(p('a.dart:3:8 Box.put'), () => items.add(x));\n}\n" +
+		"int twice(int a) => px(p('a.dart:5:5 twice'), () => a * 2);\nvoid run() {\n  xs.map((x) => px(p('a.dart:7:10 func-lit'), () => x + 1)).toList();\n}\n"
+	if string(out) != want {
+		t.Errorf("got\n%s\nwant\n%s", out, want)
+	}
+	w := strings.Index(strings.Split(want, "\n")[2], "items.add") + 1
+	if col, err := m.Back(3, w); err != nil || col != strings.Index("  void put(int x) => items.add(x);", "items.add")+1 {
+		t.Errorf("Back = %d, %v", col, err)
+	}
+	if _, _, err := wrapExprs("a.dart", []byte("Future<int> f() async => await g();\n")); err == nil {
+		t.Error("async =>: want an error")
+	}
+}

@@ -254,49 +254,31 @@
     {
       "kind": "probe",
       "file": "types.dart",
-      "line": 28,
+      "line": 36,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "types.dart",
-      "line": 39,
+      "line": 49,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "types.dart",
-      "line": 45,
+      "line": 60,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "types.dart",
-      "line": 55,
-      "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "types.dart",
-      "line": 63,
-      "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "types.dart",
-      "line": 69,
-      "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "types.dart",
-      "line": 82,
+      "line": 73,
       "col": 3
     },
     {
       "kind": "probe",
       "file": "types.dart",
-      "line": 94,
+      "line": 85,
       "col": 3
     }
   ],

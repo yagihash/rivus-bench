@@ -134,7 +134,7 @@ func maskRust(src []byte) ([]byte, error) {
 			if j < 0 {
 				j = len(src) - i
 			}
-			blank(m, i, i+j)
+			blank(m, i, i+j, ' ')
 			i += j
 		case c == '/' && i+1 < len(src) && src[i+1] == '*':
 			d, j := 1, i+2
@@ -149,7 +149,7 @@ func maskRust(src []byte) ([]byte, error) {
 			if d > 0 {
 				return nil, fmt.Errorf("unterminated comment")
 			}
-			blank(m, i, j)
+			blank(m, i, j, ' ')
 			i = j
 		case c == '"':
 			j := i + 1
@@ -161,7 +161,7 @@ func maskRust(src []byte) ([]byte, error) {
 			if j >= len(src) {
 				return nil, fmt.Errorf("unterminated string")
 			}
-			blank(m, i, j+1)
+			blank(m, i, j+1, lit)
 			i = j + 1
 		case c == '\'':
 			switch {
@@ -170,11 +170,11 @@ func maskRust(src []byte) ([]byte, error) {
 				if j < 0 {
 					return nil, fmt.Errorf("unterminated character")
 				}
-				blank(m, i, i+3+j+1)
+				blank(m, i, i+3+j+1, lit)
 				i += 3 + j + 1
 			case i+1 < len(src) && i+1+runeLen(src, i+1) < len(src) && src[i+1+runeLen(src, i+1)] == '\'':
 				n := i + 1 + runeLen(src, i+1) + 1
-				blank(m, i, n)
+				blank(m, i, n, lit)
 				i = n
 			default: // a lifetime
 				i++
@@ -198,7 +198,7 @@ func maskRust(src []byte) ([]byte, error) {
 					return nil, fmt.Errorf("unterminated raw string")
 				}
 				j = h + 1 + end + 1 + (h - j)
-				blank(m, i, j)
+				blank(m, i, j, lit)
 			}
 			i = j
 		default:

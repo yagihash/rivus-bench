@@ -22,6 +22,8 @@ type ExprBody struct {
 	From, To Pos
 	// Closure is true for a Dart closure `(x) => e`; false for a named function, method or getter.
 	Closure bool
+	// Async is true for `async =>`: the expression may await, which the wrapper's `() => e` cannot hold.
+	Async bool
 }
 
 // RustEdits are the two edits that make the expression of a closure a block with the entry probe.
@@ -65,14 +67,18 @@ func (s *scanner) pos(off int) Pos {
 }
 
 func (s *scanner) body(head, from, to int, closure bool) ExprBody {
-	return ExprBody{s.pos(head), s.pos(from), s.pos(to), closure}
+	return ExprBody{s.pos(head), s.pos(from), s.pos(to), closure, false}
 }
 
-// blank replaces [a, b) of m by spaces, but keeps newlines.
-func blank(m []byte, a, b int) {
+// lit stands for the bytes of a string or character in the masked code: not space, so that an expression that is only a
+// literal is not empty, and not a byte of a name.
+const lit = 1
+
+// blank replaces [a, b) of m by f, but keeps newlines.
+func blank(m []byte, a, b int, f byte) {
 	for k := a; k < b && k < len(m); k++ {
 		if m[k] != '\n' {
-			m[k] = ' '
+			m[k] = f
 		}
 	}
 }

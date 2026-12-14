@@ -24,10 +24,7 @@ class Entry {
 
   /// The line of the entry in a file: the writer of the file calls it through the buffer.
   @override
-  String toString() {
-    
-    return '$key=$value';
-  }
+  String toString() => '$key=$value';
 }
 
 /// A line that could not be read.
@@ -41,10 +38,7 @@ class Problem {
 
   /// The line of the error file: the interpolation calls it.
   @override
-  String toString() {
-    
-    return 'line $line: bad $text';
-  }
+  String toString() => 'line $line: bad $text';
 }
 
 /// The entries of one config, in the order they were read.
@@ -59,10 +53,7 @@ class Config {
   late final String _summary = describe(entries);
 
   /// The summary line: read here, in the file of its initialiser.
-  String get summary {
-    
-    return _summary;
-  }
+  String get summary => _summary;
 
   /// The value of [key], or null.
   String? find(String key) {
