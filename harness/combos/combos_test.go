@@ -274,8 +274,6 @@ func TestCheckOfString(t *testing.T) {
 		t.Errorf("errs = %q", errs)
 	}
 	// an int entry for the same row: its control is not a string one
-	must(t, os.MkdirAll(filepath.Join(root, "combos", "go"), 0o755))
-	must(t, os.WriteFile(PathOf(root, "go", "string"), Marshal(map[string]Rep{"ifstmt--basic": {E: "a", C: "ctrl-1"}}), 0o644))
 	root2 := miniRoot(t, sfl, row("a", "string", true)+row("ctrl-1", "int", false))
 	must(t, os.MkdirAll(filepath.Join(root2, "combos", "go"), 0o755))
 	must(t, os.WriteFile(PathOf(root2, "go", "string"), Marshal(map[string]Rep{"ifstmt--basic": {E: "a", C: "ctrl-1"}}), 0o644))
@@ -343,5 +341,18 @@ func TestLoadAsyncTemplate(t *testing.T) {
 		if !slices.Contains(HopEdges, e) {
 			t.Errorf("edge %s is not a hop name", e)
 		}
+	}
+}
+
+// MergeOf drops a recorded entry only with its row: a truth file that exists but cannot be parsed is an error, not a row that is gone.
+func TestMergeOfBrokenTruth(t *testing.T) {
+	root := miniRoot(t, fl("a"), "{")
+	rec := map[string]Rep{"ifstmt--basic": {E: "a", C: "ctrl-1"}}
+	if _, err := MergeOf(root, "go", "int", rec, map[string]Rep{}); err == nil || !strings.Contains(err.Error(), "ifstmt--basic.flow.jsonl") {
+		t.Errorf("a recorded entry whose truth file is broken: %v", err)
+	}
+	must(t, os.Remove(filepath.Join(root, "truth", "go", "ifstmt--basic.flow.jsonl")))
+	if got, err := MergeOf(root, "go", "int", rec, map[string]Rep{}); err != nil || len(got) != 0 {
+		t.Errorf("a recorded entry whose row is gone: %v %v", got, err)
 	}
 }

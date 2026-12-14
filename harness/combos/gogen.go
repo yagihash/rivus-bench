@@ -702,7 +702,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 	for _, f := range extraNames {
 		var others [][]byte
 		if filepath.Dir(f) == "." {
-			others = [][]byte{full}
+			others = [][]byte{full} // a file of package main is type-checked with fixture.go: it uses the names that fixture.go declares
 		}
 		pr, perrs := gen.InsertProbesIn(rn(f), []byte(extraText[f]), others...)
 		if len(perrs) > 0 {

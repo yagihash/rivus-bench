@@ -424,9 +424,9 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 	var pieces [][]string // per variant, the text of each piece of its template, for the checks
 	// The mixin context (G23) comes in a second pass, after the variants of every other context, so that the lines of the older variants
 	// do not move: the pass over the representatives is run twice, and each pass takes its own contexts.
-	for pass, rv := range append(slices.Clone(reps), reps...) {
+	for i, rv := range append(slices.Clone(reps), reps...) { // i runs over the doubled slice: i >= len(reps) is the second pass
 		for _, c := range ctxs {
-			if (c == "mixin") != (pass >= len(reps)) {
+			if (c == "mixin") != (i >= len(reps)) {
 				continue
 			}
 			fn := table.FuncName(rv.base)
