@@ -54,7 +54,7 @@ func run(args []string, stdout, stderr *os.File) int {
 		return runScale(args[0], args[1:], stdout, stderr)
 	}
 	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate" && args[0] != "coverage" && args[0] != "take-truth" && args[0] != "check-experiments") {
-		fmt.Fprintln(stderr, "usage: harness check-grammar|generate|take-truth|check-experiments -lang <go|dart|rust> [-root dir]\n       harness coverage (-o dir | -site dir) [-root dir]")
+		fmt.Fprintln(stderr, "usage: harness check-grammar|generate|take-truth|check-experiments -lang <go|dart|rust> [-root dir]\n       harness coverage (-o dir | -site dir) [-root dir]\n       harness gen-scale|check-scale -lang <go|dart|rust> ... (see harness gen-scale -h)")
 		return 2
 	}
 	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)

@@ -61,16 +61,28 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 			return fail(fmt.Errorf("lang %s: not implemented yet", *lang))
 		}
 		toolver.Warn(stderr, *lang, toolver.MetaPath(*root, "perf", *lang))
-		pats := strings.Split(*only, ",")
-		bad := 0
+		var pats []string
+		if *only != "" {
+			var err error
+			if pats, err = parseGlobs(*only); err != nil {
+				fmt.Fprintln(stderr, "check-scale: -only:", err)
+				return 2
+			}
+		}
+		bad, matched := 0, 0
 		for _, t := range scale.Committed(*root) {
-			if t.Opts.Lang != *lang || (*only != "" && !matchAny(pats, t.Dir)) {
+			if t.Opts.Lang != *lang || (pats != nil && !matchAny(pats, t.Dir)) {
 				continue
 			}
+			matched++
 			if err := scale.CheckDir(filepath.Join(*root, t.Dir)); err != nil {
 				fmt.Fprintf(stderr, "check-scale %s: %v\n", t.Dir, err)
 				bad++
 			}
+		}
+		if matched == 0 {
+			fmt.Fprintf(stderr, "check-scale: -only %q matches no committed %s program (a glob is matched against the whole path, for example perf/%s/nest/*)\n", *only, *lang, *lang)
+			return 1
 		}
 		if bad > 0 {
 			return 1
@@ -97,6 +109,13 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 				return fail(err)
 			}
 		}
+		gone, err := scale.PruneCommitted(*root, *lang)
+		for _, d := range gone {
+			fmt.Fprintln(stderr, "gen-scale: removed", d, "(no longer committed)")
+		}
+		if err != nil {
+			return fail(err)
+		}
 		return 0
 	}
 	if *out == "" {
@@ -118,9 +137,26 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+// parseGlobs splits the comma-separated -only globs and refuses a malformed or empty one.
+func parseGlobs(list string) ([]string, error) {
+	var pats []string
+	for _, g := range strings.Split(list, ",") {
+		g = strings.TrimSuffix(g, "/")
+		if g == "" {
+			return nil, fmt.Errorf("an empty glob in %q", list)
+		}
+		if _, err := path.Match(g, ""); err != nil {
+			return nil, fmt.Errorf("glob %q: %v", g, err)
+		}
+		pats = append(pats, g)
+	}
+	return pats, nil
+}
+
+// matchAny says whether one of the globs (checked by parseGlobs) matches p.
 func matchAny(pats []string, p string) bool {
 	for _, g := range pats {
-		if ok, _ := path.Match(strings.TrimSuffix(g, "/"), p); ok {
+		if ok, _ := path.Match(g, p); ok {
 			return true
 		}
 	}

@@ -1,8 +1,10 @@
 package scale
 
 import (
+	"fmt"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -165,4 +167,25 @@ func contains(a []int, v int) bool {
 		}
 	}
 	return false
+}
+
+// A table whose sink has no reaching source has no control to pick: Rows panics instead of choosing source 0 unnoticed.
+func TestRowsPanicsOnUnreachedSink(t *testing.T) {
+	bad := Shape{Name: "bad", Sources: fixed(2), Sinks: fixed(2), Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 0}} }}
+	defer func() {
+		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), "no source reaches sink 1") {
+			t.Errorf("recovered %v", r)
+		}
+	}()
+	bad.Rows(3, "int")
+}
+
+func TestRowsPanicsOnReachOutsideTable(t *testing.T) {
+	bad := Shape{Name: "bad", Sources: fixed(1), Sinks: fixed(1), Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 1}} }}
+	defer func() {
+		if r := recover(); r == nil {
+			t.Error("no panic")
+		}
+	}()
+	bad.Rows(3, "int")
 }

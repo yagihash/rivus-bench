@@ -174,14 +174,14 @@ func checkDart(dir string, m Meta) error {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("dart compile kernel: %v\n%s", err, out)
 	}
-	if out, err := exec.Command("dart", "run", dill).CombinedOutput(); err != nil {
+	if out, err := exec.Command("dart", "run", "--enable-asserts", dill).CombinedOutput(); err != nil {
 		return fmt.Errorf("run without arguments: %v\n%s", err, out)
 	}
 	vals := make([]string, len(m.FlowSources))
 	for i, v := range m.FlowSources {
 		vals[i] = fmt.Sprint(v)
 	}
-	out, err := exec.Command("dart", "run", dill, "-flows", strings.Join(vals, ",")).Output()
+	out, err := runFlows(exec.Command("dart", "run", "--enable-asserts", dill, "-flows", strings.Join(vals, ",")))
 	if err != nil {
 		return fmt.Errorf("run -flows: %v", err)
 	}

@@ -1,6 +1,7 @@
 package scale
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -120,6 +121,13 @@ func rustEnvOK(t *testing.T) {
 	t.Helper()
 	if _, err := exec.LookPath("rustc"); err != nil {
 		t.Skip("rustc not on PATH")
+	}
+	// rustc may be there while linking fails (a macOS host with no SDK reachable): then the build tests cannot run.
+	dir := t.TempDir()
+	src := filepath.Join(dir, "main.rs")
+	os.WriteFile(src, []byte("fn main() {}\n"), 0o644)
+	if out, err := exec.Command("rustc", "--edition=2024", "-o", filepath.Join(dir, "x"), src).CombinedOutput(); err != nil {
+		t.Skipf("rustc cannot build a program here: %v\n%s", err, out)
 	}
 }
 

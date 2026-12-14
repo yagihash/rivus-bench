@@ -26,6 +26,9 @@ func TestScaleCLIRefusals(t *testing.T) {
 		{"committed, lang not implemented", "gen-scale", []string{"-committed", "-lang", "cobol"}, 1, "not implemented yet"},
 		{"check, lang not implemented", "check-scale", []string{"-lang", "cobol"}, 1, "not implemented yet"},
 		{"check without lang or dir", "check-scale", nil, 2, "-lang or -dir"},
+		{"only matches nothing", "check-scale", []string{"-lang", "go", "-only", "nest", "-root", root}, 1, "matches no committed go program"},
+		{"only malformed glob", "check-scale", []string{"-lang", "go", "-only", "perf/[", "-root", root}, 2, "syntax error in pattern"},
+		{"only empty glob", "check-scale", []string{"-lang", "go", "-only", "perf/go/nest/n3,", "-root", root}, 2, "empty glob"},
 		{"check -dir without meta", "check-scale", []string{"-dir", t.TempDir()}, 1, "meta.json"},
 	} {
 		var out, errb bytes.Buffer

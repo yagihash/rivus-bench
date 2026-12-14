@@ -124,6 +124,9 @@ func (s Shape) Rows(n int, lane string) []Flow {
 	}
 	var rows []Flow
 	for _, r := range reach {
+		if r.Src < 0 || r.Src >= s.Sources(n) || r.Sink < 0 || r.Sink >= len(lowest) {
+			panic(fmt.Sprintf("shape %s n=%d: reach %+v is outside %d sources and %d sinks", s.Name, n, r, s.Sources(n), len(lowest)))
+		}
 		reaches[[2]int{r.Src, r.Sink}] = true
 		if lowest[r.Sink] < 0 || r.Src < lowest[r.Sink] {
 			lowest[r.Sink] = r.Src
@@ -132,6 +135,9 @@ func (s Shape) Rows(n int, lane string) []Flow {
 	}
 	ns := s.Sources(n)
 	for j, lo := range lowest {
+		if lo < 0 { // a table whose sink no source reaches has no control to pick
+			panic(fmt.Sprintf("shape %s n=%d: no source reaches sink %d", s.Name, n, j))
+		}
 		for k := 1; k < ns; k++ {
 			c := (lo + k) % ns
 			if !reaches[[2]int{c, j}] {
@@ -145,4 +151,19 @@ func (s Shape) Rows(n int, lane string) []Flow {
 
 func row(lane string, src, sink int, flow, implicit bool) Flow {
 	return Flow{ID: fmt.Sprintf("%s-%d-%d", lane, src, sink), Flow: flow, Implicit: implicit, Type: lane, SrcID: src, SinkID: sink}
+}
+
+// unitRows is Shape.Rows of the shape `name` for one lane, for the shapes whose unit i is the function <prefix>u<i> that holds sink i:
+// the renderer gives the source and sink positions by id.
+func unitRows(name string, n int, lane, prefix string, src, sink func(id int) string) []Flow {
+	sh, ok := ShapeByName(name)
+	if !ok {
+		panic("no shape " + name)
+	}
+	rows := sh.Rows(n, lane)
+	for i := range rows {
+		rows[i].Func = fmt.Sprintf("%su%d", prefix, rows[i].SinkID)
+		rows[i].Source, rows[i].Sink = src(rows[i].SrcID), sink(rows[i].SinkID)
+	}
+	return rows
 }

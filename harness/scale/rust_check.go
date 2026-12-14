@@ -36,7 +36,7 @@ func checkRust(dir string, m Meta) error {
 	for i, v := range m.FlowSources {
 		vals[i] = strconv.Itoa(v)
 	}
-	b, err := exec.Command(bin, "-flows", strings.Join(vals, ",")).Output()
+	b, err := runFlows(exec.Command(bin, "-flows", strings.Join(vals, ",")))
 	if err != nil {
 		return fmt.Errorf("%s: run -flows: %v", dir, err)
 	}

@@ -85,14 +85,10 @@ func dartDispatch(o Options) (Program, error) {
 	}))
 	var rows []Flow
 	for _, l := range lanes {
-		for i := 0; i < o.N; i++ {
-			c := (i + 1) % o.N
-			fn := fmt.Sprintf("%su%d", l.Prefix, i)
-			rows = append(rows,
-				Flow{Flow: true, Func: fn, ID: fmt.Sprintf("%s-%d-%d", l.Name, i, i), Sink: pos[l.Name][i].sink, Source: pos[l.Name][i].src, Type: l.Name, SrcID: i, SinkID: i},
-				Flow{Func: fn, ID: fmt.Sprintf("%s-%d-%d", l.Name, c, i), Sink: pos[l.Name][i].sink, Source: pos[l.Name][c].src, Type: l.Name, SrcID: c, SinkID: i})
-		}
+		p := pos[l.Name]
+		rows = append(rows, unitRows("dispatch", o.N, l.Name, l.Prefix, func(id int) string { return p[id].src }, func(id int) string { return p[id].sink })...)
 	}
+	sh, _ := ShapeByName("dispatch")
 	n := len(lanes)
-	return Program{Sources: srcs, Flows: rows, Meta: Meta{Counts: Counts{Functions: n * o.N, Types: n * (o.N + 1), Sources: n * o.N, Sinks: n * o.N}}}, nil
+	return Program{Sources: srcs, Flows: rows, Meta: Meta{Counts: Counts{Functions: sh.Functions(o.N) * n, Types: sh.Types(o.N) * n, Sources: sh.Sources(o.N) * n, Sinks: sh.Sinks(o.N) * n}}}, nil
 }

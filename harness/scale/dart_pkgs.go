@@ -3,6 +3,7 @@ package scale
 import (
 	"fmt"
 	"path"
+	"sort"
 )
 
 func init() {
@@ -41,12 +42,12 @@ func dartLayout(n, perFile, pkgs int) []dartFile {
 	return fs
 }
 
-// dartFileOf is the index in the layout of the file that holds unit i.
+// dartFileOf is the index in the layout of the file that holds unit i, -1 for none. The files hold consecutive ranges in order, so
+// it is a binary search.
 func dartFileOf(fs []dartFile, i int) int {
-	for f, d := range fs {
-		if i >= d.Lo && i < d.Hi {
-			return f
-		}
+	f := sort.Search(len(fs), func(f int) bool { return fs[f].Hi > i })
+	if f < len(fs) && i >= fs[f].Lo {
+		return f
 	}
 	return -1
 }
