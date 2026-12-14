@@ -509,3 +509,21 @@ func TestValueDependentIsAFieldChange(t *testing.T) {
 		t.Errorf("programs, also_axes: %v %+v", err, cs)
 	}
 }
+
+func TestAsyncFallbackNamesCellTables(t *testing.T) {
+	c := Change{Kind: "coverage", Key: "go-f@wg", Lang: "go", Fixture: "f", Ctx: "wg"}
+	fb := strings.Join(c.fallbackPaths(), " ")
+	for _, want := range []string{"templates/go/combos/async/na.json", "templates/go/combos/async/todo.json"} {
+		if !strings.Contains(fb, want) {
+			t.Errorf("fallback %q lacks %s", fb, want)
+		}
+	}
+}
+
+func TestTreeKeyKeepsContext(t *testing.T) {
+	a := Change{Kind: "coverage", Key: "go-f@wg", Lang: "go", Fixture: "f", Ctx: "wg"}
+	b := Change{Kind: "coverage", Key: "go-f@chan", Lang: "go", Fixture: "f", Ctx: "chan"}
+	if a.treeKey() == b.treeKey() {
+		t.Errorf("two contexts share the key %s", a.treeKey())
+	}
+}

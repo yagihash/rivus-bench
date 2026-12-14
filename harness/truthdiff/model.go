@@ -90,7 +90,7 @@ func Register(k Kind) {
 
 // rowKinds maps the Kind of a row or change to the registered kind it
 // belongs to, where they differ. The detail sections keep the row's own kind.
-var rowKinds = map[string]string{"bodiless": "lists", "meta": "lists", "perf-meta": "perf", "perf-flow": "perf"}
+var rowKinds = map[string]string{"bodiless": "lists", "meta": "lists"}
 
 // SummaryKind is the registered kind a change is counted under in the summary.
 func SummaryKind(c Change) string {
