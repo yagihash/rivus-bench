@@ -23,80 +23,77 @@ int ctxCallE(int ctxSrc) {
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   return r;
 }
 
 void flow_yield_star_value__call() {
-  p('fixture.dart:33:6 flow_yield_star_value__call');
+  p('fixture.dart:32:6 flow_yield_star_value__call');
   final ctxS = source();
   final ctxR = ctxCallE(ctxS);
   sink(ctxR);
 }
 
 void flow_yield_star_value__generic() {
-  p('fixture.dart:40:6 flow_yield_star_value__generic');
+  p('fixture.dart:39:6 flow_yield_star_value__generic');
   final ctxS = source();
   final ctxR = ctxGenE(ctxS);
   sink(ctxR);
 }
 
 int ctxGenE<T extends int>(T ctxP) {
-  p('fixture.dart:47:5 ctxGenE');
+  p('fixture.dart:46:5 ctxGenE');
   final int ctxSrc = ctxP;
   Iterable<int> inner(int v) sync* {
-    p('fixture.dart:50:17 inner');
+    p('fixture.dart:49:17 inner');
     yield v;
   }
   Iterable<int> outer(int v) sync* {
-    p('fixture.dart:54:17 outer');
+    p('fixture.dart:53:17 outer');
     yield* inner(v);
   }
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   return r;
 }
 
 void flow_yield_star_value__file() {
-  p('fixture.dart:68:6 flow_yield_star_value__file');
+  p('fixture.dart:66:6 flow_yield_star_value__file');
   final ctxS = source();
   final ctxR = ctxFileE(ctxS);
   sink(ctxR);
 }
 
 void flow_yield_star_value__pkg() {
-  p('fixture.dart:75:6 flow_yield_star_value__pkg');
+  p('fixture.dart:73:6 flow_yield_star_value__pkg');
   final ctxS = source();
   final ctxR = carrier.ctxPkgE(ctxS);
   sink(ctxR);
 }
 
 void flow_yield_star_value__closure() {
-  p('fixture.dart:82:6 flow_yield_star_value__closure');
+  p('fixture.dart:80:6 flow_yield_star_value__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:85:17 func-lit');
+    p('fixture.dart:83:17 func-lit');
     Iterable<int> inner(int v) sync* {
-      p('fixture.dart:87:19 inner');
+      p('fixture.dart:85:19 inner');
       yield v;
     }
     Iterable<int> outer(int v) sync* {
-      p('fixture.dart:91:19 outer');
+      p('fixture.dart:89:19 outer');
       yield* inner(v);
     }
     final a = ctxSrc;
     final u = 20;
     var r = 0;
-    final Iterable<int> ctxIt = outer(a);
-    for (final x in ctxIt) {
+    for (final x in outer(a)) {
       r = x;
     }
     return r;
@@ -111,20 +108,19 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   int run(int ctxSrc) {
-    p('fixture.dart:113:7 CtxImplE.run');
+    p('fixture.dart:110:7 CtxImplE.run');
     Iterable<int> inner(int v) sync* {
-      p('fixture.dart:115:19 inner');
+      p('fixture.dart:112:19 inner');
       yield v;
     }
     Iterable<int> outer(int v) sync* {
-      p('fixture.dart:119:19 outer');
+      p('fixture.dart:116:19 outer');
       yield* inner(v);
     }
     final a = ctxSrc;
     final u = 20;
     var r = 0;
-    final Iterable<int> ctxIt = outer(a);
-    for (final x in ctxIt) {
+    for (final x in outer(a)) {
       r = x;
     }
     return r;
@@ -132,7 +128,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 void flow_yield_star_value__iface() {
-  p('fixture.dart:134:6 flow_yield_star_value__iface');
+  p('fixture.dart:130:6 flow_yield_star_value__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   final ctxV = ctxR.run(ctxS);
@@ -143,20 +139,19 @@ class CtxBoxE {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:145:8 CtxBoxE.run');
+    p('fixture.dart:141:8 CtxBoxE.run');
     Iterable<int> inner(int v) sync* {
-      p('fixture.dart:147:19 inner');
+      p('fixture.dart:143:19 inner');
       yield v;
     }
     Iterable<int> outer(int v) sync* {
-      p('fixture.dart:151:19 outer');
+      p('fixture.dart:147:19 outer');
       yield* inner(v);
     }
     final a = ctxSrc;
     final u = 20;
     var r = 0;
-    final Iterable<int> ctxIt = outer(a);
-    for (final x in ctxIt) {
+    for (final x in outer(a)) {
       r = x;
     }
     this.f = r;
@@ -164,7 +159,7 @@ class CtxBoxE {
 }
 
 void flow_yield_star_value__field() {
-  p('fixture.dart:166:6 flow_yield_star_value__field');
+  p('fixture.dart:161:6 flow_yield_star_value__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   ctxB.run(ctxS);
@@ -173,27 +168,26 @@ void flow_yield_star_value__field() {
 }
 
 List<int> ctxElemE(int ctxSrc) {
-  p('fixture.dart:175:11 ctxElemE');
+  p('fixture.dart:170:11 ctxElemE');
   Iterable<int> inner(int v) sync* {
-    p('fixture.dart:177:17 inner');
+    p('fixture.dart:172:17 inner');
     yield v;
   }
   Iterable<int> outer(int v) sync* {
-    p('fixture.dart:181:17 outer');
+    p('fixture.dart:176:17 outer');
     yield* inner(v);
   }
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   return <int>[r];
 }
 
 void flow_yield_star_value__elem() {
-  p('fixture.dart:195:6 flow_yield_star_value__elem');
+  p('fixture.dart:189:6 flow_yield_star_value__elem');
   final ctxS = source();
   final ctxE = ctxElemE(ctxS);
   final ctxR = ctxE[0];
@@ -201,92 +195,89 @@ void flow_yield_star_value__elem() {
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:203:5 ctxCallC');
+  p('fixture.dart:197:5 ctxCallC');
   Iterable<int> inner(int v) sync* {
-    p('fixture.dart:205:17 inner');
+    p('fixture.dart:199:17 inner');
     yield v;
   }
   Iterable<int> outer(int v) sync* {
-    p('fixture.dart:209:17 outer');
+    p('fixture.dart:203:17 outer');
     yield* inner(v);
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   return r;
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:223:6 ctrl_1__call');
+  p('fixture.dart:216:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:230:6 ctrl_1__generic');
+  p('fixture.dart:223:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:237:5 ctxGenC');
+  p('fixture.dart:230:5 ctxGenC');
   final int ctxSrc = ctxP;
   Iterable<int> inner(int v) sync* {
-    p('fixture.dart:240:17 inner');
+    p('fixture.dart:233:17 inner');
     yield v;
   }
   Iterable<int> outer(int v) sync* {
-    p('fixture.dart:244:17 outer');
+    p('fixture.dart:237:17 outer');
     yield* inner(v);
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   return r;
 }
 
 void ctrl_1__file() {
-  p('fixture.dart:258:6 ctrl_1__file');
+  p('fixture.dart:250:6 ctrl_1__file');
   final ctxS = source();
   final ctxR = ctxFileC(ctxS);
   sink(ctxR);
 }
 
 void ctrl_1__pkg() {
-  p('fixture.dart:265:6 ctrl_1__pkg');
+  p('fixture.dart:257:6 ctrl_1__pkg');
   final ctxS = source();
   final ctxR = carrier.ctxPkgC(ctxS);
   sink(ctxR);
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:272:6 ctrl_1__closure');
+  p('fixture.dart:264:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:275:17 func-lit');
+    p('fixture.dart:267:17 func-lit');
     Iterable<int> inner(int v) sync* {
-      p('fixture.dart:277:19 inner');
+      p('fixture.dart:269:19 inner');
       yield v;
     }
     Iterable<int> outer(int v) sync* {
-      p('fixture.dart:281:19 outer');
+      p('fixture.dart:273:19 outer');
       yield* inner(v);
     }
     final a = 10;
     final u = ctxSrc;
     var r = 0;
-    final Iterable<int> ctxIt = outer(a);
-    for (final x in ctxIt) {
+    for (final x in outer(a)) {
       r = x;
     }
     return r;
@@ -301,20 +292,19 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:303:7 CtxImplC.run');
+    p('fixture.dart:294:7 CtxImplC.run');
     Iterable<int> inner(int v) sync* {
-      p('fixture.dart:305:19 inner');
+      p('fixture.dart:296:19 inner');
       yield v;
     }
     Iterable<int> outer(int v) sync* {
-      p('fixture.dart:309:19 outer');
+      p('fixture.dart:300:19 outer');
       yield* inner(v);
     }
     final a = 10;
     final u = ctxSrc;
     var r = 0;
-    final Iterable<int> ctxIt = outer(a);
-    for (final x in ctxIt) {
+    for (final x in outer(a)) {
       r = x;
     }
     return r;
@@ -322,7 +312,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:324:6 ctrl_1__iface');
+  p('fixture.dart:314:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -333,20 +323,19 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:335:8 CtxBoxC.run');
+    p('fixture.dart:325:8 CtxBoxC.run');
     Iterable<int> inner(int v) sync* {
-      p('fixture.dart:337:19 inner');
+      p('fixture.dart:327:19 inner');
       yield v;
     }
     Iterable<int> outer(int v) sync* {
-      p('fixture.dart:341:19 outer');
+      p('fixture.dart:331:19 outer');
       yield* inner(v);
     }
     final a = 10;
     final u = ctxSrc;
     var r = 0;
-    final Iterable<int> ctxIt = outer(a);
-    for (final x in ctxIt) {
+    for (final x in outer(a)) {
       r = x;
     }
     this.f = r;
@@ -354,7 +343,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:356:6 ctrl_1__field');
+  p('fixture.dart:345:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -363,27 +352,26 @@ void ctrl_1__field() {
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:365:11 ctxElemC');
+  p('fixture.dart:354:11 ctxElemC');
   Iterable<int> inner(int v) sync* {
-    p('fixture.dart:367:17 inner');
+    p('fixture.dart:356:17 inner');
     yield v;
   }
   Iterable<int> outer(int v) sync* {
-    p('fixture.dart:371:17 outer');
+    p('fixture.dart:360:17 outer');
     yield* inner(v);
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   return <int>[r];
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:385:6 ctrl_1__elem');
+  p('fixture.dart:373:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
@@ -392,20 +380,19 @@ void ctrl_1__elem() {
 
 mixin CtxMixinE {
   int run(int ctxSrc) {
-    p('fixture.dart:394:7 CtxMixinE.run');
+    p('fixture.dart:382:7 CtxMixinE.run');
     Iterable<int> inner(int v) sync* {
-      p('fixture.dart:396:19 inner');
+      p('fixture.dart:384:19 inner');
       yield v;
     }
     Iterable<int> outer(int v) sync* {
-      p('fixture.dart:400:19 outer');
+      p('fixture.dart:388:19 outer');
       yield* inner(v);
     }
     final a = ctxSrc;
     final u = 20;
     var r = 0;
-    final Iterable<int> ctxIt = outer(a);
-    for (final x in ctxIt) {
+    for (final x in outer(a)) {
       r = x;
     }
     return r;
@@ -415,7 +402,7 @@ mixin CtxMixinE {
 class CtxHostE with CtxMixinE {}
 
 void flow_yield_star_value__mixin() {
-  p('fixture.dart:417:6 flow_yield_star_value__mixin');
+  p('fixture.dart:404:6 flow_yield_star_value__mixin');
   final ctxS = source();
   final ctxH = CtxHostE();
   final ctxV = ctxH.run(ctxS);
@@ -424,20 +411,19 @@ void flow_yield_star_value__mixin() {
 
 mixin CtxMixinC {
   int run(int ctxSrc) {
-    p('fixture.dart:426:7 CtxMixinC.run');
+    p('fixture.dart:413:7 CtxMixinC.run');
     Iterable<int> inner(int v) sync* {
-      p('fixture.dart:428:19 inner');
+      p('fixture.dart:415:19 inner');
       yield v;
     }
     Iterable<int> outer(int v) sync* {
-      p('fixture.dart:432:19 outer');
+      p('fixture.dart:419:19 outer');
       yield* inner(v);
     }
     final a = 10;
     final u = ctxSrc;
     var r = 0;
-    final Iterable<int> ctxIt = outer(a);
-    for (final x in ctxIt) {
+    for (final x in outer(a)) {
       r = x;
     }
     return r;
@@ -447,7 +433,7 @@ mixin CtxMixinC {
 class CtxHostC with CtxMixinC {}
 
 void ctrl_1__mixin() {
-  p('fixture.dart:449:6 ctrl_1__mixin');
+  p('fixture.dart:435:6 ctrl_1__mixin');
   final ctxS = source();
   final ctxH = CtxHostC();
   final ctxV = ctxH.run(ctxS);

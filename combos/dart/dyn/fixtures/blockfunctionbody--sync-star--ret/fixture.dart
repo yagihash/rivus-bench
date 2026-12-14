@@ -19,8 +19,7 @@ class CtxDynE {
     final a = ctxSrc;
     final u = 20;
     var r = 0;
-    final Iterable<int> ctxIt = giveflow_sync_star_yield__dynamic_call(a);
-    for (final x in ctxIt) {
+    for (final x in giveflow_sync_star_yield__dynamic_call(a)) {
       r = x;
     }
     return r;
@@ -28,7 +27,7 @@ class CtxDynE {
 }
 
 Future<void> flow_sync_star_yield__dynamic_call() async {
-  p('fixture.dart:30:14 flow_sync_star_yield__dynamic_call');
+  p('fixture.dart:29:14 flow_sync_star_yield__dynamic_call');
   final ctxS = source();
   dynamic ctxD = CtxDynE();
   final int ctxR = await ctxD.m(ctxS);
@@ -36,24 +35,23 @@ Future<void> flow_sync_star_yield__dynamic_call() async {
 }
 
 Iterable<int> giveflow_sync_star_yield__dynamic_fn(int v) sync* {
-  p('fixture.dart:38:15 giveflow_sync_star_yield__dynamic_fn');
+  p('fixture.dart:37:15 giveflow_sync_star_yield__dynamic_fn');
   yield v;
 }
 
 Future<int> ctxDynFnE(int ctxSrc) async {
-  p('fixture.dart:43:13 ctxDynFnE');
+  p('fixture.dart:42:13 ctxDynFnE');
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = giveflow_sync_star_yield__dynamic_fn(a);
-  for (final x in ctxIt) {
+  for (final x in giveflow_sync_star_yield__dynamic_fn(a)) {
     r = x;
   }
   return r;
 }
 
 Future<void> flow_sync_star_yield__dynamic_fn() async {
-  p('fixture.dart:55:14 flow_sync_star_yield__dynamic_fn');
+  p('fixture.dart:53:14 flow_sync_star_yield__dynamic_fn');
   final ctxS = source();
   dynamic ctxF = ctxDynFnE;
   final int ctxR = await ctxF(ctxS);
@@ -61,42 +59,40 @@ Future<void> flow_sync_star_yield__dynamic_fn() async {
 }
 
 Iterable<int> giveflow_sync_star_yield__fn_apply(int v) sync* {
-  p('fixture.dart:63:15 giveflow_sync_star_yield__fn_apply');
+  p('fixture.dart:61:15 giveflow_sync_star_yield__fn_apply');
   yield v;
 }
 
 Future<int> ctxApplyE(int ctxSrc) async {
-  p('fixture.dart:68:13 ctxApplyE');
+  p('fixture.dart:66:13 ctxApplyE');
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = giveflow_sync_star_yield__fn_apply(a);
-  for (final x in ctxIt) {
+  for (final x in giveflow_sync_star_yield__fn_apply(a)) {
     r = x;
   }
   return r;
 }
 
 Future<void> flow_sync_star_yield__fn_apply() async {
-  p('fixture.dart:80:14 flow_sync_star_yield__fn_apply');
+  p('fixture.dart:77:14 flow_sync_star_yield__fn_apply');
   final ctxS = source();
   final int ctxR = await Function.apply(ctxApplyE, [ctxS]);
   sink(ctxR);
 }
 
 Iterable<int> givectrl_1__dynamic_call(int v) sync* {
-  p('fixture.dart:87:15 givectrl_1__dynamic_call');
+  p('fixture.dart:84:15 givectrl_1__dynamic_call');
   yield v;
 }
 
 class CtxDynC {
   Future<int> m(int ctxSrc) async {
-    p('fixture.dart:93:15 CtxDynC.m');
+    p('fixture.dart:90:15 CtxDynC.m');
     final a = 10;
     final u = ctxSrc;
     var r = 0;
-    final Iterable<int> ctxIt = givectrl_1__dynamic_call(a);
-    for (final x in ctxIt) {
+    for (final x in givectrl_1__dynamic_call(a)) {
       r = x;
     }
     return r;
@@ -104,7 +100,7 @@ class CtxDynC {
 }
 
 Future<void> ctrl_1__dynamic_call() async {
-  p('fixture.dart:106:14 ctrl_1__dynamic_call');
+  p('fixture.dart:102:14 ctrl_1__dynamic_call');
   final ctxS = source();
   dynamic ctxD = CtxDynC();
   final int ctxR = await ctxD.m(ctxS);
@@ -112,24 +108,23 @@ Future<void> ctrl_1__dynamic_call() async {
 }
 
 Iterable<int> givectrl_1__dynamic_fn(int v) sync* {
-  p('fixture.dart:114:15 givectrl_1__dynamic_fn');
+  p('fixture.dart:110:15 givectrl_1__dynamic_fn');
   yield v;
 }
 
 Future<int> ctxDynFnC(int ctxSrc) async {
-  p('fixture.dart:119:13 ctxDynFnC');
+  p('fixture.dart:115:13 ctxDynFnC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = givectrl_1__dynamic_fn(a);
-  for (final x in ctxIt) {
+  for (final x in givectrl_1__dynamic_fn(a)) {
     r = x;
   }
   return r;
 }
 
 Future<void> ctrl_1__dynamic_fn() async {
-  p('fixture.dart:131:14 ctrl_1__dynamic_fn');
+  p('fixture.dart:126:14 ctrl_1__dynamic_fn');
   final ctxS = source();
   dynamic ctxF = ctxDynFnC;
   final int ctxR = await ctxF(ctxS);
@@ -137,24 +132,23 @@ Future<void> ctrl_1__dynamic_fn() async {
 }
 
 Iterable<int> givectrl_1__fn_apply(int v) sync* {
-  p('fixture.dart:139:15 givectrl_1__fn_apply');
+  p('fixture.dart:134:15 givectrl_1__fn_apply');
   yield v;
 }
 
 Future<int> ctxApplyC(int ctxSrc) async {
-  p('fixture.dart:144:13 ctxApplyC');
+  p('fixture.dart:139:13 ctxApplyC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = givectrl_1__fn_apply(a);
-  for (final x in ctxIt) {
+  for (final x in givectrl_1__fn_apply(a)) {
     r = x;
   }
   return r;
 }
 
 Future<void> ctrl_1__fn_apply() async {
-  p('fixture.dart:156:14 ctrl_1__fn_apply');
+  p('fixture.dart:150:14 ctrl_1__fn_apply');
   final ctxS = source();
   final int ctxR = await Function.apply(ctxApplyC, [ctxS]);
   sink(ctxR);

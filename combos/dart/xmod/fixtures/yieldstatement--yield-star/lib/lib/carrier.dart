@@ -13,68 +13,64 @@ void ctxXmodE(int ctxSrc) {
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctxXmodC(int ctxSrc) {
-  p('lib/lib/carrier.dart:23:6 ctxXmodC');
+  p('lib/lib/carrier.dart:22:6 ctxXmodC');
   Iterable<int> inner(int v) sync* {
-    p('lib/lib/carrier.dart:25:17 inner');
+    p('lib/lib/carrier.dart:24:17 inner');
     yield v;
   }
   Iterable<int> outer(int v) sync* {
-    p('lib/lib/carrier.dart:29:17 outer');
+    p('lib/lib/carrier.dart:28:17 outer');
     yield* inner(v);
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctxXmodSE(String ctxSrc) {
-  p('lib/lib/carrier.dart:43:6 ctxXmodSE');
+  p('lib/lib/carrier.dart:41:6 ctxXmodSE');
   Iterable<String> inner(String v) sync* {
-    p('lib/lib/carrier.dart:45:20 inner');
+    p('lib/lib/carrier.dart:43:20 inner');
     yield v;
   }
   Iterable<String> outer(String v) sync* {
-    p('lib/lib/carrier.dart:49:20 outer');
+    p('lib/lib/carrier.dart:47:20 outer');
     yield* inner(v);
   }
   final a = ctxSrc;
   final u = "c20";
   var r = "";
-  final Iterable<String> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void ctxXmodSC(String ctxSrc) {
-  p('lib/lib/carrier.dart:63:6 ctxXmodSC');
+  p('lib/lib/carrier.dart:60:6 ctxXmodSC');
   Iterable<String> inner(String v) sync* {
-    p('lib/lib/carrier.dart:65:20 inner');
+    p('lib/lib/carrier.dart:62:20 inner');
     yield v;
   }
   Iterable<String> outer(String v) sync* {
-    p('lib/lib/carrier.dart:69:20 outer');
+    p('lib/lib/carrier.dart:66:20 outer');
     yield* inner(v);
   }
   final a = "c10";
   final u = ctxSrc;
   var r = "";
-  final Iterable<String> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   sinkString(r);

@@ -19,68 +19,65 @@ void ctxCallE(int ctxSrc) {
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void flow_yield_value__call() {
-  p('fixture.dart:29:6 flow_yield_value__call');
+  p('fixture.dart:28:6 flow_yield_value__call');
   final ctxS = source();
   ctxCallE(ctxS);
 }
 
 void flow_yield_value__generic() {
-  p('fixture.dart:35:6 flow_yield_value__generic');
+  p('fixture.dart:34:6 flow_yield_value__generic');
   final ctxS = source();
   ctxGenE(ctxS);
 }
 
 void ctxGenE<T extends int>(T ctxP) {
-  p('fixture.dart:41:6 ctxGenE');
+  p('fixture.dart:40:6 ctxGenE');
   final int ctxSrc = ctxP;
   Iterable<int> gen(int v) sync* {
-    p('fixture.dart:44:17 gen');
+    p('fixture.dart:43:17 gen');
     yield v;
   }
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void flow_yield_value__file() {
-  p('fixture.dart:58:6 flow_yield_value__file');
+  p('fixture.dart:56:6 flow_yield_value__file');
   final ctxS = source();
   ctxFileE(ctxS);
 }
 
 void flow_yield_value__pkg() {
-  p('fixture.dart:64:6 flow_yield_value__pkg');
+  p('fixture.dart:62:6 flow_yield_value__pkg');
   final ctxS = source();
   carrier.ctxPkgE(ctxS);
 }
 
 void flow_yield_value__closure() {
-  p('fixture.dart:70:6 flow_yield_value__closure');
+  p('fixture.dart:68:6 flow_yield_value__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:73:17 func-lit');
+    p('fixture.dart:71:17 func-lit');
     Iterable<int> gen(int v) sync* {
-      p('fixture.dart:75:19 gen');
+      p('fixture.dart:73:19 gen');
       yield v;
     }
     final a = ctxSrc;
     final u = 20;
     var r = 0;
-    final Iterable<int> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sink(r);
@@ -94,16 +91,15 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   void run(int ctxSrc) {
-    p('fixture.dart:96:8 CtxImplE.run');
+    p('fixture.dart:93:8 CtxImplE.run');
     Iterable<int> gen(int v) sync* {
-      p('fixture.dart:98:19 gen');
+      p('fixture.dart:95:19 gen');
       yield v;
     }
     final a = ctxSrc;
     final u = 20;
     var r = 0;
-    final Iterable<int> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sink(r);
@@ -111,7 +107,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 void flow_yield_value__iface() {
-  p('fixture.dart:113:6 flow_yield_value__iface');
+  p('fixture.dart:109:6 flow_yield_value__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   ctxR.run(ctxS);
@@ -122,115 +118,110 @@ class CtxBoxE {
 }
 
 void flow_yield_value__field() {
-  p('fixture.dart:124:6 flow_yield_value__field');
+  p('fixture.dart:120:6 flow_yield_value__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   ctxB.f = ctxS;
   final ctxSrc = ctxB.f;
   Iterable<int> gen(int v) sync* {
-    p('fixture.dart:130:17 gen');
+    p('fixture.dart:126:17 gen');
     yield v;
   }
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void flow_yield_value__elem() {
-  p('fixture.dart:144:6 flow_yield_value__elem');
+  p('fixture.dart:139:6 flow_yield_value__elem');
   final ctxS = source();
   final ctxE = <int>[ctxS];
   final ctxSrc = ctxE[0];
   Iterable<int> gen(int v) sync* {
-    p('fixture.dart:149:17 gen');
+    p('fixture.dart:144:17 gen');
     yield v;
   }
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctxCallC(int ctxSrc) {
-  p('fixture.dart:163:6 ctxCallC');
+  p('fixture.dart:157:6 ctxCallC');
   Iterable<int> gen(int v) sync* {
-    p('fixture.dart:165:17 gen');
+    p('fixture.dart:159:17 gen');
     yield v;
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:179:6 ctrl_1__call');
+  p('fixture.dart:172:6 ctrl_1__call');
   final ctxS = source();
   ctxCallC(ctxS);
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:185:6 ctrl_1__generic');
+  p('fixture.dart:178:6 ctrl_1__generic');
   final ctxS = source();
   ctxGenC(ctxS);
 }
 
 void ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:191:6 ctxGenC');
+  p('fixture.dart:184:6 ctxGenC');
   final int ctxSrc = ctxP;
   Iterable<int> gen(int v) sync* {
-    p('fixture.dart:194:17 gen');
+    p('fixture.dart:187:17 gen');
     yield v;
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctrl_1__file() {
-  p('fixture.dart:208:6 ctrl_1__file');
+  p('fixture.dart:200:6 ctrl_1__file');
   final ctxS = source();
   ctxFileC(ctxS);
 }
 
 void ctrl_1__pkg() {
-  p('fixture.dart:214:6 ctrl_1__pkg');
+  p('fixture.dart:206:6 ctrl_1__pkg');
   final ctxS = source();
   carrier.ctxPkgC(ctxS);
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:220:6 ctrl_1__closure');
+  p('fixture.dart:212:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:223:17 func-lit');
+    p('fixture.dart:215:17 func-lit');
     Iterable<int> gen(int v) sync* {
-      p('fixture.dart:225:19 gen');
+      p('fixture.dart:217:19 gen');
       yield v;
     }
     final a = 10;
     final u = ctxSrc;
     var r = 0;
-    final Iterable<int> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sink(r);
@@ -244,16 +235,15 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   void run(int ctxSrc) {
-    p('fixture.dart:246:8 CtxImplC.run');
+    p('fixture.dart:237:8 CtxImplC.run');
     Iterable<int> gen(int v) sync* {
-      p('fixture.dart:248:19 gen');
+      p('fixture.dart:239:19 gen');
       yield v;
     }
     final a = 10;
     final u = ctxSrc;
     var r = 0;
-    final Iterable<int> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sink(r);
@@ -261,7 +251,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:263:6 ctrl_1__iface');
+  p('fixture.dart:253:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   ctxR.run(ctxS);
@@ -272,115 +262,110 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:274:6 ctrl_1__field');
+  p('fixture.dart:264:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.f = ctxS;
   final ctxSrc = ctxB.f;
   Iterable<int> gen(int v) sync* {
-    p('fixture.dart:280:17 gen');
+    p('fixture.dart:270:17 gen');
     yield v;
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:294:6 ctrl_1__elem');
+  p('fixture.dart:283:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = <int>[ctxS];
   final ctxSrc = ctxE[0];
   Iterable<int> gen(int v) sync* {
-    p('fixture.dart:299:17 gen');
+    p('fixture.dart:288:17 gen');
     yield v;
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctxCallSE(String ctxSrc) {
-  p('fixture.dart:313:6 ctxCallSE');
+  p('fixture.dart:301:6 ctxCallSE');
   Iterable<String> gen(String v) sync* {
-    p('fixture.dart:315:20 gen');
+    p('fixture.dart:303:20 gen');
     yield v;
   }
   final a = ctxSrc;
   final u = "c20";
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void flow_yield_value_string__call() {
-  p('fixture.dart:329:6 flow_yield_value_string__call');
+  p('fixture.dart:316:6 flow_yield_value_string__call');
   final ctxS = sourceString();
   ctxCallSE(ctxS);
 }
 
 void flow_yield_value_string__generic() {
-  p('fixture.dart:335:6 flow_yield_value_string__generic');
+  p('fixture.dart:322:6 flow_yield_value_string__generic');
   final ctxS = sourceString();
   ctxGenSE(ctxS);
 }
 
 void ctxGenSE<T extends String>(T ctxP) {
-  p('fixture.dart:341:6 ctxGenSE');
+  p('fixture.dart:328:6 ctxGenSE');
   final String ctxSrc = ctxP;
   Iterable<String> gen(String v) sync* {
-    p('fixture.dart:344:20 gen');
+    p('fixture.dart:331:20 gen');
     yield v;
   }
   final a = ctxSrc;
   final u = "c20";
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void flow_yield_value_string__file() {
-  p('fixture.dart:358:6 flow_yield_value_string__file');
+  p('fixture.dart:344:6 flow_yield_value_string__file');
   final ctxS = sourceString();
   ctxFileSE(ctxS);
 }
 
 void flow_yield_value_string__pkg() {
-  p('fixture.dart:364:6 flow_yield_value_string__pkg');
+  p('fixture.dart:350:6 flow_yield_value_string__pkg');
   final ctxS = sourceString();
   carrier.ctxPkgSE(ctxS);
 }
 
 void flow_yield_value_string__closure() {
-  p('fixture.dart:370:6 flow_yield_value_string__closure');
+  p('fixture.dart:356:6 flow_yield_value_string__closure');
   final ctxSrc = sourceString();
   final ctxCl = () {
-    p('fixture.dart:373:17 func-lit');
+    p('fixture.dart:359:17 func-lit');
     Iterable<String> gen(String v) sync* {
-      p('fixture.dart:375:22 gen');
+      p('fixture.dart:361:22 gen');
       yield v;
     }
     final a = ctxSrc;
     final u = "c20";
     var r = "";
-    final Iterable<String> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sinkString(r);
@@ -394,16 +379,15 @@ abstract class CtxRunnerSE {
 
 class CtxImplSE implements CtxRunnerSE {
   void run(String ctxSrc) {
-    p('fixture.dart:396:8 CtxImplSE.run');
+    p('fixture.dart:381:8 CtxImplSE.run');
     Iterable<String> gen(String v) sync* {
-      p('fixture.dart:398:22 gen');
+      p('fixture.dart:383:22 gen');
       yield v;
     }
     final a = ctxSrc;
     final u = "c20";
     var r = "";
-    final Iterable<String> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sinkString(r);
@@ -411,7 +395,7 @@ class CtxImplSE implements CtxRunnerSE {
 }
 
 void flow_yield_value_string__iface() {
-  p('fixture.dart:413:6 flow_yield_value_string__iface');
+  p('fixture.dart:397:6 flow_yield_value_string__iface');
   final ctxS = sourceString();
   final CtxRunnerSE ctxR = CtxImplSE();
   ctxR.run(ctxS);
@@ -422,115 +406,110 @@ class CtxBoxSE {
 }
 
 void flow_yield_value_string__field() {
-  p('fixture.dart:424:6 flow_yield_value_string__field');
+  p('fixture.dart:408:6 flow_yield_value_string__field');
   final ctxS = sourceString();
   final ctxB = CtxBoxSE();
   ctxB.f = ctxS;
   final ctxSrc = ctxB.f;
   Iterable<String> gen(String v) sync* {
-    p('fixture.dart:430:20 gen');
+    p('fixture.dart:414:20 gen');
     yield v;
   }
   final a = ctxSrc;
   final u = "c20";
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void flow_yield_value_string__elem() {
-  p('fixture.dart:444:6 flow_yield_value_string__elem');
+  p('fixture.dart:427:6 flow_yield_value_string__elem');
   final ctxS = sourceString();
   final ctxE = <String>[ctxS];
   final ctxSrc = ctxE[0];
   Iterable<String> gen(String v) sync* {
-    p('fixture.dart:449:20 gen');
+    p('fixture.dart:432:20 gen');
     yield v;
   }
   final a = ctxSrc;
   final u = "c20";
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void ctxCallSC(String ctxSrc) {
-  p('fixture.dart:463:6 ctxCallSC');
+  p('fixture.dart:445:6 ctxCallSC');
   Iterable<String> gen(String v) sync* {
-    p('fixture.dart:465:20 gen');
+    p('fixture.dart:447:20 gen');
     yield v;
   }
   final a = "c10";
   final u = ctxSrc;
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void ctrl_2__call() {
-  p('fixture.dart:479:6 ctrl_2__call');
+  p('fixture.dart:460:6 ctrl_2__call');
   final ctxS = sourceString();
   ctxCallSC(ctxS);
 }
 
 void ctrl_2__generic() {
-  p('fixture.dart:485:6 ctrl_2__generic');
+  p('fixture.dart:466:6 ctrl_2__generic');
   final ctxS = sourceString();
   ctxGenSC(ctxS);
 }
 
 void ctxGenSC<T extends String>(T ctxP) {
-  p('fixture.dart:491:6 ctxGenSC');
+  p('fixture.dart:472:6 ctxGenSC');
   final String ctxSrc = ctxP;
   Iterable<String> gen(String v) sync* {
-    p('fixture.dart:494:20 gen');
+    p('fixture.dart:475:20 gen');
     yield v;
   }
   final a = "c10";
   final u = ctxSrc;
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void ctrl_2__file() {
-  p('fixture.dart:508:6 ctrl_2__file');
+  p('fixture.dart:488:6 ctrl_2__file');
   final ctxS = sourceString();
   ctxFileSC(ctxS);
 }
 
 void ctrl_2__pkg() {
-  p('fixture.dart:514:6 ctrl_2__pkg');
+  p('fixture.dart:494:6 ctrl_2__pkg');
   final ctxS = sourceString();
   carrier.ctxPkgSC(ctxS);
 }
 
 void ctrl_2__closure() {
-  p('fixture.dart:520:6 ctrl_2__closure');
+  p('fixture.dart:500:6 ctrl_2__closure');
   final ctxSrc = sourceString();
   final ctxCl = () {
-    p('fixture.dart:523:17 func-lit');
+    p('fixture.dart:503:17 func-lit');
     Iterable<String> gen(String v) sync* {
-      p('fixture.dart:525:22 gen');
+      p('fixture.dart:505:22 gen');
       yield v;
     }
     final a = "c10";
     final u = ctxSrc;
     var r = "";
-    final Iterable<String> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sinkString(r);
@@ -544,16 +523,15 @@ abstract class CtxRunnerSC {
 
 class CtxImplSC implements CtxRunnerSC {
   void run(String ctxSrc) {
-    p('fixture.dart:546:8 CtxImplSC.run');
+    p('fixture.dart:525:8 CtxImplSC.run');
     Iterable<String> gen(String v) sync* {
-      p('fixture.dart:548:22 gen');
+      p('fixture.dart:527:22 gen');
       yield v;
     }
     final a = "c10";
     final u = ctxSrc;
     var r = "";
-    final Iterable<String> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sinkString(r);
@@ -561,7 +539,7 @@ class CtxImplSC implements CtxRunnerSC {
 }
 
 void ctrl_2__iface() {
-  p('fixture.dart:563:6 ctrl_2__iface');
+  p('fixture.dart:541:6 ctrl_2__iface');
   final ctxS = sourceString();
   final CtxRunnerSC ctxR = CtxImplSC();
   ctxR.run(ctxS);
@@ -572,39 +550,37 @@ class CtxBoxSC {
 }
 
 void ctrl_2__field() {
-  p('fixture.dart:574:6 ctrl_2__field');
+  p('fixture.dart:552:6 ctrl_2__field');
   final ctxS = sourceString();
   final ctxB = CtxBoxSC();
   ctxB.f = ctxS;
   final ctxSrc = ctxB.f;
   Iterable<String> gen(String v) sync* {
-    p('fixture.dart:580:20 gen');
+    p('fixture.dart:558:20 gen');
     yield v;
   }
   final a = "c10";
   final u = ctxSrc;
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void ctrl_2__elem() {
-  p('fixture.dart:594:6 ctrl_2__elem');
+  p('fixture.dart:571:6 ctrl_2__elem');
   final ctxS = sourceString();
   final ctxE = <String>[ctxS];
   final ctxSrc = ctxE[0];
   Iterable<String> gen(String v) sync* {
-    p('fixture.dart:599:20 gen');
+    p('fixture.dart:576:20 gen');
     yield v;
   }
   final a = "c10";
   final u = ctxSrc;
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
@@ -612,16 +588,15 @@ void ctrl_2__elem() {
 
 mixin CtxMixinE {
   void run(int ctxSrc) {
-    p('fixture.dart:614:8 CtxMixinE.run');
+    p('fixture.dart:590:8 CtxMixinE.run');
     Iterable<int> gen(int v) sync* {
-      p('fixture.dart:616:19 gen');
+      p('fixture.dart:592:19 gen');
       yield v;
     }
     final a = ctxSrc;
     final u = 20;
     var r = 0;
-    final Iterable<int> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sink(r);
@@ -631,7 +606,7 @@ mixin CtxMixinE {
 class CtxHostE with CtxMixinE {}
 
 void flow_yield_value__mixin() {
-  p('fixture.dart:633:6 flow_yield_value__mixin');
+  p('fixture.dart:608:6 flow_yield_value__mixin');
   final ctxS = source();
   final ctxH = CtxHostE();
   ctxH.run(ctxS);
@@ -639,16 +614,15 @@ void flow_yield_value__mixin() {
 
 mixin CtxMixinC {
   void run(int ctxSrc) {
-    p('fixture.dart:641:8 CtxMixinC.run');
+    p('fixture.dart:616:8 CtxMixinC.run');
     Iterable<int> gen(int v) sync* {
-      p('fixture.dart:643:19 gen');
+      p('fixture.dart:618:19 gen');
       yield v;
     }
     final a = 10;
     final u = ctxSrc;
     var r = 0;
-    final Iterable<int> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sink(r);
@@ -658,7 +632,7 @@ mixin CtxMixinC {
 class CtxHostC with CtxMixinC {}
 
 void ctrl_1__mixin() {
-  p('fixture.dart:660:6 ctrl_1__mixin');
+  p('fixture.dart:634:6 ctrl_1__mixin');
   final ctxS = source();
   final ctxH = CtxHostC();
   ctxH.run(ctxS);
@@ -666,16 +640,15 @@ void ctrl_1__mixin() {
 
 mixin CtxMixinSE {
   void run(String ctxSrc) {
-    p('fixture.dart:668:8 CtxMixinSE.run');
+    p('fixture.dart:642:8 CtxMixinSE.run');
     Iterable<String> gen(String v) sync* {
-      p('fixture.dart:670:22 gen');
+      p('fixture.dart:644:22 gen');
       yield v;
     }
     final a = ctxSrc;
     final u = "c20";
     var r = "";
-    final Iterable<String> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sinkString(r);
@@ -685,7 +658,7 @@ mixin CtxMixinSE {
 class CtxHostSE with CtxMixinSE {}
 
 void flow_yield_value_string__mixin() {
-  p('fixture.dart:687:6 flow_yield_value_string__mixin');
+  p('fixture.dart:660:6 flow_yield_value_string__mixin');
   final ctxS = sourceString();
   final ctxH = CtxHostSE();
   ctxH.run(ctxS);
@@ -693,16 +666,15 @@ void flow_yield_value_string__mixin() {
 
 mixin CtxMixinSC {
   void run(String ctxSrc) {
-    p('fixture.dart:695:8 CtxMixinSC.run');
+    p('fixture.dart:668:8 CtxMixinSC.run');
     Iterable<String> gen(String v) sync* {
-      p('fixture.dart:697:22 gen');
+      p('fixture.dart:670:22 gen');
       yield v;
     }
     final a = "c10";
     final u = ctxSrc;
     var r = "";
-    final Iterable<String> ctxIt = gen(a);
-    for (final x in ctxIt) {
+    for (final x in gen(a)) {
       r = x;
     }
     sinkString(r);
@@ -712,7 +684,7 @@ mixin CtxMixinSC {
 class CtxHostSC with CtxMixinSC {}
 
 void ctrl_2__mixin() {
-  p('fixture.dart:714:6 ctrl_2__mixin');
+  p('fixture.dart:686:6 ctrl_2__mixin');
   final ctxS = sourceString();
   final ctxH = CtxHostSC();
   ctxH.run(ctxS);
