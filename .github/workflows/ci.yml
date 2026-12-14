@@ -20,34 +20,34 @@ jobs:
     outputs:
       workflows: ${{ steps.filter.outputs.workflows }}
       ghmint: ${{ steps.filter.outputs.ghmint }}
-      go: ${{ steps.filter.outputs.go }}
-      truth-go: ${{ steps.filter.outputs.truth-go }}
-      dart: ${{ steps.filter.outputs.dart }}
-      rust: ${{ steps.filter.outputs.rust }}
-      combos-go: ${{ steps.filter.outputs.combos-go }}
-      combos-dart: ${{ steps.filter.outputs.combos-dart }}
-      combos-rust: ${{ steps.filter.outputs.combos-rust }}
-      programs-go: ${{ steps.filter.outputs.programs-go }}
-      programs-dart: ${{ steps.filter.outputs.programs-dart }}
-      programs-rust: ${{ steps.filter.outputs.programs-rust }}
-      combos-xmod-go: ${{ steps.filter.outputs.combos-xmod-go }}
-      combos-xmod-dart: ${{ steps.filter.outputs.combos-xmod-dart }}
-      combos-xmod-rust: ${{ steps.filter.outputs.combos-xmod-rust }}
-      combos-async-go: ${{ steps.filter.outputs.combos-async-go }}
-      combos-async-dart: ${{ steps.filter.outputs.combos-async-dart }}
-      combos-async-rust: ${{ steps.filter.outputs.combos-async-rust }}
-      combos-dyn-go: ${{ steps.filter.outputs.combos-dyn-go }}
-      combos-dyn-dart: ${{ steps.filter.outputs.combos-dyn-dart }}
-      combos-dyn-rust: ${{ steps.filter.outputs.combos-dyn-rust }}
-      combos-nest-go: ${{ steps.filter.outputs.combos-nest-go }}
-      combos-nest-dart: ${{ steps.filter.outputs.combos-nest-dart }}
-      combos-nest-rust: ${{ steps.filter.outputs.combos-nest-rust }}
-      axes-go: ${{ steps.filter.outputs.axes-go }}
-      axes-dart: ${{ steps.filter.outputs.axes-dart }}
-      axes-rust: ${{ steps.filter.outputs.axes-rust }}
-      stdlib-go: ${{ steps.filter.outputs.stdlib-go }}
-      stdlib-dart: ${{ steps.filter.outputs.stdlib-dart }}
-      stdlib-rust: ${{ steps.filter.outputs.stdlib-rust }}
+      go: ${{ steps.filter.outputs.go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      truth-go: ${{ steps.filter.outputs.truth-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      dart: ${{ steps.filter.outputs.dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      rust: ${{ steps.filter.outputs.rust == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-go: ${{ steps.filter.outputs.combos-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-dart: ${{ steps.filter.outputs.combos-dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-rust: ${{ steps.filter.outputs.combos-rust == 'true' || steps.harness.outputs.neutral == 'true' }}
+      programs-go: ${{ steps.filter.outputs.programs-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      programs-dart: ${{ steps.filter.outputs.programs-dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      programs-rust: ${{ steps.filter.outputs.programs-rust == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-xmod-go: ${{ steps.filter.outputs.combos-xmod-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-xmod-dart: ${{ steps.filter.outputs.combos-xmod-dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-xmod-rust: ${{ steps.filter.outputs.combos-xmod-rust == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-async-go: ${{ steps.filter.outputs.combos-async-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-async-dart: ${{ steps.filter.outputs.combos-async-dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-async-rust: ${{ steps.filter.outputs.combos-async-rust == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-dyn-go: ${{ steps.filter.outputs.combos-dyn-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-dyn-dart: ${{ steps.filter.outputs.combos-dyn-dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-dyn-rust: ${{ steps.filter.outputs.combos-dyn-rust == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-nest-go: ${{ steps.filter.outputs.combos-nest-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-nest-dart: ${{ steps.filter.outputs.combos-nest-dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      combos-nest-rust: ${{ steps.filter.outputs.combos-nest-rust == 'true' || steps.harness.outputs.neutral == 'true' }}
+      axes-go: ${{ steps.filter.outputs.axes-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      axes-dart: ${{ steps.filter.outputs.axes-dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      axes-rust: ${{ steps.filter.outputs.axes-rust == 'true' || steps.harness.outputs.neutral == 'true' }}
+      stdlib-go: ${{ steps.filter.outputs.stdlib-go == 'true' || steps.harness.outputs.neutral == 'true' }}
+      stdlib-dart: ${{ steps.filter.outputs.stdlib-dart == 'true' || steps.harness.outputs.neutral == 'true' }}
+      stdlib-rust: ${{ steps.filter.outputs.stdlib-rust == 'true' || steps.harness.outputs.neutral == 'true' }}
     steps:
       - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
 
@@ -87,12 +87,34 @@ jobs:
             # The go job runs the tests of all of harness/ and grammar/ (so grammar/rust, whose lister test is Go) and renders the coverage.
             common: &common
               - '.github/workflows/ci.yml'
-              - 'harness/**'
               - 'go.mod'
               - 'go.sum'
               - 'scripts/ci/lib.sh'
+              # Files named for one language whose code another language's takes or generators call (found by a symbol cross-reference
+              # of harness/: a name defined in one and used in a file of another language). A change to one runs every job. When a
+              # language-named file gains a helper that another language uses, put the helper in a file with no language in its name
+              # (harness/<pkg>/shared.go ...), or list the file here.
+              - 'harness/axes/dart.go'
+              - 'harness/combos/gogen.go'
+              - 'harness/combos/rustgen.go'
+              - 'harness/gen/dart.go'
+              - 'harness/truth/dart.go'
+            # The harness files that belong to one language (by name: dart*, rust* and the directories darttake, rt/rust ...). A change to
+            # one of them runs the jobs of that language only. The language-neutral rest of harness/ runs every job: see the `harness` step.
+            # A file of the shared package (harness/truth) that a language's takes call stays in that language's list only when its name
+            # says so; the go job tests all of harness/, so a break in another language's test still shows there.
+            harness-dart: &harness-dart
+              - 'harness/**/*dart*'
+              - 'harness/**/*dart*/**'
+            harness-rust: &harness-rust
+              - 'harness/**/*rust*'
+              - 'harness/**/*rust*/**'
+            harness-go: &harness-go
+              - 'harness/**/go*'
+              - 'harness/**/go*/**'
             go:
               - *common
+              - 'harness/**' # the job tests all of harness/ (every language's Go code)
               - 'scripts/ci/go.sh'
               # Tests of ./harness/... and ./grammar/... that read other languages' files: the row-key order and the kind categories
               # (templates/*/rows), the traps check, TestPubspecMatchesGrammar (grammar/dart/pubspec.yaml), the badge links (README.md).
@@ -107,8 +129,9 @@ jobs:
             # The truth-go job (the takes of the go job's former half) reads the same files as the go job.
             truth-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
-              - 'grammar/**'
+              - 'grammar/go/**'
               - 'fixtures/go/**'
               - 'truth/go/**'
               - 'templates/**'
@@ -116,6 +139,7 @@ jobs:
               - 'docs/SPEC.md'
             dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**' # with pubspec.yaml and pubspec.lock
               - 'fixtures/dart/**'
@@ -123,6 +147,7 @@ jobs:
               - 'templates/dart/**'
             rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'grammar/rust/**'
@@ -134,6 +159,7 @@ jobs:
             # The combos jobs: the combos of the language, its templates, and the harness (in common).
             combos-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
               - 'combos/go/**'
               - 'templates/go/combos/**'
@@ -141,6 +167,7 @@ jobs:
               - 'truth/go/**' # and the flow truth (truth/go/*.flow.jsonl) of the rows
             combos-dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'combos/dart/**'
@@ -149,6 +176,7 @@ jobs:
               - 'truth/dart/**' # and the flow truth (truth/dart/*.flow.jsonl) of the rows
             combos-rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'combos/rust/**'
@@ -159,17 +187,20 @@ jobs:
             # G15, G19: the programs of the language (programs/<lang>, templates/<lang>/programs) and their truth, one job per language.
             programs-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
               - 'programs/go/**'
               - 'templates/go/programs/**'
             programs-dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'programs/dart/**'
               - 'templates/dart/programs/**'
             programs-rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'programs/rust/**'
@@ -178,17 +209,20 @@ jobs:
             # G24: the axes (axes/<lang>, templates/<lang>/axes) and their truth, one job per language.
             axes-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
               - 'axes/go/**'
               - 'templates/go/axes/**'
             axes-dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'axes/dart/**'
               - 'templates/dart/axes/**'
             axes-rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'axes/rust/**'
@@ -197,17 +231,20 @@ jobs:
             # G17: the combos of a callee in another module (combos/<lang>/xmod), one job per language.
             combos-xmod-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
               - 'combos/go/xmod/**'
               - 'templates/go/combos/xmod/**'
             combos-xmod-dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'combos/dart/xmod/**'
               - 'templates/dart/combos/xmod/**'
             combos-xmod-rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'combos/rust/xmod/**'
@@ -216,17 +253,20 @@ jobs:
             # G18: the combos of a body that runs inside an async or concurrent callee (combos/<lang>/async), one job per language.
             combos-async-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
               - 'combos/go/async/**'
               - 'templates/go/combos/async/**'
             combos-async-dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'combos/dart/async/**'
               - 'templates/dart/combos/async/**'
             combos-async-rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'combos/rust/async/**'
@@ -235,17 +275,20 @@ jobs:
             # G22: the combos whose callee is reached by a dynamic call (combos/<lang>/dyn): Go reflect, Dart dynamic and Rust dyn Any.
             combos-dyn-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
               - 'combos/go/dyn/**'
               - 'templates/go/combos/dyn/**'
             combos-dyn-dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'combos/dart/dyn/**'
               - 'templates/dart/combos/dyn/**'
             combos-dyn-rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'combos/rust/dyn/**'
@@ -254,17 +297,20 @@ jobs:
             # G23: the combos with a context inside a context (combos/<lang>/nest), composed from the templates of the base and the return sets.
             combos-nest-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
               - 'combos/go/nest/**'
               - 'templates/go/combos/**'
             combos-nest-dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'combos/dart/nest/**'
               - 'templates/dart/combos/**'
             combos-nest-rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'combos/rust/nest/**'
@@ -273,21 +319,43 @@ jobs:
             # G16, G20: the std functions of the language (stdlib/<lang>, templates/<lang>/stdlib) and their truth, one job per language in 2 shards.
             stdlib-go:
               - *common
+              - *harness-go
               - 'scripts/ci/go.sh'
               - 'stdlib/go/**'
               - 'templates/go/stdlib/**'
             stdlib-dart:
               - *common
+              - *harness-dart
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'stdlib/dart/**'
               - 'templates/dart/stdlib/**'
             stdlib-rust:
               - *common
+              - *harness-rust
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'stdlib/rust/**'
               - 'templates/rust/stdlib/**'
+      # The harness files that no language owns (not dart*, rust* or go* by name) are used by every job: a change to one runs them all.
+      # paths-filter has no exclusion in a list that matches with `some`, so this step matches every pattern (`every`): harness/**, and not
+      # the files of a language. The job outputs above are the language's own filter or this.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: harness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          token: ${{ github.token }}
+          predicate-quantifier: every
+          filters: |
+            neutral:
+              - 'harness/**'
+              - '!harness/**/*dart*'
+              - '!harness/**/*dart*/**'
+              - '!harness/**/*rust*'
+              - '!harness/**/*rust*/**'
+              - '!harness/**/go*'
+              - '!harness/**/go*/**'
 
   check-actions-security:
     needs: changes
