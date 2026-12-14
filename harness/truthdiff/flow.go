@@ -8,12 +8,15 @@ import (
 	"strings"
 )
 
+// flowVerdictFields are the verdict fields of every kind of flow rows (the flow rows, and those of the axes, combos and lists).
+var flowVerdictFields = []string{"flow", "implicit", "type", "sink_type"}
+
 func init() {
 	Register(Kind{
 		Name:           "flow",
 		Read:           readFlow,
 		PositionFields: []string{"source", "sink"},
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 	})
 }
 

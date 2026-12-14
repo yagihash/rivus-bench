@@ -10,7 +10,7 @@ func init() {
 		Name:           "axis-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "axis-flow", "axes/", 4, "") },
 		PositionFields: []string{"source", "sink"},
-		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
 	Register(Kind{

@@ -18,7 +18,7 @@ import (
 )
 
 // Timings collects, per fixture, the time of one take spent on the build (compile and link) and on the run (every pass of the
-// driver: the decision sequences, the flow variants with each source value). It is the tool of docs/goals.md §3 condition 7.1:
+// driver: the decision sequences, the flow variants with each source value). It measures the time of the take:
 // it measures, it changes nothing in the truth. The times are wall-clock seconds of that fixture's own steps, taken while the
 // other fixtures run beside it (the take runs one worker per CPU), so they include the waiting for a busy machine; the sum of
 // all fixtures is more than the wall-clock time of the take.

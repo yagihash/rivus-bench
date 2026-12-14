@@ -364,10 +364,13 @@ func unusedImportsRust(src []byte) []string {
 	return errs
 }
 
+// rustFlowNames are the flow functions of the runtime.
+var rustFlowNames = []string{"sink", "sink_string", "source", "source_string"}
+
 // rustWordRe matches each name of the runtime's flow functions as a word.
 var rustWordRe = func() map[string]*regexp.Regexp {
 	m := map[string]*regexp.Regexp{}
-	for _, n := range []string{"sink", "sink_string", "source", "source_string"} {
+	for _, n := range rustFlowNames {
 		m[n] = regexp.MustCompile(`\b` + n + `\b`)
 	}
 	return m
@@ -394,8 +397,7 @@ func buildRust(src []byte, variants []string) (map[string][]byte, []string) {
 		// the variants are public: the driver of the take's copy calls them (§4.2); the committed driver does not
 		body := strings.Join(variants, "\n")
 		// each name only when a variant uses it (an unused import fails the checks)
-		names := []string{"sink", "sink_string", "source", "source_string"}
-		names = slices.DeleteFunc(names, func(n string) bool { return !rustWordRe[n].MatchString(body) })
+		names := slices.DeleteFunc(slices.Clone(rustFlowNames), func(n string) bool { return !rustWordRe[n].MatchString(body) })
 		full += "\n" + FlowMarker + "\n\nuse crate::rt::{" + strings.Join(names, ", ") + "};\n\n" + body
 	}
 	probed, perrs := FillProbesRust([]byte(full))
