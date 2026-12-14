@@ -341,16 +341,18 @@ pub fn search(ix: &Index, c: &mut Cache, lg: &Rc<RefCell<dyn Log>>, opt: Options
     if let Some(pg) = c.{{layer "sget"}}get(&key) {
         return pg;
     }
+    // Every query of the program has at least two words, so ws[1] below is safe (a shorter one would panic).
     // The types of the four are written out: the take reads a call of a variable as a call of a function value from its `let`.
-    let boost: Rc<dyn Fn(&Hit) -> i64> = rank::boost({{layer "qmb"}}m.boost);
-    let soon: Rc<dyn Fn(&Hit) -> i64> = rank::boost(3);
-    let tagged: Rc<dyn Fn(&Hit) -> String> = rank::label({{layer "qmn2"}}&m.tenant);
-    let plain: Rc<dyn Fn(&Hit) -> String> = rank::label("rank");
+    let boost: Box<dyn Fn(&Hit) -> i64> = rank::boost({{layer "qmb"}}m.boost);
+    let soon: Box<dyn Fn(&Hit) -> i64> = rank::boost(3);
+    let tagged: Box<dyn Fn(&Hit) -> String> = rank::label({{layer "qmn2"}}&m.tenant);
+    let plain: Box<dyn Fn(&Hit) -> String> = rank::label("rank");
     let mut hits = Vec::new();
     let posts: Vec<Posting> = root.{{layer "smatch"}}matches(ix);
     for post in &posts {
         let d = ix.{{layer "sdoc"}}doc(post.doc);
         let mut h = Hit { doc: post.doc, score: post.pos.len() as i64, ..Hit::default() };
+        // The file name and the language hint are highlighted too, though the words rarely match them: this makes those Hit fields pass through text.
         {{layer "hti"}}h.title = {{layer "hhl"}}rank::highlight(&d.title, &ws);
         {{layer "hau"}}h.author = {{layer "hhla"}}rank::highlight(&d.author, &ws);
         {{layer "hfi"}}h.file = {{layer "hhlf"}}rank::highlight(&d.file, &ws);

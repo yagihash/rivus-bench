@@ -341,16 +341,18 @@ pub fn search(ix: &Index, c: &mut Cache, lg: &Rc<RefCell<dyn Log>>, opt: Options
     if let Some(pg) = c.get(&key) {
         return pg;
     }
+    // Every query of the program has at least two words, so ws[1] below is safe (a shorter one would panic).
     // The types of the four are written out: the take reads a call of a variable as a call of a function value from its `let`.
-    let boost: Rc<dyn Fn(&Hit) -> i64> = rank::boost(m.boost);
-    let soon: Rc<dyn Fn(&Hit) -> i64> = rank::boost(3);
-    let tagged: Rc<dyn Fn(&Hit) -> String> = rank::label(&m.tenant);
-    let plain: Rc<dyn Fn(&Hit) -> String> = rank::label("rank");
+    let boost: Box<dyn Fn(&Hit) -> i64> = rank::boost(m.boost);
+    let soon: Box<dyn Fn(&Hit) -> i64> = rank::boost(3);
+    let tagged: Box<dyn Fn(&Hit) -> String> = rank::label(&m.tenant);
+    let plain: Box<dyn Fn(&Hit) -> String> = rank::label("rank");
     let mut hits = Vec::new();
     let posts: Vec<Posting> = root.matches(ix);
     for post in &posts {
         let d = ix.doc(post.doc);
         let mut h = Hit { doc: post.doc, score: post.pos.len() as i64, ..Hit::default() };
+        // The file name and the language hint are highlighted too, though the words rarely match them: this makes those Hit fields pass through text.
         h.title = rank::highlight(&d.title, &ws);
         h.author = rank::highlight(&d.author, &ws);
         h.file = rank::highlight(&d.file, &ws);

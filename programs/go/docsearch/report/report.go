@@ -52,6 +52,7 @@ func Render(ix *index.Index, out Out, opt Options, q model.Query, pg model.Page)
 	heavy := rank.Weight(q.Size)
 	unit := rank.Weight(1)
 	order, next, salt, filter := q.Sort, q.Cursor, q.Salt, q.Filter
+	// The control row of the overwritten sort key (order, shown in the page line) depends on this assignment: do not remove it.
 	order = "score"
 	next = strconv.Itoa(len(pg.Hits))
 	salt = pg.Total
@@ -74,6 +75,7 @@ func Render(ix *index.Index, out Out, opt Options, q model.Query, pg model.Page)
 	out.Metric("tenant=" + q.Tenant + " hits=" + strconv.Itoa(pg.Total) + " score=" + strconv.Itoa(base) + " unit=" + strconv.Itoa(extra) + " salt=" + strconv.Itoa(salt))
 	who := named(first)
 	words := Words(q.Text)
+	// Ids are given in load order (article 0, manual 1), so doc 1 is the manual.
 	file := ix.Doc(1).File
 	out.Audit(who + " q=" + words + " filter=" + filter + " score=" + strconv.Itoa(base) + " file=" + file)
 	if opt.Trace {
