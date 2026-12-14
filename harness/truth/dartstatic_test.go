@@ -117,10 +117,12 @@ func TestResolveDartFunctionApplyAndDynamicCall(t *testing.T) {
 		t.Error("Function.apply passed with std-callback not listed")
 	}
 	// another receiver named apply keeps its own type
-	src := "void f() {\n  var xs = [1];\n  xs.apply(c);\n  Function.apply(c, []);\n}\n"
+	src := "import 'dart:core' as core;\nvoid f() {\n  var xs = [1];\n  xs.apply(c);\n  Function.apply(c, []);\n  core.Function.apply(c, []);\n  other.Function.apply(c, []);\n}\n"
 	for _, c := range []struct{ site, want, err string }{
 		{"apply(c, [])", "Function.apply", ""},
 		{"apply(c);", "List.apply", ""},
+		{"apply(c, []);\n  other", "Function.apply", ""}, // an import prefix of the file
+		{"apply(c, []);\n}", "", "static type"},          // not an import prefix of the file
 	} {
 		off := strings.Index(src, c.site)
 		got, err := staticViaEntry(src, src[off:], off)

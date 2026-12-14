@@ -170,11 +170,11 @@ func TestDeclName(t *testing.T) {
 }
 
 func TestAwaitThen(t *testing.T) {
-	src := []byte("void f() {}\n  await f.then(cb);\n  await g();\n  f.then(cb);\n")
+	src := strings.Split("void f() {}\n  await f.then(cb);\n  await g();\n  f.then(cb);\n  await a.b.then(cb);\n  await f(1).g().then(cb);\n  await a.b.thenX(cb);\n", "\n")
 	for _, c := range []struct {
 		line, col int
 		want      bool
-	}{{2, 3, true}, {3, 3, false}, {4, 3, false}, {9, 1, false}} {
+	}{{2, 3, true}, {3, 3, false}, {4, 3, false}, {9, 1, false}, {5, 3, true}, {6, 3, true}, {7, 3, false}} {
 		if got := awaitThen(src, c.line, c.col); got != c.want {
 			t.Errorf("awaitThen(%d:%d) = %v, want %v", c.line, c.col, got, c.want)
 		}

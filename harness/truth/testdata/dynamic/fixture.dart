@@ -19,7 +19,7 @@ void fixture() {
   dynamic d = K();
   d.m(2);
   dynamic g = (int n) {
-    p('fixture.dart:23:19 fixture.<anonymous>');
+    p('fixture.dart:21:19 fixture.<anonymous>');
     return n;
   };
   g(3);

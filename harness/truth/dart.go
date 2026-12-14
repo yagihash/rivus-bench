@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
@@ -205,8 +206,15 @@ var (
 // tornOff reports whether the fixture refers to name as a value (`apply(name, 1)`,
 // `var g = name;`, `name<int>;`, `C.new;` for the unnamed constructor C), not only by calling or declaring it.
 func tornOff(src, name string) bool {
-	return regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b(?:\s*<[^>()]*>)?(?:\s*\.\s*new\b)?\s*[,;)]`).MatchString(src)
+	re, ok := tornOffRes.Load(name)
+	if !ok {
+		re, _ = tornOffRes.LoadOrStore(name, regexp.MustCompile(`\b`+regexp.QuoteMeta(name)+`\b(?:\s*<[^>()]*>)?(?:\s*\.\s*new\b)?\s*[,;)]`))
+	}
+	return re.(*regexp.Regexp).MatchString(src)
 }
+
+// tornOffRes caches the regexp of each name: explicitCall asks for the same few names for every edge.
+var tornOffRes sync.Map
 
 // explicitCall reports whether text, the source from a site on, is a call of the callee:
 // [qualifier[<type args>].]name[<type args>]( by its name; a call of a closure (the callee is a function
