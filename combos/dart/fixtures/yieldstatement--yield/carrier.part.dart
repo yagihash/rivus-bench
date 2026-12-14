@@ -9,56 +9,52 @@ void ctxFileE(int ctxSrc) {
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctxFileC(int ctxSrc) {
-  p('carrier.part.dart:19:6 ctxFileC');
+  p('carrier.part.dart:18:6 ctxFileC');
   Iterable<int> gen(int v) sync* {
-    p('carrier.part.dart:21:17 gen');
+    p('carrier.part.dart:20:17 gen');
     yield v;
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sink(r);
 }
 
 void ctxFileSE(String ctxSrc) {
-  p('carrier.part.dart:35:6 ctxFileSE');
+  p('carrier.part.dart:33:6 ctxFileSE');
   Iterable<String> gen(String v) sync* {
-    p('carrier.part.dart:37:20 gen');
+    p('carrier.part.dart:35:20 gen');
     yield v;
   }
   final a = ctxSrc;
   final u = "c20";
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 void ctxFileSC(String ctxSrc) {
-  p('carrier.part.dart:51:6 ctxFileSC');
+  p('carrier.part.dart:48:6 ctxFileSC');
   Iterable<String> gen(String v) sync* {
-    p('carrier.part.dart:53:20 gen');
+    p('carrier.part.dart:50:20 gen');
     yield v;
   }
   final a = "c10";
   final u = ctxSrc;
   var r = "";
-  final Iterable<String> ctxIt = gen(a);
-  for (final x in ctxIt) {
+  for (final x in gen(a)) {
     r = x;
   }
   sinkString(r);

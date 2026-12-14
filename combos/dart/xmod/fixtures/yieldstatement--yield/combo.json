@@ -4,7 +4,7 @@
    "func": "flow_yield_value__xmod",
    "base": "yield-value",
    "ctx": "xmod",
-   "sink": "lib/lib/carrier.dart:16:3",
+   "sink": "lib/lib/carrier.dart:15:3",
    "hops": [
     {
      "edge": "arg-param",
@@ -17,12 +17,12 @@
    "func": "ctrl_1__xmod",
    "base": "ctrl-1",
    "ctx": "xmod",
-   "sink": "lib/lib/carrier.dart:32:3",
+   "sink": "lib/lib/carrier.dart:30:3",
    "hops": [
     {
      "edge": "arg-param",
      "site": "app/fixture.dart:20:11",
-     "callee": "lib/lib/carrier.dart:19:6 ctxXmodC"
+     "callee": "lib/lib/carrier.dart:18:6 ctxXmodC"
     }
    ]
   },
@@ -30,12 +30,12 @@
    "func": "flow_yield_value_string__xmod",
    "base": "yield-value-string",
    "ctx": "xmod",
-   "sink": "lib/lib/carrier.dart:48:3",
+   "sink": "lib/lib/carrier.dart:45:3",
    "hops": [
     {
      "edge": "arg-param",
      "site": "app/fixture.dart:26:11",
-     "callee": "lib/lib/carrier.dart:35:6 ctxXmodSE"
+     "callee": "lib/lib/carrier.dart:33:6 ctxXmodSE"
     }
    ]
   },
@@ -43,12 +43,12 @@
    "func": "ctrl_2__xmod",
    "base": "ctrl-2",
    "ctx": "xmod",
-   "sink": "lib/lib/carrier.dart:64:3",
+   "sink": "lib/lib/carrier.dart:60:3",
    "hops": [
     {
      "edge": "arg-param",
      "site": "app/fixture.dart:32:11",
-     "callee": "lib/lib/carrier.dart:51:6 ctxXmodSC"
+     "callee": "lib/lib/carrier.dart:48:6 ctxXmodSC"
     }
    ]
   }

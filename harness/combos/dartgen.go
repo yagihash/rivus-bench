@@ -289,37 +289,6 @@ func dartFill(m table.Meaning, l, name, from, val, sink string) string {
 // real runs.
 var onceLoopRe = regexp.MustCompile(`(?m)^(\s*)await for \(.*\) \{$`)
 
-var dartForInCallRe = regexp.MustCompile(`^(\s*)for \((final|var) (\w+) in (\w+)\((.*)\)\) \{$`)
-
-// dartIterableDeclRe finds every `Iterable<T> name(` of a declaration text.
-var dartIterableDeclRe = regexp.MustCompile(`Iterable<([\w<>?, ]+)> (\w+)\(`)
-
-// dartHoistForIn binds the iterable of a `for (final x in f(a)) {` line to a typed local first. The static resolver reads a site that
-// starts with `f(` as the call of an SDK function (std-callback), not as the iterable of a for-in loop (sync-star-iterate). The local's
-// element type is the one the meaning declares for f (`Iterable<T> f(` in decls, the entry's lines with {TYPE} filled); a line whose
-// callee has no such declaration is an error (it would stay a std-callback site unnoticed). n is the number of for-in lines hoisted before in this body: it makes the name fresh.
-func dartHoistForIn(l, decls string, n int) ([]string, error) {
-	m := dartForInCallRe.FindStringSubmatch(l)
-	if m == nil {
-		return []string{l}, nil
-	}
-	var d []string
-	for _, c := range dartIterableDeclRe.FindAllStringSubmatch(decls, -1) {
-		if c[2] == m[4] {
-			d = c
-			break
-		}
-	}
-	if d == nil {
-		return nil, fmt.Errorf("for-in over %s(...): the meaning declares no `Iterable<T> %s(`, so the site would be read as std-callback: %q", m[4], m[4], l)
-	}
-	name := "ctxIt"
-	if n > 0 {
-		name += strconv.Itoa(n + 1)
-	}
-	return []string{m[1] + "final Iterable<" + d[1] + "> " + name + " = " + m[4] + "(" + m[5] + ");", m[1] + "for (" + m[2] + " " + m[3] + " in " + name + ") {"}, nil
-}
-
 // dartType is the Dart name of a value type.
 func dartType(typ string) string {
 	if typ == table.TypeString {
@@ -465,13 +434,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 				fn = ctrls[rv.base].Name
 			}
 			fn += "__" + strings.NewReplacer("-", "_", "+", "_").Replace(c) // a context name may have a hyphen (G22) or a plus (G23)
-			var declLines []string
-			for _, l := range append(append([]string{}, m.Decls...), m.Body...) {
-				declLines = append(declLines, dartFill(m, l, fn, rv.from, rv.val, rv.sink))
-			}
-			declText := strings.Join(declLines, "\n")
 			var body []string
-			hoisted := 0
 			sinkIdx := -1
 			for _, l := range m.Body {
 				l = dartFill(m, l, fn, rv.from, rv.val, rv.sink)
@@ -481,12 +444,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 					}
 					sinkIdx = len(body)
 				}
-				h, err := dartHoistForIn(l, declText, hoisted)
-				if err != nil {
-					return nil, fmt.Errorf("%s: %w", fn, err)
-				}
-				hoisted += len(h) - 1
-				body = append(body, h...)
+				body = append(body, l)
 			}
 			if sinkIdx < 0 {
 				return nil, fmt.Errorf("%s: no sink call in the body", fn)

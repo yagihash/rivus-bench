@@ -5,20 +5,18 @@ int ctxFileE(int ctxSrc) {
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = giveflow_sync_star_yield__file(a);
-  for (final x in ctxIt) {
+  for (final x in giveflow_sync_star_yield__file(a)) {
     r = x;
   }
   return r;
 }
 
 int ctxFileC(int ctxSrc) {
-  p('carrier.part.dart:15:5 ctxFileC');
+  p('carrier.part.dart:14:5 ctxFileC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = givectrl_1__file(a);
-  for (final x in ctxIt) {
+  for (final x in givectrl_1__file(a)) {
     r = x;
   }
   return r;

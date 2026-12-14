@@ -13,28 +13,26 @@ int ctxPkgE(int ctxSrc) {
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   return r;
 }
 
 int ctxPkgC(int ctxSrc) {
-  p('carrier/carrier.dart:23:5 ctxPkgC');
+  p('carrier/carrier.dart:22:5 ctxPkgC');
   Iterable<int> inner(int v) sync* {
-    p('carrier/carrier.dart:25:17 inner');
+    p('carrier/carrier.dart:24:17 inner');
     yield v;
   }
   Iterable<int> outer(int v) sync* {
-    p('carrier/carrier.dart:29:17 outer');
+    p('carrier/carrier.dart:28:17 outer');
     yield* inner(v);
   }
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = outer(a);
-  for (final x in ctxIt) {
+  for (final x in outer(a)) {
     r = x;
   }
   return r;

@@ -10,59 +10,55 @@ void ctxPkgE(int ctxSrc) {
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  final Iterable<int> ctxIt = giveflow_sync_star_yield__pkg(a);
-  for (final x in ctxIt) {
+  for (final x in giveflow_sync_star_yield__pkg(a)) {
     r = x;
   }
   sink(r);
 }
 
 Iterable<int> givectrl_1__pkg(int v) sync* {
-  p('carrier/carrier.dart:20:15 givectrl_1__pkg');
+  p('carrier/carrier.dart:19:15 givectrl_1__pkg');
   yield v;
 }
 
 void ctxPkgC(int ctxSrc) {
-  p('carrier/carrier.dart:25:6 ctxPkgC');
+  p('carrier/carrier.dart:24:6 ctxPkgC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  final Iterable<int> ctxIt = givectrl_1__pkg(a);
-  for (final x in ctxIt) {
+  for (final x in givectrl_1__pkg(a)) {
     r = x;
   }
   sink(r);
 }
 
 Iterable<String> giveflow_sync_star_yield_string__pkg(String v) sync* {
-  p('carrier/carrier.dart:37:18 giveflow_sync_star_yield_string__pkg');
+  p('carrier/carrier.dart:35:18 giveflow_sync_star_yield_string__pkg');
   yield v;
 }
 
 void ctxPkgSE(String ctxSrc) {
-  p('carrier/carrier.dart:42:6 ctxPkgSE');
+  p('carrier/carrier.dart:40:6 ctxPkgSE');
   final a = ctxSrc;
   final u = "c20";
   var r = "";
-  final Iterable<String> ctxIt = giveflow_sync_star_yield_string__pkg(a);
-  for (final x in ctxIt) {
+  for (final x in giveflow_sync_star_yield_string__pkg(a)) {
     r = x;
   }
   sinkString(r);
 }
 
 Iterable<String> givectrl_2__pkg(String v) sync* {
-  p('carrier/carrier.dart:54:18 givectrl_2__pkg');
+  p('carrier/carrier.dart:51:18 givectrl_2__pkg');
   yield v;
 }
 
 void ctxPkgSC(String ctxSrc) {
-  p('carrier/carrier.dart:59:6 ctxPkgSC');
+  p('carrier/carrier.dart:56:6 ctxPkgSC');
   final a = "c10";
   final u = ctxSrc;
   var r = "";
-  final Iterable<String> ctxIt = givectrl_2__pkg(a);
-  for (final x in ctxIt) {
+  for (final x in givectrl_2__pkg(a)) {
     r = x;
   }
   sinkString(r);
