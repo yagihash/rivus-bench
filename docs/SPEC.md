@@ -268,6 +268,8 @@ Versions are semver. **A version that changes the truth is at least minor; any o
 
 A change that only bumps the toolchain does not change the truth: a `fields` change of a `_meta.json` row, or of a perf `meta.json` row that touches only `toolchain` and `lang_version`, is a patch. Any other perf `meta.json` key (`complete`, `types`, `counts`, ...) describes the truth, and a change of it is minor.
 
+A toolchain bump moves every place that records the toolchain, and CI checks that they agree (`scripts/ci/check-meta-pins.sh`): the pin (`toolchain` of `go.mod`, `sdk:` of `.github/workflows/ci.yml`, `channel` of `rust-toolchain.toml`), the `_meta.json` of each tree (`truth`, `combos`, `axes`, `programs`, `stdlib`), and the `meta.json` of each committed program of `perf/<lang>/` (regenerate it with `harness gen-scale -committed -lang <lang>`, or the scale diff fails).
+
 What changed between two versions is computed from git, not written by hand:
 
 ```

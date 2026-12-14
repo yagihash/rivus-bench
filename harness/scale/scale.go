@@ -62,9 +62,9 @@ type Counts struct {
 	Lines       int `json:"lines"`
 	Packages    int `json:"packages,omitempty"` // -pkgs only: the packages the units are split into, and the api package of dispatch
 	Rows        int `json:"rows"`
-	Sinks     int `json:"sinks"`
-	Sources   int `json:"sources"`
-	Types     int `json:"types"`
+	Sinks       int `json:"sinks"`
+	Sources     int `json:"sources"`
+	Types       int `json:"types"`
 }
 
 // Meta is meta.json (keys in alphabetical order, see Flow).

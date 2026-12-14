@@ -136,7 +136,9 @@ func TestMarkdownBudget(t *testing.T) {
 		t.Errorf("only the largest group is trimmed:\n%s", got)
 	}
 	b.Reset()
-	WriteMarkdownBudget(&b, r, 1, "")
+	if err := WriteMarkdownBudget(&b, r, 1, ""); err != nil {
+		t.Fatal(err)
+	}
 	if !strings.Contains(b.String(), "harness truth-diff -old v1 -new v2") || strings.Count(b.String(), "left out") != 2 {
 		t.Errorf("default note / all trimmed:\n%s", b.String())
 	}

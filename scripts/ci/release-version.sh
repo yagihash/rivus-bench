@@ -15,9 +15,14 @@ re='(^|[[:space:]])Release for v?([0-9]+)\.([0-9]+)\.([0-9]+)[[:space:]]*$'
 oldre="^v?([0-9]+)\.([0-9]+)\.([0-9]+)$"
 if [[ ! $title =~ $re ]]; then echo "::error::the release PR title does not match 'Release for vX.Y.Z': $title" >&2; exit 1; fi
 new=("${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
+newpatch=${BASH_REMATCH[4]}
 if [[ ! $tag =~ $oldre ]]; then echo "::error::the latest tag is not vX.Y.Z: $tag" >&2; exit 1; fi
 if [ "${new[0]}" != "${BASH_REMATCH[1]}" ]; then
-  echo "::error::$title raises the major version over $tag: the major version is not raised for now (the project stays at v0.x)." >&2
+  echo "::error::$title raises the major version over $tag: the major version is not raised for now (the project stays at v0.x). Remove the major label from the release PR and from the merged PRs." >&2
+  exit 1
+fi
+if [ "${new[1]}" -lt "${BASH_REMATCH[2]}" ] || { [ "${new[1]}" = "${BASH_REMATCH[2]}" ] && [ "${BASH_REMATCH[3]}" -ge "${newpatch}" ]; }; then
+  echo "::error::$title is not higher than the latest tag $tag: a release version must be higher." >&2
   exit 1
 fi
 # shellcheck disable=SC2086

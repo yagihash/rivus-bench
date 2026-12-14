@@ -46,6 +46,19 @@ tests_mode() {
   group "Vet"
   go vet ./...
 
+  # No hand-written Go file is left unformatted (-l lists them; a list is a failure). The generated trees and the testdata of the
+  # harness (templates with {{ }}) are not gofmt-clean on purpose.
+  group "gofmt"
+  unformatted=$(git ls-files -z -- 'harness/*.go' 'grammar/*.go' ':!:**/testdata/**' | xargs -0 gofmt -l)
+  if [ -n "$unformatted" ]; then
+    echo "::error::these files are not gofmt-formatted (run gofmt -w):"
+    echo "$unformatted"
+    exit 1
+  fi
+
+  group "Check that _meta.json agrees with the pins"
+  ./scripts/ci/check-meta-pins.sh go
+
   # harness/rt/rust is not tested here: it runs cargo (the rust job tests it). The job installs the pinned toolchain in a step before this
   # script, so that TestVerifyInputsExit (`rustc -vV`, in the shared inputs hash) finds it installed; the other Rust tests of harness/truth and
   # grammar/rust use the preinstalled `stable` toolchain or skip.
@@ -74,7 +87,7 @@ tests_mode() {
 
   # The real-tag tests run on their own with -v, so that the log shows each PASS; with the tags they must not skip.
   group "Test the real-tag truthdiff tests"
-  go test -count=1 -v -run "$real_tag_tests" ./harness/truthdiff | tee "$RUNNER_TEMP/real-tags.log"
+  go test -count=1 -gcflags=all=-l -v -run "$real_tag_tests" ./harness/truthdiff | tee "$RUNNER_TEMP/real-tags.log"
   if [ "$tags_ok" = 1 ] && grep -q -- '--- SKIP' "$RUNNER_TEMP/real-tags.log"; then
     echo "::error::a real-tag test skipped although the tags were fetched"
     exit 1
@@ -84,6 +97,8 @@ tests_mode() {
   ./scripts/ci/release-notes_test.sh
   ./scripts/ci/release-assets_test.sh
   ./scripts/ci/release-version_test.sh
+  ./scripts/ci/check-meta-pins_test.sh
+  ./scripts/ci/pr-size_test.sh
 
   # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
   group "Test the Go runtime with -race"
@@ -122,46 +137,14 @@ truth_mode() {
   # The scale programs: stale or hand-edited output shows as a diff, and the committed programs are built and run.
   group "Check the scale programs"
   "$HARNESS" gen-scale -committed -lang go
-  git add -N perf/
-  git diff --exit-code perf/
+  git add -N perf/go/
+  git diff --exit-code perf/go/
 
   group "Check the scale truth by running"
   "$HARNESS" check-scale -lang go
 
-  # The smoke build: every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
-  # generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
-  group "Scale smoke: build every shape at N = 1000"
-  smoke="$RUNNER_TEMP/scale-smoke-go"
-  rm -rf "$smoke"
-  mkdir -p "$smoke"
-  go build -o "$smoke/harness" ./harness/cmd/harness
-  smoke_build() { # smoke_build <name> <gen-scale flags>: generate into $smoke/<name> and build it
-    local name=$1
-    shift
-    "$smoke/harness" gen-scale -lang go -n 1000 -type int -out "$smoke/$name" "$@" &&
-      (cd "$smoke/$name" && go build -o /dev/null ./...)
-  }
-  smoke_pids=()
-  smoke_names=()
-  for shape in chain scc callsites nest dispatch closure; do
-    smoke_build "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
-    smoke_pids+=($!)
-    smoke_names+=("$shape")
-  done
-  for shape in chain dispatch; do
-    smoke_build "$shape-p100" -shape "$shape" -pkgs 100 >"$smoke/$shape-p100.log" 2>&1 &
-    smoke_pids+=($!)
-    smoke_names+=("$shape-p100")
-  done
-  smoke_failed=0
-  for i in "${!smoke_pids[@]}"; do
-    if ! wait "${smoke_pids[$i]}"; then
-      echo "::error::scale smoke: ${smoke_names[$i]} does not build at N = 1000"
-      tail -n 40 "$smoke/${smoke_names[$i]}.log"
-      smoke_failed=1
-    fi
-  done
-  [ "$smoke_failed" = 0 ]
+  go_smoke_build() { go build -o /dev/null ./...; }
+  scale_smoke go go_smoke_build
 
   # COVERAGE.md is not committed (it is published after merge); here it only has to render.
   group "Check that the coverage renders"

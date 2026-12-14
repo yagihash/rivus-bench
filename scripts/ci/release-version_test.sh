@@ -27,10 +27,12 @@ want() { # <what> <report> <ref> <title> <expected status>
 want "patch with changes fails" "$changed" tagpr-from-v0.5.0 "Release for v0.5.1" 1
 want "minor with changes passes" "$changed" tagpr-from-v0.5.0 "Release for v0.6.0" 0
 want "minor with no changes fails" "$same" tagpr-from-v0.5.0 "Release for v0.6.0" 1
-want "patch with changes fails" "$changed" tagpr-from-v0.5.0 "Release for v0.5.2" 1
+want "a patch skipping a number with changes fails" "$changed" tagpr-from-v0.5.0 "Release for v0.5.2" 1
 want "major fails" "$same" tagpr-from-v0.5.0 "Release for v1.0.0" 1
 want "major with changes fails" "$changed" tagpr-from-v0.5.0 "Release for v1.0.0" 1
 want "patch with no changes passes" "$same" tagpr-from-v0.5.0 "Release for v0.5.1" 0
+want "a lower minor fails" "$same" tagpr-from-v0.5.0 "Release for v0.4.0" 1
+want "the same version fails" "$same" tagpr-from-v0.5.0 "Release for v0.5.0" 1
 want "other PR passes" "$changed" cage/x/1 "Release for v0.5.1" 0
 want "unreadable title fails" "$same" tagpr-from-v0.5.0 "Release soon" 1
 want "stray version before the real one uses the real one" "$changed" tagpr-from-v0.5.0 "Release for v0.5.1 (was 0.6.0) Release for v0.6.0" 0
