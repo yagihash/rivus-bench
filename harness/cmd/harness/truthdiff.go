@@ -32,6 +32,7 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	checkKeys := fs.Bool("check-keys", false, "print the keys of -old that -new lost and release/key-changes.json does not allow; exit 1 if there are any")
 	digest := fs.Bool("digest", false, "print the digest of each kind of truth of -new (-old is not needed); -format json or md")
 	allow := fs.String("allow", "", "-check-keys: the allow list (release/key-changes.json)")
+	checkReasons := fs.Bool("check-reasons", false, "print the changes whose reason is unknown and how to name it; exit 1 if there are any")
 	maxBytes := fs.Int("max-bytes", 0, "-format md: drop the per-row lists, largest group first, until the report fits this many bytes (0: no limit)")
 	where := fs.String("trim-note", "", "-format md with -max-bytes: where the full report is, said in each trimmed group")
 	reasons := fs.String("reasons", "", "release/reasons.json: overrides every reason")
@@ -59,6 +60,8 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 			}
 		}
 		return usage("-digest cannot be combined with " + strings.Join(bad, ", "))
+	case *checkReasons && (*checkKeys || *digest):
+		return usage("-check-reasons cannot be combined with -check-keys or -digest")
 	case *allow != "" && !*checkKeys:
 		return usage("-allow needs -check-keys")
 	case *format != "json" && *format != "md":
@@ -159,6 +162,9 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "truth-diff:", err)
 		return 1
 	}
+	if *checkReasons {
+		return reportUnknownReasons(truthdiff.FilterLang(changes, langList...), stdout, stderr)
+	}
 	var buf bytes.Buffer
 	rep := truthdiff.Report{Old: *oldRef, New: *newRef, Kinds: names, Langs: langList, Changes: truthdiff.FilterLang(changes, langList...)}
 	if rep.OldToolchains, err = truthdiff.ToolchainInfos(oldTree); err == nil {
@@ -203,4 +209,31 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	}
 	stdout.Write(buf.Bytes())
 	return 0
+}
+
+// reportUnknownReasons prints each fixture whose changed rows have the reason unknown, and the two ways to
+// name it. A Truth-Reason only in a PR body is lost on squash: it must be a commit trailer.
+func reportUnknownReasons(changes []truthdiff.Change, stdout, stderr io.Writer) int {
+	n := map[string]int{}
+	var keys []string
+	for _, c := range changes {
+		if c.Reason != truthdiff.Unknown {
+			continue
+		}
+		k := c.Kind + " " + c.Lang + " " + c.Fixture
+		if n[k] == 0 {
+			keys = append(keys, k)
+		}
+		n[k]++
+	}
+	slices.Sort(keys)
+	for _, k := range keys {
+		fmt.Fprintf(stdout, "unknown %s (%d rows)\n", k, n[k])
+	}
+	if len(keys) == 0 {
+		return 0
+	}
+	fmt.Fprintf(stderr, "truth-diff: %d fixture(s) changed with the reason unknown. Add a `Truth-Reason: <class>` trailer to a commit of the PR "+
+		"(a trailer only in the PR body is lost on squash), or an entry to release/reasons.json after the merge (see .claude/rules/truth-reason.md)\n", len(keys))
+	return 1
 }

@@ -84,3 +84,14 @@ func TestTruthDiffLangHeader(t *testing.T) {
 		t.Errorf("toolchains of -lang go:\n%s", out)
 	}
 }
+
+func TestTruthDiffCheckReasons(t *testing.T) {
+	root := filepath.Join("..", "..", "..")
+	if code, _, stderr := runTD("-check-reasons", "-digest", "-new", "WORKTREE", "-root", root); code != 2 || !strings.Contains(stderr, "-check-reasons") {
+		t.Errorf("combined with -digest: exit %d, stderr %q", code, stderr)
+	}
+	// Two work trees have no change: nothing is unknown.
+	if code, out, stderr := runTD("-check-reasons", "-old", "WORKTREE", "-new", "WORKTREE", "-root", root); code != 0 || out != "" {
+		t.Errorf("exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+}

@@ -156,7 +156,7 @@ func Classify(changes []Change, ctx Context) error {
 			deferred = append(deferred, i) // the reason of the fixture's rows decides it, below
 			continue
 		}
-		r, err := settle(ctx, c, reason, useGit)
+		r, err := settle(ctx, c, reason, useGit, prs)
 		if err != nil {
 			return err
 		}
@@ -186,7 +186,7 @@ func Classify(changes []Change, ctx Context) error {
 				c.PR = r.pr
 			}
 		}
-		r, err := settle(ctx, c, reason, useGit)
+		r, err := settle(ctx, c, reason, useGit, prs)
 		if err != nil {
 			return err
 		}
@@ -282,7 +282,8 @@ func (c Change) fallbackPaths() []string {
 		return []string{"combos/" + c.Lang + "/xmod/fixtures/" + c.Fixture}
 	}
 	if c.isAsyncCell() { // G18: the async contexts are cells of the async tree, in both directions
-		return []string{"combos/" + c.Lang + "/async/fixtures/" + c.Fixture}
+		return []string{"combos/" + c.Lang + "/async/fixtures/" + c.Fixture,
+			"templates/" + c.Lang + "/combos/async/na.json", "templates/" + c.Lang + "/combos/async/todo.json"}
 	}
 	if c.isDynCell() { // G22: the dyn contexts are cells of the dyn tree, in both directions
 		return []string{"combos/" + c.Lang + "/dyn/fixtures/" + c.Fixture}
@@ -596,13 +597,19 @@ func (c Change) grownPaths() []string {
 }
 
 // settle is the end of Classify for one change: a grown cell, unknown, then release/reasons.json.
-func settle(ctx Context, c *Change, reason string, useGit bool) (string, error) {
+func settle(ctx Context, c *Change, reason string, useGit bool, prs map[string]prInfo) (string, error) {
 	if reason == "" && c.grownCell() {
 		reason = NewVariant
 		if useGit {
-			info, err := lookupPR(ctx, c.grownPaths())
-			if err != nil {
-				return "", err
+			ps := c.grownPaths()
+			key := strings.Join(ps, "\x00")
+			info, ok := prs[key]
+			if !ok {
+				var err error
+				if info, err = lookupPR(ctx, ps); err != nil {
+					return "", err
+				}
+				prs[key] = info
 			}
 			if info.pr != 0 {
 				c.PR, c.PRs = info.pr, info.prs
@@ -689,6 +696,9 @@ func (c Change) treeKey() string {
 	fx := strings.TrimPrefix(c.Fixture, "prog-") // a program's cell is "prog-<name>", its rows are "<name>"
 	if tree != "prog" {
 		fx = c.Fixture
+	}
+	if c.Ctx != "" {
+		fx += "@" + c.Ctx // a row of one context does not decide the reason of another context's cell
 	}
 	return c.Lang + "/" + tree + "/" + fx
 }
