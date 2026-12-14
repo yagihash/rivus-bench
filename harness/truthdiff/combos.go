@@ -13,14 +13,14 @@ func init() {
 	Register(Kind{
 		Name:           "combo-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-flow", "combos/", 4, "") },
-		PositionFields: comboFlowPos,
+		PositionFields: hopFlowPos,
 		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
 	Register(Kind{
 		Name:           "combo-ret-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-ret-flow", "combos/", 5, "ret") },
-		PositionFields: comboFlowPos,
+		PositionFields: hopFlowPos,
 		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
@@ -28,7 +28,7 @@ func init() {
 	Register(Kind{
 		Name:           "combo-xmod-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-xmod-flow", "combos/", 5, "xmod") },
-		PositionFields: comboFlowPos,
+		PositionFields: hopFlowPos,
 		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
@@ -43,7 +43,7 @@ func init() {
 	Register(Kind{
 		Name:           "combo-async-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-async-flow", "combos/", 5, "async") },
-		PositionFields: comboFlowPos,
+		PositionFields: hopFlowPos,
 		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
@@ -58,7 +58,7 @@ func init() {
 	Register(Kind{
 		Name:           "combo-dyn-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-dyn-flow", "combos/", 5, "dyn") },
-		PositionFields: comboFlowPos,
+		PositionFields: hopFlowPos,
 		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
@@ -73,7 +73,7 @@ func init() {
 	Register(Kind{
 		Name:           "combo-nest-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-nest-flow", "combos/", 5, "nest") },
-		PositionFields: comboFlowPos,
+		PositionFields: hopFlowPos,
 		VerdictFields:  flowVerdictFields,
 		Optional:       true,
 	})
@@ -100,10 +100,10 @@ func init() {
 	})
 }
 
-// comboFlowPos are the position fields of a combo flow row: where the source,
+// hopFlowPos are the position fields of a combo flow row: where the source,
 // the sink, each hop's call site and each hop's callee are. A change of only
 // these is "moved" (see splitHops).
-var comboFlowPos = []string{"source", "sink", "hop_sites", "hop_callees"}
+var hopFlowPos = []string{"source", "sink", "hop_sites", "hop_callees"}
 
 // splitHops moves the positions of the hops of a combo flow row out of the
 // field "hops": the call site into "hop_sites", and the position of the callee
@@ -198,7 +198,7 @@ func init() {
 	Register(Kind{
 		Name:           "prog-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "prog-flow", "programs/", 4, "") },
-		PositionFields: comboFlowPos,
+		PositionFields: hopFlowPos,
 		VerdictFields:  []string{"flow", "implicit", "type", "reason"},
 		Optional:       true,
 	})
