@@ -64,7 +64,7 @@ func staticViaEntry(src, text string, off int) (string, error) {
 			recv = strings.TrimSuffix(strings.TrimSuffix(recv, "."), "?")
 		}
 	}
-	if name == "apply" && functionRecvRe.MatchString(recv) { // Function.apply(f, args): a static call, the receiver is the class
+	if name == "apply" && (functionRecvRe.MatchString(recv) || prefixedFunction(src, recv)) { // Function.apply(f, args): a static call, the receiver is the class
 		return "Function.apply", nil
 	}
 	t, err := staticType(src, recv, len(recv), 0)
@@ -73,6 +73,15 @@ func staticViaEntry(src, text string, off int) (string, error) {
 	}
 	return t + "." + name, nil
 }
+
+// prefixedFunction tells whether the text before the site (recv) ends with `prefix.Function` for an import prefix of the file
+// (`import 'dart:core' as core;`).
+func prefixedFunction(src, recv string) bool {
+	m := prefixedFunctionRe.FindStringSubmatch(recv)
+	return m != nil && regexp.MustCompile(`(?m)^\s*import\s[^;]*\bas\s+`+regexp.QuoteMeta(m[1])+`\s*(?:show|hide|;)`).MatchString(src)
+}
+
+var prefixedFunctionRe = regexp.MustCompile(`(?:^|[^\w$.])([\w$]+)\.Function$`)
 
 // matchBack is the index of the bracket that matches the closing one at s[i].
 func matchBack(s string, i int) int {

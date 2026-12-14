@@ -23,3 +23,20 @@ func cycles() {
 	a = b
 	a.Call(nil)
 }
+
+// the locals are looked for in their own function: a name that another function sets from reflect.ValueOf is not this one
+func valid() {
+	w := reflect.ValueOf(1)
+	w.Call(nil)
+}
+
+func param(w reflect.Value) {
+	w.Call(nil)
+}
+
+// Method of a reflect.Type is not a reflect.Value
+func typ() {
+	t := reflect.TypeOf(1)
+	m := t.Method(0)
+	m.Call(nil)
+}

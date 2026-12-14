@@ -75,14 +75,29 @@ func goViaEntry(f *ast.File, n ast.Node) (string, error) {
 }
 
 // isReflectValue reports whether e is a reflect.Value as the source makes it: a call of
-// reflect.ValueOf, of a `.MethodByName` or of a `.Method`, or a local that every assignment
-// in the file sets from such a call. This is the one form of a method call on a std value
+// reflect.ValueOf, or of `.MethodByName`, `.Method` or `.Elem` on a reflect.Value, or a local that every assignment
+// in its function sets from such a call. This is the one form of a method call on a std value
 // that has a name here (D2: reflect's Call and CallSlice run the fixture function they are
 // given, so the call reaches std and std calls back); any other value still fails the take.
-func isReflectValue(f *ast.File, e ast.Expr) bool { return isReflectValueSeen(f, e, map[string]bool{}) }
+func isReflectValue(f *ast.File, e ast.Expr) bool {
+	scope := ast.Node(f) // the function around e: a local of another function with the same name is not the one
+	for _, d := range f.Decls {
+		if fd, ok := d.(*ast.FuncDecl); ok && fd.Pos() <= e.Pos() && e.End() <= fd.End() {
+			scope = fd
+		}
+	}
+	return (&reflectScan{f: f, scope: scope, active: map[string]bool{}, done: map[string]bool{}}).value(e)
+}
 
-// isReflectValueSeen is isReflectValue with the locals already being resolved: an assignment cycle (`f = f`, `a := b; b := a`) is not a reflect value.
-func isReflectValueSeen(f *ast.File, e ast.Expr, seen map[string]bool) bool {
+// reflectScan is one isReflectValue: the file, the function to look for assignments in, the locals being resolved (an assignment
+// cycle `f = f`, `a := b; b := a` is not a reflect value) and the ones resolved (a name is resolved once).
+type reflectScan struct {
+	f            *ast.File
+	scope        ast.Node
+	active, done map[string]bool
+}
+
+func (r *reflectScan) value(e ast.Expr) bool {
 	for {
 		p, ok := e.(*ast.ParenExpr)
 		if !ok {
@@ -97,24 +112,31 @@ func isReflectValueSeen(f *ast.File, e ast.Expr, seen map[string]bool) bool {
 			return false
 		}
 		if id, ok := sel.X.(*ast.Ident); ok && id.Name == "reflect" && sel.Sel.Name == "ValueOf" {
-			return importNames(f)["reflect"]
+			return importNames(r.f)["reflect"]
 		}
-		return sel.Sel.Name == "MethodByName" || sel.Sel.Name == "Method"
+		switch sel.Sel.Name {
+		case "MethodByName", "Method", "Elem": // of a reflect.Value; the same names on any other value (`t.Method(0)`) are not
+			return r.value(sel.X)
+		}
+		return false
 	case *ast.Ident:
-		if seen[x.Name] {
+		if v, ok := r.done[x.Name]; ok {
+			return v
+		}
+		if r.active[x.Name] {
 			return false
 		}
-		seen[x.Name] = true
-		defer delete(seen, x.Name)
+		r.active[x.Name] = true
+		defer delete(r.active, x.Name)
 		set := 0
 		ok := true
-		ast.Inspect(f, func(n ast.Node) bool {
+		ast.Inspect(r.scope, func(n ast.Node) bool {
 			switch s := n.(type) {
 			case *ast.AssignStmt:
 				for i, l := range s.Lhs {
 					if id, isID := l.(*ast.Ident); isID && id.Name == x.Name {
 						set++
-						if len(s.Rhs) != len(s.Lhs) || !isReflectValueSeen(f, s.Rhs[i], seen) {
+						if len(s.Rhs) != len(s.Lhs) || !r.value(s.Rhs[i]) {
 							ok = false
 						}
 					}
@@ -123,7 +145,7 @@ func isReflectValueSeen(f *ast.File, e ast.Expr, seen map[string]bool) bool {
 				for i, id := range s.Names {
 					if id.Name == x.Name {
 						set++
-						if len(s.Values) != len(s.Names) || !isReflectValueSeen(f, s.Values[i], seen) {
+						if len(s.Values) != len(s.Names) || !r.value(s.Values[i]) {
 							ok = false
 						}
 					}
@@ -131,7 +153,8 @@ func isReflectValueSeen(f *ast.File, e ast.Expr, seen map[string]bool) bool {
 			}
 			return true
 		})
-		return set > 0 && ok
+		r.done[x.Name] = set > 0 && ok
+		return r.done[x.Name]
 	}
 	return false
 }

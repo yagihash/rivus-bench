@@ -295,12 +295,13 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 func resolve(p *ptake.Program, s string, calls []rt.Call) ([]truth.Resolved, error) {
 	var edges []truth.Edge
 	have := map[truth.Edge]bool{}
+	lines := map[string][]string{} // the lines of each file, split once
 	for _, c := range calls {
 		if c.File == "" { // the driver's call of the scenario
 			continue
 		}
 		e := truth.Edge{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, Stmt: c.Stmt, Ctor: c.Ctor}
-		if e.Via == "" && e.Stmt == 0 && e.Ctor == "" && awaitThen(p.Srcs[c.File], c.Line, c.Col) {
+		if e.Via == "" && e.Stmt == 0 && e.Ctor == "" && awaitThen(fileLines(lines, p.Srcs, c.File), c.Line, c.Col) {
 			e.Via = "std" // the stack shows only the suspended caller of Future.then, which the SDK ran (as the combos of the then context)
 		}
 		if !have[e] {
@@ -311,12 +312,21 @@ func resolve(p *ptake.Program, s string, calls []rt.Call) ([]truth.Resolved, err
 	return truth.ResolveDartFiles(p.Srcs, Main, p.Reach.ImplicitCalls, edges)
 }
 
-var awaitThenRE = regexp.MustCompile(`^await\s+[\w$]+\s*\.\s*then\s*\(`)
+// awaitThenRE matches `await x.then(`, with a receiver that is a chain of names and calls with simple arguments (`a.b`, `f().g`, `f(1)`).
+var awaitThenRE = regexp.MustCompile(`^await\s+[\w$]+(?:\s*\.\s*[\w$]+|\s*\([^()]*\))*\s*\.\s*then\s*\(`)
 
-// awaitThen says whether the site (line, col of file text src) is the `await` of an `await x.then(..)`: a callback that the SDK calls
+// fileLines is the lines of file of srcs, split once and kept in cache.
+func fileLines(cache map[string][]string, srcs map[string][]byte, file string) []string {
+	if ls, ok := cache[file]; ok {
+		return ls
+	}
+	cache[file] = strings.Split(string(srcs[file]), "\n")
+	return cache[file]
+}
+
+// awaitThen says whether the site (line, col of the file's lines ls) is the `await` of an `await x.then(..)`: a callback that the SDK calls
 // there shows its suspended caller, not the SDK, in the stack.
-func awaitThen(src []byte, line, col int) bool {
-	ls := strings.Split(string(src), "\n")
+func awaitThen(ls []string, line, col int) bool {
 	if line < 1 || line > len(ls) || col < 1 || col > len(ls[line-1]) {
 		return false
 	}
