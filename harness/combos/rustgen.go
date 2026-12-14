@@ -311,7 +311,7 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	// helper would otherwise be seen from every context, and a call has one context (take-truth checks it).
 	var shared []string
 	if len(m.Decls) > 0 && !table.PerVariantDecls(m) {
-		sharedTy, err := sharedDeclType(m, reps)
+		sharedTy, err := sharedDeclType(reps)
 		if err != nil {
 			return nil, err
 		}
@@ -734,7 +734,7 @@ type declType struct{ value, sink string }
 
 // sharedDeclType is the type the shared declarations are filled with: int when the fixture has an int variant (the shared decls are
 // the int ones, whatever the row's first control is), else the type of the variants, which must agree.
-func sharedDeclType(m table.Meaning, reps []repVariant) (declType, error) {
+func sharedDeclType(reps []repVariant) (declType, error) {
 	if len(reps) == 0 {
 		return declType{}, fmt.Errorf("shared declarations but no variant")
 	}

@@ -2,11 +2,11 @@ package main
 
 import (
 	"fmt"
-	"github.com/yagihash/rivus-bench/harness/toolver"
 	"os"
 	"path/filepath"
 
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/toolver"
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 

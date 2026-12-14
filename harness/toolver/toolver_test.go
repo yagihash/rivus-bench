@@ -25,3 +25,26 @@ func TestWarn(t *testing.T) {
 		}
 	}
 }
+
+func TestMetaPath(t *testing.T) {
+	for set, want := range map[string]string{"combos": "r/combos/go/_meta.json", "perf": "r/truth/go/_meta.json", "": "r/truth/go/_meta.json"} {
+		if got := MetaPath("r", set, "go"); got != filepath.FromSlash(want) {
+			t.Errorf("%q: %s", set, got)
+		}
+	}
+}
+
+func TestWarnNoRecord(t *testing.T) {
+	dir := t.TempDir()
+	empty := filepath.Join(dir, "empty.json")
+	if err := os.WriteFile(empty, []byte(`{}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{filepath.Join(dir, "missing.json"), empty} {
+		var b bytes.Buffer
+		warn(&b, "dart", p, func(string) (string, error) { return "3.14.2 (stable)", nil })
+		if b.Len() != 0 {
+			t.Errorf("%s: warned %q", p, b.String())
+		}
+	}
+}

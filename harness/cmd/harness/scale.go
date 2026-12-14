@@ -3,13 +3,13 @@ package main
 import (
 	"flag"
 	"fmt"
-	"github.com/yagihash/rivus-bench/harness/toolver"
 	"io"
 	"path"
 	"path/filepath"
 	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/scale"
+	"github.com/yagihash/rivus-bench/harness/toolver"
 )
 
 // runScale is gen-scale and check-scale.

@@ -417,6 +417,8 @@ func TestCombosXmodMatrix(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	w("combos/go/fixtures/basiclit/fixture.go", "package x\n") // the pkg cell has its fixture and truth, so the cells below are not todo by it
+	w("combos/go/truth/basiclit.flow.jsonl", "")
 	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
 	w("combos/go/xmod/truth/basiclit.flow.jsonl", `{"id":"x--xmod","combo":"go-basiclit@xmod","ctx":"xmod"}`+"\n")
 	w("templates/go/combos/xmod/todo.json", `{"xwork":"G17 covers E reps only"}`)
@@ -524,6 +526,8 @@ func TestCombosAsyncMatrix(t *testing.T) {
 		}
 	}
 	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
+	w("combos/go/fixtures/basiclit/fixture.go", "package x\n") // the pkg cell has its fixture and truth, so the cells below are not todo by it
+	w("combos/go/truth/basiclit.flow.jsonl", "")
 	w("combos/go/async/truth/basiclit.flow.jsonl", `{"id":"x--go","ctx":"go"}`+"\n"+`{"id":"x--go--ret","ctx":"go","dir":"ret"}`+"\n"+`{"id":"y--go--ret","ctx":"go","dir":"ret"}`+"\n")
 	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
 	w("templates/go/combos/async/go.ret.tmpl", "{BODY}{RET}") // a context has return cells once it has a return template: go and chan do, wg does not
@@ -593,6 +597,8 @@ func TestCombosDynMatrix(t *testing.T) {
 		}
 	}
 	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
+	w("combos/go/fixtures/basiclit/fixture.go", "package x\n") // the pkg cell has its fixture and truth, so the cells below are not todo by it
+	w("combos/go/truth/basiclit.flow.jsonl", "")
 	w("combos/go/dyn/truth/basiclit.flow.jsonl", `{"id":"x--reflect-call","ctx":"reflect-call"}`+"\n"+`{"id":"x--reflect-call--ret","ctx":"reflect-call","dir":"ret"}`+"\n")
 	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
 	w("templates/go/combos/dyn/reflect-call.ret.tmpl", "{BODY}{RET}") // a context has return cells once it has a return template
@@ -645,6 +651,8 @@ func TestCombosNestMatrix(t *testing.T) {
 	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
 	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
 	w("templates/go/combos/nest/fixtures.json", `{"basiclit":"literal"}`)
+	w("combos/go/fixtures/basiclit/fixture.go", "package x\n") // the pkg cell has its fixture and truth, so the cells below are not todo by it
+	w("combos/go/truth/basiclit.flow.jsonl", "")
 	w("combos/go/nest/truth/basiclit.flow.jsonl", `{"id":"x--call+closure","ctx":"call+closure"}`+"\n"+`{"id":"x--call+closure--ret","ctx":"call+closure","dir":"ret"}`+"\n")
 	sum, err := BuildSummary(tmp)
 	if err != nil {
@@ -669,5 +677,33 @@ func TestCombosNestMatrix(t *testing.T) {
 	}
 	if sum.CombosNest["dart"] != nil {
 		t.Error("a language without the tree has a matrix")
+	}
+}
+
+// SPEC §7: a fixture whose pkg cell is todo (no fixture or truth in combos/<lang>) is todo in the other trees too, as one whose pkg cell is
+// n/a is n/a, even when the tree has rows of its own.
+func TestComboTreeInheritsPkgTodo(t *testing.T) {
+	tmp := t.TempDir()
+	if err := copyTree("testdata", tmp); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tmp, "templates/go/combos/na.json"), []byte(`{}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p := filepath.Join(tmp, "combos/go/xmod/truth/basiclit.flow.jsonl")
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(`{"id":"x--xmod","combo":"go-basiclit@xmod","ctx":"xmod"}`+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sum, err := BuildSummary(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range sum.CombosXmod["go"].Rows {
+		if r.ID == "go-basiclit@xmod" && r.State != "todo" {
+			t.Errorf("xmod cell of a fixture with no pkg cell = %+v", r)
+		}
 	}
 }

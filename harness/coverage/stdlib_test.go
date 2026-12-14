@@ -59,3 +59,11 @@ func TestStdlibAbsent(t *testing.T) {
 		t.Error("stdlib key without a tree")
 	}
 }
+
+func TestStdlibKeyOfNoKind(t *testing.T) {
+	root := stdRoot(t)
+	writeFile(t, root, "templates/go/stdlib/todo.json", `{"stringz--strings.Fields": "typo in the kind"}`)
+	if _, err := BuildSummary(root); err == nil || !strings.Contains(err.Error(), "stringz--strings.Fields") {
+		t.Errorf("a key of no kind was accepted: %v", err)
+	}
+}

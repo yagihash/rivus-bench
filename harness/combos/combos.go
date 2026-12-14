@@ -143,6 +143,17 @@ func AsyncContexts(lang string) []string { return asyncOwn[lang] }
 // IsXmod tells whether the context is one of the G17 contexts, which have a tree of their own (combos/<lang>/xmod).
 func IsXmod(ctx string) bool { return ctx == "xmod" || ctx == "xwork" }
 
+// BaseContexts are the contexts of the G13 and G14 matrices: Contexts without the xmod, async and dyn ones, which have trees of their own.
+func BaseContexts(lang string) []Context {
+	var cs []Context
+	for _, c := range Contexts(lang) {
+		if !IsXmod(c.Name) && !IsAsync(c.Name) && !IsDyn(c.Name) {
+			cs = append(cs, c)
+		}
+	}
+	return cs
+}
+
 // Contexts lists the contexts of a language in the order of the plan; Dart's `ref` has its n/a reason.
 func Contexts(lang string) []Context {
 	var cs []Context

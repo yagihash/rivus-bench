@@ -277,7 +277,7 @@ func (p *Placed) sortHops(names []string) {
 // retTemplateContexts lists the contexts of the language that have a return template under templates/<lang>/combos/ret.
 func retTemplateContexts(root, lang string) []string {
 	var out []string
-	for _, c := range Contexts(lang) {
+	for _, c := range BaseContexts(lang) {
 		if c.NA != "" {
 			continue
 		}

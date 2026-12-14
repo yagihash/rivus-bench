@@ -36,10 +36,11 @@ type Marker struct {
 
 var markerRE = regexp.MustCompile(`<<(?:hop:([a-z-]+)(?:=([a-z0-9]+))?|def:([a-z0-9]+)=([^>]+))>>`)
 
-var hopNames = map[string]bool{"arg-param": true, "generic-bind": true, "capture": true, "closure-call": true, "dispatch": true,
-	"field-store": true, "field-load": true, "elem-store": true, "elem-load": true, "ref-store": true, "ref-load": true, "return-result": true,
-	"then-callback": true, "stream-add": true, "stream-event": true, "chan-send": true, "chan-recv": true, // the five before the last: G18 (SPEC §8)
-	"static-dispatch": true} // G23: the call through a trait bound or `impl Trait`, which the compiler resolves (Rust)
+// HopEdges is the closed set of the edges a hop marker may name (docs/SPEC.md §8); programs.Edges is the part of it that a program layer uses.
+var HopEdges = []string{"arg-param", "generic-bind", "capture", "closure-call", "dispatch",
+	"field-store", "field-load", "elem-store", "elem-load", "ref-store", "ref-load", "return-result",
+	"then-callback", "stream-add", "stream-event", "chan-send", "chan-recv", // the five before the last: G18 (SPEC §8)
+	"static-dispatch"} // G23: the call through a trait bound or `impl Trait`, which the compiler resolves (Rust)
 
 // LoadTemplate reads templates/<lang>/combos/<ctx>.tmpl.
 func LoadTemplate(root, lang, ctx string) (*Template, error) {
@@ -107,7 +108,7 @@ func loadTemplate(path, ctx string) (*Template, error) {
 				continue
 			}
 			name := line[m[2]:m[3]]
-			if !hopNames[name] {
+			if !slices.Contains(HopEdges, name) {
 				return nil, fmt.Errorf("%s:%d: unknown hop %q", path, i+1, name)
 			}
 			h := Marker{Name: name, Line: i + 1, Col: b.Len() + 1}
