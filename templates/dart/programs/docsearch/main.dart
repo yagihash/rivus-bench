@@ -5,6 +5,7 @@ import 'feed.dart';
 import 'index.dart';
 import 'model.dart';
 import 'query.dart' as query;
+import 'report.dart' as report;
 
 /// dsIngest feeds the primary index a document with the sources and a note, and the mirror a ghost; both flush when it returns (the
 /// mirror first). The switches of the index are off.
@@ -109,4 +110,66 @@ void dsRepeat() {
   } finally {
     ix.flush();
   }
+}
+
+/// dsReport reports the page of one query of the primary tenant (the page, the export, the metric and the audit line), and of a constant
+/// query of the second tenant, whose out keeps only the metric and the audit line. The trace switch is off.
+void dsReport() {
+  {{probe}}
+  final ix = Index();
+  ix.open(Muted(), Options());
+  try {
+    load(ix);
+    final q = session(request());
+    final lg = Silent();
+    final pg = query.{{layer "rpsearch"}}search(ix, query.Cache.logTo(lg), lg, query.Options(), q, synonyms());
+    report.{{layer "rprender"}}render(ix, Outbox(), report.Options(trace: false), q, pg);
+    final second = Query(text: 'manual engine', size: 5, tenant: 'acme', user: 'guest');
+    final pg2 = query.search(ix, query.Cache.logTo(lg), lg, query.Options(), second, const <query.Pair>[]);
+    report.render(ix, Sidebox(), report.Options(), second, pg2);
+  } finally {
+    ix.flush();
+  }
+}
+
+/// dsMiss asks an index with no document: the page is empty, and the report is the error text.
+void dsMiss() {
+  {{probe}}
+  final ix = Index();
+  ix.open(Muted(), Options());
+  try {
+    final q = session(request());
+    final lg = Silent();
+    final pg = query.search(ix, query.Cache.logTo(lg), lg, query.Options(), q, const <query.Pair>[]);
+    report.{{layer "rpmiss"}}render(ix, Outbox(), report.Options(), q, pg);
+  } finally {
+    ix.flush();
+  }
+}
+
+/// dsSuggest lists the terms of the primary index, and of the mirror, which holds only the ghost.
+void dsSuggest() {
+  {{probe}}
+  final ix = Index();
+  ix.open(Muted(), Options());
+  try {
+    load(ix);
+    final mx = Index();
+    mx.open(Muted(), Options());
+    try {
+      mx.add(ghost());
+      report.{{layer "rpsg"}}suggest(ix, Outbox(), 'terms', 20);
+      report.suggest(mx, Replica(), 'terms', 20);
+    } finally {
+      mx.flush();
+    }
+  } finally {
+    ix.flush();
+  }
+}
+
+/// dsSlow raises the alert of a slow query: the switch is on, and nothing else is run.
+void dsSlow() {
+  {{probe}}
+  report.{{layer "rpslow"}}slow(Outbox(), report.Options(alert: true), session(request()));
 }

@@ -24,7 +24,9 @@ if [ "${1:-}" = xmod ]; then
   exit 0
 fi
 if [ "${1:-}" = programs ]; then # the `programs-dart` job (G15, G19: the programs and their truth)
-  programs_mode dart
+  # `programs [docsearch|rest]`: the job is a matrix of two parts, because docsearch alone takes about 4 minutes. No argument runs both.
+  case "${2:-}" in docsearch | rest | "") ;; *) echo "dart.sh programs: unknown part '$2' (want docsearch or rest)" >&2; exit 2 ;; esac
+  programs_mode dart "${2:-}"
   exit 0
 fi
 if [ "${1:-}" = axes ]; then # the `axes-dart` job (G24: the pairs of a flow and its control, by axis)

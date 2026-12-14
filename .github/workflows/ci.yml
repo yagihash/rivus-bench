@@ -559,6 +559,10 @@ jobs:
     if: needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [docsearch, rest] # docsearch alone takes more than 4 minutes (its probe pass runs 9 values of 9 scenarios)
     permissions:
       contents: read
 
@@ -583,8 +587,8 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Dart programs checks
-        run: ./scripts/ci/dart.sh programs
+      - name: Run the Dart programs checks (${{ matrix.part }})
+        run: ./scripts/ci/dart.sh programs ${{ matrix.part }}
 
   axes-dart:
     needs: changes
