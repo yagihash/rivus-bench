@@ -84,7 +84,7 @@ void dsSearch() {
   try {
     load(ix);
     final lg = Qlog();
-    final c = query.Cache.logTo(lg.cacheKey);
+    final c = query.Cache(lg.cacheKey);
     query.search(ix, c, lg, query.Options(slow: false), session(request()), synonyms());
   } finally {
     ix.flush();
@@ -101,8 +101,8 @@ void dsRepeat() {
     loadPlain(ix);
     final lg = Qlog();
     final lg2 = Quiet();
-    final warm = query.Cache.logTo(lg.cacheKey);
-    final cold = query.Cache.logTo(lg2.cacheKey);
+    final warm = query.Cache(lg.cacheKey);
+    final cold = query.Cache(lg2.cacheKey);
     final q = session(Query(text: 'guides manual "search engine"', size: 5));
     query.search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
     query.search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
@@ -122,10 +122,10 @@ void dsReport() {
     load(ix);
     final q = session(request());
     final lg = Silent();
-    final pg = query.search(ix, query.Cache.logTo(lg.cacheKey), lg, query.Options(), q, synonyms());
+    final pg = query.search(ix, query.Cache(lg.cacheKey), lg, query.Options(), q, synonyms());
     report.render(ix, Outbox(), report.Options(trace: false), q, pg);
     final second = Query(text: 'manual engine', size: 5, tenant: 'acme', user: 'guest');
-    final pg2 = query.search(ix, query.Cache.logTo(lg.cacheKey), lg, query.Options(), second, const <query.Pair>[]);
+    final pg2 = query.search(ix, query.Cache(lg.cacheKey), lg, query.Options(), second, const <query.Pair>[]);
     report.render(ix, Sidebox(), report.Options(), second, pg2);
   } finally {
     ix.flush();
@@ -140,7 +140,7 @@ void dsMiss() {
   try {
     final q = session(request());
     final lg = Silent();
-    final pg = query.search(ix, query.Cache.logTo(lg.cacheKey), lg, query.Options(), q, const <query.Pair>[]);
+    final pg = query.search(ix, query.Cache(lg.cacheKey), lg, query.Options(), q, const <query.Pair>[]);
     report.render(ix, Outbox(), report.Options(), q, pg);
   } finally {
     ix.flush();
