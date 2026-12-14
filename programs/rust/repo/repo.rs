@@ -126,27 +126,18 @@ impl<K: Key, V> Repo<K, V> {
 /// The closures that the entry gives to find, update and Cached.
 pub fn has_name() -> Pred<User> {
     
-    Box::new(|u: &User| {
-        
-        u.name != ""
-    })
+    Box::new(|u: &User| u.name != "")
 }
 
 pub fn redact_email() -> Rewrite<User> {
     
-    Box::new(|u: User| {
-        
-        User { name: u.name, email: String::from("redacted") }
-    })
+    Box::new(|u: User| User { name: u.name, email: String::from("redacted") })
 }
 
 pub fn lookup(r: &Rc<RefCell<Repo<OrderID, Order>>>) -> Loader<Order> {
     
     let r = r.clone();
-    Box::new(move |k: &str| {
-        
-        r.borrow().get(&OrderID(k.to_string()))
-    })
+    Box::new(move |k: &str| r.borrow().get(&OrderID(k.to_string())))
 }
 
 /// bucket hashes a scope into a cache bucket; every scope gets the fallback bucket.

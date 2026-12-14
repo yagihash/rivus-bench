@@ -10,7 +10,8 @@
 //
 // A function body has a probe line (`{{probe}}`) as its first line: the generator leaves it blank, and the take writes the probe on it from
 // the declaration above, so that the program on disk holds no probe and no line moves. A fake of the shared fakes (not expanded by the
-// generator) has the literal line `{{probe}}`.
+// generator) has the literal line `{{probe}}`. A closure written with an expression body (`|x| e`) has no probe line: the take finds it
+// (wrap.ScanRust) and wraps its expression in a block with the probe on the copy.
 //
 // The limit of the Rust programs: the harness has no Rust parser of the source, so `uses.kinds` of reach.json is the declared list, and only
 // the contexts are checked (by their hop markers). _meta.json says so (programs_uses).
@@ -170,11 +171,43 @@ func fillProbes(p *ptake.Program, f string) ([]byte, error) {
 		}
 		lines[i] = l[:len(l)-len(strings.TrimLeft(l, " \t"))] + "@@PROBE " + name + "|" + tok + "@@"
 	}
-	out, errs := gen.FillProbesRust([]byte(strings.Join(lines, "\n")))
+	out, errs := gen.FillProbesRustProgram([]byte(strings.Join(lines, "\n")))
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("%s", strings.ReplaceAll(strings.Join(errs, "; "), "fixture.rs:", f+":"))
 	}
 	return []byte(strings.ReplaceAll(string(out), `"fixture.rs:`, `"`+f+`:`)), nil // the callee id names the program's file
+}
+
+// wrapExprs makes the expression of every closure of w (the program after wrap.Rust, with the imports in front of its first line) a block
+// that holds the entry probe. m is the map of w to the program text. The returned map takes the columns of the new text back to the program's.
+func wrapExprs(f string, w []byte, m *wrap.Map) ([]byte, *wrap.Map, error) {
+	bs, err := wrap.ScanRust(w)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", f, err)
+	}
+	var edits []wrap.Edit
+	for _, b := range bs {
+		if b.Head.Line == 1 {
+			return nil, nil, fmt.Errorf("%s:1: a closure on the first line, which holds the imports of the runtime: start the file with a line of no closure", f)
+		}
+		col, err := m.Back(b.Head.Line, b.Head.Off+1)
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s:%d: %w", f, b.Head.Line, err)
+		}
+		edits = append(edits, b.RustEdits(fmt.Sprintf("%s:%d:%d closure", f, b.Head.Line, col))...)
+	}
+	return wrap.Apply(w, edits)
+}
+
+// back takes a column of the copy that obs built back to the program: through the expression wrapper, then through wrap.Rust's.
+type back struct{ rust, exprs *wrap.Map }
+
+func (b back) Back(line, col int) (int, error) {
+	col, err := b.exprs.Back(line, col)
+	if err != nil {
+		return 0, err
+	}
+	return b.rust.Back(line, col)
 }
 
 func mod(f string) string { return strings.ReplaceAll(strings.TrimSuffix(f, ".rs"), "/", "_") }
@@ -189,7 +222,7 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	if err != nil {
 		return prog.Obs{}, err
 	}
-	maps := map[string]*wrap.Map{}
+	maps := map[string]back{}
 	extra := map[string][]byte{}
 	var main []byte
 	var mods, files []string
@@ -202,7 +235,11 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		if err != nil {
 			return prog.Obs{}, fmt.Errorf("%s: wrap: %w", f, err)
 		}
-		maps[f] = m
+		w, em, err := wrapExprs(f, w, m)
+		if err != nil {
+			return prog.Obs{}, err
+		}
+		maps[f] = back{m, em}
 		if f == Main {
 			main = w
 			continue

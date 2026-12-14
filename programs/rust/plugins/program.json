@@ -359,30 +359,6 @@
     },
     {
       "kind": "probe",
-      "file": "reg.rs",
-      "line": 52,
-      "col": 9
-    },
-    {
-      "kind": "probe",
-      "file": "reg.rs",
-      "line": 58,
-      "col": 9
-    },
-    {
-      "kind": "probe",
-      "file": "reg.rs",
-      "line": 64,
-      "col": 9
-    },
-    {
-      "kind": "probe",
-      "file": "reg.rs",
-      "line": 70,
-      "col": 9
-    },
-    {
-      "kind": "probe",
       "file": "types.rs",
       "line": 19,
       "col": 9

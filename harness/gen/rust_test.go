@@ -270,3 +270,14 @@ func TestRustStringSelectorAndSinkType(t *testing.T) {
 		t.Errorf("the sink is an int sink:\n%s", got)
 	}
 }
+
+// A program (not a fixture) may write a closure with an expression body: the take wraps it.
+func TestFillProbesRustProgramAllowsExprClosure(t *testing.T) {
+	src := "fn f() {\n    @@PROBE f|f@@\n    let g = h(move |x| x + 1);\n}\n"
+	if _, errs := FillProbesRust([]byte(src)); len(errs) == 0 {
+		t.Error("a fixture: want an error")
+	}
+	if _, errs := FillProbesRustProgram([]byte(src)); len(errs) != 0 {
+		t.Errorf("a program: %v", errs)
+	}
+}

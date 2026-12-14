@@ -184,7 +184,13 @@ func endsHeaderRust(l string) bool {
 // `let _a` is the activation: harness/wrap adds `.guard()` on the copy take-truth runs (§2.4).
 // It fails on a function or closure with a block body that has no probe (a `const fn` has none: its body cannot call `p`), and on a closure
 // whose body is an expression: it has no statement for the probe.
-func FillProbesRust(src []byte) ([]byte, []string) {
+func FillProbesRust(src []byte) ([]byte, []string) { return fillProbesRust(src, false) }
+
+// FillProbesRustProgram is FillProbesRust for a file of a program (programs/rust): a closure with an expression body needs no probe
+// line there. The take finds it in the text and wraps it on its copy (harness/wrap, ScanRust); the fixtures keep the rule of FillProbesRust.
+func FillProbesRustProgram(src []byte) ([]byte, []string) { return fillProbesRust(src, true) }
+
+func fillProbesRust(src []byte, program bool) ([]byte, []string) {
 	lines := strings.Split(string(src), "\n")
 	var errs []string
 	bad := func(i int, f string, a ...any) {
@@ -197,7 +203,7 @@ func FillProbesRust(src []byte) ([]byte, []string) {
 			switch {
 			case strings.Contains(l, "@@PROBE"):
 				bad(i, "a probe must stand alone on its line")
-			case closureExprRe.MatchString(cl) && !strings.HasPrefix(cl, "fn "):
+			case closureExprRe.MatchString(cl) && !strings.HasPrefix(cl, "fn ") && !program:
 				bad(i, "closure with an expression body: write a block so that it can have a probe: %q", cl)
 			case (fnRustRe.MatchString(cl) || fnEndRe.MatchString(cl) || closureBlockRe.MatchString(cl)) && strings.HasSuffix(cl, "{") && !strings.Contains(lineAt(lines, i+1), "@@PROBE") && !constFnRe.MatchString(cl):
 				bad(i, "function or closure without a probe on the next line: %q", cl)
