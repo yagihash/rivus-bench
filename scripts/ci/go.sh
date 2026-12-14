@@ -98,6 +98,7 @@ tests_mode() {
   ./scripts/ci/release-assets_test.sh
   ./scripts/ci/release-version_test.sh
   ./scripts/ci/check-meta-pins_test.sh
+  ./scripts/ci/pr-size_test.sh
 
   # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
   group "Test the Go runtime with -race"
