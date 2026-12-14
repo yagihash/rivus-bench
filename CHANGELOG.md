@@ -1,5 +1,26 @@
 # Changelog
 
+## [v0.40.0](https://github.com/yagihash/rivus-bench/compare/v0.39.0...v0.40.0) - 2026-12-14
+
+### Features
+- feat(programs): also_axes ["lookup"] on controls that need key lookup by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/760
+- feat: add the docsearch program to Dart (stack A) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/761
+- feat: add the report layer and 100 rows to the Dart docsearch program (stack C) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/763
+- feat: add the docsearch program to Rust (stack A: model, text, index, feed) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/766
+- feat: add rank and query to the Rust docsearch program (stack B) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/767
+### Other changes
+- feat(programs): data_dependent mark on controls whose branch is decided by run-time data by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/758
+- feat: add rank and query to the Dart docsearch program (stack B) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/762
+- chore: small cleanups in harness/programs from reviews by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/764
+- chore: small script and coverage test cleanups from reviews by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/765
+- feat: add the report layer and 100 rows to the Rust docsearch program (stack C) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/768
+- perf(ci): build the Rust programs driver optimized, with overflow checks on by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/769
+- feat(harness): take Dart closures with parameters in the programs take by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/770
+- feat: make the Dart docsearch scorers and labellers real closures by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/771
+- fix: comment the docsearch scenario assumptions, use Box for Rust scorers, cap the rusttake timeout by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/772
+- chore: small cleanups from G25 reviews (also_axes check, comments, closureRE limit, rustcArgs doc) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/773
+- test: put the a4 source marker in TestCheckAlsoAxes; darttake timeout comment states the rule by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/774
+
 ## [v0.39.0](https://github.com/yagihash/rivus-bench/compare/v0.38.0...v0.39.0) - 2026-12-13
 
 ### Features
