@@ -30,6 +30,7 @@ func TestReaches(t *testing.T) {
 		{"value arrives, a cap cuts one value", [][]prog.PassRun{{run("1")}, {run("2")}, {run("3")}, {run()}}, true, true},
 		{"count only, two values share a length", [][]prog.PassRun{{run("c")}, {run("c", "c")}, {run("c")}, {run("c", "c", "c")}}, true, false},
 		{"value arrives in a count loop", [][]prog.PassRun{{run("1")}, {run("2", "2")}, {run("3", "3", "3")}}, true, true},
+		{"a branch picks a constant per length, two distinct among three", [][]prog.PassRun{{run("a")}, {run("b", "b")}, {run("a", "a", "a")}}, true, false},
 		{"no change", [][]prog.PassRun{{run("c")}, {run("c")}, {run("c")}}, false, false},
 	} {
 		changed, explicit := reaches(c.perVal, "k")
