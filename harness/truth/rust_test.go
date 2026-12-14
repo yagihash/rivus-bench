@@ -1373,3 +1373,16 @@ func TestResolveRustFnPointerIfArmWithStatementIsMissed(t *testing.T) {
 		t.Errorf("an arm with a statement was read: %+v", res)
 	}
 }
+
+// declaredSyncStar sees a `sync*` getter (no parameter list) and a function, and not a plain one.
+func TestDeclaredSyncStarGetter(t *testing.T) {
+	files := map[string][]string{"a.dart": {"Iterable<int> get g sync* { yield 1; }", "Iterable<int> f() sync* { yield 1; }", "int get h { return 1; }", "int k() { return 1; }"}}
+	for _, c := range []struct {
+		callee string
+		want   bool
+	}{{"a.dart:1:19 g", true}, {"a.dart:2:15 f", true}, {"a.dart:3:9 h", false}, {"a.dart:4:5 k", false}} {
+		if got := declaredSyncStar(files, c.callee); got != c.want {
+			t.Errorf("declaredSyncStar(%q) = %v, want %v", c.callee, got, c.want)
+		}
+	}
+}

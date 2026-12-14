@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 )
 
 // via_entry of a Dart std edge is decided from the source (§2.3), never from the stack:
@@ -75,11 +76,21 @@ func staticViaEntry(src, text string, off int) (string, error) {
 }
 
 // prefixedFunction tells whether the text before the site (recv) ends with `prefix.Function` for an import prefix of the file
-// (`import 'dart:core' as core;`).
+// (`import 'dart:core' as core;`); only a prefix of `dart:core` counts.
 func prefixedFunction(src, recv string) bool {
 	m := prefixedFunctionRe.FindStringSubmatch(recv)
-	return m != nil && regexp.MustCompile(`(?m)^\s*import\s[^;]*\bas\s+`+regexp.QuoteMeta(m[1])+`\s*(?:show|hide|;)`).MatchString(src)
+	if m == nil {
+		return false
+	}
+	re, ok := prefixImportRes.Load(m[1])
+	if !ok {
+		re, _ = prefixImportRes.LoadOrStore(m[1], regexp.MustCompile(`(?m)^\s*import\s+['"]dart:core['"]\s+as\s+`+regexp.QuoteMeta(m[1])+`\s*(?:show|hide|;)`))
+	}
+	return re.(*regexp.Regexp).MatchString(src)
 }
+
+// prefixImportRes caches, per prefix, the regexp of its `import 'dart:core' as <prefix>`.
+var prefixImportRes sync.Map
 
 var prefixedFunctionRe = regexp.MustCompile(`(?:^|[^\w$.])([\w$]+)\.Function$`)
 

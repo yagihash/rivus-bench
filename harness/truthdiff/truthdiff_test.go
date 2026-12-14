@@ -1,6 +1,7 @@
 package truthdiff
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"os/exec"
@@ -208,6 +209,39 @@ func TestPerfPrograms(t *testing.T) {
 			t.Errorf("removed program: %+v", c)
 		}
 	}
+}
+
+// A program in both trees that gains a flow row is one added perf row: the perf count of the JSON report is 1.
+func TestPerfRowGainedCountsInJSON(t *testing.T) {
+	row := func(id string) string {
+		return `{"fixture":"chain-n3","flow":true,"func":"c0","id":"` + id + `","implicit":false,"sink":"p0/u.dart:5:3","source":"run.dart:1:1","type":"int"}` + "\n"
+	}
+	meta := `{"counts":{"rows":1},"toolchain":"3.14.1"}`
+	old := tree(t, map[string]string{"perf/dart/chain/n3/flow.jsonl": row("a"), "perf/dart/chain/n3/meta.json": meta})
+	nw := tree(t, map[string]string{"perf/dart/chain/n3/flow.jsonl": row("a") + row("b"), "perf/dart/chain/n3/meta.json": meta})
+	cs, err := Diff(old, nw, []string{"perf"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b bytes.Buffer
+	if err := WriteJSON(&b, Report{Old: "WORKTREE", New: "WORKTREE", Kinds: []string{"perf"}, Changes: cs}); err != nil {
+		t.Fatal(err)
+	}
+	var rep struct {
+		Summary []struct {
+			Kind  string
+			Added int
+		}
+	}
+	if err := json.Unmarshal(b.Bytes(), &rep); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range rep.Summary {
+		if s.Kind == "perf" && s.Added == 1 {
+			return
+		}
+	}
+	t.Errorf("no perf summary with 1 added: %s", b.String())
 }
 
 // tagTree returns the tree of a tag, or skips when the tag is absent.

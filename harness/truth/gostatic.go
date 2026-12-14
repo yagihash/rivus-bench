@@ -80,7 +80,8 @@ func goViaEntry(f *ast.File, n ast.Node) (string, error) {
 // that has a name here (D2: reflect's Call and CallSlice run the fixture function they are
 // given, so the call reaches std and std calls back); any other value still fails the take.
 func isReflectValue(f *ast.File, e ast.Expr) bool {
-	scope := ast.Node(f) // the function around e: a local of another function with the same name is not the one
+	scope := ast.Node(f) // the function around e: a local of another function with the same name is not the one;
+	// the whole FuncDecl is the scope, so a local of a closure in it counts too: that fails toward stricter
 	for _, d := range f.Decls {
 		if fd, ok := d.(*ast.FuncDecl); ok && fd.Pos() <= e.Pos() && e.End() <= fd.End() {
 			scope = fd

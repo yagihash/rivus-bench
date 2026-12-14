@@ -26,6 +26,7 @@ func TestPickCallee(t *testing.T) {
 		{lits, "in:b", lits[1]},       // a function literal, named by the layer inside it
 		{lits[2:], "in:b", ""},        // none starts before the marker
 		{lits, "in:nope", ""},         // no such layer
+		{[]string{"func-lit", "pipe/s.go:4:9 func-lit"}, "in:b", ""}, // a callee with no <file>:<line>:<col>
 	} {
 		got, err := p.pickCallee(c.seen, c.want)
 		if (err != nil) != (c.got == "") || got != c.got {

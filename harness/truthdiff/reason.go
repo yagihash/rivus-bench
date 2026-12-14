@@ -608,7 +608,7 @@ func settle(ctx Context, c *Change, reason string, useGit bool, prs map[string]p
 		reason = NewVariant
 		if useGit {
 			ps := c.grownPaths()
-			key := strings.Join(ps, "\x00")
+			key := "grown\x00" + strings.Join(ps, "\x00") // apart from Classify's lookups: those may hold a fallback's result for the same paths
 			info, ok := prs[key]
 			if !ok {
 				var err error

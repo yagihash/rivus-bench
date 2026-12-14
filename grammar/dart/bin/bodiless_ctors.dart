@@ -359,6 +359,26 @@ class _Shadows extends RecursiveAstVisitor<void> {
     if (name != null) names.add(name.lexeme);
     super.visitRegularFormalParameter(n);
   }
+
+  // `catch (B)`, `for (var B in xs)` and the variables of a pattern also make a name that a call may then refer to.
+  @override
+  void visitCatchClauseParameter(CatchClauseParameter n) {
+    names.add(n.name.lexeme);
+    super.visitCatchClauseParameter(n);
+  }
+
+  @override
+  void visitDeclaredIdentifier(DeclaredIdentifier n) {
+    names.add(n.name.lexeme);
+    super.visitDeclaredIdentifier(n);
+  }
+
+  @override
+  void visitDeclaredVariablePattern(DeclaredVariablePattern n) {
+    names.add(n.name.lexeme);
+    super.visitDeclaredVariablePattern(n);
+  }
+
 }
 
 class _Creations extends RecursiveAstVisitor<void> {

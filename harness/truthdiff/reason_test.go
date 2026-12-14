@@ -233,3 +233,22 @@ func TestXmodRowsAreNewVariant(t *testing.T) {
 		t.Errorf("no base fixture: %s", got.Reason)
 	}
 }
+
+// A deferred coverage cell takes its reason from the rows of its own context only (#690): the base row of the same fixture name
+// settles the base cell, and not the combo cell.
+func TestDeferredCellTakesReasonFromOwnContext(t *testing.T) {
+	g := fakeGit{log: map[string][]Commit{"truth/go/f.flow.jsonl": {mergeCommit("m", 7, "fix: x")}}}
+	row := Change{Kind: "flow", Lang: "go", Fixture: "f", Key: "go/f/y", Class: Verdict}
+	cell := Change{Kind: "coverage", Lang: "go", Fixture: "f", Key: "go-f", Class: Verdict}
+	combo := Change{Kind: "coverage", Lang: "go", Fixture: "f", Ctx: "ref", Key: "go-f@ref", Class: Verdict}
+	cs := []Change{row, cell, combo}
+	if err := Classify(cs, Context{Old: flowTree(t, base), Git: g}); err != nil {
+		t.Fatal(err)
+	}
+	if cs[1].Reason != TemplateFix || cs[1].PR != 7 {
+		t.Errorf("base cell: %s #%d, want %s #7", cs[1].Reason, cs[1].PR, TemplateFix)
+	}
+	if cs[2].Reason != Unknown {
+		t.Errorf("combo cell: %s, want unknown (no row of its own context)", cs[2].Reason)
+	}
+}
