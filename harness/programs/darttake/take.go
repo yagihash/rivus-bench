@@ -47,7 +47,7 @@ Future<void> main(List<String> args) => runProgDriver(args, {%s}, [%s], files: [
 var (
 	classRE   = regexp.MustCompile(`^(?:(?:abstract|base|final|interface|sealed|mixin|const)\s+)*class\s+(\w+)`)
 	getRE     = regexp.MustCompile(`\bget\s+(\w+)\s*(?:async\*?|sync\*)?\s*\{$`)
-	closureRE = regexp.MustCompile(`(^|[=(,:])\s*\(\)\s*(?:async\*?|sync\*)?\s*\{$`)
+	closureRE = regexp.MustCompile(`(?:^|[=(,:]|\breturn)\s*(\([^()]*\))\s*(?:async\*?|sync\*)?\s*\{$`)
 	namedRE   = regexp.MustCompile(`\b(\w+)\.(\w+)\s*\(`)
 	funcRE    = regexp.MustCompile(`(\w+)\s*\(`)
 )
@@ -65,19 +65,24 @@ func declName(code, cls string, member bool) (name, tok string, err error) {
 	if m := getRE.FindStringSubmatch(code); m != nil {
 		return qual(m[1]), m[1], nil
 	}
-	if closureRE.MatchString(code) {
-		return "func-lit", "()", nil
+	if m := closureRE.FindStringSubmatch(code); m != nil {
+		// the probe sits on the first copy of the parameter list: "()" or "(Hit h)"
+		return "func-lit", m[1], nil
 	}
 	if m := namedRE.FindStringSubmatch(code); member && m != nil && m[1] == cls {
 		return cls + "." + m[2], m[2], nil
 	}
-	if m := funcRE.FindStringSubmatch(code); m != nil {
+	// a function type in the return type (`int Function(Hit) boost(int by) {`) is not the name
+	for _, m := range funcRE.FindAllStringSubmatch(code, -1) {
+		if m[1] == "Function" {
+			continue
+		}
 		if member && m[1] == cls {
 			return cls + ".new", cls, nil
 		}
 		return qual(m[1]), m[1], nil
 	}
-	return "", "", fmt.Errorf("cannot name the function declared by %q (a function, method, getter, constructor or a closure with no parameters)", code)
+	return "", "", fmt.Errorf("cannot name the function declared by %q (a function, method, getter, constructor or a closure)", code)
 }
 
 // fillProbes writes the probe of every probe line of file f.
