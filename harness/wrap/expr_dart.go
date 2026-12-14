@@ -68,7 +68,7 @@ func ScanDart(src []byte) ([]ExprBody, error) {
 }
 
 // isSwitchBrace tells whether the `{` at i opens the arms of a switch expression. The cases of a switch statement
-// (`switch (e) { case 1: … }`) have no arms: a `=>` there is a function's. A statement starts after `;`, `{` or `}`
+// (`switch (e) { case 1: … }`) have no arms: a `=>` there is a function's. A statement starts after `;`, `{`, `}`, `else` or `do`
 // or at the start of the file, an expression after anything else; after `:` or `)` (a case label, a conditional
 // expression, the body of an `if`) it cannot be told, which is an error.
 func (s *scanner) isSwitchBrace(i int) (bool, error) {
@@ -91,10 +91,23 @@ func (s *scanner) isSwitchBrace(i int) (bool, error) {
 	switch r := s.prev(b); {
 	case r < 0 || s.code[r] == ';' || s.code[r] == '{' || s.code[r] == '}':
 		return false, nil // a statement
+	case s.isWordBefore(r, "else", "do"):
+		return false, nil // the body of `else` or `do` is a statement
 	case s.code[r] == ':' || s.code[r] == ')':
 		return false, fmt.Errorf("%s: cannot tell a switch statement from a switch expression here: put the switch in a block or in parentheses", s.where(b))
 	}
 	return true, nil
+}
+
+// isWordBefore tells whether the identifier that ends at offset e is one of ws.
+func (s *scanner) isWordBefore(e int, ws ...string) bool {
+	_, w := s.wordBefore(e)
+	for _, x := range ws {
+		if w == x {
+			return true
+		}
+	}
+	return false
 }
 
 // dartKeywords are the words that may stand before a closure's `(`.

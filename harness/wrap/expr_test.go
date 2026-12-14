@@ -212,6 +212,15 @@ func TestScanDartSwitchStatement(t *testing.T) {
 	}
 	ex, _ := parts(t, src, bs)
 	eq(t, ex, []string{"x + 1", "x"})
+	for _, src := range []string{
+		"void m(int v) {\n  if (v > 0) {} else switch (v) { case 1: var f = (x) => x + 1; }\n}\n",
+		"void m(int v) {\n  do switch (v) { case 1: var f = (x) => x + 1; } while (false);\n}\n",
+	} {
+		bs, err := ScanDart([]byte(src))
+		if err != nil || len(bs) != 1 {
+			t.Errorf("%q: %v %v", src, bs, err)
+		}
+	}
 	if _, err := ScanDart([]byte("void m(int v) {\n  case 1: switch (v) { 1 => 2 }\n}\n")); err == nil {
 		t.Error("an ambiguous switch: want an error")
 	}
