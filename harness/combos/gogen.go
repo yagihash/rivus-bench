@@ -47,8 +47,8 @@ type comboHop struct {
 // TemplateContexts lists the contexts of the language that have a template, in the order of Contexts.
 func TemplateContexts(root, lang string) []string {
 	var out []string
-	for _, c := range Contexts(lang) {
-		if c.NA != "" || IsXmod(c.Name) { // the xmod contexts have a tree of their own (goXmodDir)
+	for _, c := range BaseContexts(lang) { // the xmod, async and dyn contexts have trees of their own
+		if c.NA != "" {
 			continue
 		}
 		if _, err := os.Stat(filepath.Join(root, "templates", lang, "combos", c.Name+".tmpl")); err == nil {
@@ -822,7 +822,9 @@ func pkgImportsAt(prefix string, files []string) (string, error) {
 func nestK(pair string) string {
 	var b strings.Builder
 	for _, c := range strings.Split(pair, "+") {
-		b.WriteString(strings.ToUpper(c[:1]) + c[1:])
+		if c != "" { // a pair such as `call+` has no name to capitalise
+			b.WriteString(strings.ToUpper(c[:1]) + c[1:])
+		}
 	}
 	return b.String()
 }

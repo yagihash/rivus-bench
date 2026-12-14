@@ -3,7 +3,9 @@ package coverage
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -52,6 +54,17 @@ func buildStdlib(root, lang string) (*StdLang, error) {
 	todo, err := readFlat(filepath.Join(tdir, "todo.json"))
 	if err != nil {
 		return nil, err
+	}
+	for _, f := range []struct {
+		file string
+		tab  map[string]string
+	}{{"na.json", na}, {"todo.json", todo}} {
+		file := f.file
+		for _, k := range slices.Sorted(maps.Keys(f.tab)) {
+			if !slices.ContainsFunc(table.StdKinds, func(kind string) bool { return strings.HasPrefix(k, kind+"--") }) {
+				return nil, fmt.Errorf("templates/%s/stdlib/%s: key %q does not start with a stdlib kind and `--`, so no cell would show it", lang, file, k)
+			}
+		}
 	}
 	out := &StdLang{Kinds: []StdKind{}, Rows: []StdRow{}}
 	for _, kind := range table.StdKinds {

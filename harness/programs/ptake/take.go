@@ -225,7 +225,7 @@ type unit struct {
 	role        string
 }
 
-// Runs is how many times a program is taken: 3 when its uses.ctxs has an async context (G18: a goroutine, a Stream listener or a thread
+// runs is how many times a program is taken: 3 when its uses.ctxs has an async context (G18: a goroutine, a Stream listener or a thread
 // runs inside it), else 1. The runs must give the same flow and calls lines byte for byte; a difference fails the take, with the program
 // named, because the shape is then not deterministic (an order that the language does not decide leaked into it).
 func (p *Program) runs() int {

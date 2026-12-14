@@ -169,7 +169,7 @@ func newLangView(c Category) LangView {
 // Page is the data of index.html.
 type Page struct {
 	Langs    []LangView
-	Contexts []string   // the context filter's options: combos.Contexts, in the order of the plan
+	Contexts []string   // the context filter's options: combos.BaseContexts, in the order of the plan
 	Progs    []ProgView // the languages that have a programs/ tree (the G15 section is printed only then)
 	Std      []StdView  // the languages that have a stdlib/ tree (the G16 section is printed only then)
 	AnyRet   bool       // some language has a return matrix (the G14 heading is printed only then)
@@ -183,6 +183,8 @@ func stateWord(r RowInfo) string {
 		return "truth for what the language decides"
 	case "todo":
 		return "not written yet"
+	case "not_built":
+		return "no template in this language yet"
 	}
 	return "n/a"
 }
@@ -229,7 +231,7 @@ func HTML(sum Summary) ([]byte, error) {
 		return nil, err
 	}
 	var p Page
-	for _, c := range combos.Contexts("go") {
+	for _, c := range combos.BaseContexts("go") {
 		p.Contexts = append(p.Contexts, c.Name)
 	}
 	for _, c := range sum.Categories {

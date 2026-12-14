@@ -171,3 +171,19 @@ func TestNestRustAndDartNames(t *testing.T) {
 		t.Errorf("dart iface+iface: the two interfaces have one name:\n%s", n.Text)
 	}
 }
+
+func TestNestKAndBaseContexts(t *testing.T) {
+	if got := nestK("call+closure"); got != "CallClosure" {
+		t.Errorf("nestK = %q", got)
+	}
+	if got := nestK("call+"); got != "Call" {
+		t.Errorf("nestK of an empty name = %q", got)
+	}
+	for _, lang := range []string{"go", "dart", "rust"} {
+		for _, c := range BaseContexts(lang) {
+			if IsXmod(c.Name) || IsAsync(c.Name) || IsDyn(c.Name) {
+				t.Errorf("%s: base contexts hold %s", lang, c.Name)
+			}
+		}
+	}
+}

@@ -163,12 +163,7 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 		}
 	}
 	out := &ComboLang{Contexts: []string{}, Rows: []ComboRow{}}
-	var ctxs []combos.Context
-	for _, c := range combos.Contexts(lang) {
-		if !combos.IsXmod(c.Name) && !combos.IsAsync(c.Name) && !combos.IsDyn(c.Name) { // G17's, G18's and G22's contexts have their own matrices (buildComboXmod, buildComboAsync, buildComboDyn)
-			ctxs = append(ctxs, c)
-		}
-	}
+	ctxs := combos.BaseContexts(lang) // G17's, G18's and G22's contexts have their own matrices (buildComboXmod, buildComboAsync, buildComboDyn)
 	if ret {
 		// A context is part of the return matrix once its return template exists. A context that is n/a as a whole
 		// (inherited from G13) stays, whatever its template.
@@ -361,6 +356,8 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 		c.BaseRows++
 		c.Reps += nr
 		flowPath := filepath.Join(base, "truth", id+".flow.jsonl")
+		// A fixture whose pkg cell is todo is todo in every context of the tree, as one whose pkg cell is n/a is n/a (SPEC §7).
+		pkgTodo := !exists(filepath.Join(root, "combos", lang, "fixtures", id)) || !exists(filepath.Join(root, "combos", lang, "truth", id+".flow.jsonl"))
 		for _, ctx := range out.Contexts {
 			for _, sfx := range suffixes {
 				if sfx == ":ret" && (tree == "async" || tree == "dyn") && !exists(combos.TreeTemplatePath(root, lang, tree, ctx, true)) {
@@ -388,7 +385,7 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 				} else if isNA {
 					cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
 					c.NA++
-				} else if cr.FlowRows = n; n > 0 {
+				} else if cr.FlowRows = n; n > 0 && !pkgTodo {
 					cr.State = "template"
 					if cr.CallsRows, err = countRowsDir(filepath.Join(base, "truth", id+".calls.jsonl"), ctx, retFlag(both, sfx)); err != nil {
 						return nil, err

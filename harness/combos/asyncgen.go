@@ -109,14 +109,11 @@ func treeGoDir(root, tree string, ret bool) (goDir, error) {
 	return d, nil
 }
 
-// asyncRustDir is the Rust async set: combos/rust/async/fixtures, one crate like a base fixture, in the argument direction or (ret) the
+// treeRustDir is the Rust async (G18) or dyn (G22) set (tree): combos/rust/<tree>/fixtures, one crate like a base fixture, in the argument direction or (ret) the
 // return one, whose crates are <fixture>--ret. The cells that are n/a or todo for `pkg` are the same for every async context (the
 // contexts do not widen the representatives), and the fixtures of ret/na.json (form X) have no return crate; the cells of
 // templates/rust/combos/async/na.json and todo.json (`<fixture>@<ctx>`, or `<ctx>` for the whole context, with `:ret` for the return
 // direction) have no variant.
-func asyncRustDir(root string, ret bool) (rustDir, error) { return treeRustDir(root, TreeAsync, ret) }
-
-// treeRustDir is asyncRustDir for either tree: the Rust dyn set (G22) is combos/rust/dyn/fixtures, built the same way.
 func treeRustDir(root, tree string, ret bool) (rustDir, error) {
 	d, err := argRustDir(root)
 	if err != nil {

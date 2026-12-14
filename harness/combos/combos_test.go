@@ -339,7 +339,7 @@ func TestLoadAsyncTemplate(t *testing.T) {
 		t.Error("a Dart context was loaded for Go")
 	}
 	for _, e := range []string{"return-result", "then-callback", "stream-add", "stream-event", "chan-send", "chan-recv"} {
-		if !hopNames[e] {
+		if !slices.Contains(HopEdges, e) {
 			t.Errorf("edge %s is not a hop name", e)
 		}
 	}

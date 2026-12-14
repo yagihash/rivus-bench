@@ -89,7 +89,7 @@ func warn(w io.Writer, lang, metaPath string, local func(string) (string, error)
 	}
 }
 
-// MetaPath is the committed record of the toolchain: dir is "truth", "combos" or "perf" (perf uses the base truth's).
+// MetaPath is the committed record of the toolchain: set is "combos" for the combos tree's record; any other value (the base set, "perf", "") uses the base truth's.
 func MetaPath(root, set, lang string) string {
 	if set != "combos" {
 		set = "truth"

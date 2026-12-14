@@ -20,8 +20,7 @@ func TablesDir(root, lang string) string { return filepath.Join(root, "templates
 // typeSlots are the slots of one type of a language.
 type typeSlots struct{ T, N, L, Src, Sink, K, K2 string }
 
-// lang is what the generator knows of a language: its file, the types, and how a file is written. Go and Dart so far; the Rust
-// generator of the set comes with its own task.
+// lang is what the generator knows of a language: its file, the types, and how a file is written. Go, Dart and Rust.
 type lang struct {
 	file       string
 	types      map[string]typeSlots
@@ -191,7 +190,10 @@ func Write(root, lang string, files map[string][]byte) error {
 	for p := range files {
 		want[filepath.Base(filepath.Dir(p))] = true
 	}
-	ents, _ := os.ReadDir(fx)
+	ents, err := os.ReadDir(fx)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
 	for _, e := range ents {
 		if e.IsDir() && !want[e.Name()] {
 			if err := os.RemoveAll(filepath.Join(fx, e.Name())); err != nil {
@@ -221,7 +223,10 @@ func CheckTree(root, lang string) []string {
 		return errs
 	}
 	fx := filepath.Join(Dir(root, lang), "fixtures")
-	ents, _ := os.ReadDir(fx)
+	ents, err := os.ReadDir(fx)
+	if err != nil && !os.IsNotExist(err) {
+		return []string{err.Error()}
+	}
 	have := map[string]bool{}
 	for _, e := range ents {
 		if e.IsDir() {

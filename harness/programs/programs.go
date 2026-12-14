@@ -24,8 +24,7 @@ var Reasons = []string{"sanitised", "overwritten", "other-field", "wrong-instanc
 // Edges is the closed set of the edges a {{layer}} marker may have in reach.json layers: the edges of the combos (docs/SPEC.md §8), with the
 // G18 edges of the async contexts, which a program (G19) may use: chan-send, chan-recv, stream-add, stream-event, then-callback,
 // return-result and generic-bind.
-var Edges = []string{"arg-param", "generic-bind", "capture", "closure-call", "dispatch", "field-store", "field-load", "elem-store", "elem-load",
-	"ref-store", "ref-load", "return-result", "then-callback", "stream-add", "stream-event", "chan-send", "chan-recv"}
+var Edges = slices.DeleteFunc(slices.Clone(combos.HopEdges), func(e string) bool { return e == "static-dispatch" }) // a compiler-resolved call is no layer of a program
 
 var (
 	idRE     = regexp.MustCompile(`^[a-z0-9-]+$`)
