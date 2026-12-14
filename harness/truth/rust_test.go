@@ -1319,3 +1319,48 @@ func TestRustOptProfile(t *testing.T) {
 		t.Error("a dev build accepted the optimized manifest")
 	}
 }
+
+func TestRustVarIsValueScope(t *testing.T) {
+	src := []string{"fn a() {", "    let f = |x| x;", "    f(1);", "}", "fn b() {", "    f(2);"}
+	if !rustVarIsValue(src[:3], "f", false) {
+		t.Error("a let of the same function was not found")
+	}
+	if rustVarIsValue(src, "f", false) {
+		t.Error("a let of another function counted")
+	}
+	nested := []string{"fn a() {", "    let f = |x| x;", "    fn inner() {", "    }", "    f(1);"}
+	if !rustVarIsValue(nested, "f", false) {
+		t.Error("a nested fn that has ended hid the enclosing function's let")
+	}
+	if !rustVarIsValue([]string{"let g = |x| x;", "g(1);"}, "g", false) {
+		t.Error("a snippet with no fn lost its let")
+	}
+}
+
+func TestRustImplLineModifiers(t *testing.T) {
+	for _, l := range []string{"impl T {", "unsafe impl T {", "pub trait T {", "pub(crate) trait T {", "pub unsafe trait T {", "default impl T {"} {
+		if !rustImplLineRe.MatchString(l) {
+			t.Errorf("%q is not read as an impl or trait header", l)
+		}
+	}
+	for _, l := range []string{"fn impl_x() {", "mod m {", "let implicit = 1;"} {
+		if rustImplLineRe.MatchString(l) {
+			t.Errorf("%q is read as an impl or trait header", l)
+		}
+	}
+	// the `{` of a block on its own line, after a where clause
+	src := "pub trait T\nwhere\n    Self: Sized,\n{\n    fn m(&self) {\n    }\n}\n"
+	files := map[string][]string{"fixture.rs": strings.Split(src, "\n")}
+	if rustValueCallee(files, "fixture.rs:5:8 m") {
+		t.Error("a method of a trait with a where clause was read as a free function")
+	}
+}
+
+func TestRustAliasIsFn(t *testing.T) {
+	files := map[string][]string{"fixture.rs": strings.Split("type A<V> = Box<dyn Fn(V) -> V>;\npub(crate) type B = fn(i32);\ntype C = Vec<i32>;\n", "\n")}
+	for typ, want := range map[string]bool{"A<i32>": true, "B": true, "C": false, "D": false} {
+		if got := rustAliasIsFn(files, typ); got != want {
+			t.Errorf("rustAliasIsFn(%q) = %v, want %v", typ, got, want)
+		}
+	}
+}

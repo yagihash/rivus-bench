@@ -393,7 +393,7 @@ func buildRust(src []byte, variants []string) (map[string][]byte, []string) {
 	if len(variants) > 0 {
 		// the variants are public: the driver of the take's copy calls them (§4.2); the committed driver does not
 		body := strings.Join(variants, "\n")
-		// sink and source as before; the string pair only when a variant uses it (an unused import fails the checks)
+		// each name only when a variant uses it (an unused import fails the checks)
 		names := []string{"sink", "sink_string", "source", "source_string"}
 		names = slices.DeleteFunc(names, func(n string) bool { return !rustWordRe[n].MatchString(body) })
 		full += "\n" + FlowMarker + "\n\nuse crate::rt::{" + strings.Join(names, ", ") + "};\n\n" + body

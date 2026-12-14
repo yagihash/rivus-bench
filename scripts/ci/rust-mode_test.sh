@@ -48,7 +48,8 @@ mkdir -p "$repo/truth/rust"
   printf 'b2b2\n' > truth/rust/b.inputs
   printf 'nnnn\n' > truth/rust/n.inputs
   git add -A; git commit -qm head
-  got=$(printf 'truth/rust/a.cfg.jsonl\ntruth/rust/a.calls.jsonl\ntruth/rust/b.cfg.jsonl\ntruth/rust/c.d.flow.jsonl\ntruth/rust/n.cfg.jsonl\ntruth/rust/_inputs.json\ntruth/rust/b.inputs\n' | rust_hand_edited HEAD^1 HEAD | tr '\n' ' ')
+  # z has no hash file in base or head: nothing to compare, so it is not listed
+  got=$(printf 'truth/rust/a.cfg.jsonl\ntruth/rust/a.calls.jsonl\ntruth/rust/b.cfg.jsonl\ntruth/rust/c.d.flow.jsonl\ntruth/rust/n.cfg.jsonl\ntruth/rust/z.cfg.jsonl\ntruth/rust/_inputs.json\ntruth/rust/b.inputs\n' | rust_hand_edited HEAD^1 HEAD | tr '\n' ' ')
   if [ "$got" != "a c.d " ]; then echo "FAIL: rust_hand_edited: got '$got', want 'a c.d '"; exit 1; fi
 ) || fail=1
 [ "$fail" = 0 ] && echo "rust-mode_test: ok"
