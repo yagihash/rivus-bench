@@ -258,12 +258,15 @@ tree_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set "combos-$tree"
 }
 
-# `programs_mode <lang>`: the `programs-<lang>` job (G15, G19): the generated programs are compared with the commit, then the truth of each
+# `programs_mode <lang> [docsearch|rest]`: the `programs-<lang>` job (G15, G19): the generated programs are compared with the commit, then the truth of each
 # program is taken, one program per command so that the log has a timing line per program ("programs <lang> <name>: N s"), and compared.
 # A program with an async context is taken 3 times inside the command (harness/programs/ptake). Nothing to do while the language has no
 # programs/<lang>. Go, Dart and Rust have a take.
+# The job may be a matrix of two parts: `docsearch` takes the holdout program alone, and `rest` takes the other programs and the grammar check
+# (no part runs both). The generated programs are compared in each part.
 programs_mode() {
-  local lang=$1
+  local lang=$1 part=${2:-}
+  case "$part" in docsearch | rest | "") ;; *) echo "programs_mode: unknown part '$part' (want docsearch or rest)" >&2; return 2 ;; esac
   if [ ! -d "programs/$lang" ]; then
     echo "no programs/$lang: nothing to check"
     return 0
@@ -280,11 +283,14 @@ programs_mode() {
   for d in programs/"$lang"/*/; do
     name=$(basename "$d")
     [ "$name" = truth ] && continue
+    [ "$part" = docsearch ] && [ "$name" != docsearch ] && continue
+    [ "$part" = rest ] && [ "$name" = docsearch ] && continue
     start=$SECONDS
     "$HARNESS" take-truth -lang "$lang" -set programs -only "$name" -twice=false
     echo "programs $lang $name: $((SECONDS - start)) s"
   done
   check_clean "programs/$lang"
+  [ "$part" = docsearch ] && return 0
   group "Check the programs grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set programs
 }
