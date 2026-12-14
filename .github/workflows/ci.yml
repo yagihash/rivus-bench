@@ -90,6 +90,15 @@ jobs:
               - 'go.mod'
               - 'go.sum'
               - 'scripts/ci/lib.sh'
+              # Files named for one language whose code another language's takes or generators call (found by a symbol cross-reference
+              # of harness/: a name defined in one and used in a file of another language). A change to one runs every job. When a
+              # language-named file gains a helper that another language uses, put the helper in a file with no language in its name
+              # (harness/<pkg>/shared.go ...), or list the file here.
+              - 'harness/axes/dart.go'
+              - 'harness/combos/gogen.go'
+              - 'harness/combos/rustgen.go'
+              - 'harness/gen/dart.go'
+              - 'harness/truth/dart.go'
             # The harness files that belong to one language (by name: dart*, rust* and the directories darttake, rt/rust ...). A change to
             # one of them runs the jobs of that language only. The language-neutral rest of harness/ runs every job: see the `harness` step.
             # A file of the shared package (harness/truth) that a language's takes call stays in that language's list only when its name
