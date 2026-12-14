@@ -687,6 +687,22 @@ let w = |p: fn(i32) -> i32, q| {
 	if res, err := ResolveRust([]byte(op), nil, []Edge{{Line: 10, Col: 9, Callee: "fixture.rs:6:8 two"}}); err != nil || res[0].Implicit {
 		t.Errorf("a free function in a module through a value is explicit: %v %v", res, err)
 	}
+	// an untyped `let` of a call's result (a maker in another module, one in the same file): the observed closure edge makes `boost(..)` a call of a value
+	mk := "let boost = rank::boost(1);\nlet hit = boost(2);\nlet other = make(3);\nother(4);\nnone(5);\n"
+	for _, e := range []Edge{{Line: 2, Col: 11}, {Line: 4, Col: 1}} {
+		l := e.Line
+		e.Callee = "fixture.rs:1:29 closure"
+		if res, err := ResolveRust([]byte(mk), nil, []Edge{e}); err != nil || res[0].Implicit {
+			t.Errorf("untyped let, line %d: %v %v", l, res, err)
+		}
+	}
+	// without a closure edge the same site is not read as a call of a value, and a name with no `let` is not either
+	if _, err := ResolveRust([]byte(mk), nil, []Edge{{Line: 2, Col: 11, Callee: "fixture.rs:9:4 plain"}}); err == nil {
+		t.Error("an untyped let was read as a value for a function item")
+	}
+	if _, err := ResolveRust([]byte(mk), nil, []Edge{{Line: 5, Col: 1, Callee: "fixture.rs:1:29 closure"}}); err == nil {
+		t.Error("a name with no let was read as a value")
+	}
 	// a closure called where it is written
 	iife := "let y = (|x| {\n    p(1);\n})(2);\n"
 	if res, err := ResolveRust([]byte(iife), nil, []Edge{{Line: 1, Col: 9, Callee: "fixture.rs:1:10 closure"}}); err != nil || res[0].Implicit {
@@ -1280,10 +1296,10 @@ func TestResolveRustDowncastCalls(t *testing.T) {
 			t.Errorf("implicit: %+v", r)
 		}
 	}
-	// without the written type the closure call is not known to be a call of a value: it fails, it is not taken as explicit
+	// without the written type the observed closure edge still makes it a call of a value (an untyped `let`)
 	untyped := strings.Replace(string(b), "let f: &Box<dyn Fn(i32) -> i32> = ", "let f = ", 1)
-	if _, err := RustLang.Resolve([]byte(untyped), nil, edges[:1]); err == nil {
-		t.Error("an untyped downcast_ref closure call passed")
+	if res, err := RustLang.Resolve([]byte(untyped), nil, edges[:1]); err != nil || res[0].Implicit {
+		t.Errorf("an untyped downcast_ref closure call: %v %v", res, err)
 	}
 }
 

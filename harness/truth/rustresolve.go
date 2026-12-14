@@ -609,7 +609,7 @@ var rustValueCallRes = []*regexp.Regexp{
 // value holds (SPEC §3); the closure has no name to look for (its id is `fixture.rs:L:C closure`) and a function item that the value holds
 // is not the name the source writes. before is the source above the site, and pre the text of its line in front of it.
 // A closure that std calls is reached through `via: "std"` and never takes this path.
-func rustValueCall(files map[string][]string, before []string, pre, text string) bool {
+func rustValueCall(files map[string][]string, before []string, pre, text string, closure bool) bool {
 	for _, re := range rustValueCallRes {
 		m := re.FindStringSubmatch(text)
 		if m == nil {
@@ -619,7 +619,7 @@ func rustValueCall(files map[string][]string, before []string, pre, text string)
 		if len(path) > 1 { // a field: its declaration, in any file of the fixture
 			return rustFieldIsFn(files, path[len(path)-1])
 		}
-		return rustVarIsValue(append(before[:len(before):len(before)], pre), path[0])
+		return rustVarIsValue(append(before[:len(before):len(before)], pre), path[0], closure)
 	}
 	return false
 }
@@ -699,8 +699,8 @@ var (
 
 // rustVarIsValue tells whether an earlier line (or the text before the site) binds the variable name to a value that is called: a `let` that
 // binds it to a closure (`= move |x| ..`, `= Box::new(|x| ..)`, `= vec![|x| ..]`) or whose type has `fn(` or `Fn`, a `for` pattern that
-// binds it, or a parameter of the enclosing function. The scope is not tracked: a binding anywhere above counts.
-func rustVarIsValue(before []string, name string) bool {
+// binds it, or a parameter of the enclosing function. When closure is set (the observed callee is a closure), any `let` of the name counts. The scope is not tracked: a binding anywhere above counts.
+func rustVarIsValue(before []string, name string, closure bool) bool {
 	let := regexp.MustCompile(`(?s)\blet\s+(?:mut\s+)?` + name + `\b(.*?)=\s*(?:vec!\[|\[|Box::new\(\s*)?(?:move\s+)?(\|)?`)
 	start := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + name + `\b`)
 	for_ := regexp.MustCompile(`\bfor\b[^;{}]*\b` + name + `\b[^;{}]*\bin\b`)
@@ -709,6 +709,9 @@ func rustVarIsValue(before []string, name string) bool {
 			return true
 		}
 		if start.MatchString(l) {
+			if closure { // the observed callee is a closure: whatever the `let` binds (`let f = maker(..);`) is that closure
+				return true
+			}
 			stmt := l
 			for k := i + 1; k < len(before) && !strings.Contains(stmt, ";") && k < i+8; k++ { // one statement, up to its `;`
 				stmt += "\n" + before[k]
@@ -819,7 +822,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
 		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(all, e.Callee) && rustCallRe(name).MatchString(text)
-		value := e.Via == "" && (rustValueCallee(all, e.Callee) && rustValueCall(all, lines[:e.Line-1], pre, text) || rustClosureIIFE(file, pre, text, e))
+		value := e.Via == "" && (rustValueCallee(all, e.Callee) && rustValueCall(all, lines[:e.Line-1], pre, text, rustClosureIDRe.MatchString(e.Callee)) || rustClosureIIFE(file, pre, text, e))
 		if sym || e.Via != "" || !value && (!named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustUseAliasCall(lines[:e.Line-1], text, name))) {
 			r.Implicit = true
 			var ks []string
