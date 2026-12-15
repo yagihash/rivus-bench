@@ -1,0 +1,4 @@
+{"callee":"fixture_gen.go:11:6 CellStringThru","fixture":"passthru--generate-func","implicit":false,"site":"fixture.go:28:13"}
+{"callee":"fixture_gen.go:11:6 CellStringThru","fixture":"passthru--generate-func","implicit":false,"site":"fixture.go:34:13"}
+{"callee":"fixture_gen.go:7:6 CellIntThru","fixture":"passthru--generate-func","implicit":false,"site":"fixture.go:14:7"}
+{"callee":"fixture_gen.go:7:6 CellIntThru","fixture":"passthru--generate-func","implicit":false,"site":"fixture.go:20:7"}

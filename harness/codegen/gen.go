@@ -32,6 +32,7 @@ type lang struct {
 	driver           func(fns []string) []byte
 	genImport        string                                       // the import a probed generated file needs after its package clause (Go: the runtime)
 	extras           func(id string, v Variant) map[string][]byte // the manifest of Rust
+	registerFiles    func(names []string) string                  // what the driver adds to register the generated source files with the call probe (Go)
 }
 
 var langs = map[string]lang{"go": {
@@ -53,7 +54,7 @@ var langs = map[string]lang{"go": {
 		}
 		return gen.InsertProbesIn(file, src, main)
 	},
-	driver: goDriver, genImport: "import rt \"github.com/yagihash/rivus-bench/harness/rt/go\"",
+	driver: goDriver, registerFiles: goRegisterFiles, genImport: "import rt \"github.com/yagihash/rivus-bench/harness/rt/go\"",
 }, "dart": {
 	file: "fixture.dart", driverFile: "main.dart", indent: "  ", open: "void {FN}() {", close: "}", probeLine: "@@PROBE {FN}|{FN}@@",
 	header: func(id string) string { return "import 'package:rivus_bench_rt/rt.dart';\n" },
@@ -160,10 +161,12 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 		errs = append(errs, f.ID+": "+e)
 	}
 	files := map[string][]byte{l.file: main, l.driverFile: l.driver(fns)}
+	var sources []string // the generated files of the language of the hand-written one
 	for i, g := range f.Variant.Gen {
 		src := []byte(gens[i].String())
 		if filepath.Ext(g.Name) == filepath.Ext(l.file) && !strings.HasPrefix(g.Name, "pm/") {
 			var perrs []string
+			sources = append(sources, g.Name)
 			if l.genImport != "" && !bytes.Contains(src, []byte(l.genImport)) {
 				src = []byte(packageRE.ReplaceAllString(string(src), "$0\n\n"+l.genImport))
 			}
@@ -172,6 +175,9 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 			}
 		}
 		files[g.Name] = src
+	}
+	if l.registerFiles != nil && len(sources) > 0 {
+		files[l.driverFile] = append(files[l.driverFile], l.registerFiles(sources)...)
 	}
 	if l.extras != nil {
 		for n, c := range l.extras(f.ID, f.Variant) {
