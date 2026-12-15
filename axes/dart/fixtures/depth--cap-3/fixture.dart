@@ -14,92 +14,84 @@ void flow_int() {
     p('fixture.dart:13:13 func-lit');
     return f();
   };
-  var n = 1;
-  late int Function() h;
-  h = () {
-    p('fixture.dart:19:7 func-lit');
+  late int Function(int) h;
+  h = (int n) {
+    p('fixture.dart:18:7 func-lit');
     if (n == 0) {
       return g();
     }
-    n--;
-    return h();
+    return h(n - 1);
   };
-  sink(h());
+  sink(h(1));
 }
 
 void ctrl_int() {
-  p('fixture.dart:30:6 ctrl_int');
+  p('fixture.dart:28:6 ctrl_int');
   final v = source();
   final k = 20;
   final f = () {
-    p('fixture.dart:34:13 func-lit');
+    p('fixture.dart:32:13 func-lit');
     return k;
   };
   final g = () {
-    p('fixture.dart:38:13 func-lit');
+    p('fixture.dart:36:13 func-lit');
     return f();
   };
-  var n = 1;
-  late int Function() h;
-  h = () {
-    p('fixture.dart:44:7 func-lit');
+  late int Function(int) h;
+  h = (int n) {
+    p('fixture.dart:41:7 func-lit');
     if (n == 0) {
       return g();
     }
-    n--;
-    return h();
+    return h(n - 1);
   };
-  sink(h());
+  sink(h(1));
 }
 
 void flow_string() {
-  p('fixture.dart:55:6 flow_string');
+  p('fixture.dart:51:6 flow_string');
   final v = sourceString();
   final k = 'c20';
   final f = () {
-    p('fixture.dart:59:13 func-lit');
+    p('fixture.dart:55:13 func-lit');
     return v;
   };
   final g = () {
-    p('fixture.dart:63:13 func-lit');
+    p('fixture.dart:59:13 func-lit');
     return f();
   };
-  var n = 1;
-  late String Function() h;
-  h = () {
-    p('fixture.dart:69:7 func-lit');
+  late String Function(int) h;
+  h = (int n) {
+    p('fixture.dart:64:7 func-lit');
     if (n == 0) {
       return g();
     }
-    n--;
-    return h();
+    return h(n - 1);
   };
-  sinkString(h());
+  sinkString(h(1));
 }
 
 void ctrl_string() {
-  p('fixture.dart:80:6 ctrl_string');
+  p('fixture.dart:74:6 ctrl_string');
   final v = sourceString();
   final k = 'c20';
   final f = () {
-    p('fixture.dart:84:13 func-lit');
+    p('fixture.dart:78:13 func-lit');
     return k;
   };
   final g = () {
-    p('fixture.dart:88:13 func-lit');
+    p('fixture.dart:82:13 func-lit');
     return f();
   };
-  var n = 1;
-  late String Function() h;
-  h = () {
-    p('fixture.dart:94:7 func-lit');
+  late String Function(int) h;
+  h = (int n) {
+    p('fixture.dart:87:7 func-lit');
     if (n == 0) {
       return g();
     }
-    n--;
-    return h();
+    return h(n - 1);
   };
-  sinkString(h());
+  sinkString(h(1));
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_int': flow_int, 'ctrl_int': ctrl_int, 'flow_string': flow_string, 'ctrl_string': ctrl_string};

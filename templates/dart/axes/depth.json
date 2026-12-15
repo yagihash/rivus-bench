@@ -150,8 +150,8 @@
     },
     {
       "name": "cap-3",
-      "flow": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return v;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return f();", "};", "var n = 1;", "late {T} Function() h;", "h = () {", "  @@PROBE func-lit|()@@", "  if (n == 0) {", "    return g();", "  }", "  n--;", "  return h();", "};", "{SINK}(h());"],
-      "ctrl": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return k;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return f();", "};", "var n = 1;", "late {T} Function() h;", "h = () {", "  @@PROBE func-lit|()@@", "  if (n == 0) {", "    return g();", "  }", "  n--;", "  return h();", "};", "{SINK}(h());"]
+      "flow": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return v;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return f();", "};", "late {T} Function(int) h;", "h = (int n) {", "  @@PROBE func-lit|(int n)@@", "  if (n == 0) {", "    return g();", "  }", "  return h(n - 1);", "};", "{SINK}(h(1));"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return k;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return f();", "};", "late {T} Function(int) h;", "h = (int n) {", "  @@PROBE func-lit|(int n)@@", "  if (n == 0) {", "    return g();", "  }", "  return h(n - 1);", "};", "{SINK}(h(1));"]
     },
     {
       "name": "mix-5",
