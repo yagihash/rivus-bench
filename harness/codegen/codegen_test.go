@@ -10,9 +10,8 @@ import (
 // fullRustPlan makes the Rust plan the full one of 30 cells for a test (the real one grows as its shapes and mechanisms are delivered).
 func fullRustPlan(t *testing.T) {
 	t.Helper()
-	mechs, shapes := rustMechanisms, deriveShapes
-	t.Cleanup(func() { rustMechanisms, deriveShapes = mechs, shapes })
-	deriveShapes = Shapes
+	mechs := rustMechanisms
+	t.Cleanup(func() { rustMechanisms = mechs })
 	rustMechanisms = []string{"macro-rules", "macro-item", "macro-collapse", "derive"}
 }
 

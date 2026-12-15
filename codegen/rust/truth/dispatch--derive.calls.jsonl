@@ -1,0 +1,8 @@
+{"callee":"fixture.rs:13:8 alpha_of","fixture":"dispatch--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:7:10","stmt":"fixture.rs:7:10"}
+{"callee":"fixture.rs:18:8 beta_of","fixture":"dispatch--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:7:10","stmt":"fixture.rs:7:10"}
+{"callee":"fixture.rs:36:10 get","fixture":"dispatch--derive","implicit":false,"site":"fixture.rs:56:19"}
+{"callee":"fixture.rs:36:10 get","fixture":"dispatch--derive","implicit":false,"site":"fixture.rs:62:19"}
+{"callee":"fixture.rs:42:8 alpha_of","fixture":"dispatch--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:36:10","stmt":"fixture.rs:36:10"}
+{"callee":"fixture.rs:47:8 beta_of","fixture":"dispatch--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:36:10","stmt":"fixture.rs:36:10"}
+{"callee":"fixture.rs:7:10 get","fixture":"dispatch--derive","implicit":false,"site":"fixture.rs:27:12"}
+{"callee":"fixture.rs:7:10 get","fixture":"dispatch--derive","implicit":false,"site":"fixture.rs:33:12"}

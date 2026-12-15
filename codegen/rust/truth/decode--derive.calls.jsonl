@@ -1,0 +1,8 @@
+{"callee":"fixture.rs:48:10 from_map","fixture":"decode--derive","implicit":false,"site":"fixture.rs:58:13"}
+{"callee":"fixture.rs:48:10 from_map","fixture":"decode--derive","implicit":false,"site":"fixture.rs:67:13"}
+{"callee":"fixture.rs:48:10 from_map","fixture":"decode--derive","implicit":false,"site":"fixture.rs:76:13"}
+{"callee":"fixture.rs:48:10 from_map","fixture":"decode--derive","implicit":false,"site":"fixture.rs:85:13"}
+{"callee":"fixture.rs:7:10 from_map","fixture":"decode--derive","implicit":false,"site":"fixture.rs:17:13"}
+{"callee":"fixture.rs:7:10 from_map","fixture":"decode--derive","implicit":false,"site":"fixture.rs:26:13"}
+{"callee":"fixture.rs:7:10 from_map","fixture":"decode--derive","implicit":false,"site":"fixture.rs:35:13"}
+{"callee":"fixture.rs:7:10 from_map","fixture":"decode--derive","implicit":false,"site":"fixture.rs:44:13"}
