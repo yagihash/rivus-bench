@@ -4,6 +4,7 @@ package truth
 // which kind claims it. It was split out of rust.go; the code has changed since.
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"maps"
 	"regexp"
@@ -879,6 +880,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 		allText.Write(srcs[f])
 	}
 	stdNames := rustStdNamesIn(allText.String())
+	macros := rustMacros(srcs)
 	for _, e := range edges {
 		file := e.File
 		if file == "" {
@@ -900,7 +902,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 		name, named := rustCalleeName(e.Callee)
 		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(all, e.Callee) && rustCallRe(name).MatchString(text)
 		value := e.Via == "" && (rustValueCallee(all, e.Callee) && rustValueCall(all, lines[:e.Line-1], pre, text, rustClosureIDRe.MatchString(e.Callee)) || rustClosureIIFE(file, pre, text, e))
-		if sym || e.Via != "" || !value && (!named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustUseAliasCall(lines[:e.Line-1], text, name))) {
+		if sym || e.Via != "" || !value && (!named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustMacroFnCall(macros, all, e, text) || rustUseAliasCall(lines[:e.Line-1], text, name))) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
@@ -1030,4 +1032,210 @@ func rustStdGuard(at, text string, names []string) error {
 		}
 	}
 	return nil
+}
+
+// The macro model. A fixture may define an item through one shared single-arm `macro_rules!` whose transcriber holds a probe, and invoke it for
+// each type: `def_thru!(thru_int, i64);`. The probe sits once, at the `fn $f` of the transcriber, so its callee id names the transcriber and
+// not the function the call at a site names (`thru_int(a)`). The model binds each invocation's metavariables (of the kinds `ident` and `ty`
+// only) and pairs the two: a probe at `fn $f` is the callee of a call of any name that an invocation binds to `$f`. A macro with more than one
+// arm, a repetition, or another fragment kind is not modeled: its calls are read as before (a call that no rule claims still fails the take).
+// The model is read from the source text only (no expansion), and cached per file set.
+
+// rustMacroDef is a modeled macro: the lines of its transcriber (1-based, inclusive) and the arguments of each invocation, by metavariable.
+type rustMacroDef struct {
+	file     string
+	from, to int
+	invs     []map[string]string
+}
+
+// bound is the names that the invocations bind to the metavariable param.
+func (d *rustMacroDef) bound(param string) []string {
+	var out []string
+	for _, b := range d.invs {
+		if v, ok := b[param]; ok {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+type rustMacroModel []*rustMacroDef
+
+// at is the modeled macro whose transcriber holds line of file, or nil.
+func (m rustMacroModel) at(file string, line int) *rustMacroDef {
+	for _, d := range m {
+		if d.file == file && d.from <= line && line <= d.to {
+			return d
+		}
+	}
+	return nil
+}
+
+var (
+	rustMacroRulesRe = regexp.MustCompile(`\bmacro_rules!\s*(\w+)\s*\{`)
+	rustMacroArmRe   = regexp.MustCompile(`^\s*\(([^()]*)\)\s*=>\s*\{`)
+	rustMacroParamRe = regexp.MustCompile(`^\$(\w+)\s*:\s*(ident|ty)$`)
+	rustIdentRe      = regexp.MustCompile(`^\w+$`)
+	rustMacroModels  sync.Map // file-set key -> rustMacroModel
+)
+
+// rustMatchClose is the index of the bracket that closes the one at s[open], skipping strings and `//` comments; -1 if there is none.
+func rustMatchClose(s string, open int) int {
+	depth := 0
+	for i := open; i < len(s); i++ {
+		switch s[i] {
+		case '"':
+			for i++; i < len(s) && s[i] != '"'; i++ {
+				if s[i] == '\\' {
+					i++
+				}
+			}
+		case '/':
+			if i+1 < len(s) && s[i+1] == '/' {
+				for i < len(s) && s[i] != '\n' {
+					i++
+				}
+			}
+		case '(', '{', '[':
+			depth++
+		case ')', '}', ']':
+			if depth--; depth == 0 {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
+// rustSplitArgs splits the arguments of an invocation at the commas outside brackets and the `<..>` of a type.
+func rustSplitArgs(s string) []string {
+	var parts []string
+	depth, start := 0, 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '(', '[', '{', '<':
+			depth++
+		case ')', ']', '}', '>':
+			depth--
+		case ',':
+			if depth == 0 {
+				parts = append(parts, strings.TrimSpace(s[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	return append(parts, strings.TrimSpace(s[start:]))
+}
+
+// rustMacros reads the model of the files srcs; it is cached by the contents of the set.
+func rustMacros(srcs map[string][]byte) rustMacroModel {
+	h := sha256.New()
+	for _, f := range slices.Sorted(maps.Keys(srcs)) {
+		fmt.Fprintf(h, "%d:%s%d:", len(f), f, len(srcs[f]))
+		h.Write(srcs[f])
+	}
+	key := string(h.Sum(nil))
+	if m, ok := rustMacroModels.Load(key); ok {
+		return m.(rustMacroModel)
+	}
+	m := rustReadMacros(srcs)
+	rustMacroModels.Store(key, m)
+	return m
+}
+
+func rustReadMacros(srcs map[string][]byte) rustMacroModel {
+	var model rustMacroModel
+	params := map[*rustMacroDef][]string{}
+	names := map[*rustMacroDef]string{}
+	lineOf := func(s string, i int) int { return 1 + strings.Count(s[:i], "\n") }
+	files := slices.Sorted(maps.Keys(srcs))
+	for _, f := range files {
+		s := string(srcs[f])
+		for _, m := range rustMacroRulesRe.FindAllStringSubmatchIndex(s, -1) {
+			open := m[1] - 1
+			end := rustMatchClose(s, open)
+			if end < 0 {
+				continue
+			}
+			body := s[open+1 : end]
+			arm := rustMacroArmRe.FindStringSubmatchIndex(body)
+			if arm == nil {
+				continue
+			}
+			tOpen := arm[1] - 1
+			tEnd := rustMatchClose(body, tOpen)
+			if tEnd < 0 || strings.Trim(body[tEnd+1:], " \t\r\n;") != "" { // more than one arm
+				continue
+			}
+			var ps []string
+			ok := true
+			for _, p := range rustSplitArgs(body[arm[2]:arm[3]]) {
+				pm := rustMacroParamRe.FindStringSubmatch(p)
+				if pm == nil {
+					ok = false
+					break
+				}
+				ps = append(ps, pm[1])
+			}
+			if !ok {
+				continue
+			}
+			d := &rustMacroDef{file: f, from: lineOf(s, open+1+tOpen), to: lineOf(s, open+1+tEnd)}
+			params[d], names[d] = ps, s[m[2]:m[3]]
+			model = append(model, d)
+		}
+	}
+	for _, d := range model {
+		re := regexp.MustCompile(`\b` + regexp.QuoteMeta(names[d]) + `!\s*\(`)
+		for _, f := range files {
+			s := string(srcs[f])
+			for _, m := range re.FindAllStringIndex(s, -1) {
+				end := rustMatchClose(s, m[1]-1)
+				if end < 0 || model.at(f, lineOf(s, m[0])) != nil { // an invocation inside a transcriber is not bound
+					continue
+				}
+				args := rustSplitArgs(s[m[1]:end])
+				if len(args) != len(params[d]) {
+					continue
+				}
+				b := map[string]string{}
+				for i, p := range params[d] {
+					b[p] = args[i]
+				}
+				d.invs = append(d.invs, b)
+			}
+		}
+	}
+	return model
+}
+
+var (
+	rustCalleeIDRe = regexp.MustCompile(`^(.+?):(\d+):(\d+) `)
+	rustFnParamRe  = regexp.MustCompile(`^fn\s+\$(\w+)`)
+)
+
+// rustMacroFnCall tells whether the callee of e is the probe at the `fn $f` of a shared transcriber and the call at the site (text) is of a name that an
+// invocation of that macro binds to `$f`. Only an `ident` binding names a function.
+func rustMacroFnCall(m rustMacroModel, files map[string][]string, e Edge, text string) bool {
+	id := rustCalleeIDRe.FindStringSubmatch(e.Callee)
+	if id == nil {
+		return false
+	}
+	line, _ := strconv.Atoi(id[2])
+	col, _ := strconv.Atoi(id[3])
+	d := m.at(id[1], line)
+	ls := files[id[1]]
+	if d == nil || line > len(ls) || col > len(ls[line-1]) {
+		return false
+	}
+	fp := rustFnParamRe.FindStringSubmatch(ls[line-1][col-1:])
+	if fp == nil {
+		return false
+	}
+	for _, n := range d.bound(fp[1]) {
+		if rustIdentRe.MatchString(n) && rustCallRe(n).MatchString(text) {
+			return true
+		}
+	}
+	return false
 }

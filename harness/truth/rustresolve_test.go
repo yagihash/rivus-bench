@@ -2,6 +2,7 @@ package truth
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -34,5 +35,93 @@ func TestRustBlockHeaderWhere(t *testing.T) {
 	lines = []string{"fn wherever()", "{"}
 	if h := rustBlockHeader(lines, 1); h != lines[0] {
 		t.Fatalf("header = %q, want the fn line", h)
+	}
+}
+
+const rustSharedMacro = `use crate::rt::{p};
+
+macro_rules! def_thru {
+    ($f:ident, $t:ty) => {
+        fn $f(v: $t) -> $t {
+            let _a = p("fixture.rs:5:9 thru");
+            v
+        }
+    };
+}
+
+def_thru!(thru_int, i64);
+def_thru!(thru_vec, Vec<(i64, i64)>);
+
+pub(crate) fn flow() {
+    let _a = p("fixture.rs:14:15 flow");
+    sink(thru_int(a));
+    sink(other(a));
+}
+`
+
+func TestRustMacroModelBindsInvocations(t *testing.T) {
+	m := rustMacros(map[string][]byte{"fixture.rs": []byte(rustSharedMacro)})
+	if len(m) != 1 {
+		t.Fatalf("modeled %d macros, want 1", len(m))
+	}
+	d := m.at("fixture.rs", 6)
+	if d == nil || d.from != 4 || d.to != 9 {
+		t.Fatalf("transcriber = %+v, want lines 4-9", d)
+	}
+	if got := d.bound("f"); !slices.Equal(got, []string{"thru_int", "thru_vec"}) {
+		t.Fatalf("$f bound to %q", got)
+	}
+	if got := d.bound("t"); !slices.Equal(got, []string{"i64", "Vec<(i64, i64)>"}) {
+		t.Fatalf("$t bound to %q", got)
+	}
+	if m.at("fixture.rs", 12) != nil {
+		t.Fatal("a line outside the transcriber is inside a macro")
+	}
+}
+
+func TestRustMacroModelSkipsWhatItDoesNotModel(t *testing.T) {
+	for name, src := range map[string]string{
+		"two arms":  "macro_rules! m {\n    ($f:ident) => {\n        fn $f() {}\n    };\n    () => {\n    };\n}\nm!(a);\n",
+		"expr kind": "macro_rules! m {\n    ($f:expr) => {\n        fn x() {}\n    };\n}\nm!(a);\n",
+		"repeat":    "macro_rules! m {\n    ($($f:ident),*) => {\n        fn x() {}\n    };\n}\nm!(a);\n",
+	} {
+		if m := rustMacros(map[string][]byte{"fixture.rs": []byte(src)}); len(m) != 0 {
+			t.Errorf("%s: modeled", name)
+		}
+	}
+}
+
+func TestRustMacroFnCall(t *testing.T) {
+	srcs := map[string][]byte{"fixture.rs": []byte(rustSharedMacro)}
+	m := rustMacros(srcs)
+	files := map[string][]string{"fixture.rs": strings.Split(rustSharedMacro, "\n")}
+	probe := Edge{Callee: "fixture.rs:5:9 thru"}
+	for text, want := range map[string]bool{
+		"thru_int(a));": true,
+		"thru_vec(a));": true,
+		"other(a));":    false, // a name that no invocation binds to $f
+		"thru(a));":     false, // the probe's own name is not bound
+	} {
+		if got := rustMacroFnCall(m, files, probe, text); got != want {
+			t.Errorf("call %q: got %v, want %v", text, got, want)
+		}
+	}
+	// a callee that is not a `fn $f` of a transcriber is not paired
+	if rustMacroFnCall(m, files, Edge{Callee: "fixture.rs:14:15 flow"}, "thru_int(a)") {
+		t.Error("a probe outside a transcriber was paired")
+	}
+}
+
+// The resolver takes the shared macro's call as explicit, and a call of a name that is not bound stays implicit (an error: no kind claims it).
+func TestRustResolveSharedMacro(t *testing.T) {
+	src := []byte(rustSharedMacro)
+	good := Edge{Callee: "fixture.rs:5:9 thru", Line: 17, Col: 10}
+	out, err := ResolveRust(src, nil, []Edge{good})
+	if err != nil || out[0].Implicit {
+		t.Fatalf("shared macro call: %+v, %v", out, err)
+	}
+	bad := Edge{Callee: "fixture.rs:5:9 thru", Line: 18, Col: 10}
+	if _, err := ResolveRust(src, nil, []Edge{bad}); err == nil {
+		t.Fatal("a call of an unbound name was taken as explicit")
 	}
 }
