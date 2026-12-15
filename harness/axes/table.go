@@ -60,7 +60,7 @@ func PlanFor(lang string) []PlanAxis {
 }
 
 // depthVariants are the variants of the depth axis: the field chains of depth 1 to 5, a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g
-// (mapfld); a container of containers (elel-2 to 4: slice of slices, map of slices, slice of maps, or the language's own); and fields
+// (mapfld); a container of containers (elel-N has N container levels, N = 2 to 4, mixing slices and maps); and fields
 // through a pointer or reference (ptr-1 to 4; ptr-4 is Rust's Rc<RefCell<S>>); a chain of closure captures (cap-1 to 3, the last one with a
 // recursive closure); and one long path that mixes fields, pointers and elements (mix-5 to 7); and a shallow write with a deep read path (rd-3 to 5).
 func depthVariants() []string {
