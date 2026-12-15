@@ -132,7 +132,6 @@ if [ "$mode" = pr ]; then
   shared_changed=0
   if rust_shared_changed "$RUNNER_TEMP/base-inputs.json" truth/rust/_inputs.json; then shared_changed=1; fi
   group "Take the truth of the arch rows again"
-  cp truth/rust/_inputs.json "$RUNNER_TEMP/inputs-before-arch.json"
   # shellcheck disable=SC2046
   "$HARNESS" take-truth -lang rust -twice=false -arch-only $(rust_arch_take_flags "$shared_changed")
   git add -N truth/rust
@@ -140,8 +139,8 @@ if [ "$mode" = pr ]; then
     echo "The truth or the hashes of these arch rows changed; the patch is printed at the end of this job:"
     git diff --name-only -- truth/rust
   fi
-  if rust_inputs_shrunk "$RUNNER_TEMP/inputs-before-arch.json" truth/rust/_inputs.json; then
-    echo "The take of the arch rows dropped the entries of the other fixtures from truth/rust/_inputs.json, so -verify-inputs below fails with a missing entry for each of them: a full take is needed (take-truth -lang rust, no -arch-only) and its result committed."
+  if git diff --name-only --diff-filter=D -- truth/rust | rust_inputs_removed; then
+    echo "The take of the arch rows removed the .inputs files of the fixtures it did not take: the committed shared hash in truth/rust/_inputs.json is stale, so -verify-inputs below fails with 'no hash file' for each of them. A full take is needed (take-truth -lang rust, no -arch-only); commit its result."
   fi
   "$HARNESS" take-truth -lang rust -verify-inputs
   # The audit: 24 fixtures that -skip-unchanged keeps are taken too (picked by sha256 of the head of the pull request + id). The job fails, naming the

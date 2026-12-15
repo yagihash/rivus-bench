@@ -45,17 +45,15 @@ flags() { # <shared changed> <want>
 flags 1 ''
 flags 0 '-skip-unchanged'
 
-# rust_inputs_shrunk: the index lost fixture entries (the `shared` line is not an entry).
-printf '{\n "fixtures": {\n  "a": "aaaa",\n  "b": "bbbb"\n },\n "schema": 3,\n "shared": "1111"\n}\n' > "$tmp/full-idx"
-printf '{\n "fixtures": {\n  "a": "aaaa"\n },\n "schema": 3,\n "shared": "1111"\n}\n' > "$tmp/arch-idx"
-shrunk() { # <want: shrunk|kept> <before> <after>
+# rust_inputs_removed: a deleted `<id>.inputs` among the deleted paths (the index _inputs.json and truth files are not hash files).
+removed() { # <want: removed|kept> <paths, newline-separated>
   local got=kept
-  if rust_inputs_shrunk "$2" "$3"; then got=shrunk; fi
-  if [ "$got" != "$1" ]; then echo "FAIL: rust_inputs_shrunk $2 $3: got $got, want $1"; fail=1; fi
+  if printf '%s' "$2" | rust_inputs_removed; then got=removed; fi
+  if [ "$got" != "$1" ]; then echo "FAIL: rust_inputs_removed '$2': got $got, want $1"; fail=1; fi
 }
-shrunk shrunk "$tmp/full-idx" "$tmp/arch-idx"
-shrunk kept "$tmp/full-idx" "$tmp/full-idx"
-shrunk kept "$tmp/arch-idx" "$tmp/full-idx"
+removed removed $'truth/rust/a.inputs\ntruth/rust/b.flow.jsonl'
+removed kept 'truth/rust/_inputs.json'
+removed kept ''
 
 # rust_hand_edited: a truth file changed, and its fixture's hash file did not (a git repository: the refs are commits).
 repo="$tmp/repo"
