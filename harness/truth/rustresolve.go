@@ -445,6 +445,47 @@ var (
 	rustProcDeriveNameRe = regexp.MustCompile(`^\w+\s*[,)]`)
 )
 
+// rustProcDeriveAttrRe finds the `#[proc_macro_derive(Name` attributes of a crate of the fixture, and rustWriteFieldRe the `write!(f, .. self.field` that
+// a derive's output writes (the output is a string in the macro's source).
+var (
+	rustProcDeriveAttrRe = regexp.MustCompile(`#\[proc_macro_derive\((\w+)`)
+	rustWriteFieldRe     = regexp.MustCompile(`write!\(f,[^;]*\bself\.\w+`)
+)
+
+// rustOwnDerives returns the derives of the fixture's own crates (the `.rs` files below `pm/`) whose output writes a field of the type with `write!`,
+// by the name in the derive list. The text of a derive is read from its attribute to the next one.
+func rustOwnDerives(srcs map[string][]byte) map[string]bool {
+	out := map[string]bool{}
+	for f, b := range srcs {
+		if !strings.HasPrefix(f, "pm/") || !strings.HasSuffix(f, ".rs") {
+			continue
+		}
+		text := string(b)
+		ms := rustProcDeriveAttrRe.FindAllStringSubmatchIndex(text, -1)
+		for i, m := range ms {
+			end := len(text)
+			if i+1 < len(ms) {
+				end = ms[i+1][0]
+			}
+			if rustWriteFieldRe.MatchString(text[m[1]:end]) {
+				out[text[m[2]:m[3]]] = true
+			}
+		}
+	}
+	return out
+}
+
+// rustDeriveWritesField: `proc-macro-derive` also claims the `fmt` of a field that the output of the fixture's own derive writes with `write!`: std's
+// `write` calls it, and the backtrace puts it at the derive's name in the list, like the derive's own calls (`via: std`). Narrow: the site is a name in a
+// `#[derive(..)]` list, that name is a derive of the fixture's crate whose output writes a field, and the callee is `fmt`.
+func rustDeriveWritesField(own map[string]bool, pre, text string, e Edge) bool {
+	if e.Via != "std" || !rustCalleeIs(e, "fmt") || !rustProcDeriveHeadRe.MatchString(pre) {
+		return false
+	}
+	m := rustProcDeriveNameRe.FindString(text)
+	return m != "" && own[strings.TrimRight(strings.TrimRight(m, ",)"), " ")]
+}
+
 // rustMacroRe matches a std macro at the site of an implicit call that the macro makes (§3): the backtrace gives the start of
 // the invocation (`println!`, or `std::println!`), the cause and the site at once. Group 1 is the macro's name.
 var rustMacroRe = regexp.MustCompile(`^(?:std::)?(\w+)!`)
@@ -881,6 +922,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 	}
 	stdNames := rustStdNamesIn(allText.String())
 	macros := rustMacros(srcs)
+	ownDerives := rustOwnDerives(srcs)
 	for _, e := range edges {
 		file := e.File
 		if file == "" {
@@ -906,7 +948,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
-				if rustConstructs[k](pre, text, e) || k == "extern-symbol" && sym {
+				if rustConstructs[k](pre, text, e) || k == "extern-symbol" && sym || k == "proc-macro-derive" && rustDeriveWritesField(ownDerives, pre, text, e) {
 					ks = append(ks, k)
 				}
 			}
@@ -940,6 +982,9 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
 					r.ViaEntry = "std::" + rustMacro(text)
+					if r.Kind == "proc-macro-derive" { // the `write!` that the derive's output writes; the site is the derive's name
+						r.ViaEntry = "std::write"
+					}
 				}
 			}
 			switch r.Kind { // the cause is the spawn, which is the site; the entry is the std function the wrapper stands for

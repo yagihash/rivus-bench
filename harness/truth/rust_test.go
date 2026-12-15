@@ -825,6 +825,39 @@ func TestResolveRustProcMacroDerive(t *testing.T) {
 	}
 }
 
+// TestResolveRustProcMacroDeriveStdFmt: a via-std `fmt` at a derive name is claimed only when the derive is the fixture's own and its output writes a field.
+func TestResolveRustProcMacroDeriveStdFmt(t *testing.T) {
+	const src = "#[derive(Show)]\nstruct S;\n#[derive(Other)]\nstruct T;\n"
+	pm := func(body string) map[string][]byte {
+		return map[string][]byte{"fixture.rs": []byte(src), "pm/src/lib.rs": []byte("#[proc_macro_derive(Show)]\nfn show() { " + body + " }\n")}
+	}
+	e := Edge{Line: 1, Col: 10, Callee: "fixture.rs:9:8 fmt", Via: "std"}
+	res, err := ResolveRustFiles(pm(`"fn fmt(&self, f) {{ write!(f, \"v={}\", self.v) }}"`), "fixture.rs", []string{"proc-macro-derive"}, []Edge{e})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res[0]; r.Kind != "proc-macro-derive" || r.Via != "std" || r.ViaEntry != "std::write" || r.Stmt != 1 || r.StmtCol != 10 {
+		t.Errorf("%+v", r)
+	}
+	other := e
+	other.Line, other.Col = 3, 10
+	notFmt := e
+	notFmt.Callee = "fixture.rs:9:8 step"
+	for name, c := range map[string]struct {
+		srcs map[string][]byte
+		e    Edge
+	}{
+		"output writes no field": {pm(`"fn fmt(&self, f) { f.write_str(1) }"`), e},
+		"not the fixture's own":  {pm(`"fn fmt(&self, f) {{ write!(f, \"v={}\", self.v) }}"`), other},
+		"not fmt":                {pm(`"fn fmt(&self, f) {{ write!(f, \"v={}\", self.v) }}"`), notFmt},
+		"no derive crate":        {map[string][]byte{"fixture.rs": []byte(src)}, e},
+	} {
+		if _, err := ResolveRustFiles(c.srcs, "fixture.rs", []string{"proc-macro-derive"}, []Edge{c.e}); err == nil {
+			t.Errorf("%s: claimed", name)
+		}
+	}
+}
+
 // TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
 func TestRustMetaOverflowChecks(t *testing.T) {
 	if !gen.RustOverflowChecks() {

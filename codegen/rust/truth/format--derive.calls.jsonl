@@ -1,6 +1,6 @@
-{"callee":"fixture.rs:10:8 fmt","fixture":"format--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:16:10","stmt":"fixture.rs:16:10"}
+{"callee":"fixture.rs:10:8 fmt","fixture":"format--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:16:10","stmt":"fixture.rs:16:10","via":"std","via_entry":"std::write"}
 {"callee":"fixture.rs:16:10 fmt","fixture":"format--derive","implicit":true,"kind":"fmt","site":"fixture.rs:26:13","stmt":"fixture.rs:26:13","via":"std","via_entry":"std::format"}
 {"callee":"fixture.rs:16:10 fmt","fixture":"format--derive","implicit":true,"kind":"fmt","site":"fixture.rs:36:13","stmt":"fixture.rs:36:13","via":"std","via_entry":"std::format"}
-{"callee":"fixture.rs:44:8 fmt","fixture":"format--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:50:10","stmt":"fixture.rs:50:10"}
+{"callee":"fixture.rs:44:8 fmt","fixture":"format--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:50:10","stmt":"fixture.rs:50:10","via":"std","via_entry":"std::write"}
 {"callee":"fixture.rs:50:10 fmt","fixture":"format--derive","implicit":true,"kind":"fmt","site":"fixture.rs:60:13","stmt":"fixture.rs:60:13","via":"std","via_entry":"std::format"}
 {"callee":"fixture.rs:50:10 fmt","fixture":"format--derive","implicit":true,"kind":"fmt","site":"fixture.rs:70:13","stmt":"fixture.rs:70:13","via":"std","via_entry":"std::format"}

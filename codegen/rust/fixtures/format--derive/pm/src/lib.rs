@@ -39,7 +39,7 @@ fn probe(name: &str) -> String {
 #[proc_macro_derive(Show)]
 pub fn show(input: TokenStream) -> TokenStream {
     let n = name_of(input);
-    format!("impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ {} f.write_str(\"v=\")?; std::fmt::Display::fmt(&self.v, f) }} }}", probe("fmt")).parse().unwrap()
+    format!("impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ {} write!(f, \"v={{}}\", self.v) }} }}", probe("fmt")).parse().unwrap()
 }
 
 

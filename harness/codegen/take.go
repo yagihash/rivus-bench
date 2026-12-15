@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -155,6 +156,7 @@ type srcFiles struct {
 	srcs  map[string][]byte    // the committed text, by path below the fixture
 	extra map[string][]byte    // the wrapped copies of the files besides the hand-written one
 	back  map[string]*wrap.Map // the way back for the positions of each file
+	crate map[string][]byte    // the files of the fixture's own crates (`pm/`), not wrapped: the resolver reads what a derive writes
 }
 
 func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, calls []byte, err error) {
@@ -171,7 +173,14 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 	if err != nil {
 		return fail("wrap: %v", err)
 	}
-	sf := srcFiles{map[string][]byte{l.File: src}, map[string][]byte{}, map[string]*wrap.Map{l.File: back}}
+	sf := srcFiles{map[string][]byte{l.File: src}, map[string][]byte{}, map[string]*wrap.Map{l.File: back}, map[string][]byte{}}
+	if ents, err := os.ReadDir(filepath.Join(dir, "pm", "src")); err == nil {
+		for _, en := range ents {
+			if b, err := os.ReadFile(filepath.Join(dir, "pm", "src", en.Name())); err == nil {
+				sf.crate["pm/src/"+en.Name()] = b
+			}
+		}
+	}
 	if tc.extras != nil {
 		names, err := tc.extras(dir)
 		if err != nil {
@@ -338,7 +347,9 @@ func takeCalls(l truth.Lang, f Fixture, sf srcFiles, log map[string][]rt.Call) (
 	var res []truth.Resolved
 	var err error
 	if l.ResolveFiles != nil {
-		res, err = l.ResolveFiles(sf.srcs, l.File, f.Variant.ImplicitCalls, union)
+		all := maps.Clone(sf.srcs)
+		maps.Copy(all, sf.crate)
+		res, err = l.ResolveFiles(all, l.File, f.Variant.ImplicitCalls, union)
 	} else {
 		res, err = l.Resolve(sf.srcs[l.File], f.Variant.ImplicitCalls, union)
 	}
