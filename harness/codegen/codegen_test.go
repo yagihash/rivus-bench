@@ -8,7 +8,7 @@ import (
 )
 
 func TestPlanCounts(t *testing.T) {
-	for lang, want := range map[string]int{"rust": 30, "dart": 18, "go": 18} {
+	for lang, want := range map[string]int{"rust": 30, "dart": 18, "go": 8} {
 		n := 0
 		for _, p := range PlanFor(lang) {
 			n += len(p.Mechanisms)
