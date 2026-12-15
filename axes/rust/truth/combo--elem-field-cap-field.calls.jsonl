@@ -1,4 +1,4 @@
-{"callee":"fixture.rs:18:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:24:10"}
-{"callee":"fixture.rs:31:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:37:10"}
-{"callee":"fixture.rs:53:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:59:17"}
-{"callee":"fixture.rs:66:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:72:17"}
+{"callee":"fixture.rs:18:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:23:10"}
+{"callee":"fixture.rs:30:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:35:10"}
+{"callee":"fixture.rs:51:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:56:17"}
+{"callee":"fixture.rs:63:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:68:17"}
