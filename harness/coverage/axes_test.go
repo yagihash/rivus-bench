@@ -75,3 +75,53 @@ func TestAxesNoTodo(t *testing.T) {
 		t.Errorf("dart has no axes tree: %v", errs)
 	}
 }
+
+// A cell of the codegen matrix is template with the count of its rows, n/a with the table's reason, or todo; the plan has 66 cells in all.
+func TestCodegenCells(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "codegen/rust/_meta.json", "{}")
+	writeFile(t, root, "templates/rust/codegen/passthru.json", `{"shape":"passthru","variants":[
+	  {"name":"macro-rules","flow":["{SRC}","{SINK}"],"ctrl":["{SRC}","{SINK}()"],"mark":"x!("},{"name":"macro-item","n_a":"n/a: no such thing"}]}`)
+	writeFile(t, root, "codegen/rust/truth/passthru--macro-rules.flow.jsonl", "{}\n{}\n{}\n{}\n")
+	writeFile(t, root, "codegen/dart/_meta.json", "{}")
+	writeFile(t, root, "codegen/go/_meta.json", "{}")
+	sum, err := BuildSummary(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	by := map[string]CodegenRow{}
+	n := 0
+	for _, l := range []string{"rust", "dart", "go"} {
+		for _, r := range sum.Codegen[l].Rows {
+			by[r.ID] = r
+			n++
+		}
+	}
+	if n != 66 || len(by) != 66 {
+		t.Errorf("%d cells (%d ids), the plan has 66", n, len(by))
+	}
+	if r := by["rust-codegen-passthru--macro-rules"]; r.State != "template" || r.Rows != 4 || r.Shape != "passthru" || r.Mechanism != "macro-rules" {
+		t.Errorf("template: %+v", r)
+	}
+	if r := by["rust-codegen-passthru--macro-item"]; r.State != "n/a" || r.Reason != "no such thing" {
+		t.Errorf("n/a: %+v", r)
+	}
+	if r := by["rust-codegen-passthru--derive"]; r.State != "todo" || !strings.Contains(r.Reason, "no template") {
+		t.Errorf("no variant: %+v", r)
+	}
+	if md := codegenSection(sum); !strings.Contains(md, "| `rust-codegen-passthru--macro-rules` | template | 4 |") {
+		t.Errorf("markdown:\n%s", md)
+	}
+	if errs := CheckCodegenNoTodo(root, "rust"); len(errs) == 0 {
+		t.Error("todo cells pass --no-todo")
+	}
+}
+
+func TestCodegenAbsent(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "axes/go/_meta.json", "{}")
+	sum, err := BuildSummary(root)
+	if err != nil || sum.Codegen != nil || strings.Contains(codegenSection(sum), "Codegen") {
+		t.Errorf("a tree with no codegen has cells: %v %+v", err, sum.Codegen)
+	}
+}

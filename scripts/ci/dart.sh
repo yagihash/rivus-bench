@@ -33,6 +33,10 @@ if [ "${1:-}" = axes ]; then # the `axes-dart` job (G24: the pairs of a flow and
   axes_mode dart
   exit 0
 fi
+if [ "${1:-}" = codegen ]; then # the `codegen-dart` job (G29: generated code and macros)
+  codegen_mode dart
+  exit 0
+fi
 if [ "${1:-}" = stdlib ]; then # the `stdlib-dart` job (G16, G20: the std functions; shard N of M takes every Mth kind)
   stdlib_mode dart "${2:-1}" "${3:-1}"
   exit 0

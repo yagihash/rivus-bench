@@ -101,7 +101,7 @@ func readFlowAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, erro
 // (dir == "") read nothing under <prefix><lang>/return/ or xmod/; the readers of "ret" (or "xmod") read only
 // <prefix><lang>/return/truth/ (xmod/truth/) files, so a stray file elsewhere under those trees is not truth.
 func pathWanted(parts []string, dir string) bool {
-	if parts[0] == "programs" || parts[0] == "stdlib" || parts[0] == "axes" { // <tree>/<lang>/truth/<file>, <tree> being programs, stdlib or axes
+	if parts[0] == "programs" || parts[0] == "stdlib" || parts[0] == "axes" || parts[0] == "codegen" { // <tree>/<lang>/truth/<file>, <tree> being programs, stdlib, axes or codegen
 		return len(parts) == 4 && parts[2] == "truth"
 	}
 	sub := ""
