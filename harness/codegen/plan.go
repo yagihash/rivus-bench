@@ -26,8 +26,8 @@ type PlanShape struct {
 }
 
 // goShapes is how many of the shapes the Go plan has so far (the cells of a shape are planned when the shape is delivered, with its templates,
-// fixtures and truth, so that no cell is todo): passthru, call, accessor, copy, format, encode and decode.
-var goShapes = 7
+// fixtures and truth, so that no cell is todo): all of them but nested (which is Rust only).
+var goShapes = 9
 
 // PlanFor is the cells of lang: 30 for Rust, 18 for Dart, and for Go the 18 of the full plan as far as goShapes has them.
 func PlanFor(lang string) []PlanShape {
@@ -131,7 +131,8 @@ type Table struct {
 //   - ImplicitCalls, the kinds of implicit call that the fixture makes (SPEC §3). A listed kind that is not observed is allowed; an
 //     implicit call that no listed kind claims fails the take.
 //
-// Slots: {T} {N} {L} {SRC} {SINK} {K} {K2} as in the axes set, and {KEY} and {OKEY} (the unit's key and the other one, keyed shapes only).
+// Slots: {T} {N} {L} {SRC} {SINK} {K} {K2} as in the axes set, {I} (the first letter of the type: i or s, so that a name made with it has the
+// same length in each unit), and {KEY} and {OKEY} (the unit's key and the other one, keyed shapes only).
 // `source` and `sink` are only in the hand-written file: Gen has no slot {SRC} or {SINK} and no call of either.
 type Variant struct {
 	Name          string    `json:"name"`
@@ -189,7 +190,7 @@ var (
 	nameRE   = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
 	slotRE   = regexp.MustCompile(`\{[A-Z0-9]+\}`)
 	endCalls = regexp.MustCompile(`\b(source|sink)(_string|String)?\(`)
-	slots    = map[string]bool{"{T}": true, "{N}": true, "{L}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true, "{KEY}": true, "{OKEY}": true}
+	slots    = map[string]bool{"{T}": true, "{N}": true, "{L}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true, "{KEY}": true, "{OKEY}": true, "{I}": true}
 )
 
 // Validate checks the tables of lang against its plan: a shape and the mechanisms of the plan in its order, and the shape of each

@@ -1,0 +1,4 @@
+{"callee":"fixture_gen.go:18:6 CellStringGet","fixture":"dispatch--generate-func","implicit":false,"site":"fixture.go:25:13"}
+{"callee":"fixture_gen.go:18:6 CellStringGet","fixture":"dispatch--generate-func","implicit":false,"site":"fixture.go:30:13"}
+{"callee":"fixture_gen.go:7:6 CellIntGet","fixture":"dispatch--generate-func","implicit":false,"site":"fixture.go:13:7"}
+{"callee":"fixture_gen.go:7:6 CellIntGet","fixture":"dispatch--generate-func","implicit":false,"site":"fixture.go:18:7"}
