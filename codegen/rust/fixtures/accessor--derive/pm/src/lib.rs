@@ -29,7 +29,8 @@ fn ty_of(input: TokenStream) -> String {
     String::new()
 }
 
-// The probe of a function that the derive emits: its callee is the derive's name in the hand-written file.
+// The probe of a function that the derive emits: its callee is the derive's name in the hand-written file. Every derive of the set stands in
+// fixture.rs, so the probe names that file.
 fn probe(name: &str) -> String {
     let s = Span::call_site();
     format!("let _a = crate::rt::p(\"fixture.rs:{}:{} {name}\").guard();", s.line(), s.column())
