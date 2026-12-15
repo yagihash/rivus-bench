@@ -1,5 +1,43 @@
 # Changelog
 
+## [v0.43.0](https://github.com/yagihash/rivus-bench/compare/v0.42.0...v0.43.0) - 2026-12-15
+
+### Other changes
+- fix: take checks name what differs and fail instead of skipping by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/792
+- fix(flow): Rust meaning rows whose predicate could not show a flow by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/794
+- fix: scope Rust value-call matches to their function and cache regexps by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/795
+- fix: scope reflect values, split Dart files once, read prefixed Function.apply by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/796
+- fix: fail when a Dart fixture shadows a type; pin missed fn-pointer arm by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/797
+- fix(stdlib): make accidental controls honest, decode UTF-8 bytes, drop a duplicate row by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/798
+- fix: truthdiff fallback paths, tree key, and a check for unknown reasons by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/799
+- chore(harness): clean up coverage, combos, axes follow-ups by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/800
+- fix(scale): refuse edited program dirs, report an empty -only, share the dispatch rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/801
+- chore(harness): programs take and reaches cleanups, guarded explicit flows documented by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/803
+- feat(scale): record pkgs and the package and import-edge counts in meta.json by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/802
+- docs: SPEC row-id table, kinds, operands and stale comments (G27-11) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/807
+- chore(harness): small test fixes and repeated-rule checks by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/806
+- chore(ci): script fixes, gofmt and _meta pin checks, smoke helper (G27-9 1/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/804
+- ci: third Dart async shard, PR-size warning, filters, tagpr test (G27-9 2/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/805
+- refactor: one pkg-cell check, tree fallback paths, no-todo check and driver run by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/808
+- fix: Merge reports a broken truth file; tidy the combos generators and tests by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/809
+- fix: review follow-ups of the G27 PRs (truth resolvers, truthdiff, scale) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/810
+- fix: name the reason of the 11 unknown truth rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/811
+- docs: close the open review nits of the G27 PRs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/813
+- fix: truthdiff and SPEC follow-ups from the backlog (G27-FIX-3, 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/814
+- fix(programs): generator checks from the backlog (G27-FIX-3, 2/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/815
+- fix(truth): listenerSite file and CheckDerived text (G27-FIX-3, 3/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/816
+- ci: run truth-diff -check-reasons on pull requests by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/812
+- feat: add the depth axis (field chains) to the Go axes set by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/817
+- feat: add the depth axis (field chains) to the Dart and Rust axes sets by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/818
+- feat: add the depth axis (containers of containers, pointers) to the axes sets by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/819
+- feat: add the depth axis (closure capture chains, mixed paths) to the axes sets by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/820
+- feat: add the depth axis (shallow write, deep read path) to the axes sets by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/821
+- fix: read every Truth-Reason trailer of a PR; stable fakes error; pin check test by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/822
+- chore(claude): truth-reason rule for squash and rebase merges by @yagihash in https://github.com/yagihash/rivus-bench/pull/823
+- feat: add the combo axis (key vs value, element closure capture, instance field) to the axes sets by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/824
+- feat: add the combo axis (writes through a reference held by an element or a map entry) to the axes sets by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/825
+- feat: add the lookup axis (scan, find, map, miss, fifo, constkey) to the axes sets by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/826
+
 ## [v0.42.0](https://github.com/yagihash/rivus-bench/compare/v0.41.0...v0.42.0) - 2026-12-14
 
 ### Other changes
