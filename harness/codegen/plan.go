@@ -37,7 +37,7 @@ var dartShapes = 9
 // templates: a shape or a mechanism joins them with its tables, fixtures and truth, so that no cell is todo. The Rust plan has 30 cells
 // when all are delivered.
 var (
-	rustShapes     = []string{"passthru", "call", "accessor", "copy"}
+	rustShapes     = []string{"passthru", "call", "accessor", "copy", "format", "encode", "decode", "dispatch", "nested"}
 	rustMechanisms = []string{"macro-rules", "macro-collapse"}
 )
 

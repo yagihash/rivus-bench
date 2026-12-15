@@ -1,0 +1,14 @@
+{
+  "shape": "encode",
+  "variants": [
+   {
+    "name": "macro-rules",
+    "head": ["macro_rules! to_map {", "    ($c:expr) => {{", "        let x = $c;", "        let mut m = std::collections::BTreeMap::new();", "        m.insert(\"alpha\", x.alpha);", "        m.insert(\"beta\", x.beta);", "        m", "    }};", "}"],
+    "decls": ["struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}"],
+    "flow": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = to_map!(c);", "let out = m[\"{KEY}\"].clone();", "{SINK}(out);"],
+    "ctrl": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = to_map!(c);", "let out = m[\"{OKEY}\"].clone();", "{SINK}(out);"],
+    "mark": "to_map!(",
+    "mark_after": "fn flow_{L}_{KEY}()"
+   }
+  ]
+}

@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:4 alpha_int","fixture":"dispatch--macro-rules","implicit":false,"site":"fixture.rs:23:24"}
+{"callee":"fixture.rs:15:4 beta_int","fixture":"dispatch--macro-rules","implicit":false,"site":"fixture.rs:24:23"}
+{"callee":"fixture.rs:47:4 alpha_string","fixture":"dispatch--macro-rules","implicit":false,"site":"fixture.rs:60:24"}
+{"callee":"fixture.rs:52:4 beta_string","fixture":"dispatch--macro-rules","implicit":false,"site":"fixture.rs:61:23"}
