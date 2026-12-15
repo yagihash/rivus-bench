@@ -11,10 +11,11 @@
    },
    {
     "name": "macro-item",
-    "decls": ["macro_rules! def_thru_{L} {", "    ($f:ident) => {", "        fn $f(v: {T}) -> {T} {", "            @@PROBE thru_{L}|fn@@", "            v", "        }", "    };", "}", "", "def_thru_{L}!(thru_{L});"],
+    "head": ["macro_rules! def_thru {", "    ($f:ident, $t:ty) => {", "        fn $f(v: $t) -> $t {", "            @@PROBE thru|fn@@", "            v", "        }", "    };", "}"],
+    "decls": ["def_thru!(thru_{L}, {T});"],
     "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(thru_{L}(a));"],
     "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(thru_{L}(b));"],
-    "mark": "def_thru_{L}!("
+    "mark": "def_thru!(thru_{L}"
    },
    {
     "name": "derive",

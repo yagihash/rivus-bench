@@ -1,5 +1,14 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
+macro_rules! def_names {
+    ($f:ident) => {
+        fn $f() -> &'static [&'static str] {
+            let _a = p("fixture.rs:5:9 names");
+            &["v", "w"]
+        }
+    };
+}
+
 // table--macro-item: for each unit a flow function and its control, which differs from it in one line.
 
 enum FieldInt {
@@ -7,16 +16,7 @@ enum FieldInt {
     W,
 }
 
-macro_rules! def_names_int {
-    ($f:ident, $($n:literal),*) => {
-        fn $f() -> &'static [&'static str] {
-            let _a = p("fixture.rs:12:9 names_int");
-            &[$($n),*]
-        }
-    };
-}
-
-def_names_int!(names_int, "v", "w");
+def_names!(names_int);
 
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:21:15 flow_int");
@@ -43,19 +43,10 @@ enum FieldString {
     W,
 }
 
-macro_rules! def_names_string {
-    ($f:ident, $($n:literal),*) => {
-        fn $f() -> &'static [&'static str] {
-            let _a = p("fixture.rs:48:9 names_string");
-            &[$($n),*]
-        }
-    };
-}
-
-def_names_string!(names_string, "v", "w");
+def_names!(names_string);
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:57:15 flow_string");
+    let _a = p("fixture.rs:48:15 flow_string");
     let a = source_string();
     let b = "c20".to_string();
     let mut m = std::collections::BTreeMap::<&str, String>::new();
@@ -65,7 +56,7 @@ pub(crate) fn flow_string() {
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:67:15 ctrl_string");
+    let _a = p("fixture.rs:58:15 ctrl_string");
     let a = source_string();
     let b = "c20".to_string();
     let mut m = std::collections::BTreeMap::<&str, String>::new();

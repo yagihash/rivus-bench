@@ -1,16 +1,9 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
-// encode--macro-item: for each unit a flow function and its control, which differs from it in one line.
-
-struct CellInt {
-    alpha: i64,
-    beta: i64,
-}
-
-macro_rules! def_to_map_int {
-    ($f:ident) => {
-        fn $f(x: CellInt) -> std::collections::BTreeMap<&'static str, i64> {
-            let _a = p("fixture.rs:12:9 to_map_int");
+macro_rules! def_to_map {
+    ($f:ident, $c:ty, $t:ty) => {
+        fn $f(x: $c) -> std::collections::BTreeMap<&'static str, $t> {
+            let _a = p("fixture.rs:5:9 to_map");
             let mut m = std::collections::BTreeMap::new();
             m.insert("alpha", x.alpha);
             m.insert("beta", x.beta);
@@ -19,7 +12,14 @@ macro_rules! def_to_map_int {
     };
 }
 
-def_to_map_int!(to_map_int);
+// encode--macro-item: for each unit a flow function and its control, which differs from it in one line.
+
+struct CellInt {
+    alpha: i64,
+    beta: i64,
+}
+
+def_to_map!(to_map_int, CellInt, i64);
 
 pub(crate) fn flow_int_alpha() {
     let _a = p("fixture.rs:24:15 flow_int_alpha");
@@ -58,22 +58,10 @@ struct CellString {
     beta: String,
 }
 
-macro_rules! def_to_map_string {
-    ($f:ident) => {
-        fn $f(x: CellString) -> std::collections::BTreeMap<&'static str, String> {
-            let _a = p("fixture.rs:63:9 to_map_string");
-            let mut m = std::collections::BTreeMap::new();
-            m.insert("alpha", x.alpha);
-            m.insert("beta", x.beta);
-            m
-        }
-    };
-}
-
-def_to_map_string!(to_map_string);
+def_to_map!(to_map_string, CellString, String);
 
 pub(crate) fn flow_string_alpha() {
-    let _a = p("fixture.rs:75:15 flow_string_alpha");
+    let _a = p("fixture.rs:63:15 flow_string_alpha");
     let c = CellString { alpha: source_string(), beta: "c20".to_string() };
     let m = to_map_string(c);
     let out = m["alpha"].clone();
@@ -81,7 +69,7 @@ pub(crate) fn flow_string_alpha() {
 }
 
 pub(crate) fn ctrl_string_alpha() {
-    let _a = p("fixture.rs:83:15 ctrl_string_alpha");
+    let _a = p("fixture.rs:71:15 ctrl_string_alpha");
     let c = CellString { alpha: source_string(), beta: "c20".to_string() };
     let m = to_map_string(c);
     let out = m["beta"].clone();
@@ -89,7 +77,7 @@ pub(crate) fn ctrl_string_alpha() {
 }
 
 pub(crate) fn flow_string_beta() {
-    let _a = p("fixture.rs:91:15 flow_string_beta");
+    let _a = p("fixture.rs:79:15 flow_string_beta");
     let c = CellString { beta: source_string(), alpha: "c20".to_string() };
     let m = to_map_string(c);
     let out = m["beta"].clone();
@@ -97,7 +85,7 @@ pub(crate) fn flow_string_beta() {
 }
 
 pub(crate) fn ctrl_string_beta() {
-    let _a = p("fixture.rs:99:15 ctrl_string_beta");
+    let _a = p("fixture.rs:87:15 ctrl_string_beta");
     let c = CellString { beta: source_string(), alpha: "c20".to_string() };
     let m = to_map_string(c);
     let out = m["alpha"].clone();

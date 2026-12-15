@@ -12,10 +12,11 @@
    },
    {
     "name": "macro-item",
-    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "macro_rules! impl_get_{L} {", "    ($c:ident) => {", "        impl $c {", "            fn get_v(&self) -> {T} {", "                @@PROBE get_v|get_v@@", "                self.v.clone()", "            }", "", "            fn get_w(&self) -> {T} {", "                @@PROBE get_w|get_w@@", "                self.w.clone()", "            }", "        }", "    };", "}", "", "impl_get_{L}!(Cell{N});"],
+    "head": ["macro_rules! impl_get {", "    ($c:ident, $t:ty) => {", "        impl $c {", "            fn get_v(&self) -> $t {", "                @@PROBE get_v|get_v@@", "                self.v.clone()", "            }", "", "            fn get_w(&self) -> $t {", "                @@PROBE get_w|get_w@@", "                self.w.clone()", "            }", "        }", "    };", "}"],
+    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "impl_get!(Cell{N}, {T});"],
     "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_v());"],
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_w());"],
-    "mark": "impl_get_{L}!(Cell{N}"
+    "mark": "impl_get!(Cell{N}"
    },
    {
     "name": "derive",

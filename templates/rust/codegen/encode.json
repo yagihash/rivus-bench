@@ -12,10 +12,11 @@
    },
    {
     "name": "macro-item",
-    "decls": ["struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}", "", "macro_rules! def_to_map_{L} {", "    ($f:ident) => {", "        fn $f(x: Cell{N}) -> std::collections::BTreeMap<&'static str, {T}> {", "            @@PROBE to_map_{L}|fn@@", "            let mut m = std::collections::BTreeMap::new();", "            m.insert(\"alpha\", x.alpha);", "            m.insert(\"beta\", x.beta);", "            m", "        }", "    };", "}", "", "def_to_map_{L}!(to_map_{L});"],
+    "head": ["macro_rules! def_to_map {", "    ($f:ident, $c:ty, $t:ty) => {", "        fn $f(x: $c) -> std::collections::BTreeMap<&'static str, $t> {", "            @@PROBE to_map|fn@@", "            let mut m = std::collections::BTreeMap::new();", "            m.insert(\"alpha\", x.alpha);", "            m.insert(\"beta\", x.beta);", "            m", "        }", "    };", "}"],
+    "decls": ["struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}", "", "def_to_map!(to_map_{L}, Cell{N}, {T});"],
     "flow": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = to_map_{L}(c);", "let out = m[\"{KEY}\"].clone();", "{SINK}(out);"],
     "ctrl": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = to_map_{L}(c);", "let out = m[\"{OKEY}\"].clone();", "{SINK}(out);"],
-    "mark": "def_to_map_{L}!("
+    "mark": "def_to_map!(to_map_{L}"
    },
    {
     "name": "derive",
