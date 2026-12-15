@@ -171,7 +171,7 @@ var (
 	callRustRe      = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*(?:::<[^<>()]*>)?!?\s*\(`)
 	notACallRust    = map[string]bool{"all": true, "any": true, "not": true, "if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true, "source": true, "sink": true, "source_string": true, "sink_string": true}
 	loopRustRe      = regexp.MustCompile(`^(?:let\s+[^=]+=\s*)?(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
-	fnRustRe        = regexp.MustCompile(`\bfn\s+\w+`)
+	fnRustRe        = regexp.MustCompile(`\bfn\s+\$?\w+`)
 	// constFnRe is a `const fn`: its body cannot call the probe (`p` is not `const`), so it has none.
 	constFnRe = regexp.MustCompile(`\bconst\s+(?:unsafe\s+)?(?:extern\s+"[^"]*"\s+)?fn\s+\w+`)
 	// fnEndRe is the last line of a function header that spans lines: `) -> T {`.
