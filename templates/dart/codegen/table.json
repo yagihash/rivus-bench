@@ -5,27 +5,27 @@
     "name": "part-fn",
     "head": ["part 'fixture.g.dart';"],
     "decls": ["enum Field{N} {", "  v{I},", "  w{I},", "}"],
-    "flow": ["final a = {SRC};", "final b = {K};", "final m = <String, {T}>{};", "m[_Field{N}EnumMap[Field{N}.v{I}]!] = a;", "m[_Field{N}EnumMap[Field{N}.w{I}]!] = b;", "{SINK}(m['v{I}']!);"],
-    "ctrl": ["final a = {SRC};", "final b = {K};", "final m = <String, {T}>{};", "m[_Field{N}EnumMap[Field{N}.v{I}]!] = a;", "m[_Field{N}EnumMap[Field{N}.w{I}]!] = b;", "{SINK}(m['w{I}']!);"],
+    "flow": ["final a = {SRC};", "final b = {K};", "final m = <String, {T}>{};", "m[_$Field{N}EnumMap[Field{N}.v{I}]!] = a;", "m[_$Field{N}EnumMap[Field{N}.w{I}]!] = b;", "{SINK}(m['v{I}']!);"],
+    "ctrl": ["final a = {SRC};", "final b = {K};", "final m = <String, {T}>{};", "m[_$Field{N}EnumMap[Field{N}.v{I}]!] = a;", "m[_$Field{N}EnumMap[Field{N}.w{I}]!] = b;", "{SINK}(m['w{I}']!);"],
     "gen": [
       {"name": "fixture.g.dart", "head": ["// GENERATED CODE - DO NOT MODIFY BY HAND", "", "part of 'fixture.dart';"],
-       "lines": ["", "const _Field{N}EnumMap = <Field{N}, String>{", "  Field{N}.v{I}: 'v{I}',", "  Field{N}.w{I}: 'w{I}',", "};"]}
+       "lines": ["", "const _$Field{N}EnumMap = <Field{N}, String>{", "  Field{N}.v{I}: 'v{I}',", "  Field{N}.w{I}: 'w{I}',", "};"]}
     ],
-    "mark": "const _Field{N}EnumMap",
+    "mark": "const _$Field{N}EnumMap",
     "mark_file": "fixture.g.dart"
    },
    {
     "name": "part-mixin",
     "head": ["part 'fixture.g.dart';"],
-    "decls": ["enum Field{N} with _Field{N}Mixin {", "  v{I},", "  w{I},", "}"],
+    "decls": ["enum Field{N} with _$Field{N}Mixin {", "  v{I},", "  w{I},", "}"],
     "flow": ["final a = {SRC};", "final b = {K};", "final m = <String, {T}>{};", "m[Field{N}.v{I}.label] = a;", "m[Field{N}.w{I}.label] = b;", "{SINK}(m['v{I}']!);"],
     "ctrl": ["final a = {SRC};", "final b = {K};", "final m = <String, {T}>{};", "m[Field{N}.v{I}.label] = a;", "m[Field{N}.w{I}.label] = b;", "{SINK}(m['w{I}']!);"],
     "gen": [
       {"name": "fixture.g.dart", "head": ["// GENERATED CODE - DO NOT MODIFY BY HAND", "", "part of 'fixture.dart';"],
-       "lines": ["", "const _Field{N}EnumMap = <Field{N}, String>{", "  Field{N}.v{I}: 'v{I}',", "  Field{N}.w{I}: 'w{I}',", "};", "", "mixin _Field{N}Mixin on Enum {", "  String get label {", "    @@PROBE _Field{N}Mixin.label|label@@", "    return _Field{N}EnumMap[this]!;", "  }", "}"]}
+       "lines": ["", "const _$Field{N}EnumMap = <Field{N}, String>{", "  Field{N}.v{I}: 'v{I}',", "  Field{N}.w{I}: 'w{I}',", "};", "", "mixin _$Field{N}Mixin on Enum {", "  String get label {", "    @@PROBE _$Field{N}Mixin.label|label@@", "    return _$Field{N}EnumMap[this]!;", "  }", "}"]}
     ],
     "mark": "String get label {",
-    "mark_after": "mixin _Field{N}Mixin",
+    "mark_after": "mixin _$Field{N}Mixin on Enum {",
     "mark_file": "fixture.g.dart",
     "implicit_calls": ["getter"]
    }

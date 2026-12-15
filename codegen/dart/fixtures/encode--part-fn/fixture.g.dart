@@ -2,12 +2,12 @@
 
 part of 'fixture.dart';
 
-Map<String, dynamic> _CellIntToJson(CellInt c) {
-  p('fixture.g.dart:5:22 _CellIntToJson');
+Map<String, dynamic> _$CellIntToJson(CellInt c) {
+  p('fixture.g.dart:5:22 _\$CellIntToJson');
   return <String, dynamic>{'alpha': c.alpha, 'beta': c.beta};
 }
 
-Map<String, dynamic> _CellStringToJson(CellString c) {
-  p('fixture.g.dart:10:22 _CellStringToJson');
+Map<String, dynamic> _$CellStringToJson(CellString c) {
+  p('fixture.g.dart:10:22 _\$CellStringToJson');
   return <String, dynamic>{'alpha': c.alpha, 'beta': c.beta};
 }

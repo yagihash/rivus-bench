@@ -2,22 +2,22 @@
 
 part of 'fixture.dart';
 
-int _CellIntGetV(CellInt c) {
-  p('fixture.g.dart:5:5 _CellIntGetV');
+int _$CellIntGetV(CellInt c) {
+  p('fixture.g.dart:5:5 _\$CellIntGetV');
   return c.v;
 }
 
-int _CellIntGetW(CellInt c) {
-  p('fixture.g.dart:10:5 _CellIntGetW');
+int _$CellIntGetW(CellInt c) {
+  p('fixture.g.dart:10:5 _\$CellIntGetW');
   return c.w;
 }
 
-String _CellStringGetV(CellString c) {
-  p('fixture.g.dart:15:8 _CellStringGetV');
+String _$CellStringGetV(CellString c) {
+  p('fixture.g.dart:15:8 _\$CellStringGetV');
   return c.v;
 }
 
-String _CellStringGetW(CellString c) {
-  p('fixture.g.dart:20:8 _CellStringGetW');
+String _$CellStringGetW(CellString c) {
+  p('fixture.g.dart:20:8 _\$CellStringGetW');
   return c.w;
 }

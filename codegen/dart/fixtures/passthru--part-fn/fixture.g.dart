@@ -2,12 +2,12 @@
 
 part of 'fixture.dart';
 
-int _CellIntThru(int v) {
-  p('fixture.g.dart:5:5 _CellIntThru');
+int _$CellIntThru(int v) {
+  p('fixture.g.dart:5:5 _\$CellIntThru');
   return v;
 }
 
-String _CellStringThru(String v) {
-  p('fixture.g.dart:10:8 _CellStringThru');
+String _$CellStringThru(String v) {
+  p('fixture.g.dart:10:8 _\$CellStringThru');
   return v;
 }

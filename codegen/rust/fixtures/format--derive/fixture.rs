@@ -13,12 +13,13 @@ impl std::fmt::Display for InnerInt {
     }
 }
 
-#[derive(Show)] struct CellInt {
+#[derive(Show)]
+struct CellInt {
     v: InnerInt,
 }
 
 pub(crate) fn flow_int() {
-    let _a = p("fixture.rs:20:15 flow_int");
+    let _a = p("fixture.rs:21:15 flow_int");
     let a = source();
     let b = 20;
     let c = CellInt { v: InnerInt(a) };
@@ -28,7 +29,7 @@ pub(crate) fn flow_int() {
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:30:15 ctrl_int");
+    let _a = p("fixture.rs:31:15 ctrl_int");
     let a = source();
     let b = 20;
     let c = CellInt { v: InnerInt(b) };
@@ -41,17 +42,18 @@ struct InnerString(String);
 
 impl std::fmt::Display for InnerString {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        let _a = p("fixture.rs:43:8 fmt");
+        let _a = p("fixture.rs:44:8 fmt");
         write!(f, "{}", self.0)
     }
 }
 
-#[derive(Show)] struct CellString {
+#[derive(Show)]
+struct CellString {
     v: InnerString,
 }
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:53:15 flow_string");
+    let _a = p("fixture.rs:55:15 flow_string");
     let a = source_string();
     let b = "c20".to_string();
     let c = CellString { v: InnerString(a) };
@@ -61,7 +63,7 @@ pub(crate) fn flow_string() {
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:63:15 ctrl_string");
+    let _a = p("fixture.rs:65:15 ctrl_string");
     let a = source_string();
     let b = "c20".to_string();
     let c = CellString { v: InnerString(b) };

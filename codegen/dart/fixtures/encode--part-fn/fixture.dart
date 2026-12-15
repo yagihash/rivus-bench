@@ -14,7 +14,7 @@ class CellInt {
 void flow_int_alpha() {
   p('fixture.dart:14:6 flow_int_alpha');
   final c = CellInt(alpha: source(), beta: 20);
-  final m = _CellIntToJson(c);
+  final m = _$CellIntToJson(c);
   final out = m['alpha'] as int;
   sink(out);
 }
@@ -22,7 +22,7 @@ void flow_int_alpha() {
 void ctrl_int_alpha() {
   p('fixture.dart:22:6 ctrl_int_alpha');
   final c = CellInt(alpha: source(), beta: 20);
-  final m = _CellIntToJson(c);
+  final m = _$CellIntToJson(c);
   final out = m['beta'] as int;
   sink(out);
 }
@@ -30,7 +30,7 @@ void ctrl_int_alpha() {
 void flow_int_beta() {
   p('fixture.dart:30:6 flow_int_beta');
   final c = CellInt(beta: source(), alpha: 20);
-  final m = _CellIntToJson(c);
+  final m = _$CellIntToJson(c);
   final out = m['beta'] as int;
   sink(out);
 }
@@ -38,7 +38,7 @@ void flow_int_beta() {
 void ctrl_int_beta() {
   p('fixture.dart:38:6 ctrl_int_beta');
   final c = CellInt(beta: source(), alpha: 20);
-  final m = _CellIntToJson(c);
+  final m = _$CellIntToJson(c);
   final out = m['alpha'] as int;
   sink(out);
 }
@@ -53,7 +53,7 @@ class CellString {
 void flow_string_alpha() {
   p('fixture.dart:53:6 flow_string_alpha');
   final c = CellString(alpha: sourceString(), beta: 'c20');
-  final m = _CellStringToJson(c);
+  final m = _$CellStringToJson(c);
   final out = m['alpha'] as String;
   sinkString(out);
 }
@@ -61,7 +61,7 @@ void flow_string_alpha() {
 void ctrl_string_alpha() {
   p('fixture.dart:61:6 ctrl_string_alpha');
   final c = CellString(alpha: sourceString(), beta: 'c20');
-  final m = _CellStringToJson(c);
+  final m = _$CellStringToJson(c);
   final out = m['beta'] as String;
   sinkString(out);
 }
@@ -69,7 +69,7 @@ void ctrl_string_alpha() {
 void flow_string_beta() {
   p('fixture.dart:69:6 flow_string_beta');
   final c = CellString(beta: sourceString(), alpha: 'c20');
-  final m = _CellStringToJson(c);
+  final m = _$CellStringToJson(c);
   final out = m['beta'] as String;
   sinkString(out);
 }
@@ -77,7 +77,7 @@ void flow_string_beta() {
 void ctrl_string_beta() {
   p('fixture.dart:77:6 ctrl_string_beta');
   final c = CellString(beta: sourceString(), alpha: 'c20');
-  final m = _CellStringToJson(c);
+  final m = _$CellStringToJson(c);
   final out = m['alpha'] as String;
   sinkString(out);
 }

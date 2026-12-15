@@ -1,8 +1,8 @@
-{"callee":"fixture.rs:32:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:42:14"}
-{"callee":"fixture.rs:32:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:43:14"}
-{"callee":"fixture.rs:32:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:52:14"}
-{"callee":"fixture.rs:32:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:53:14"}
-{"callee":"fixture.rs:7:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:17:14"}
+{"callee":"fixture.rs:33:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:44:14"}
+{"callee":"fixture.rs:33:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:45:14"}
+{"callee":"fixture.rs:33:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:54:14"}
+{"callee":"fixture.rs:33:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:55:14"}
 {"callee":"fixture.rs:7:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:18:14"}
-{"callee":"fixture.rs:7:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:27:14"}
+{"callee":"fixture.rs:7:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:19:14"}
 {"callee":"fixture.rs:7:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:28:14"}
+{"callee":"fixture.rs:7:10 names","fixture":"table--derive","implicit":false,"site":"fixture.rs:29:14"}

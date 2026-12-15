@@ -2,22 +2,22 @@
 
 part of 'fixture.dart';
 
-mixin _CellIntMixin {
+mixin _$CellIntMixin {
   int get v;
 
   @override
   String toString() {
-    p('fixture.g.dart:9:10 _CellIntMixin.toString');
+    p('fixture.g.dart:9:10 _\$CellIntMixin.toString');
     return 'v=${jsonEncode(v)}';
   }
 }
 
-mixin _CellStringMixin {
+mixin _$CellStringMixin {
   String get v;
 
   @override
   String toString() {
-    p('fixture.g.dart:19:10 _CellStringMixin.toString');
+    p('fixture.g.dart:19:10 _\$CellStringMixin.toString');
     return 'v=${jsonEncode(v)}';
   }
 }

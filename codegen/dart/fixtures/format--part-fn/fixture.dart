@@ -15,19 +15,17 @@ class CellInt {
 void flow_int() {
   p('fixture.dart:15:6 flow_int');
   final a = source();
-  final b = 20;
   final c = CellInt(a);
-  final s = _CellIntFormat(c);
+  final s = _$CellIntFormat(c);
   final out = jsonDecode(s.substring(2)) as int;
   sink(out);
 }
 
 void ctrl_int() {
-  p('fixture.dart:25:6 ctrl_int');
+  p('fixture.dart:24:6 ctrl_int');
   final a = source();
-  final b = 20;
-  final c = CellInt(b);
-  final s = _CellIntFormat(c);
+  final c = CellInt(20);
+  final s = _$CellIntFormat(c);
   final out = jsonDecode(s.substring(2)) as int;
   sink(out);
 }
@@ -39,21 +37,19 @@ class CellString {
 }
 
 void flow_string() {
-  p('fixture.dart:41:6 flow_string');
+  p('fixture.dart:39:6 flow_string');
   final a = sourceString();
-  final b = 'c20';
   final c = CellString(a);
-  final s = _CellStringFormat(c);
+  final s = _$CellStringFormat(c);
   final out = jsonDecode(s.substring(2)) as String;
   sinkString(out);
 }
 
 void ctrl_string() {
-  p('fixture.dart:51:6 ctrl_string');
+  p('fixture.dart:48:6 ctrl_string');
   final a = sourceString();
-  final b = 'c20';
-  final c = CellString(b);
-  final s = _CellStringFormat(c);
+  final c = CellString('c20');
+  final s = _$CellStringFormat(c);
   final out = jsonDecode(s.substring(2)) as String;
   sinkString(out);
 }

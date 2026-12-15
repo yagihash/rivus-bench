@@ -4,7 +4,7 @@ part 'fixture.g.dart';
 
 // table--part-mixin: for each unit a flow function and its control, which differs from it in one line.
 
-enum FieldInt with _FieldIntMixin {
+enum FieldInt with _$FieldIntMixin {
   vi,
   wi,
 }
@@ -29,7 +29,7 @@ void ctrl_int() {
   sink(m['wi']!);
 }
 
-enum FieldString with _FieldStringMixin {
+enum FieldString with _$FieldStringMixin {
   vs,
   ws,
 }

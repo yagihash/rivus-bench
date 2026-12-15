@@ -1,16 +1,5 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
-macro_rules! impl_dup {
-    ($c:ident) => {
-        impl $c {
-            fn dup(&self) -> $c {
-                let _a = p("fixture.rs:6:16 dup");
-                $c { v: self.v.clone(), w: self.w.clone() }
-            }
-        }
-    };
-}
-
 // copy--macro-item: for each unit a flow function and its control, which differs from it in one line.
 
 struct CellInt {
@@ -18,7 +7,18 @@ struct CellInt {
     w: i64,
 }
 
-impl_dup!(CellInt);
+macro_rules! impl_dup_int {
+    ($c:ident) => {
+        impl $c {
+            fn dup(&self) -> $c {
+                let _a = p("fixture.rs:13:16 dup");
+                $c { v: self.v, w: self.w }
+            }
+        }
+    };
+}
+
+impl_dup_int!(CellInt);
 
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:23:15 flow_int");
@@ -39,17 +39,28 @@ struct CellString {
     w: String,
 }
 
-impl_dup!(CellString);
+macro_rules! impl_dup_string {
+    ($c:ident) => {
+        impl $c {
+            fn dup(&self) -> $c {
+                let _a = p("fixture.rs:45:16 dup");
+                $c { v: self.v.clone(), w: self.w.clone() }
+            }
+        }
+    };
+}
+
+impl_dup_string!(CellString);
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:44:15 flow_string");
+    let _a = p("fixture.rs:55:15 flow_string");
     let c = CellString { v: source_string(), w: "c20".to_string() };
     let d = c.dup();
     sink_string(d.v);
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:51:15 ctrl_string");
+    let _a = p("fixture.rs:62:15 ctrl_string");
     let c = CellString { v: source_string(), w: "c20".to_string() };
     let d = c.dup();
     sink_string(d.w);

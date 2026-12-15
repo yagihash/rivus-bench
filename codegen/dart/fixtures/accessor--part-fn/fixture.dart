@@ -14,13 +14,13 @@ class CellInt {
 void flow_int() {
   p('fixture.dart:14:6 flow_int');
   final c = CellInt(source(), 20);
-  sink(_CellIntGetV(c));
+  sink(_$CellIntGetV(c));
 }
 
 void ctrl_int() {
   p('fixture.dart:20:6 ctrl_int');
   final c = CellInt(source(), 20);
-  sink(_CellIntGetW(c));
+  sink(_$CellIntGetW(c));
 }
 
 class CellString {
@@ -33,13 +33,13 @@ class CellString {
 void flow_string() {
   p('fixture.dart:33:6 flow_string');
   final c = CellString(sourceString(), 'c20');
-  sinkString(_CellStringGetV(c));
+  sinkString(_$CellStringGetV(c));
 }
 
 void ctrl_string() {
   p('fixture.dart:39:6 ctrl_string');
   final c = CellString(sourceString(), 'c20');
-  sinkString(_CellStringGetW(c));
+  sinkString(_$CellStringGetW(c));
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_int': flow_int, 'ctrl_int': ctrl_int, 'flow_string': flow_string, 'ctrl_string': ctrl_string};

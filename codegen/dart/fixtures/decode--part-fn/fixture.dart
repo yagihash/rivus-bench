@@ -14,28 +14,28 @@ class CellInt {
 void flow_int_alpha() {
   p('fixture.dart:14:6 flow_int_alpha');
   final m = <String, dynamic>{'alpha': source(), 'beta': 20};
-  final c = _CellIntFromJson(m);
+  final c = _$CellIntFromJson(m);
   sink(c.alpha);
 }
 
 void ctrl_int_alpha() {
   p('fixture.dart:21:6 ctrl_int_alpha');
   final m = <String, dynamic>{'alpha': source(), 'beta': 20};
-  final c = _CellIntFromJson(m);
+  final c = _$CellIntFromJson(m);
   sink(c.beta);
 }
 
 void flow_int_beta() {
   p('fixture.dart:28:6 flow_int_beta');
   final m = <String, dynamic>{'beta': source(), 'alpha': 20};
-  final c = _CellIntFromJson(m);
+  final c = _$CellIntFromJson(m);
   sink(c.beta);
 }
 
 void ctrl_int_beta() {
   p('fixture.dart:35:6 ctrl_int_beta');
   final m = <String, dynamic>{'beta': source(), 'alpha': 20};
-  final c = _CellIntFromJson(m);
+  final c = _$CellIntFromJson(m);
   sink(c.alpha);
 }
 
@@ -49,28 +49,28 @@ class CellString {
 void flow_string_alpha() {
   p('fixture.dart:49:6 flow_string_alpha');
   final m = <String, dynamic>{'alpha': sourceString(), 'beta': 'c20'};
-  final c = _CellStringFromJson(m);
+  final c = _$CellStringFromJson(m);
   sinkString(c.alpha);
 }
 
 void ctrl_string_alpha() {
   p('fixture.dart:56:6 ctrl_string_alpha');
   final m = <String, dynamic>{'alpha': sourceString(), 'beta': 'c20'};
-  final c = _CellStringFromJson(m);
+  final c = _$CellStringFromJson(m);
   sinkString(c.beta);
 }
 
 void flow_string_beta() {
   p('fixture.dart:63:6 flow_string_beta');
   final m = <String, dynamic>{'beta': sourceString(), 'alpha': 'c20'};
-  final c = _CellStringFromJson(m);
+  final c = _$CellStringFromJson(m);
   sinkString(c.beta);
 }
 
 void ctrl_string_beta() {
   p('fixture.dart:70:6 ctrl_string_beta');
   final m = <String, dynamic>{'beta': sourceString(), 'alpha': 'c20'};
-  final c = _CellStringFromJson(m);
+  final c = _$CellStringFromJson(m);
   sinkString(c.alpha);
 }
 

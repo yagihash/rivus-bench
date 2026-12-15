@@ -201,11 +201,11 @@ func TestTakeGo(t *testing.T) {
 // A mark with no slot is searched after the unit's own declaration, so that each type has its own gen position.
 func TestGenPosMarkAfter(t *testing.T) {
 	dir := t.TempDir()
-	gen := "mixin _CellIntMixin {\n  void f() {}\n}\n\nmixin _CellStringMixin {\n  void f() {}\n}\n"
+	gen := "mixin _$CellIntMixin {\n  void f() {}\n}\n\nmixin _$CellStringMixin {\n  void f() {}\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "fixture.g.dart"), []byte(gen), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	v := Variant{Mark: "void f(", MarkFile: "fixture.g.dart", MarkAfter: "mixin _Cell{N}Mixin"}
+	v := Variant{Mark: "void f(", MarkFile: "fixture.g.dart", MarkAfter: "mixin _$Cell{N}Mixin {"}
 	for typ, want := range map[string]string{"int": "fixture.g.dart:2:3", "string": "fixture.g.dart:6:3"} {
 		s, _ := axes.SlotsOf("dart", typ)
 		got, err := genPos(dir, "fixture.dart", nil, v, s, Unit{Type: typ})

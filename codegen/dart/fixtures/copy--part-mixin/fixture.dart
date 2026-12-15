@@ -4,7 +4,7 @@ part 'fixture.g.dart';
 
 // copy--part-mixin: for each unit a flow function and its control, which differs from it in one line.
 
-class CellInt with _CellIntMixin {
+class CellInt with _$CellIntMixin {
   final int v;
   final int w;
 
@@ -25,7 +25,7 @@ void ctrl_int() {
   sink(d.w);
 }
 
-class CellString with _CellStringMixin {
+class CellString with _$CellStringMixin {
   final String v;
   final String w;
 

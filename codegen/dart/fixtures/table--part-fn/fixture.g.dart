@@ -2,12 +2,12 @@
 
 part of 'fixture.dart';
 
-const _FieldIntEnumMap = <FieldInt, String>{
+const _$FieldIntEnumMap = <FieldInt, String>{
   FieldInt.vi: 'vi',
   FieldInt.wi: 'wi',
 };
 
-const _FieldStringEnumMap = <FieldString, String>{
+const _$FieldStringEnumMap = <FieldString, String>{
   FieldString.vs: 'vs',
   FieldString.ws: 'ws',
 };

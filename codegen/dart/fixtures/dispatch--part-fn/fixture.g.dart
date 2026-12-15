@@ -2,8 +2,8 @@
 
 part of 'fixture.dart';
 
-int _CellIntGet(CellInt c, String name) {
-  p('fixture.g.dart:5:5 _CellIntGet');
+int _$CellIntGet(CellInt c, String name) {
+  p('fixture.g.dart:5:5 _\$CellIntGet');
   switch (name) {
     case 'alpha':
       return c.alpha;
@@ -13,8 +13,8 @@ int _CellIntGet(CellInt c, String name) {
   throw ArgumentError.value(name, 'name');
 }
 
-String _CellStringGet(CellString c, String name) {
-  p('fixture.g.dart:16:8 _CellStringGet');
+String _$CellStringGet(CellString c, String name) {
+  p('fixture.g.dart:16:8 _\$CellStringGet');
   switch (name) {
     case 'alpha':
       return c.alpha;
