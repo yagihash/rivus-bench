@@ -133,7 +133,8 @@ type Table struct {
 //   - Head, lines after the imports of the hand-written file, once (Dart: `part 'fixture.g.dart';`);
 //   - Decls, the hand-written declarations that a unit uses, once for each type (a type, a `//go:generate` line, a macro invocation; the units of a keyed shape share the type's);
 //   - Gen, the other files of the fixture: the generated ones (fixture_gen.go, fixture.g.dart) and the generator input (Rust's pm/ crate);
-//   - Mark, the text that the `gen` position of a row points at, searched in the file MarkFile (the hand-written file when empty);
+//   - Mark, the text that the `gen` position of a row points at, searched in the file MarkFile (the hand-written file when empty), and MarkAfter,
+//     the text of the unit's own declaration that it is searched after (when the mark itself has no slot, the first match is the first type's);
 //   - ImplicitCalls, the kinds of implicit call that the fixture makes (SPEC §3). A listed kind that is not observed is allowed; an
 //     implicit call that no listed kind claims fails the take.
 //
@@ -150,6 +151,7 @@ type Variant struct {
 	Gen           []GenFile `json:"gen,omitempty"`
 	Mark          string    `json:"mark,omitempty"`
 	MarkFile      string    `json:"mark_file,omitempty"`
+	MarkAfter     string    `json:"mark_after,omitempty"`
 	ImplicitCalls []string  `json:"implicit_calls,omitempty"`
 }
 
@@ -244,7 +246,7 @@ func validateVariant(shape string, v Variant) []string {
 		return errs
 	}
 	keyed := slices.Contains(Keyed, shape)
-	all := slices.Concat(v.Head, v.Decls, v.Flow, v.Ctrl, []string{v.Mark})
+	all := slices.Concat(v.Head, v.Decls, v.Flow, v.Ctrl, []string{v.Mark, v.MarkAfter})
 	for _, g := range v.Gen {
 		if g.Name == "" || strings.HasPrefix(g.Name, "/") || strings.Contains(g.Name, "..") {
 			bad("the gen file name %q is not a path below the fixture", g.Name)

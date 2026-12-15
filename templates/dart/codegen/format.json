@@ -25,6 +25,7 @@
        "lines": ["", "mixin _Cell{N}Mixin {", "  {T} get v;", "", "  @override", "  String toString() {", "    @@PROBE _Cell{N}Mixin.toString|toString@@", "    return 'v=${jsonEncode(v)}';", "  }", "}"]}
     ],
     "mark": "String toString(",
+    "mark_after": "mixin _Cell{N}Mixin",
     "mark_file": "fixture.g.dart",
     "implicit_calls": ["tostring"]
    }
