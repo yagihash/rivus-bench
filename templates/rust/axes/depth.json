@@ -163,6 +163,24 @@
       "decls": ["struct Row{N} {", "    v: {T},", "    w: {T},", "}", "", "struct Db{N} {", "    rows: Vec<Box<Row{N}>>,", "}", "", "struct Repo{N} {", "    db: Box<Db{N}>,", "}", "", "struct St{N} {", "    repo: Repo{N},", "}"],
       "flow": ["let mut s = St{N} { repo: Repo{N} { db: Box::new(Db{N} { rows: vec![Box::new(Row{N} { v: {K}, w: {K2} }), Box::new(Row{N} { v: {K}, w: {K2} })] }) } };", "s.repo.db.rows[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].v.clone());"],
       "ctrl": ["let mut s = St{N} { repo: Repo{N} { db: Box::new(Db{N} { rows: vec![Box::new(Row{N} { v: {K}, w: {K2} }), Box::new(Row{N} { v: {K}, w: {K2} })] }) } };", "s.repo.db.rows[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].w.clone());"]
+    },
+    {
+      "name": "rd-3",
+      "decls": ["struct File{N} {", "    id: {T},", "    other: {T},", "}", "", "struct Fs{N} {", "    files: Vec<File{N}>,", "}"],
+      "flow": ["let v = {SRC};", "let f = Fs{N} { files: vec![File{N} { id: v, other: {K} }] };", "{SINK}(f.files[0].id.clone());"],
+      "ctrl": ["let v = {SRC};", "let f = Fs{N} { files: vec![File{N} { id: v, other: {K} }] };", "{SINK}(f.files[0].other.clone());"]
+    },
+    {
+      "name": "rd-4",
+      "decls": ["struct Content{N} {", "    id: {T},", "    other: {T},", "}", "", "struct File{N} {", "    content: Content{N},", "}", "", "struct Fs{N} {", "    files: Vec<File{N}>,", "}"],
+      "flow": ["let v = {SRC};", "let f = Fs{N} { files: vec![File{N} { content: Content{N} { id: v, other: {K} } }] };", "{SINK}(f.files[0].content.id.clone());"],
+      "ctrl": ["let v = {SRC};", "let f = Fs{N} { files: vec![File{N} { content: Content{N} { id: v, other: {K} } }] };", "{SINK}(f.files[0].content.other.clone());"]
+    },
+    {
+      "name": "rd-5",
+      "decls": ["struct Content{N} {", "    ids: Vec<{T}>,", "}", "", "struct File{N} {", "    content: Content{N},", "}", "", "struct Fs{N} {", "    files: Vec<File{N}>,", "}"],
+      "flow": ["let v = {SRC};", "let f = Fs{N} { files: vec![File{N} { content: Content{N} { ids: vec![v, {K}] } }] };", "{SINK}(f.files[0].content.ids[0].clone());"],
+      "ctrl": ["let v = {SRC};", "let f = Fs{N} { files: vec![File{N} { content: Content{N} { ids: vec![v, {K}] } }] };", "{SINK}(f.files[0].content.ids[1].clone());"]
     }
   ]
 }

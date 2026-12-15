@@ -154,6 +154,24 @@
       "decls": ["class Row{N} {", "  {T} v = {K};", "  {T} w = {K2};", "}", "", "class Cells{N} {", "  final cells = [Row{N}(), Row{N}()];", "}", "", "class Db{N} {", "  final rows = [Cells{N}(), Cells{N}()];", "}", "", "class Repo{N} {", "  final db = Db{N}();", "}", "", "class St{N} {", "  final repo = Repo{N}();", "}"],
       "flow": ["final s = St{N}();", "s.repo.db.rows[0].cells[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].cells[0].v);"],
       "ctrl": ["final s = St{N}();", "s.repo.db.rows[0].cells[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].cells[0].w);"]
+    },
+    {
+      "name": "rd-3",
+      "decls": ["class File{N} {", "  final {T} id;", "  final {T} other;", "  File{N}(this.id, this.other);", "}", "", "class Fs{N} {", "  final List<File{N}> files;", "  Fs{N}(this.files);", "}"],
+      "flow": ["final v = {SRC};", "final f = Fs{N}([File{N}(v, {K})]);", "{SINK}(f.files[0].id);"],
+      "ctrl": ["final v = {SRC};", "final f = Fs{N}([File{N}(v, {K})]);", "{SINK}(f.files[0].other);"]
+    },
+    {
+      "name": "rd-4",
+      "decls": ["class Content{N} {", "  final {T} id;", "  final {T} other;", "  Content{N}(this.id, this.other);", "}", "", "class File{N} {", "  final Content{N} content;", "  File{N}(this.content);", "}", "", "class Fs{N} {", "  final List<File{N}> files;", "  Fs{N}(this.files);", "}"],
+      "flow": ["final v = {SRC};", "final f = Fs{N}([File{N}(Content{N}(v, {K}))]);", "{SINK}(f.files[0].content.id);"],
+      "ctrl": ["final v = {SRC};", "final f = Fs{N}([File{N}(Content{N}(v, {K}))]);", "{SINK}(f.files[0].content.other);"]
+    },
+    {
+      "name": "rd-5",
+      "decls": ["class Content{N} {", "  final List<{T}> ids;", "  Content{N}(this.ids);", "}", "", "class File{N} {", "  final Content{N} content;", "  File{N}(this.content);", "}", "", "class Fs{N} {", "  final List<File{N}> files;", "  Fs{N}(this.files);", "}"],
+      "flow": ["final v = {SRC};", "final f = Fs{N}([File{N}(Content{N}([v, {K}]))]);", "{SINK}(f.files[0].content.ids[0]);"],
+      "ctrl": ["final v = {SRC};", "final f = Fs{N}([File{N}(Content{N}([v, {K}]))]);", "{SINK}(f.files[0].content.ids[1]);"]
     }
   ]
 }
