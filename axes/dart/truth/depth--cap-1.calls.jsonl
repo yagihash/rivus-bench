@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:20:13 func-lit","fixture":"depth--cap-1","implicit":false,"site":"fixture.dart:24:9"}
+{"callee":"fixture.dart:31:13 func-lit","fixture":"depth--cap-1","implicit":false,"site":"fixture.dart:35:15"}
+{"callee":"fixture.dart:42:13 func-lit","fixture":"depth--cap-1","implicit":false,"site":"fixture.dart:46:15"}
+{"callee":"fixture.dart:9:13 func-lit","fixture":"depth--cap-1","implicit":false,"site":"fixture.dart:13:9"}

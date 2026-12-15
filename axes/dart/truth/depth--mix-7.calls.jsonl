@@ -1,0 +1,16 @@
+{"callee":"fixture.dart:10:7 CellsInt","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:15:17"}
+{"callee":"fixture.dart:10:7 CellsInt","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:15:29"}
+{"callee":"fixture.dart:14:7 DbInt","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:19:14"}
+{"callee":"fixture.dart:18:7 RepoInt","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:23:16"}
+{"callee":"fixture.dart:22:7 StInt","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:28:13"}
+{"callee":"fixture.dart:22:7 StInt","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:35:13"}
+{"callee":"fixture.dart:40:7 RowString","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:46:18"}
+{"callee":"fixture.dart:40:7 RowString","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:46:31"}
+{"callee":"fixture.dart:45:7 CellsString","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:50:17"}
+{"callee":"fixture.dart:45:7 CellsString","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:50:32"}
+{"callee":"fixture.dart:49:7 DbString","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:54:14"}
+{"callee":"fixture.dart:53:7 RepoString","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:58:16"}
+{"callee":"fixture.dart:57:7 StString","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:63:13"}
+{"callee":"fixture.dart:57:7 StString","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:70:13"}
+{"callee":"fixture.dart:5:7 RowInt","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:11:18"}
+{"callee":"fixture.dart:5:7 RowInt","derived":"static","fixture":"depth--mix-7","implicit":false,"site":"fixture.dart:11:28"}

@@ -129,6 +129,40 @@
       "decls": ["struct Lv1{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Lv2{N} {", "    x: Lv1{N},", "}"],
       "flow": ["let s = std::rc::Rc::new(std::cell::RefCell::new(Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } }));", "s.borrow_mut().x.a = {SRC};", "{SINK}(s.borrow().x.a.clone());"],
       "ctrl": ["let s = std::rc::Rc::new(std::cell::RefCell::new(Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } }));", "s.borrow_mut().x.a = {SRC};", "{SINK}(s.borrow().x.b.clone());"]
+    },
+    {
+      "name": "cap-1",
+      "flow": ["let v = {SRC};", "let k = {K};", "let f = || {", "    @@PROBE closure||@@", "    v.clone()", "};", "{SINK}(f());"],
+      "ctrl": ["let v = {SRC};", "let k = {K};", "let f = || {", "    @@PROBE closure||@@", "    k.clone()", "};", "{SINK}(f());"]
+    },
+    {
+      "name": "cap-2",
+      "flow": ["let v = {SRC};", "let k = {K};", "let f = || {", "    @@PROBE closure||@@", "    v.clone()", "};", "let g = || {", "    @@PROBE closure||@@", "    f()", "};", "{SINK}(g());"],
+      "ctrl": ["let v = {SRC};", "let k = {K};", "let f = || {", "    @@PROBE closure||@@", "    k.clone()", "};", "let g = || {", "    @@PROBE closure||@@", "    f()", "};", "{SINK}(g());"]
+    },
+    {
+      "name": "cap-3",
+      "decls": ["fn run_{L}(f: &dyn Fn() -> {T}, n: u32) -> {T} {", "    @@PROBE run_{L}|run_{L}@@", "    if n == 0 {", "        f()", "    } else {", "        run_{L}(f, n - 1)", "    }", "}"],
+      "flow": ["let v = {SRC};", "let k = {K};", "let f = || {", "    @@PROBE closure||@@", "    v.clone()", "};", "let g = || {", "    @@PROBE closure||@@", "    f()", "};", "{SINK}(run_{L}(&g, 1));"],
+      "ctrl": ["let v = {SRC};", "let k = {K};", "let f = || {", "    @@PROBE closure||@@", "    k.clone()", "};", "let g = || {", "    @@PROBE closure||@@", "    f()", "};", "{SINK}(run_{L}(&g, 1));"]
+    },
+    {
+      "name": "mix-5",
+      "decls": ["struct Row{N} {", "    v: {T},", "    w: {T},", "}", "", "struct Db{N} {", "    rows: Vec<Row{N}>,", "}", "", "struct St{N} {", "    db: Box<Db{N}>,", "}"],
+      "flow": ["let mut s = St{N} { db: Box::new(Db{N} { rows: vec![Row{N} { v: {K}, w: {K2} }, Row{N} { v: {K}, w: {K2} }] }) };", "s.db.rows[0].v = {SRC};", "{SINK}(s.db.rows[0].v.clone());"],
+      "ctrl": ["let mut s = St{N} { db: Box::new(Db{N} { rows: vec![Row{N} { v: {K}, w: {K2} }, Row{N} { v: {K}, w: {K2} }] }) };", "s.db.rows[0].v = {SRC};", "{SINK}(s.db.rows[0].w.clone());"]
+    },
+    {
+      "name": "mix-6",
+      "decls": ["struct Row{N} {", "    v: {T},", "    w: {T},", "}", "", "struct Db{N} {", "    rows: Vec<Row{N}>,", "}", "", "struct Repo{N} {", "    db: Box<Db{N}>,", "}", "", "struct St{N} {", "    repo: Repo{N},", "}"],
+      "flow": ["let mut s = St{N} { repo: Repo{N} { db: Box::new(Db{N} { rows: vec![Row{N} { v: {K}, w: {K2} }, Row{N} { v: {K}, w: {K2} }] }) } };", "s.repo.db.rows[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].v.clone());"],
+      "ctrl": ["let mut s = St{N} { repo: Repo{N} { db: Box::new(Db{N} { rows: vec![Row{N} { v: {K}, w: {K2} }, Row{N} { v: {K}, w: {K2} }] }) } };", "s.repo.db.rows[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].w.clone());"]
+    },
+    {
+      "name": "mix-7",
+      "decls": ["struct Row{N} {", "    v: {T},", "    w: {T},", "}", "", "struct Db{N} {", "    rows: Vec<Box<Row{N}>>,", "}", "", "struct Repo{N} {", "    db: Box<Db{N}>,", "}", "", "struct St{N} {", "    repo: Repo{N},", "}"],
+      "flow": ["let mut s = St{N} { repo: Repo{N} { db: Box::new(Db{N} { rows: vec![Box::new(Row{N} { v: {K}, w: {K2} }), Box::new(Row{N} { v: {K}, w: {K2} })] }) } };", "s.repo.db.rows[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].v.clone());"],
+      "ctrl": ["let mut s = St{N} { repo: Repo{N} { db: Box::new(Db{N} { rows: vec![Box::new(Row{N} { v: {K}, w: {K2} }), Box::new(Row{N} { v: {K}, w: {K2} })] }) } };", "s.repo.db.rows[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].w.clone());"]
     }
   ]
 }

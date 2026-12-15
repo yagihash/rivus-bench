@@ -472,6 +472,168 @@
     {
       "name": "ptr-4",
       "n_a": "n/a: Go has no shared-ownership cell type like Rust's Rc<RefCell<S>>; the shared mutable value of Go is a plain pointer (ptr-1 to ptr-3)"
+    },
+    {
+      "name": "cap-1",
+      "decls": [],
+      "flow": [
+        "v := {SRC}",
+        "k := {K}",
+        "_, _ = v, k",
+        "f := func() {T} {",
+        "\treturn v",
+        "}",
+        "{SINK}(f())"
+      ],
+      "ctrl": [
+        "v := {SRC}",
+        "k := {K}",
+        "_, _ = v, k",
+        "f := func() {T} {",
+        "\treturn k",
+        "}",
+        "{SINK}(f())"
+      ]
+    },
+    {
+      "name": "cap-2",
+      "decls": [],
+      "flow": [
+        "v := {SRC}",
+        "k := {K}",
+        "_, _ = v, k",
+        "f := func() {T} {",
+        "\treturn v",
+        "}",
+        "g := func() {T} {",
+        "\treturn f()",
+        "}",
+        "{SINK}(g())"
+      ],
+      "ctrl": [
+        "v := {SRC}",
+        "k := {K}",
+        "_, _ = v, k",
+        "f := func() {T} {",
+        "\treturn k",
+        "}",
+        "g := func() {T} {",
+        "\treturn f()",
+        "}",
+        "{SINK}(g())"
+      ]
+    },
+    {
+      "name": "cap-3",
+      "decls": [],
+      "flow": [
+        "v := {SRC}",
+        "k := {K}",
+        "_, _ = v, k",
+        "f := func() {T} {",
+        "\treturn v",
+        "}",
+        "g := func() {T} {",
+        "\treturn f()",
+        "}",
+        "var h func(n int) {T}",
+        "h = func(n int) {T} {",
+        "\tif n == 0 {",
+        "\t\treturn g()",
+        "\t}",
+        "\treturn h(n - 1)",
+        "}",
+        "{SINK}(h(1))"
+      ],
+      "ctrl": [
+        "v := {SRC}",
+        "k := {K}",
+        "_, _ = v, k",
+        "f := func() {T} {",
+        "\treturn k",
+        "}",
+        "g := func() {T} {",
+        "\treturn f()",
+        "}",
+        "var h func(n int) {T}",
+        "h = func(n int) {T} {",
+        "\tif n == 0 {",
+        "\t\treturn g()",
+        "\t}",
+        "\treturn h(n - 1)",
+        "}",
+        "{SINK}(h(1))"
+      ]
+    },
+    {
+      "name": "mix-5",
+      "decls": [
+        "type row{N} struct{ v, w {T} }",
+        "",
+        "type db{N} struct{ rows []row{N} }",
+        "",
+        "type st{N} struct{ db *db{N} }"
+      ],
+      "flow": [
+        "s := st{N}{db: &db{N}{rows: make([]row{N}, 2)}}",
+        "s.db.rows[0].v = {SRC}",
+        "s.db.rows[0].w = {K}",
+        "{SINK}(s.db.rows[0].v)"
+      ],
+      "ctrl": [
+        "s := st{N}{db: &db{N}{rows: make([]row{N}, 2)}}",
+        "s.db.rows[0].v = {SRC}",
+        "s.db.rows[0].w = {K}",
+        "{SINK}(s.db.rows[0].w)"
+      ]
+    },
+    {
+      "name": "mix-6",
+      "decls": [
+        "type row{N} struct{ v, w {T} }",
+        "",
+        "type db{N} struct{ rows []row{N} }",
+        "",
+        "type repo{N} struct{ db *db{N} }",
+        "",
+        "type st{N} struct{ repo repo{N} }"
+      ],
+      "flow": [
+        "s := st{N}{repo: repo{N}{db: &db{N}{rows: make([]row{N}, 2)}}}",
+        "s.repo.db.rows[0].v = {SRC}",
+        "s.repo.db.rows[0].w = {K}",
+        "{SINK}(s.repo.db.rows[0].v)"
+      ],
+      "ctrl": [
+        "s := st{N}{repo: repo{N}{db: &db{N}{rows: make([]row{N}, 2)}}}",
+        "s.repo.db.rows[0].v = {SRC}",
+        "s.repo.db.rows[0].w = {K}",
+        "{SINK}(s.repo.db.rows[0].w)"
+      ]
+    },
+    {
+      "name": "mix-7",
+      "decls": [
+        "type row{N} struct{ v, w {T} }",
+        "",
+        "type db{N} struct{ rows []*row{N} }",
+        "",
+        "type repo{N} struct{ db *db{N} }",
+        "",
+        "type st{N} struct{ repo repo{N} }"
+      ],
+      "flow": [
+        "s := st{N}{repo: repo{N}{db: &db{N}{rows: []*row{N}{{}, {}}}}}",
+        "s.repo.db.rows[0].v = {SRC}",
+        "s.repo.db.rows[0].w = {K}",
+        "{SINK}(s.repo.db.rows[0].v)"
+      ],
+      "ctrl": [
+        "s := st{N}{repo: repo{N}{db: &db{N}{rows: []*row{N}{{}, {}}}}}",
+        "s.repo.db.rows[0].v = {SRC}",
+        "s.repo.db.rows[0].w = {K}",
+        "{SINK}(s.repo.db.rows[0].w)"
+      ]
     }
   ]
 }
