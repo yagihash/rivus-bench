@@ -22,7 +22,7 @@
     "decls": ["#[derive(Thru{N})]", "struct Wrap{N}({T});"],
     "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(Wrap{N}(a).thru());"],
     "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(Wrap{N}(b).thru());"],
-    "gen": [{"name": "pm/src/lib.rs", "head": ["use proc_macro::{TokenStream, TokenTree};", "", "// The name of the struct: the identifier after `struct`.", "fn name_of(input: TokenStream) -> String {", "    let mut after_struct = false;", "    for tt in input {", "        if let TokenTree::Ident(i) = tt {", "            if after_struct {", "                return i.to_string();", "            }", "            after_struct = i.to_string() == \"struct\";", "        }", "    }", "    String::new()", "}"], "lines": ["", "// A method that returns the value of the struct.", "#[proc_macro_derive(Thru{N})]", "pub fn thru_{L}(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl {n} {{ fn thru(self) -> {T} {{ let _a = crate::rt::p(\\\"@@GEN@@ thru\\\").guard(); self.0 }} }}\").parse().unwrap()", "}"]}],
+    "gen": [{"name": "pm/src/lib.rs", "head": ["use proc_macro::{TokenStream, TokenTree};", "", "@@NAME_OF@@"], "lines": ["", "// A method that returns the value of the struct.", "#[proc_macro_derive(Thru{N})]", "pub fn thru_{L}(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl {n} {{ fn thru(self) -> {T} {{ let _a = crate::rt::p(\\\"@@GEN@@ thru\\\").guard(); self.0 }} }}\").parse().unwrap()", "}"]}],
     "mark": "Thru{N}"
    }
   ]
