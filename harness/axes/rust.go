@@ -71,7 +71,7 @@ fn main() {
 // rustCargoToml is the Cargo.toml of a fixture: the manifest of every Rust fixture (std only, edition 2024, the profile the probe needs),
 // the one harness/gen writes for a fixture of fixtures/rust.
 func rustCargoToml(id string) []byte {
-	return gen.CargoToml(id, nil)
+	return gen.CargoToml("gen-axes", id, nil)
 }
 
 var (

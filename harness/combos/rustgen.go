@@ -671,9 +671,9 @@ rivus-bench-rt = { path = "../../../../harness/rt/rust" }
 // the `ext` crate and the `rivus-bench-rt` path dependency after it.
 func rustCargoToml(id string, ext bool) []byte {
 	if !ext {
-		return gen.CargoToml(id, nil)
+		return gen.CargoToml("generate", id, nil)
 	}
-	return gen.CargoToml(id, []string{`ext = { path = "ext" }`, `rivus-bench-rt = { path = "../../../harness/rt/rust" }`})
+	return gen.CargoToml("generate", id, []string{`ext = { path = "ext" }`, `rivus-bench-rt = { path = "../../../harness/rt/rust" }`})
 }
 
 // rustElemLet and rustElemIdx are the load of the elem context: an int is read as `ctx_e[0]`; a String cannot move out of an index (E0508),
