@@ -129,12 +129,12 @@ func dartBuild(root, id, tmp string, wrapped []byte) (string, error) {
 // sees the call. It runs the same analyzer script, grammar/dart/bin/bodiless_ctors.dart --calls, on axes/dart/fixtures, and returns the
 // canonical lines of each fixture, marked "derived":"static", by fixture. Every function of an axes fixture runs, so each derived call is
 // a call that ran.
-func dartDerivedCalls(root string) (map[string][]string, error) {
+func dartDerivedCalls(root, fixtures string) (map[string][]string, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
 		return nil, err
 	}
-	cmd := exec.Command("dart", "run", "bin/bodiless_ctors.dart", "--calls", filepath.Join(abs, "axes", "dart", "fixtures"))
+	cmd := exec.Command("dart", "run", "bin/bodiless_ctors.dart", "--calls", filepath.Join(abs, fixtures))
 	cmd.Dir = filepath.Join(abs, "grammar", "dart")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -159,4 +159,9 @@ func dartDerivedCalls(root string) (map[string][]string, error) {
 		sort.Strings(l)
 	}
 	return by, nil
+}
+
+// DartDerivedCalls is dartDerivedCalls for the fixtures in the directory fixtures below root, for a set that has Dart fixtures of its own (G29).
+func DartDerivedCalls(root, fixtures string) (map[string][]string, error) {
+	return dartDerivedCalls(root, fixtures)
 }
