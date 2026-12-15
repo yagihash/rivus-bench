@@ -434,6 +434,10 @@ jobs:
     if: needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2] # shard 1: the static checks and the truth take; shard 2: the tests (CI-TIME-2: one job took up to 376 s)
     permissions:
       contents: read
 
@@ -459,7 +463,7 @@ jobs:
           cache: true
 
       - name: Run the Dart checks
-        run: ./scripts/ci/dart.sh
+        run: ./scripts/ci/dart.sh ${{ matrix.shard }} 2
 
   # Stage 5: the Rust grammar, fixtures and truth. What the job checks is in scripts/ci/rust.sh.
   rust:

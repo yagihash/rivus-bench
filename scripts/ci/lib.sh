@@ -422,3 +422,20 @@ stdlib_mode() {
   group "Check the stdlib grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set stdlib
 }
+
+# `shard_packages <packages> <shard> <shards>` prints every <shards>th package of the sorted list, from the <shard>th (1-based).
+shard_packages() {
+  printf '%s\n' "$1" | awk -v s="$2" -v n="$3" 'NR % n == s % n'
+}
+
+# `shard_packages_check <packages> <shards>` fails unless the shards together list each package exactly once.
+shard_packages_check() {
+  local want got s
+  want=$(printf '%s\n' "$1" | sort)
+  got=$(for s in $(seq 1 "$2"); do shard_packages "$1" "$s" "$2"; done | sort)
+  if [ "$want" != "$got" ]; then
+    echo "::error::the $2 shards do not list every package exactly once"
+    diff <(printf '%s\n' "$want") <(printf '%s\n' "$got") || true
+    exit 1
+  fi
+}
