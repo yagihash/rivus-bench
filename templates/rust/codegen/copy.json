@@ -3,27 +3,26 @@
   "variants": [
    {
     "name": "macro-rules",
-    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "macro_rules! dup_{L} {", "    ($c:expr) => {{", "        let x = $c;", "        Cell{N} { v: x.v.clone(), w: x.w.clone() }", "    }};", "}"],
+    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "macro_rules! dup_{L} {", "    ($c:expr) => {{", "        let x = $c;", "        Cell{N} { v: x.v{CL}, w: x.w{CL} }", "    }};", "}"],
     "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = dup_{L}!(c);", "{SINK}(d.v);"],
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = dup_{L}!(c);", "{SINK}(d.w);"],
     "mark": "dup_{L}!("
    },
    {
     "name": "macro-item",
-    "head": ["macro_rules! impl_dup {", "    ($c:ident) => {", "        impl $c {", "            fn dup(&self) -> $c {", "                @@PROBE dup|dup@@", "                $c { v: self.v.clone(), w: self.w.clone() }", "            }", "        }", "    };", "}"],
-    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "impl_dup!(Cell{N});"],
+    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "macro_rules! impl_dup_{L} {", "    ($c:ident) => {", "        impl $c {", "            fn dup(&self) -> $c {", "                @@PROBE dup|dup@@", "                $c { v: self.v{CL}, w: self.w{CL} }", "            }", "        }", "    };", "}", "", "impl_dup_{L}!(Cell{N});"],
     "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = c.dup();", "{SINK}(d.v);"],
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = c.dup();", "{SINK}(d.w);"],
-    "mark": "impl_dup!(Cell{N}"
+    "mark": "impl_dup_{L}!(Cell{N}"
    },
    {
     "name": "derive",
     "head": ["use pm::*;"],
-    "decls": ["#[derive(Dup)] struct Cell{N} {", "    v: {T},", "    w: {T},", "}"],
+    "decls": ["#[derive(Dup)]", "struct Cell{N} {", "    v: {T},", "    w: {T},", "}"],
     "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = c.dup();", "{SINK}(d.v);"],
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = c.dup();", "{SINK}(d.w);"],
-    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Dup)]", "pub fn dup(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl {n} {{ fn dup(&self) -> {n} {{ {} {n} {{ v: self.v.clone(), w: self.w.clone() }} }} }}\", probe(\"dup\")).parse().unwrap()", "}"]}],
-    "mark": "Dup)] struct Cell{N}"
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Dup)]", "pub fn dup(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    let cl = if t == \"String\" { \".clone()\" } else { \"\" };", "    format!(\"impl {n} {{ fn dup(&self) -> {n} {{ {} {n} {{ v: self.v{cl}, w: self.w{cl} }} }} }}\", probe(\"dup\")).parse().unwrap()", "}"]}],
+    "mark": "struct Cell{N}"
    }
   ]
 }

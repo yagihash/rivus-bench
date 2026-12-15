@@ -10,7 +10,7 @@ struct CellInt {
 macro_rules! dup_int {
     ($c:expr) => {{
         let x = $c;
-        CellInt { v: x.v.clone(), w: x.w.clone() }
+        CellInt { v: x.v, w: x.w }
     }};
 }
 

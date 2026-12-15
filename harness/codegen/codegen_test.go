@@ -197,6 +197,26 @@ func TestGenerateDart(t *testing.T) {
 	}
 }
 
+// A mark_after (or a mark) that is not in the rendered file fails at generation, not only at take time; a `$` name is fine.
+func TestGenerateMarkAfterMustRender(t *testing.T) {
+	table := func(after string) string {
+		return `{"shape":"passthru","variants":[{"name":"part-fn","n_a":"r"},
+ {"name":"part-mixin","head":["part 'fixture.g.dart';"],"decls":["class Box{N} with _$Box{N}Mixin {}"],
+  "flow":["final a = {SRC};","{SINK}(Box{N}().f(a));"],"ctrl":["final a = {SRC};","{SINK}(Box{N}().f({K}));"],
+  "gen":[{"name":"fixture.g.dart","head":["part of 'fixture.dart';"],"lines":["mixin _$Box{N}Mixin {","  {T} f({T} v) {","    @@PROBE f|f@@","    return v;","  }","}"]}],
+  "mark":"{T} f(","mark_after":"` + after + `","mark_file":"fixture.g.dart"}]}`
+	}
+	root := t.TempDir()
+	writeTable(t, root, "dart", "passthru", table("mixin _$Box{N}Mixin {"))
+	if _, errs := Generate(root, "dart"); len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	writeTable(t, root, "dart", "passthru", table("mixin _$Nope{N}Mixin {"))
+	if _, errs := Generate(root, "dart"); len(errs) == 0 || !strings.Contains(strings.Join(errs, "\n"), "mark_after") {
+		t.Errorf("a mark_after that is not rendered: %v", errs)
+	}
+}
+
 // Writing twice settles in the same state; a fixture or a file that no table makes any more is removed; a hand edit is seen.
 func TestWriteIsIdempotentAndRemovesStale(t *testing.T) {
 	root := t.TempDir()

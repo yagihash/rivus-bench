@@ -207,7 +207,7 @@ func fillProbes(src []byte, file string, program bool) ([]byte, []string) {
 			bad(i, "the line above the probe of %s must be a declaration ending with {", name)
 			continue
 		}
-		if strings.ContainsAny(name, "'\\$\n") || name == "" || tok == "" {
+		if strings.ContainsAny(name, "'\\\n") || name == "" || tok == "" {
 			bad(i, "bad probe name %q", name)
 			continue
 		}
@@ -270,7 +270,8 @@ func fillProbes(src []byte, file string, program bool) ([]byte, []string) {
 				bad(i, "the closing brace of %s must start its line", name)
 				continue
 			}
-			lines[i] = fmt.Sprintf("%sp('%s:%d:%d %s');", m[1], file, at+1, k+1, name)
+			// a `$` of the name (`_$CellFromJson`) is escaped: in a Dart string it starts an interpolation
+			lines[i] = fmt.Sprintf("%sp('%s:%d:%d %s');", m[1], file, at+1, k+1, strings.ReplaceAll(name, "$", `\$`))
 		}
 	}
 	return []byte(strings.Join(lines, "\n")), errs
@@ -351,7 +352,7 @@ var (
 	strRe     = regexp.MustCompile(`'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"`)
 	dRe       = regexp.MustCompile(`\bd\(\)`)
 	tRe       = regexp.MustCompile(`\bt\(`)
-	callRe    = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*(?:<[^<>()]*>)?\(`)
+	callRe    = regexp.MustCompile(`([A-Za-z_$][\w$]*)\s*(?:<[^<>()]*>)?\(`)
 	notACall  = map[string]bool{"if": true, "for": true, "while": true, "switch": true, "catch": true, "assert": true, "d": true, "t": true, "p": true}
 	lineCmtRe = regexp.MustCompile(`//.*$`)
 )

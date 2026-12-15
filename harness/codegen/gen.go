@@ -93,7 +93,7 @@ var packageRE = regexp.MustCompile(`(?m)^package .*$`)
 // fill puts the slots of a unit into lines: {T} {N} {L} {SRC} {SINK} {K} {K2} (the type's slots of the axes set), {KEY} and {OKEY} (the key
 // of a keyed shape and the other one), and {I}, the first letter of the unit's type name, as a short name for a value of that type.
 func fill(lines []string, s axes.TypeSlots, u Unit) []string {
-	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2, "{KEY}", u.Key, "{OKEY}", u.Other(), "{I}", u.Type[:1])
+	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2, "{KEY}", u.Key, "{OKEY}", u.Other(), "{I}", u.Type[:1], "{CL}", u.copySuffix())
 	out := make([]string, len(lines))
 	for i, l := range lines {
 		out[i] = r.Replace(l)
@@ -199,7 +199,25 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 			files[n] = c
 		}
 	}
+	for _, u := range Units(f.Shape) { // a mark, and the text it is searched after, are in the rendered file: not only found at take time
+		s, _ := axes.SlotsOf(name, u.Type)
+		file, text := l.file, files[l.file]
+		if f.Variant.MarkFile != "" {
+			file, text = f.Variant.MarkFile, files[f.Variant.MarkFile]
+		}
+		if _, err := markPos(file, text, f.Variant, s, u); err != nil {
+			errs = append(errs, fmt.Sprintf("%s: %s: %v", f.ID, u.Type, err))
+		}
+	}
 	return files, errs
+}
+
+// copySuffix is what copies a value of the unit's type: nothing for an integer, which is copied by the assignment, and `.clone()` for a string.
+func (u Unit) copySuffix() string {
+	if u.Type == "string" {
+		return ".clone()"
+	}
+	return ""
 }
 
 // Generate renders the fixtures of lang from templates/<lang>/codegen: the files by path relative to the root. With no table it renders

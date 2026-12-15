@@ -4,7 +4,7 @@ part 'fixture.g.dart';
 
 // decode--part-mixin: for each unit a flow function and its control, which differs from it in one line.
 
-class CellInt with _CellIntMixin {
+class CellInt with _$CellIntMixin {
   late int alpha;
   late int beta;
 }
@@ -41,7 +41,7 @@ void ctrl_int_beta() {
   sink(c.alpha);
 }
 
-class CellString with _CellStringMixin {
+class CellString with _$CellStringMixin {
   late String alpha;
   late String beta;
 }

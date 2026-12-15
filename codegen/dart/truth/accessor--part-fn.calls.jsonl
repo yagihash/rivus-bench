@@ -2,7 +2,7 @@
 {"callee":"fixture.dart:11:3 CellInt","derived":"static","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:22:13"}
 {"callee":"fixture.dart:30:3 CellString","derived":"static","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:35:13"}
 {"callee":"fixture.dart:30:3 CellString","derived":"static","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:41:13"}
-{"callee":"fixture.g.dart:10:5 _CellIntGetW","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:23:8"}
-{"callee":"fixture.g.dart:15:8 _CellStringGetV","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:36:14"}
-{"callee":"fixture.g.dart:20:8 _CellStringGetW","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:42:14"}
-{"callee":"fixture.g.dart:5:5 _CellIntGetV","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:17:8"}
+{"callee":"fixture.g.dart:10:5 _$CellIntGetW","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:23:8"}
+{"callee":"fixture.g.dart:15:8 _$CellStringGetV","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:36:14"}
+{"callee":"fixture.g.dart:20:8 _$CellStringGetW","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:42:14"}
+{"callee":"fixture.g.dart:5:5 _$CellIntGetV","fixture":"accessor--part-fn","implicit":false,"site":"fixture.dart:17:8"}

@@ -156,7 +156,7 @@ type Table struct {
 //   - ImplicitCalls, the kinds of implicit call that the fixture makes (SPEC §3). A listed kind that is not observed is allowed; an
 //     implicit call that no listed kind claims fails the take.
 //
-// Slots: {T} {N} {L} {SRC} {SINK} {K} {K2} as in the axes set, {I} (the first letter of the type: i or s, so that a name made with it has the
+// Slots: {T} {N} {L} {SRC} {SINK} {K} {K2} as in the axes set, {CL} (`.clone()` for a string, nothing for an integer: Rust copies the one and clones the other), {I} (the first letter of the type: i or s, so that a name made with it has the
 // same length in each unit), and {KEY} and {OKEY} (the unit's key and the other one, keyed shapes only).
 // `source` and `sink` are only in the hand-written file: Gen has no slot {SRC} or {SINK} and no call of either.
 type Variant struct {
@@ -216,7 +216,7 @@ var (
 	nameRE   = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
 	slotRE   = regexp.MustCompile(`\{[A-Z0-9]+\}`)
 	endCalls = regexp.MustCompile(`\b(source|sink)(_string|String)?\(`)
-	slots    = map[string]bool{"{T}": true, "{N}": true, "{L}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true, "{KEY}": true, "{OKEY}": true, "{I}": true}
+	slots    = map[string]bool{"{T}": true, "{N}": true, "{L}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true, "{KEY}": true, "{OKEY}": true, "{I}": true, "{CL}": true}
 )
 
 // Validate checks the tables of lang against its plan: a shape and the mechanisms of the plan in its order, and the shape of each

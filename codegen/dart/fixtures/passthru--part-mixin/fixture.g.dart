@@ -2,16 +2,16 @@
 
 part of 'fixture.dart';
 
-mixin _CellIntMixin {
+mixin _$CellIntMixin {
   int thru(int v) {
-    p('fixture.g.dart:6:7 _CellIntMixin.thru');
+    p('fixture.g.dart:6:7 _\$CellIntMixin.thru');
     return v;
   }
 }
 
-mixin _CellStringMixin {
+mixin _$CellStringMixin {
   String thru(String v) {
-    p('fixture.g.dart:13:10 _CellStringMixin.thru');
+    p('fixture.g.dart:13:10 _\$CellStringMixin.thru');
     return v;
   }
 }

@@ -14,8 +14,8 @@ void flow_int() {
   final a = source();
   final b = 20;
   final m = <String, int>{};
-  m[_FieldIntEnumMap[FieldInt.vi]!] = a;
-  m[_FieldIntEnumMap[FieldInt.wi]!] = b;
+  m[_$FieldIntEnumMap[FieldInt.vi]!] = a;
+  m[_$FieldIntEnumMap[FieldInt.wi]!] = b;
   sink(m['vi']!);
 }
 
@@ -24,8 +24,8 @@ void ctrl_int() {
   final a = source();
   final b = 20;
   final m = <String, int>{};
-  m[_FieldIntEnumMap[FieldInt.vi]!] = a;
-  m[_FieldIntEnumMap[FieldInt.wi]!] = b;
+  m[_$FieldIntEnumMap[FieldInt.vi]!] = a;
+  m[_$FieldIntEnumMap[FieldInt.wi]!] = b;
   sink(m['wi']!);
 }
 
@@ -39,8 +39,8 @@ void flow_string() {
   final a = sourceString();
   final b = 'c20';
   final m = <String, String>{};
-  m[_FieldStringEnumMap[FieldString.vs]!] = a;
-  m[_FieldStringEnumMap[FieldString.ws]!] = b;
+  m[_$FieldStringEnumMap[FieldString.vs]!] = a;
+  m[_$FieldStringEnumMap[FieldString.ws]!] = b;
   sinkString(m['vs']!);
 }
 
@@ -49,8 +49,8 @@ void ctrl_string() {
   final a = sourceString();
   final b = 'c20';
   final m = <String, String>{};
-  m[_FieldStringEnumMap[FieldString.vs]!] = a;
-  m[_FieldStringEnumMap[FieldString.ws]!] = b;
+  m[_$FieldStringEnumMap[FieldString.vs]!] = a;
+  m[_$FieldStringEnumMap[FieldString.ws]!] = b;
   sinkString(m['ws']!);
 }
 

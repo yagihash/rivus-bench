@@ -2,20 +2,20 @@
 
 part of 'fixture.dart';
 
-mixin _CellIntMixin {
+mixin _$CellIntMixin {
   int on(int v);
 
   int handle(int v) {
-    p('fixture.g.dart:8:7 _CellIntMixin.handle');
+    p('fixture.g.dart:8:7 _\$CellIntMixin.handle');
     return on(v);
   }
 }
 
-mixin _CellStringMixin {
+mixin _$CellStringMixin {
   String on(String v);
 
   String handle(String v) {
-    p('fixture.g.dart:17:10 _CellStringMixin.handle');
+    p('fixture.g.dart:17:10 _\$CellStringMixin.handle');
     return on(v);
   }
 }

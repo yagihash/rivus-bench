@@ -2,32 +2,32 @@
 
 part of 'fixture.dart';
 
-mixin _CellIntMixin {
+mixin _$CellIntMixin {
   int get _v;
   int get _w;
 
   int get v {
-    p('fixture.g.dart:9:11 _CellIntMixin.v');
+    p('fixture.g.dart:9:11 _\$CellIntMixin.v');
     return _v;
   }
 
   int get w {
-    p('fixture.g.dart:14:11 _CellIntMixin.w');
+    p('fixture.g.dart:14:11 _\$CellIntMixin.w');
     return _w;
   }
 }
 
-mixin _CellStringMixin {
+mixin _$CellStringMixin {
   String get _v;
   String get _w;
 
   String get v {
-    p('fixture.g.dart:24:14 _CellStringMixin.v');
+    p('fixture.g.dart:24:14 _\$CellStringMixin.v');
     return _v;
   }
 
   String get w {
-    p('fixture.g.dart:29:14 _CellStringMixin.w');
+    p('fixture.g.dart:29:14 _\$CellStringMixin.w');
     return _w;
   }
 }

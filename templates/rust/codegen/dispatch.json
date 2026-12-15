@@ -26,11 +26,11 @@
    {
     "name": "derive",
     "head": ["use pm::*;"],
-    "decls": ["#[derive(Dispatch)] struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}", "", "impl Cell{N} {", "    fn alpha_of(&self) -> {T} {", "        @@PROBE alpha_of|alpha_of@@", "        self.alpha.clone()", "    }", "", "    fn beta_of(&self) -> {T} {", "        @@PROBE beta_of|beta_of@@", "        self.beta.clone()", "    }", "}"],
+    "decls": ["#[derive(Dispatch)]", "struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}", "", "impl Cell{N} {", "    fn alpha_of(&self) -> {T} {", "        @@PROBE alpha_of|alpha_of@@", "        self.alpha.clone()", "    }", "", "    fn beta_of(&self) -> {T} {", "        @@PROBE beta_of|beta_of@@", "        self.beta.clone()", "    }", "}"],
     "flow": ["let c = Cell{N} { alpha: {SRC}, beta: {K} };", "{SINK}(c.get(\"alpha\"));"],
     "ctrl": ["let c = Cell{N} { alpha: {SRC}, beta: {K} };", "{SINK}(c.get(\"beta\"));"],
     "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Dispatch)]", "pub fn dispatch(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl {n} {{ fn get(&self, name: &str) -> {t} {{ {} match name {{ \\\"alpha\\\" => self.alpha_of(), \\\"beta\\\" => self.beta_of(), _ => panic!(\\\"no such name\\\") }} }} }}\", probe(\"get\")).parse().unwrap()", "}"]}],
-    "mark": "Dispatch)] struct Cell{N}",
+    "mark": "struct Cell{N}",
     "implicit_calls": ["proc-macro-derive"]
    }
   ]

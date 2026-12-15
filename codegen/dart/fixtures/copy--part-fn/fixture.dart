@@ -14,14 +14,14 @@ class CellInt {
 void flow_int() {
   p('fixture.dart:14:6 flow_int');
   final c = CellInt(source(), 20);
-  final d = _CellIntDup(c);
+  final d = _$CellIntDup(c);
   sink(d.v);
 }
 
 void ctrl_int() {
   p('fixture.dart:21:6 ctrl_int');
   final c = CellInt(source(), 20);
-  final d = _CellIntDup(c);
+  final d = _$CellIntDup(c);
   sink(d.w);
 }
 
@@ -35,14 +35,14 @@ class CellString {
 void flow_string() {
   p('fixture.dart:35:6 flow_string');
   final c = CellString(sourceString(), 'c20');
-  final d = _CellStringDup(c);
+  final d = _$CellStringDup(c);
   sinkString(d.v);
 }
 
 void ctrl_string() {
   p('fixture.dart:42:6 ctrl_string');
   final c = CellString(sourceString(), 'c20');
-  final d = _CellStringDup(c);
+  final d = _$CellStringDup(c);
   sinkString(d.w);
 }
 

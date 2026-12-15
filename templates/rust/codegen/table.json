@@ -11,11 +11,11 @@
    {
     "name": "derive",
     "head": ["use pm::*;"],
-    "decls": ["#[derive(Names)] enum Field{N} {", "    V,", "    W,", "}"],
+    "decls": ["#[derive(Names)]", "enum Field{N} {", "    V,", "    W,", "}"],
     "flow": ["let a = {SRC};", "let b = {K};", "let mut m = std::collections::BTreeMap::<&str, {T}>::new();", "m.insert(Field{N}::names()[Field{N}::V as usize], a);", "m.insert(Field{N}::names()[Field{N}::W as usize], b);", "{SINK}(m[\"v\"].clone());"],
     "ctrl": ["let a = {SRC};", "let b = {K};", "let mut m = std::collections::BTreeMap::<&str, {T}>::new();", "m.insert(Field{N}::names()[Field{N}::V as usize], a);", "m.insert(Field{N}::names()[Field{N}::W as usize], b);", "{SINK}(m[\"w\"].clone());"],
     "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "// The names of the variants: the identifiers in the braces of the enum, lower-cased, in order.", "fn variants(input: TokenStream) -> Vec<String> {", "    let mut out = Vec::new();", "    for tt in input {", "        if let TokenTree::Group(g) = tt {", "            for t in g.stream() {", "                if let TokenTree::Ident(i) = t {", "                    out.push(i.to_string().to_lowercase());", "                }", "            }", "        }", "    }", "    out", "}", "", "#[proc_macro_derive(Names)]", "pub fn names(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let list: Vec<String> = variants(input).iter().map(|v| format!(\"\\\"{v}\\\"\")).collect();", "    format!(\"impl {n} {{ fn names() -> &'static [&'static str] {{ {} &[{}] }} }}\", probe(\"names\"), list.join(\", \")).parse().unwrap()", "}"]}],
-    "mark": "Names)] enum Field{N}"
+    "mark": "enum Field{N}"
    }
   ]
 }

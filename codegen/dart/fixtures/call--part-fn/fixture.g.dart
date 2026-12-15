@@ -2,12 +2,12 @@
 
 part of 'fixture.dart';
 
-int _CellIntCall(int v) {
-  p('fixture.g.dart:5:5 _CellIntCall');
+int _$CellIntCall(int v) {
+  p('fixture.g.dart:5:5 _\$CellIntCall');
   return onCellInt(v);
 }
 
-String _CellStringCall(String v) {
-  p('fixture.g.dart:10:8 _CellStringCall');
+String _$CellStringCall(String v) {
+  p('fixture.g.dart:10:8 _\$CellStringCall');
   return onCellString(v);
 }

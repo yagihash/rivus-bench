@@ -37,8 +37,10 @@ fn probe(name: &str) -> String {
 
 #[proc_macro_derive(Dup)]
 pub fn dup(input: TokenStream) -> TokenStream {
-    let n = name_of(input);
-    format!("impl {n} {{ fn dup(&self) -> {n} {{ {} {n} {{ v: self.v.clone(), w: self.w.clone() }} }} }}", probe("dup")).parse().unwrap()
+    let n = name_of(input.clone());
+    let t = ty_of(input);
+    let cl = if t == "String" { ".clone()" } else { "" };
+    format!("impl {n} {{ fn dup(&self) -> {n} {{ {} {n} {{ v: self.v{cl}, w: self.w{cl} }} }} }}", probe("dup")).parse().unwrap()
 }
 
 

@@ -129,6 +129,16 @@ func TestFillProbesErrors(t *testing.T) {
 	}
 }
 
+// A name with a `$` (a generator's `_$CellFromJson`) is one name: `x$t(` is a call of x$t, not of t.
+func TestCheckDartDollarName(t *testing.T) {
+	if errs := CheckDart([]byte("void f() {\n  var x = _$A(1) + y$t(2);\n}\n")); len(errs) != 1 || !strings.Contains(errs[0], ":2:") {
+		t.Errorf("two calls on one line, got %v", errs)
+	}
+	if errs := CheckDart([]byte("void f() {\n  var x = _$A(t(1));\n}\n")); len(errs) != 0 {
+		t.Errorf("one call and t: %v", errs)
+	}
+}
+
 func TestCheckDart(t *testing.T) {
 	if errs := CheckDart([]byte("void f() {\n  g(1, 'a(b)'); // h()\n  if (d()) {}\n}\n")); len(errs) != 0 {
 		t.Errorf("%v", errs)

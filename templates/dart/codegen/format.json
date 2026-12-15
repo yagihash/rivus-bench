@@ -5,27 +5,27 @@
     "name": "part-fn",
     "head": ["import 'dart:convert';", "", "part 'fixture.g.dart';"],
     "decls": ["class Cell{N} {", "  final {T} v;", "", "  Cell{N}(this.v);", "}"],
-    "flow": ["final a = {SRC};", "final b = {K};", "final c = Cell{N}(a);", "final s = _Cell{N}Format(c);", "final out = jsonDecode(s.substring(2)) as {T};", "{SINK}(out);"],
-    "ctrl": ["final a = {SRC};", "final b = {K};", "final c = Cell{N}(b);", "final s = _Cell{N}Format(c);", "final out = jsonDecode(s.substring(2)) as {T};", "{SINK}(out);"],
+    "flow": ["final a = {SRC};", "final c = Cell{N}(a);", "final s = _$Cell{N}Format(c);", "final out = jsonDecode(s.substring(2)) as {T};", "{SINK}(out);"],
+    "ctrl": ["final a = {SRC};", "final c = Cell{N}({K});", "final s = _$Cell{N}Format(c);", "final out = jsonDecode(s.substring(2)) as {T};", "{SINK}(out);"],
     "gen": [
       {"name": "fixture.g.dart", "head": ["// GENERATED CODE - DO NOT MODIFY BY HAND", "", "part of 'fixture.dart';"],
-       "lines": ["", "String _Cell{N}Format(Cell{N} c) {", "  @@PROBE _Cell{N}Format|_Cell{N}Format@@", "  return 'v=${jsonEncode(c.v)}';", "}"]}
+       "lines": ["", "String _$Cell{N}Format(Cell{N} c) {", "  @@PROBE _$Cell{N}Format|_$Cell{N}Format@@", "  return 'v=${jsonEncode(c.v)}';", "}"]}
     ],
-    "mark": "String _Cell{N}Format(",
+    "mark": "String _$Cell{N}Format(",
     "mark_file": "fixture.g.dart"
    },
    {
     "name": "part-mixin",
     "head": ["import 'dart:convert';", "", "part 'fixture.g.dart';"],
-    "decls": ["class Cell{N} with _Cell{N}Mixin {", "  final {T} v;", "", "  Cell{N}(this.v);", "}"],
-    "flow": ["final a = {SRC};", "final b = {K};", "final c = Cell{N}(a);", "final s = '$c';", "final out = jsonDecode(s.substring(2)) as {T};", "{SINK}(out);"],
-    "ctrl": ["final a = {SRC};", "final b = {K};", "final c = Cell{N}(b);", "final s = '$c';", "final out = jsonDecode(s.substring(2)) as {T};", "{SINK}(out);"],
+    "decls": ["class Cell{N} with _$Cell{N}Mixin {", "  final {T} v;", "", "  Cell{N}(this.v);", "}"],
+    "flow": ["final a = {SRC};", "final c = Cell{N}(a);", "final s = '$c';", "final out = jsonDecode(s.substring(2)) as {T};", "{SINK}(out);"],
+    "ctrl": ["final a = {SRC};", "final c = Cell{N}({K});", "final s = '$c';", "final out = jsonDecode(s.substring(2)) as {T};", "{SINK}(out);"],
     "gen": [
       {"name": "fixture.g.dart", "head": ["// GENERATED CODE - DO NOT MODIFY BY HAND", "", "part of 'fixture.dart';"],
-       "lines": ["", "mixin _Cell{N}Mixin {", "  {T} get v;", "", "  @override", "  String toString() {", "    @@PROBE _Cell{N}Mixin.toString|toString@@", "    return 'v=${jsonEncode(v)}';", "  }", "}"]}
+       "lines": ["", "mixin _$Cell{N}Mixin {", "  {T} get v;", "", "  @override", "  String toString() {", "    @@PROBE _$Cell{N}Mixin.toString|toString@@", "    return 'v=${jsonEncode(v)}';", "  }", "}"]}
     ],
     "mark": "String toString(",
-    "mark_after": "mixin _Cell{N}Mixin",
+    "mark_after": "mixin _$Cell{N}Mixin {",
     "mark_file": "fixture.g.dart",
     "implicit_calls": ["tostring"]
    }

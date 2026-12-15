@@ -2,26 +2,26 @@
 
 part of 'fixture.dart';
 
-const _FieldIntEnumMap = <FieldInt, String>{
+const _$FieldIntEnumMap = <FieldInt, String>{
   FieldInt.vi: 'vi',
   FieldInt.wi: 'wi',
 };
 
-mixin _FieldIntMixin on Enum {
+mixin _$FieldIntMixin on Enum {
   String get label {
-    p('fixture.g.dart:11:14 _FieldIntMixin.label');
-    return _FieldIntEnumMap[this]!;
+    p('fixture.g.dart:11:14 _\$FieldIntMixin.label');
+    return _$FieldIntEnumMap[this]!;
   }
 }
 
-const _FieldStringEnumMap = <FieldString, String>{
+const _$FieldStringEnumMap = <FieldString, String>{
   FieldString.vs: 'vs',
   FieldString.ws: 'ws',
 };
 
-mixin _FieldStringMixin on Enum {
+mixin _$FieldStringMixin on Enum {
   String get label {
-    p('fixture.g.dart:23:14 _FieldStringMixin.label');
-    return _FieldStringEnumMap[this]!;
+    p('fixture.g.dart:23:14 _\$FieldStringMixin.label');
+    return _$FieldStringEnumMap[this]!;
   }
 }

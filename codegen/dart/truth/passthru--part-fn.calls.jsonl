@@ -1,4 +1,4 @@
-{"callee":"fixture.g.dart:10:8 _CellStringThru","fixture":"passthru--part-fn","implicit":false,"site":"fixture.dart:29:14"}
-{"callee":"fixture.g.dart:10:8 _CellStringThru","fixture":"passthru--part-fn","implicit":false,"site":"fixture.dart:36:14"}
-{"callee":"fixture.g.dart:5:5 _CellIntThru","fixture":"passthru--part-fn","implicit":false,"site":"fixture.dart:13:8"}
-{"callee":"fixture.g.dart:5:5 _CellIntThru","fixture":"passthru--part-fn","implicit":false,"site":"fixture.dart:20:8"}
+{"callee":"fixture.g.dart:10:8 _$CellStringThru","fixture":"passthru--part-fn","implicit":false,"site":"fixture.dart:26:14"}
+{"callee":"fixture.g.dart:10:8 _$CellStringThru","fixture":"passthru--part-fn","implicit":false,"site":"fixture.dart:32:14"}
+{"callee":"fixture.g.dart:5:5 _$CellIntThru","fixture":"passthru--part-fn","implicit":false,"site":"fixture.dart:12:8"}
+{"callee":"fixture.g.dart:5:5 _$CellIntThru","fixture":"passthru--part-fn","implicit":false,"site":"fixture.dart:18:8"}
