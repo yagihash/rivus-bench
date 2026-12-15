@@ -10,7 +10,7 @@
    },
    {
     "name": "macro-item",
-    "head": ["macro_rules! impl_dup {", "    ($c:ident) => {", "        impl $c {", "            fn dup(&self) -> $c { $c { v: self.v.clone(), w: self.w.clone() } }", "        }", "    };", "}"],
+    "head": ["macro_rules! impl_dup {", "    ($c:ident) => {", "        impl $c {", "            fn dup(&self) -> $c {", "                @@PROBE dup|dup@@", "                $c { v: self.v.clone(), w: self.w.clone() }", "            }", "        }", "    };", "}"],
     "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "impl_dup!(Cell{N});"],
     "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = c.dup();", "{SINK}(d.v);"],
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = c.dup();", "{SINK}(d.w);"],

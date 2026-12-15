@@ -12,11 +12,12 @@
    },
    {
     "name": "macro-item",
-    "head": ["macro_rules! impl_show {", "    ($c:ident) => {", "        impl std::fmt::Display for $c {", "            fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { write!(f, \"v={}\", self.v) }", "        }", "    };", "}"],
+    "head": ["macro_rules! impl_show {", "    ($c:ident) => {", "        impl std::fmt::Display for $c {", "            fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {", "                @@PROBE fmt|fmt@@", "                write!(f, \"v={}\", self.v)", "            }", "        }", "    };", "}"],
     "decls": ["struct Cell{N} {", "    v: {T},", "}", "", "impl_show!(Cell{N});"],
-    "flow": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: a };", "let s = c.to_string();", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: b };", "let s = c.to_string();", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
-    "mark": "impl_show!(Cell{N}"
+    "flow": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: a };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: b };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "mark": "impl_show!(Cell{N}",
+    "implicit_calls": ["fmt"]
    }
   ]
 }

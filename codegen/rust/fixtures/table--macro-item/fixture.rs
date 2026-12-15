@@ -1,13 +1,5 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
-macro_rules! def_names {
-    ($names:ident, $($n:literal),*) => {
-        fn $names() -> &'static [&'static str] {
-            &[$($n),*]
-        }
-    };
-}
-
 // table--macro-item: for each unit a flow function and its control, which differs from it in one line.
 
 enum FieldInt {
@@ -15,10 +7,19 @@ enum FieldInt {
     W,
 }
 
-def_names!(names_int, "v", "w");
+macro_rules! def_names_int {
+    ($f:ident, $($n:literal),*) => {
+        fn $f() -> &'static [&'static str] {
+            let _a = p("fixture.rs:12:9 names_int");
+            &[$($n),*]
+        }
+    };
+}
+
+def_names_int!(names_int, "v", "w");
 
 pub(crate) fn flow_int() {
-    let _a = p("fixture.rs:20:15 flow_int");
+    let _a = p("fixture.rs:21:15 flow_int");
     let a = source();
     let b = 20;
     let mut m = std::collections::BTreeMap::<&str, i64>::new();
@@ -28,7 +29,7 @@ pub(crate) fn flow_int() {
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:30:15 ctrl_int");
+    let _a = p("fixture.rs:31:15 ctrl_int");
     let a = source();
     let b = 20;
     let mut m = std::collections::BTreeMap::<&str, i64>::new();
@@ -42,10 +43,19 @@ enum FieldString {
     W,
 }
 
-def_names!(names_string, "v", "w");
+macro_rules! def_names_string {
+    ($f:ident, $($n:literal),*) => {
+        fn $f() -> &'static [&'static str] {
+            let _a = p("fixture.rs:48:9 names_string");
+            &[$($n),*]
+        }
+    };
+}
+
+def_names_string!(names_string, "v", "w");
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:47:15 flow_string");
+    let _a = p("fixture.rs:57:15 flow_string");
     let a = source_string();
     let b = "c20".to_string();
     let mut m = std::collections::BTreeMap::<&str, String>::new();
@@ -55,7 +65,7 @@ pub(crate) fn flow_string() {
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:57:15 ctrl_string");
+    let _a = p("fixture.rs:67:15 ctrl_string");
     let a = source_string();
     let b = "c20".to_string();
     let mut m = std::collections::BTreeMap::<&str, String>::new();

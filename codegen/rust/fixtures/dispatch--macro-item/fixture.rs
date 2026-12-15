@@ -20,6 +20,7 @@ fn beta_int(c: CellInt) -> i64 {
 macro_rules! def_get_int {
     ($f:ident) => {
         fn $f(c: CellInt, name: &str) -> i64 {
+            let _a = p("fixture.rs:22:9 get_int");
             match name {
                 "alpha" => alpha_int(c),
                 "beta" => beta_int(c),
@@ -32,13 +33,13 @@ macro_rules! def_get_int {
 def_get_int!(get_int);
 
 pub(crate) fn flow_int() {
-    let _a = p("fixture.rs:34:15 flow_int");
+    let _a = p("fixture.rs:35:15 flow_int");
     let c = CellInt { alpha: source(), beta: 20 };
     sink(get_int(c, "alpha"));
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:40:15 ctrl_int");
+    let _a = p("fixture.rs:41:15 ctrl_int");
     let c = CellInt { alpha: source(), beta: 20 };
     sink(get_int(c, "beta"));
 }
@@ -49,18 +50,19 @@ struct CellString {
 }
 
 fn alpha_string(c: CellString) -> String {
-    let _a = p("fixture.rs:51:4 alpha_string");
+    let _a = p("fixture.rs:52:4 alpha_string");
     c.alpha
 }
 
 fn beta_string(c: CellString) -> String {
-    let _a = p("fixture.rs:56:4 beta_string");
+    let _a = p("fixture.rs:57:4 beta_string");
     c.beta
 }
 
 macro_rules! def_get_string {
     ($f:ident) => {
         fn $f(c: CellString, name: &str) -> String {
+            let _a = p("fixture.rs:64:9 get_string");
             match name {
                 "alpha" => alpha_string(c),
                 "beta" => beta_string(c),
@@ -73,13 +75,13 @@ macro_rules! def_get_string {
 def_get_string!(get_string);
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:75:15 flow_string");
+    let _a = p("fixture.rs:77:15 flow_string");
     let c = CellString { alpha: source_string(), beta: "c20".to_string() };
     sink_string(get_string(c, "alpha"));
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:81:15 ctrl_string");
+    let _a = p("fixture.rs:83:15 ctrl_string");
     let c = CellString { alpha: source_string(), beta: "c20".to_string() };
     sink_string(get_string(c, "beta"));
 }
