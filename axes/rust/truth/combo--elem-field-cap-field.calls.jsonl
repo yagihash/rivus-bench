@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:18:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:24:14"}
+{"callee":"fixture.rs:32:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:38:14"}
+{"callee":"fixture.rs:55:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:61:21"}
+{"callee":"fixture.rs:69:26 closure","fixture":"combo--elem-field-cap-field","implicit":false,"site":"fixture.rs:75:21"}

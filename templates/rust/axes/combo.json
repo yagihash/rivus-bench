@@ -1,0 +1,108 @@
+{
+  "axis": "combo",
+  "variants": [
+    {
+      "name": "elem-field-key",
+      "flow": [
+        "let xs = vec![({SRC}, {K})];",
+        "{SINK}(xs.iter().next().unwrap().0.clone());"
+      ],
+      "ctrl": [
+        "let xs = vec![({SRC}, {K})];",
+        "{SINK}(xs.iter().next().unwrap().1.clone());"
+      ]
+    },
+    {
+      "name": "elem-field-val",
+      "flow": [
+        "let xs = vec![({K}, {SRC})];",
+        "{SINK}(xs.iter().next().unwrap().1.clone());"
+      ],
+      "ctrl": [
+        "let xs = vec![({K}, {SRC})];",
+        "{SINK}(xs.iter().next().unwrap().0.clone());"
+      ]
+    },
+    {
+      "name": "elem-field-mapkey",
+      "flow": [
+        "let m = std::collections::BTreeMap::from([({SRC}, {K})]);",
+        "{SINK}(m.iter().next().unwrap().0.clone());"
+      ],
+      "ctrl": [
+        "let m = std::collections::BTreeMap::from([({SRC}, {K})]);",
+        "{SINK}(m.iter().next().unwrap().1.clone());"
+      ]
+    },
+    {
+      "name": "elem-field-mapval",
+      "flow": [
+        "let m = std::collections::BTreeMap::from([({K}, {SRC})]);",
+        "{SINK}(m.iter().next().unwrap().1.clone());"
+      ],
+      "ctrl": [
+        "let m = std::collections::BTreeMap::from([({K}, {SRC})]);",
+        "{SINK}(m.iter().next().unwrap().0.clone());"
+      ]
+    },
+    {
+      "name": "elem-field-cap-field",
+      "decls": [
+        "struct Cv{N} {",
+        "    a: {T},",
+        "    b: {T},",
+        "}",
+        "",
+        "struct Hold{N} {",
+        "    f: Box<dyn Fn() -> {T}>,",
+        "}"
+      ],
+      "flow": [
+        "let c = Cv{N} { a: {SRC}, b: {K} };",
+        "let hs = vec![Hold{N} {",
+        "    f: Box::new(move || {",
+        "        @@PROBE closure||@@",
+        "        c.a.clone()",
+        "    }),",
+        "}];",
+        "for h in &hs {",
+        "    {SINK}((h.f)());",
+        "}"
+      ],
+      "ctrl": [
+        "let c = Cv{N} { a: {SRC}, b: {K} };",
+        "let hs = vec![Hold{N} {",
+        "    f: Box::new(move || {",
+        "        @@PROBE closure||@@",
+        "        c.b.clone()",
+        "    }),",
+        "}];",
+        "for h in &hs {",
+        "    {SINK}((h.f)());",
+        "}"
+      ]
+    },
+    {
+      "name": "inst-field",
+      "decls": [
+        "struct St{N} {",
+        "    f: {T},",
+        "}"
+      ],
+      "flow": [
+        "let mut a = St{N} { f: {K2} };",
+        "let mut b = St{N} { f: {K2} };",
+        "a.f = {SRC};",
+        "b.f = {K};",
+        "{SINK}(a.f.clone());"
+      ],
+      "ctrl": [
+        "let mut a = St{N} { f: {K2} };",
+        "let mut b = St{N} { f: {K2} };",
+        "a.f = {SRC};",
+        "b.f = {K};",
+        "{SINK}(b.f.clone());"
+      ]
+    }
+  ]
+}

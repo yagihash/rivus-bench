@@ -122,10 +122,10 @@ type Fixture struct {
 	Variant Variant
 }
 
-// Fixtures lists the fixtures of the tables (the variants with a body), in the order of Plan.
-func Fixtures(tables map[string]Table) []Fixture {
+// Fixtures lists the fixtures of the tables of lang (the variants with a body), in the order of its plan.
+func Fixtures(lang string, tables map[string]Table) []Fixture {
 	var out []Fixture
-	for _, p := range Plan {
+	for _, p := range PlanFor(lang) {
 		for _, v := range tables[p.Axis].Variants {
 			if v.NA == "" {
 				out = append(out, Fixture{ID(p.Axis, v.Name), p.Axis, v})
@@ -146,12 +146,12 @@ func Generate(root, name string) (map[string][]byte, []string) {
 	if err != nil {
 		return nil, []string{err.Error()}
 	}
-	if errs := Validate(tables); len(errs) > 0 {
+	if errs := Validate(name, tables); len(errs) > 0 {
 		return nil, errs
 	}
 	files := map[string][]byte{}
 	var errs []string
-	for _, f := range Fixtures(tables) {
+	for _, f := range Fixtures(name, tables) {
 		var bodies []pairBody
 		for _, typ := range Types {
 			s := l.types[typ]

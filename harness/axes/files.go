@@ -80,7 +80,7 @@ func CheckTruth(root, lang string) []string {
 		return []string{err.Error()}
 	}
 	want := map[string]bool{}
-	for _, f := range Fixtures(tables) {
+	for _, f := range Fixtures(lang, tables) {
 		want[f.ID+".flow.jsonl"], want[f.ID+".calls.jsonl"] = true, true
 		errs = append(errs, checkFlowFile(root, lang, f)...)
 		if _, err := os.Stat(filepath.Join(TruthDir(root, lang), f.ID+".calls.jsonl")); err != nil {

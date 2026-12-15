@@ -1,0 +1,105 @@
+{
+  "axis": "combo",
+  "variants": [
+    {
+      "name": "elem-field-key",
+      "flow": [
+        "final xs = [({SRC}, {K})];",
+        "{SINK}(xs[0].$1);"
+      ],
+      "ctrl": [
+        "final xs = [({SRC}, {K})];",
+        "{SINK}(xs[0].$2);"
+      ]
+    },
+    {
+      "name": "elem-field-val",
+      "flow": [
+        "final xs = [({K}, {SRC})];",
+        "{SINK}(xs[0].$2);"
+      ],
+      "ctrl": [
+        "final xs = [({K}, {SRC})];",
+        "{SINK}(xs[0].$1);"
+      ]
+    },
+    {
+      "name": "elem-field-mapkey",
+      "flow": [
+        "final m = {{SRC}: {K}};",
+        "{SINK}(m.entries.first.key);"
+      ],
+      "ctrl": [
+        "final m = {{SRC}: {K}};",
+        "{SINK}(m.entries.first.value);"
+      ]
+    },
+    {
+      "name": "elem-field-mapval",
+      "flow": [
+        "final m = {{K}: {SRC}};",
+        "{SINK}(m.entries.first.value);"
+      ],
+      "ctrl": [
+        "final m = {{K}: {SRC}};",
+        "{SINK}(m.entries.first.key);"
+      ]
+    },
+    {
+      "name": "elem-field-cap-field",
+      "decls": [
+        "class Cv{N} {",
+        "  {T} a = {K};",
+        "  {T} b = {K2};",
+        "}",
+        "",
+        "class Hold{N} {",
+        "  final {T} Function() f;",
+        "  Hold{N}(this.f);",
+        "}"
+      ],
+      "flow": [
+        "final c = Cv{N}()..a = {SRC};",
+        "final hs = [",
+        "  Hold{N}(() {",
+        "    @@PROBE func-lit|()@@",
+        "    return c.a;",
+        "  }),",
+        "];",
+        "{SINK}(hs[0].f());"
+      ],
+      "ctrl": [
+        "final c = Cv{N}()..a = {SRC};",
+        "final hs = [",
+        "  Hold{N}(() {",
+        "    @@PROBE func-lit|()@@",
+        "    return c.b;",
+        "  }),",
+        "];",
+        "{SINK}(hs[0].f());"
+      ]
+    },
+    {
+      "name": "inst-field",
+      "decls": [
+        "class St{N} {",
+        "  {T} f = {K2};",
+        "}"
+      ],
+      "flow": [
+        "final a = St{N}();",
+        "final b = St{N}();",
+        "a.f = {SRC};",
+        "b.f = {K};",
+        "{SINK}(a.f);"
+      ],
+      "ctrl": [
+        "final a = St{N}();",
+        "final b = St{N}();",
+        "a.f = {SRC};",
+        "b.f = {K};",
+        "{SINK}(b.f);"
+      ]
+    }
+  ]
+}
