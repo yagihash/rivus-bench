@@ -25,6 +25,7 @@
        "lines": ["", "const _Field{N}EnumMap = <Field{N}, String>{", "  Field{N}.v{I}: 'v{I}',", "  Field{N}.w{I}: 'w{I}',", "};", "", "mixin _Field{N}Mixin on Enum {", "  String get label {", "    @@PROBE _Field{N}Mixin.label|label@@", "    return _Field{N}EnumMap[this]!;", "  }", "}"]}
     ],
     "mark": "String get label {",
+    "mark_after": "mixin _Field{N}Mixin",
     "mark_file": "fixture.g.dart",
     "implicit_calls": ["getter"]
    }

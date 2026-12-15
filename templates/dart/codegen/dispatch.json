@@ -25,8 +25,7 @@
        "lines": ["", "mixin _Cell{N}Mixin {", "  {T} get alpha;", "  {T} get beta;", "", "  {T} lookup(String name) {", "    @@PROBE _Cell{N}Mixin.lookup|lookup@@", "    switch (name) {", "      case 'alpha':", "        return alpha;", "      case 'beta':", "        return beta;", "    }", "    throw ArgumentError.value(name, 'name');", "  }", "}"]}
     ],
     "mark": "{T} lookup(",
-    "mark_file": "fixture.g.dart",
-    "implicit_calls": ["getter"]
+    "mark_file": "fixture.g.dart"
    }
   ]
 }
