@@ -1,0 +1,4 @@
+{"callee":"fixture_gen.go:13:6 CellStringFormat","fixture":"format--generate-func","implicit":false,"site":"fixture.go:42:7"}
+{"callee":"fixture_gen.go:13:6 CellStringFormat","fixture":"format--generate-func","implicit":false,"site":"fixture.go:52:7"}
+{"callee":"fixture_gen.go:9:6 CellIntFormat","fixture":"format--generate-func","implicit":false,"site":"fixture.go:20:7"}
+{"callee":"fixture_gen.go:9:6 CellIntFormat","fixture":"format--generate-func","implicit":false,"site":"fixture.go:30:7"}

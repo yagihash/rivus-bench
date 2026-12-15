@@ -1,0 +1,8 @@
+{"callee":"fixture_gen.go:16:6 DecodeCellString","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:41:7"}
+{"callee":"fixture_gen.go:16:6 DecodeCellString","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:47:7"}
+{"callee":"fixture_gen.go:16:6 DecodeCellString","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:53:7"}
+{"callee":"fixture_gen.go:16:6 DecodeCellString","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:59:7"}
+{"callee":"fixture_gen.go:9:6 DecodeCellInt","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:15:7"}
+{"callee":"fixture_gen.go:9:6 DecodeCellInt","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:21:7"}
+{"callee":"fixture_gen.go:9:6 DecodeCellInt","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:27:7"}
+{"callee":"fixture_gen.go:9:6 DecodeCellInt","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:33:7"}

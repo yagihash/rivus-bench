@@ -26,8 +26,8 @@ type PlanShape struct {
 }
 
 // goShapes is how many of the shapes the Go plan has so far (the cells of a shape are planned when the shape is delivered, with its templates,
-// fixtures and truth, so that no cell is todo): passthru, call, accessor and copy.
-var goShapes = 4
+// fixtures and truth, so that no cell is todo): passthru, call, accessor, copy, format, encode and decode.
+var goShapes = 7
 
 // PlanFor is the cells of lang: 30 for Rust, 18 for Dart, and for Go the 18 of the full plan as far as goShapes has them.
 func PlanFor(lang string) []PlanShape {
@@ -125,7 +125,7 @@ type Table struct {
 // else. Any other has Flow and Ctrl, the bodies of flow_<unit> and ctrl_<unit> (they differ in one line, and each has one {SRC} and one
 // {SINK}), and
 //   - Head, lines after the imports of the hand-written file, once (Dart: `part 'fixture.g.dart';`);
-//   - Decls, the hand-written declarations that a unit uses, once for each unit (a type, a `//go:generate` line, a macro invocation);
+//   - Decls, the hand-written declarations that a unit uses, once for each type (a type, a `//go:generate` line, a macro invocation; the units of a keyed shape share the type's);
 //   - Gen, the other files of the fixture: the generated ones (fixture_gen.go, fixture.g.dart) and the generator input (Rust's pm/ crate);
 //   - Mark, the text that the `gen` position of a row points at, searched in the file MarkFile (the hand-written file when empty);
 //   - ImplicitCalls, the kinds of implicit call that the fixture makes (SPEC §3). A listed kind that is not observed is allowed; an

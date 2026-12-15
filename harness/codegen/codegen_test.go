@@ -8,7 +8,7 @@ import (
 )
 
 func TestPlanCounts(t *testing.T) {
-	for lang, want := range map[string]int{"rust": 30, "dart": 18, "go": 8} {
+	for lang, want := range map[string]int{"rust": 30, "dart": 18, "go": 14} {
 		n := 0
 		for _, p := range PlanFor(lang) {
 			n += len(p.Mechanisms)
@@ -150,6 +150,9 @@ func TestGenerateRustKeyedAndPm(t *testing.T) {
 		t.Error("macro-rules has a pm dependency")
 	}
 	d := "codegen/rust/fixtures/encode--derive/"
+	if n := strings.Count(string(files[d+"fixture.rs"]), "struct EInt("); n != 1 {
+		t.Errorf("the type of a keyed shape is declared %d times, want once for its two keys", n)
+	}
 	if !strings.Contains(string(files[d+"Cargo.toml"]), "[dependencies]\npm = { path = \"pm\" }") || files[d+"pm/src/lib.rs"] == nil {
 		t.Errorf("the derive fixture lacks its pm crate:\n%s", files[d+"Cargo.toml"])
 	}
