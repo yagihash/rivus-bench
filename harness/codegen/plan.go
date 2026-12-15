@@ -39,7 +39,7 @@ var rustMechanisms = []string{"macro-rules", "macro-item", "macro-collapse", "de
 
 // deriveShapes are the shapes whose derive cell is delivered so far (a stack of pull requests adds them with their tables, fixtures and truth, so
 // that no cell is todo); the last one removes this list.
-var deriveShapes = []string{"passthru", "call", "accessor"}
+var deriveShapes = []string{"passthru", "call", "accessor", "copy", "format", "encode"}
 
 // PlanFor is the cells of lang: for Rust the delivered ones (30 of the full plan), and for Go and Dart the 18 of the full plan as far as goShapes and dartShapes have them.
 func PlanFor(lang string) []PlanShape {

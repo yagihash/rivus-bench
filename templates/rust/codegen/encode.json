@@ -16,6 +16,15 @@
     "flow": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = to_map_{L}(c);", "let out = m[\"{KEY}\"].clone();", "{SINK}(out);"],
     "ctrl": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = to_map_{L}(c);", "let out = m[\"{OKEY}\"].clone();", "{SINK}(out);"],
     "mark": "def_to_map_{L}!("
+   },
+   {
+    "name": "derive",
+    "head": ["use pm::*;"],
+    "decls": ["#[derive(Enc{N})]", "struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}"],
+    "flow": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = c.to_map();", "let out = m[\"{KEY}\"].clone();", "{SINK}(out);"],
+    "ctrl": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = c.to_map();", "let out = m[\"{OKEY}\"].clone();", "{SINK}(out);"],
+    "gen": [{"name": "pm/src/lib.rs", "head": ["use proc_macro::{TokenStream, TokenTree};", "", "// The name of the struct: the identifier after `struct`.", "fn name_of(input: TokenStream) -> String {", "    let mut after_struct = false;", "    for tt in input {", "        if let TokenTree::Ident(i) = tt {", "            if after_struct {", "                return i.to_string();", "            }", "            after_struct = i.to_string() == \"struct\";", "        }", "    }", "    String::new()", "}"], "lines": ["", "// to_map: the fields by name.", "#[proc_macro_derive(Enc{N})]", "pub fn enc_{L}(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl {n} {{ fn to_map(self) -> std::collections::BTreeMap<&'static str, {T}> {{ let _a = crate::rt::p(\\\"@@GEN@@ to_map\\\").guard(); let mut m = std::collections::BTreeMap::new(); m.insert(\\\"alpha\\\", self.alpha); m.insert(\\\"beta\\\", self.beta); m }} }}\").parse().unwrap()", "}"]}],
+    "mark": "Enc{N}"
    }
   ]
 }
