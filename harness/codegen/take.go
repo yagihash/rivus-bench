@@ -222,6 +222,15 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 			prs = append(prs, pairs.Row{ID: r.ID, Pair: pairs.Pair{Source: from, Sink: to}, Flow: isFlow})
 		}
 	}
+	byType := map[string]string{} // the generated code of two types is in two places: a mark that cannot tell them apart is wrong
+	for _, r := range rows {
+		for t, g := range byType {
+			if t != r.Type && g == r.Gen {
+				return fail("the types %s and %s have the same gen %s: the mark needs a slot, or a mark_after", t, r.Type, g)
+			}
+		}
+		byType[r.Type] = r.Gen
+	}
 	if err := pairs.Check(prs); err != nil {
 		return fail("%v", err)
 	}
@@ -258,10 +267,18 @@ func genPos(dir, mainFile string, mainSrc []byte, v Variant, s axes.TypeSlots, u
 		file, text = v.MarkFile, b
 	}
 	mark := fill([]string{v.Mark}, s, u)[0]
-	i := bytes.Index(text, []byte(mark))
+	from := 0
+	if v.MarkAfter != "" {
+		after := fill([]string{v.MarkAfter}, s, u)[0]
+		if from = bytes.Index(text, []byte(after)); from < 0 {
+			return "", fmt.Errorf("mark_after %q is not in %s", after, file)
+		}
+	}
+	i := bytes.Index(text[from:], []byte(mark))
 	if i < 0 {
 		return "", fmt.Errorf("the mark %q is not in %s", mark, file)
 	}
+	i += from
 	line := 1 + bytes.Count(text[:i], []byte("\n"))
 	col := i - bytes.LastIndexByte(text[:i], '\n')
 	return fmt.Sprintf("%s:%d:%d", file, line, col), nil

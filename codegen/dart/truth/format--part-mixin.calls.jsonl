@@ -1,0 +1,8 @@
+{"callee":"fixture.dart:12:3 CellInt","derived":"static","fixture":"format--part-mixin","implicit":false,"site":"fixture.dart:19:13"}
+{"callee":"fixture.dart:12:3 CellInt","derived":"static","fixture":"format--part-mixin","implicit":false,"site":"fixture.dart:29:13"}
+{"callee":"fixture.dart:38:3 CellString","derived":"static","fixture":"format--part-mixin","implicit":false,"site":"fixture.dart:45:13"}
+{"callee":"fixture.dart:38:3 CellString","derived":"static","fixture":"format--part-mixin","implicit":false,"site":"fixture.dart:55:13"}
+{"callee":"fixture.g.dart:19:10 _CellStringMixin.toString","fixture":"format--part-mixin","implicit":true,"kind":"tostring","site":"fixture.dart:46:13","via":"std","via_syntax":"interpolation"}
+{"callee":"fixture.g.dart:19:10 _CellStringMixin.toString","fixture":"format--part-mixin","implicit":true,"kind":"tostring","site":"fixture.dart:56:13","via":"std","via_syntax":"interpolation"}
+{"callee":"fixture.g.dart:9:10 _CellIntMixin.toString","fixture":"format--part-mixin","implicit":true,"kind":"tostring","site":"fixture.dart:20:13","via":"std","via_syntax":"interpolation"}
+{"callee":"fixture.g.dart:9:10 _CellIntMixin.toString","fixture":"format--part-mixin","implicit":true,"kind":"tostring","site":"fixture.dart:30:13","via":"std","via_syntax":"interpolation"}

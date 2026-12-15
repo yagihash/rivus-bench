@@ -1,0 +1,32 @@
+{
+  "shape": "decode",
+  "variants": [
+   {
+    "name": "part-fn",
+    "head": ["part 'fixture.g.dart';"],
+    "decls": ["class Cell{N} {", "  final {T} alpha;", "  final {T} beta;", "", "  Cell{N}({required this.alpha, required this.beta});", "}"],
+    "flow": ["final m = <String, dynamic>{'{KEY}': {SRC}, '{OKEY}': {K}};", "final c = _Cell{N}FromJson(m);", "{SINK}(c.{KEY});"],
+    "ctrl": ["final m = <String, dynamic>{'{KEY}': {SRC}, '{OKEY}': {K}};", "final c = _Cell{N}FromJson(m);", "{SINK}(c.{OKEY});"],
+    "gen": [
+      {"name": "fixture.g.dart", "head": ["// GENERATED CODE - DO NOT MODIFY BY HAND", "", "part of 'fixture.dart';"],
+       "lines": ["", "Cell{N} _Cell{N}FromJson(Map<String, dynamic> json) {", "  @@PROBE _Cell{N}FromJson|_Cell{N}FromJson@@", "  return Cell{N}(alpha: json['alpha'] as {T}, beta: json['beta'] as {T});", "}"]}
+    ],
+    "mark": "Cell{N} _Cell{N}FromJson(",
+    "mark_file": "fixture.g.dart"
+   },
+   {
+    "name": "part-mixin",
+    "head": ["part 'fixture.g.dart';"],
+    "decls": ["class Cell{N} with _Cell{N}Mixin {", "  late {T} alpha;", "  late {T} beta;", "}"],
+    "flow": ["final m = <String, dynamic>{'{KEY}': {SRC}, '{OKEY}': {K}};", "final c = Cell{N}();", "c.decode(m);", "{SINK}(c.{KEY});"],
+    "ctrl": ["final m = <String, dynamic>{'{KEY}': {SRC}, '{OKEY}': {K}};", "final c = Cell{N}();", "c.decode(m);", "{SINK}(c.{OKEY});"],
+    "gen": [
+      {"name": "fixture.g.dart", "head": ["// GENERATED CODE - DO NOT MODIFY BY HAND", "", "part of 'fixture.dart';"],
+       "lines": ["", "mixin _Cell{N}Mixin {", "  abstract {T} alpha;", "  abstract {T} beta;", "", "  void decode(Map<String, dynamic> json) {", "    @@PROBE _Cell{N}Mixin.decode|decode@@", "    alpha = json['alpha'] as {T};", "    beta = json['beta'] as {T};", "  }", "}"]}
+    ],
+    "mark": "void decode(",
+    "mark_after": "mixin _Cell{N}Mixin",
+    "mark_file": "fixture.g.dart"
+   }
+  ]
+}
