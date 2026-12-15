@@ -25,6 +25,7 @@
        "lines": ["", "mixin _Cell{N}Mixin {", "  {T} get alpha;", "  {T} get beta;", "", "  Map<String, dynamic> toJson() {", "    @@PROBE _Cell{N}Mixin.toJson|toJson@@", "    return <String, dynamic>{'alpha': alpha, 'beta': beta};", "  }", "}"]}
     ],
     "mark": "Map<String, dynamic> toJson(",
+    "mark_after": "mixin _Cell{N}Mixin",
     "mark_file": "fixture.g.dart"
    }
   ]
