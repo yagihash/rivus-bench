@@ -42,3 +42,10 @@ rust_hand_edited() {
     if [ "$b" = "$h" ]; then echo "$id"; fi
   done | sort -u
 }
+
+# `rust_arch_take_flags <shared changed: 1|0>` prints the flags that the take of the `arch` rows gets besides `-arch-only` (rust.sh, pr mode). When
+# the `shared` hash changed, every `arch` row is taken again (no flag). Otherwise `-skip-unchanged`: only the `arch` rows whose own hash moved
+# are taken (a change of the resolver or of the flow files moves it), and nothing is built when none did.
+rust_arch_take_flags() {
+  if [ "$1" = 1 ]; then echo; else echo -skip-unchanged; fi
+}
