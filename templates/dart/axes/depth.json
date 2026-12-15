@@ -1,0 +1,95 @@
+{
+  "axis": "depth",
+  "variants": [
+    {
+      "name": "fld-1",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}"],
+      "flow": ["final o = Lv1{N}();", "o.a = {SRC};", "{SINK}(o.a);"],
+      "ctrl": ["final o = Lv1{N}();", "o.a = {SRC};", "{SINK}(o.b);"]
+    },
+    {
+      "name": "fld-2",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}"],
+      "flow": ["final o = Lv2{N}();", "o.x.a = {SRC};", "{SINK}(o.x.a);"],
+      "ctrl": ["final o = Lv2{N}();", "o.x.a = {SRC};", "{SINK}(o.x.b);"]
+    },
+    {
+      "name": "fld-3",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}"],
+      "flow": ["final o = Lv3{N}();", "o.x.x.a = {SRC};", "{SINK}(o.x.x.a);"],
+      "ctrl": ["final o = Lv3{N}();", "o.x.x.a = {SRC};", "{SINK}(o.x.x.b);"]
+    },
+    {
+      "name": "fld-4",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}", "", "class Lv4{N} {", "  final x = Lv3{N}();", "}"],
+      "flow": ["final o = Lv4{N}();", "o.x.x.x.a = {SRC};", "{SINK}(o.x.x.x.a);"],
+      "ctrl": ["final o = Lv4{N}();", "o.x.x.x.a = {SRC};", "{SINK}(o.x.x.x.b);"]
+    },
+    {
+      "name": "fld-5",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}", "", "class Lv4{N} {", "  final x = Lv3{N}();", "}", "", "class Lv5{N} {", "  final x = Lv4{N}();", "}"],
+      "flow": ["final o = Lv5{N}();", "o.x.x.x.x.a = {SRC};", "{SINK}(o.x.x.x.x.a);"],
+      "ctrl": ["final o = Lv5{N}();", "o.x.x.x.x.a = {SRC};", "{SINK}(o.x.x.x.x.b);"]
+    },
+    {
+      "name": "elfld-1",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}"],
+      "flow": ["final xs = [Lv1{N}(), Lv1{N}()];", "xs[0].a = {SRC};", "{SINK}(xs[0].a);"],
+      "ctrl": ["final xs = [Lv1{N}(), Lv1{N}()];", "xs[0].a = {SRC};", "{SINK}(xs[0].b);"]
+    },
+    {
+      "name": "elfld-2",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}"],
+      "flow": ["final xs = [Lv2{N}(), Lv2{N}()];", "xs[0].x.a = {SRC};", "{SINK}(xs[0].x.a);"],
+      "ctrl": ["final xs = [Lv2{N}(), Lv2{N}()];", "xs[0].x.a = {SRC};", "{SINK}(xs[0].x.b);"]
+    },
+    {
+      "name": "elfld-3",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}"],
+      "flow": ["final xs = [Lv3{N}(), Lv3{N}()];", "xs[0].x.x.a = {SRC};", "{SINK}(xs[0].x.x.a);"],
+      "ctrl": ["final xs = [Lv3{N}(), Lv3{N}()];", "xs[0].x.x.a = {SRC};", "{SINK}(xs[0].x.x.b);"]
+    },
+    {
+      "name": "elfld-4",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}", "", "class Lv4{N} {", "  final x = Lv3{N}();", "}"],
+      "flow": ["final xs = [Lv4{N}(), Lv4{N}()];", "xs[0].x.x.x.a = {SRC};", "{SINK}(xs[0].x.x.x.a);"],
+      "ctrl": ["final xs = [Lv4{N}(), Lv4{N}()];", "xs[0].x.x.x.a = {SRC};", "{SINK}(xs[0].x.x.x.b);"]
+    },
+    {
+      "name": "elfld-5",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}", "", "class Lv4{N} {", "  final x = Lv3{N}();", "}", "", "class Lv5{N} {", "  final x = Lv4{N}();", "}"],
+      "flow": ["final xs = [Lv5{N}(), Lv5{N}()];", "xs[0].x.x.x.x.a = {SRC};", "{SINK}(xs[0].x.x.x.x.a);"],
+      "ctrl": ["final xs = [Lv5{N}(), Lv5{N}()];", "xs[0].x.x.x.x.a = {SRC};", "{SINK}(xs[0].x.x.x.x.b);"]
+    },
+    {
+      "name": "mapfld-1",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}"],
+      "flow": ["final m = {'k': Lv1{N}()};", "m['k']!.a = {SRC};", "{SINK}(m['k']!.a);"],
+      "ctrl": ["final m = {'k': Lv1{N}()};", "m['k']!.a = {SRC};", "{SINK}(m['k']!.b);"]
+    },
+    {
+      "name": "mapfld-2",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}"],
+      "flow": ["final m = {'k': Lv2{N}()};", "m['k']!.x.a = {SRC};", "{SINK}(m['k']!.x.a);"],
+      "ctrl": ["final m = {'k': Lv2{N}()};", "m['k']!.x.a = {SRC};", "{SINK}(m['k']!.x.b);"]
+    },
+    {
+      "name": "mapfld-3",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}"],
+      "flow": ["final m = {'k': Lv3{N}()};", "m['k']!.x.x.a = {SRC};", "{SINK}(m['k']!.x.x.a);"],
+      "ctrl": ["final m = {'k': Lv3{N}()};", "m['k']!.x.x.a = {SRC};", "{SINK}(m['k']!.x.x.b);"]
+    },
+    {
+      "name": "mapfld-4",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}", "", "class Lv4{N} {", "  final x = Lv3{N}();", "}"],
+      "flow": ["final m = {'k': Lv4{N}()};", "m['k']!.x.x.x.a = {SRC};", "{SINK}(m['k']!.x.x.x.a);"],
+      "ctrl": ["final m = {'k': Lv4{N}()};", "m['k']!.x.x.x.a = {SRC};", "{SINK}(m['k']!.x.x.x.b);"]
+    },
+    {
+      "name": "mapfld-5",
+      "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}", "", "class Lv4{N} {", "  final x = Lv3{N}();", "}", "", "class Lv5{N} {", "  final x = Lv4{N}();", "}"],
+      "flow": ["final m = {'k': Lv5{N}()};", "m['k']!.x.x.x.x.a = {SRC};", "{SINK}(m['k']!.x.x.x.x.a);"],
+      "ctrl": ["final m = {'k': Lv5{N}()};", "m['k']!.x.x.x.x.a = {SRC};", "{SINK}(m['k']!.x.x.x.x.b);"]
+    }
+  ]
+}
