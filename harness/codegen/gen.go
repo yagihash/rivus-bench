@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -80,9 +81,34 @@ var langs = map[string]lang{"go": {
 	probe:  func(file string, src, _ []byte) ([]byte, []string) { return gen.FillProbesRust(src) },
 	driver: rustDriver,
 	extras: func(id string, v Variant) map[string][]byte {
-		return map[string][]byte{"Cargo.toml": rustCargoToml(id, v)}
+		m := map[string][]byte{"Cargo.toml": rustCargoToml(id, v)}
+		if hasPm(v) && !slices.ContainsFunc(v.Gen, func(g GenFile) bool { return g.Name == "pm/Cargo.toml" }) {
+			m["pm/Cargo.toml"] = []byte(pmCargoToml)
+		}
+		return m
 	},
 }}
+
+// genPosSlot stands, in a pm/ line, for the position of the derive in the hand-written file (the Mark of the unit's type): the probe of a
+// function that the derive emits names its callee by it, as `crate::rt::p("@@GEN@@ name").guard()`.
+const genPosSlot = "@@GEN@@"
+
+var genTokRE = regexp.MustCompile(`@@GEN:(\w+)@@`)
+
+// fillGenPos puts the position of the mark of each type into the pm/ file src.
+func fillGenPos(src []byte, file string, main []byte, v Variant, lang string, units map[string]Unit) ([]byte, []string) {
+	var errs []string
+	out := genTokRE.ReplaceAllFunc(src, func(tok []byte) []byte {
+		u := units[string(genTokRE.FindSubmatch(tok)[1])]
+		s, _ := axes.SlotsOf(lang, u.Type)
+		pos, err := markPos(file, main, v, s, u)
+		if err != nil {
+			errs = append(errs, err.Error())
+		}
+		return []byte(pos)
+	})
+	return out, errs
+}
 
 var packageRE = regexp.MustCompile(`(?m)^package .*$`)
 
@@ -132,11 +158,15 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 			gens[i].WriteString(strings.Join(g.Head, "\n") + "\n")
 		}
 	}
+	units := map[string]Unit{} // the first unit of each type: the place of its generated code
 	typed := map[string]bool{} // the types whose declarations and generated code are written: a keyed shape has a unit for each key of one type
 	for _, u := range Units(f.Shape) {
 		s, _ := axes.SlotsOf(name, u.Type)
 		first := !typed[u.Type]
 		typed[u.Type] = true
+		if first {
+			units[u.Type] = u
+		}
 		if first && len(f.Variant.Decls) > 0 {
 			b.WriteString("\n" + strings.Join(fill(f.Variant.Decls, s, u), "\n") + "\n")
 		}
@@ -156,7 +186,11 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 		}
 		for i, g := range f.Variant.Gen {
 			if first {
-				gens[i].WriteString(strings.Join(fill(g.Lines, s, u), "\n") + "\n")
+				lines := fill(g.Lines, s, u)
+				if strings.HasPrefix(g.Name, "pm/") { // a derive's own probe names the place the derive stands: filled below, when the hand-written file is rendered
+					lines = strings.Split(strings.ReplaceAll(strings.Join(lines, "\n"), genPosSlot, "@@GEN:"+u.Type+"@@"), "\n")
+				}
+				gens[i].WriteString(strings.Join(lines, "\n") + "\n")
 			}
 		}
 	}
@@ -178,6 +212,12 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 				src = []byte(packageRE.ReplaceAllString(string(src), "$0\n\n"+l.genImport))
 			}
 			if src, perrs = l.probe(g.Name, src, main); len(perrs) > 0 {
+				errs = append(errs, f.ID+": "+strings.Join(perrs, "; "))
+			}
+		}
+		if strings.HasPrefix(g.Name, "pm/") {
+			var perrs []string
+			if src, perrs = fillGenPos(src, l.file, main, f.Variant, name, units); len(perrs) > 0 {
 				errs = append(errs, f.ID+": "+strings.Join(perrs, "; "))
 			}
 		}

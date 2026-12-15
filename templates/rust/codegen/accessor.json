@@ -16,6 +16,15 @@
     "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_v());"],
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_w());"],
     "mark": "impl_get_{L}!(Cell{N}"
+   },
+   {
+    "name": "derive",
+    "head": ["use pm::*;"],
+    "decls": ["#[derive(Get{N})]", "struct Cell{N} {", "    v: {T},", "    w: {T},", "}"],
+    "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_v());"],
+    "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_w());"],
+    "gen": [{"name": "pm/src/lib.rs", "head": ["use proc_macro::{TokenStream, TokenTree};", "", "// The name of the struct: the identifier after `struct`.", "fn name_of(input: TokenStream) -> String {", "    let mut after_struct = false;", "    for tt in input {", "        if let TokenTree::Ident(i) = tt {", "            if after_struct {", "                return i.to_string();", "            }", "            after_struct = i.to_string() == \"struct\";", "        }", "    }", "    String::new()", "}"], "lines": ["", "// A getter for each of the two fields.", "#[proc_macro_derive(Get{N})]", "pub fn get_{L}(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl {n} {{ fn get_v(&self) -> {T} {{ let _a = crate::rt::p(\\\"@@GEN@@ get_v\\\").guard(); self.v.clone() }} fn get_w(&self) -> {T} {{ let _a = crate::rt::p(\\\"@@GEN@@ get_w\\\").guard(); self.w.clone() }} }}\").parse().unwrap()", "}"]}],
+    "mark": "Get{N}"
    }
   ]
 }

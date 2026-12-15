@@ -1,6 +1,7 @@
 package codegen
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,8 +11,9 @@ import (
 // fullRustPlan makes the Rust plan the full one of 30 cells for a test (the real one grows as its shapes and mechanisms are delivered).
 func fullRustPlan(t *testing.T) {
 	t.Helper()
-	mechs := rustMechanisms
-	t.Cleanup(func() { rustMechanisms = mechs })
+	mechs, shapes := rustMechanisms, deriveShapes
+	t.Cleanup(func() { rustMechanisms, deriveShapes = mechs, shapes })
+	deriveShapes = Shapes
 	rustMechanisms = []string{"macro-rules", "macro-item", "macro-collapse", "derive"}
 }
 
@@ -141,7 +143,7 @@ const rustTable = `{"shape":"encode","variants":[
   "flow":["let s = {SRC};","{SINK}(enc!(s, \"{KEY}\"))"],"ctrl":["let s = {SRC};","{SINK}(enc!({K}, \"{KEY}\"))"],"mark":"enc!("},
  {"name":"macro-item","n_a":"r"},
  {"name":"derive","decls":["#[derive(Enc)] struct E{N}({T});"],"flow":["let s = {SRC};","{SINK}(s)"],"ctrl":["let s = {SRC};","{SINK}({K})"],
-  "gen":[{"name":"pm/Cargo.toml","head":["[package]","name = \"pm\""]},{"name":"pm/src/lib.rs","head":["// the derive"]}],"mark":"Enc"}]}`
+  "gen":[{"name":"pm/src/lib.rs","head":["// the derive"],"lines":["probe E{N} @@GEN@@"]}],"mark":"struct E{N}"}]}`
 
 func TestGenerateRustKeyedAndPm(t *testing.T) {
 	fullRustPlan(t)
@@ -168,8 +170,17 @@ func TestGenerateRustKeyedAndPm(t *testing.T) {
 	if n := strings.Count(string(files[d+"fixture.rs"]), "struct EInt("); n != 1 {
 		t.Errorf("the type of a keyed shape is declared %d times, want once for its two keys", n)
 	}
-	if !strings.Contains(string(files[d+"Cargo.toml"]), "[dependencies]\npm = { path = \"pm\" }") || files[d+"pm/src/lib.rs"] == nil {
+	if !strings.Contains(string(files[d+"Cargo.toml"]), "[dependencies]\npm = { path = \"pm\" }") || files[d+"pm/src/lib.rs"] == nil || !strings.Contains(string(files[d+"pm/Cargo.toml"]), "proc-macro = true") {
 		t.Errorf("the derive fixture lacks its pm crate:\n%s", files[d+"Cargo.toml"])
+	}
+	// a derive's probe names the place the derive stands in the hand-written file: the mark of the type's own declaration
+	fx = string(files[d+"fixture.rs"])
+	for i, typ := range []string{"EInt", "EString"} {
+		line := 1 + strings.Count(fx[:strings.Index(fx, "#[derive(Enc)] struct "+typ)], "\n")
+		want := fmt.Sprintf("probe %s fixture.rs:%d:", typ, line)
+		if !strings.Contains(string(files[d+"pm/src/lib.rs"]), want) {
+			t.Errorf("%d: the pm crate lacks %q:\n%s", i, want, files[d+"pm/src/lib.rs"])
+		}
 	}
 }
 

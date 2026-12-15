@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:25:10 get_v","fixture":"accessor--derive","implicit":false,"site":"fixture.rs:34:19"}
+{"callee":"fixture.rs:25:10 get_w","fixture":"accessor--derive","implicit":false,"site":"fixture.rs:40:19"}
+{"callee":"fixture.rs:7:10 get_v","fixture":"accessor--derive","implicit":false,"site":"fixture.rs:16:12"}
+{"callee":"fixture.rs:7:10 get_w","fixture":"accessor--derive","implicit":false,"site":"fixture.rs:22:12"}

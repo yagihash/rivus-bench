@@ -1,0 +1,6 @@
+{"callee":"fixture.rs:12:10 from","fixture":"call--derive","implicit":false,"site":"fixture.rs:19:13"}
+{"callee":"fixture.rs:12:10 from","fixture":"call--derive","implicit":false,"site":"fixture.rs:27:13"}
+{"callee":"fixture.rs:31:4 new_string","fixture":"call--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:36:10","stmt":"fixture.rs:36:10"}
+{"callee":"fixture.rs:36:10 from","fixture":"call--derive","implicit":false,"site":"fixture.rs:43:13"}
+{"callee":"fixture.rs:36:10 from","fixture":"call--derive","implicit":false,"site":"fixture.rs:51:13"}
+{"callee":"fixture.rs:7:4 new_int","fixture":"call--derive","implicit":true,"kind":"proc-macro-derive","site":"fixture.rs:12:10","stmt":"fixture.rs:12:10"}
