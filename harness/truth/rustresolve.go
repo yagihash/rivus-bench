@@ -785,12 +785,12 @@ func rustEnclosingFn(before []string) []string {
 }
 
 // rustOpensBlock tells whether the `fn` signature that starts at lines[i] ends in a block: the first line from i that ends with `{` comes
-// before one that ends with `;` (a declaration with no body, as in a trait). The signature can span several lines, and its `{` can be on a
+// before one that ends with `;` (a declaration with no body, as in a trait) or `}` (a one-line fn). The signature can span several lines, and its `{` can be on a
 // line of its own after a `where` clause (the opener rustBlockHeader reads).
 func rustOpensBlock(lines []string, i int) bool {
 	for k := i; k < len(lines); k++ {
 		t := strings.TrimSpace(lines[k])
-		if strings.HasSuffix(t, ";") {
+		if strings.HasSuffix(t, ";") || strings.HasSuffix(t, "}") { // no body, or a body that closes on its own line (`fn get(&self) -> i64 { 1 }`)
 			return false
 		}
 		if strings.HasSuffix(t, "{") {
