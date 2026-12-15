@@ -98,13 +98,37 @@
     },
     {
       "name": "elel-3",
-      "flow": ["let mut xs = vec![std::collections::HashMap::new(), std::collections::HashMap::new()];", "xs[0].insert(\"a\", {SRC});", "xs[0].insert(\"b\", {K});", "{SINK}(xs[0][\"a\"].clone());"],
-      "ctrl": ["let mut xs = vec![std::collections::HashMap::new(), std::collections::HashMap::new()];", "xs[0].insert(\"a\", {SRC});", "xs[0].insert(\"b\", {K});", "{SINK}(xs[0][\"b\"].clone());"]
+      "flow": [
+        "let mut xs = vec![std::collections::HashMap::new()];",
+        "xs[0].insert(\"k\", vec![{K}, {K2}]);",
+        "xs[0].get_mut(\"k\").unwrap()[0] = {SRC};",
+        "{SINK}(xs[0][\"k\"][0].clone());"
+      ],
+      "ctrl": [
+        "let mut xs = vec![std::collections::HashMap::new()];",
+        "xs[0].insert(\"k\", vec![{K}, {K2}]);",
+        "xs[0].get_mut(\"k\").unwrap()[0] = {SRC};",
+        "{SINK}(xs[0][\"k\"][1].clone());"
+      ]
     },
     {
       "name": "elel-4",
-      "flow": ["let mut m = std::collections::HashMap::new();", "m.insert(\"k\", vec![{K}, {K2}]);", "m.get_mut(\"k\").unwrap()[0] = {SRC};", "{SINK}(m[\"k\"][0].clone());"],
-      "ctrl": ["let mut m = std::collections::HashMap::new();", "m.insert(\"k\", vec![{K}, {K2}]);", "m.get_mut(\"k\").unwrap()[0] = {SRC};", "{SINK}(m[\"k\"][1].clone());"]
+      "flow": [
+        "let mut inner = std::collections::HashMap::new();",
+        "inner.insert(\"a\", vec![{K}, {K2}]);",
+        "let mut m = std::collections::HashMap::new();",
+        "m.insert(\"k\", vec![inner]);",
+        "m.get_mut(\"k\").unwrap()[0].get_mut(\"a\").unwrap()[0] = {SRC};",
+        "{SINK}(m[\"k\"][0][\"a\"][0].clone());"
+      ],
+      "ctrl": [
+        "let mut inner = std::collections::HashMap::new();",
+        "inner.insert(\"a\", vec![{K}, {K2}]);",
+        "let mut m = std::collections::HashMap::new();",
+        "m.insert(\"k\", vec![inner]);",
+        "m.get_mut(\"k\").unwrap()[0].get_mut(\"a\").unwrap()[0] = {SRC};",
+        "{SINK}(m[\"k\"][0][\"a\"][1].clone());"
+      ]
     },
     {
       "name": "ptr-1",

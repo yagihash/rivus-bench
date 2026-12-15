@@ -5,35 +5,31 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 // depth--elel-3: for each type a flow function and its control, which differs from it in one line.
 
 func flow_int() {rt.P("fixture.go:7:6 flow_int")
-	m := map[string][]int{}
-	m["k"] = make([]int, 2)
-	m["k"][0] = source()
-	m["k"][1] = 20
-	sink(m["k"][0])
+	xs := []map[string][]int{{"k": make([]int, 2)}}
+	xs[0]["k"][0] = source()
+	xs[0]["k"][1] = 20
+	sink(xs[0]["k"][0])
 }
 
-func ctrl_int() {rt.P("fixture.go:15:6 ctrl_int")
-	m := map[string][]int{}
-	m["k"] = make([]int, 2)
-	m["k"][0] = source()
-	m["k"][1] = 20
-	sink(m["k"][1])
+func ctrl_int() {rt.P("fixture.go:14:6 ctrl_int")
+	xs := []map[string][]int{{"k": make([]int, 2)}}
+	xs[0]["k"][0] = source()
+	xs[0]["k"][1] = 20
+	sink(xs[0]["k"][1])
 }
 
-func flow_string() {rt.P("fixture.go:23:6 flow_string")
-	m := map[string][]string{}
-	m["k"] = make([]string, 2)
-	m["k"][0] = sourceString()
-	m["k"][1] = "c20"
-	sinkString(m["k"][0])
+func flow_string() {rt.P("fixture.go:21:6 flow_string")
+	xs := []map[string][]string{{"k": make([]string, 2)}}
+	xs[0]["k"][0] = sourceString()
+	xs[0]["k"][1] = "c20"
+	sinkString(xs[0]["k"][0])
 }
 
-func ctrl_string() {rt.P("fixture.go:31:6 ctrl_string")
-	m := map[string][]string{}
-	m["k"] = make([]string, 2)
-	m["k"][0] = sourceString()
-	m["k"][1] = "c20"
-	sinkString(m["k"][1])
+func ctrl_string() {rt.P("fixture.go:28:6 ctrl_string")
+	xs := []map[string][]string{{"k": make([]string, 2)}}
+	xs[0]["k"][0] = sourceString()
+	xs[0]["k"][1] = "c20"
+	sinkString(xs[0]["k"][1])
 }
 
 var flowVariants = map[string]func(){

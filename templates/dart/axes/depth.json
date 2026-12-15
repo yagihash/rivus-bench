@@ -98,13 +98,29 @@
     },
     {
       "name": "elel-3",
-      "flow": ["final xs = <Map<String, {T}>>[{'a': {K}, 'b': {K2}}, {'a': {K}, 'b': {K2}}];", "xs[0]['a'] = {SRC};", "{SINK}(xs[0]['a']!);"],
-      "ctrl": ["final xs = <Map<String, {T}>>[{'a': {K}, 'b': {K2}}, {'a': {K}, 'b': {K2}}];", "xs[0]['a'] = {SRC};", "{SINK}(xs[0]['b']!);"]
+      "flow": [
+        "final xs = <Map<String, List<{T}>>>[{'k': [{K}, {K2}]}];",
+        "xs[0]['k']![0] = {SRC};",
+        "{SINK}(xs[0]['k']![0]);"
+      ],
+      "ctrl": [
+        "final xs = <Map<String, List<{T}>>>[{'k': [{K}, {K2}]}];",
+        "xs[0]['k']![0] = {SRC};",
+        "{SINK}(xs[0]['k']![1]);"
+      ]
     },
     {
       "name": "elel-4",
-      "flow": ["final m = <String, List<{T}>>{'k': [{K}, {K2}]};", "m['k']![0] = {SRC};", "{SINK}(m['k']![0]);"],
-      "ctrl": ["final m = <String, List<{T}>>{'k': [{K}, {K2}]};", "m['k']![0] = {SRC};", "{SINK}(m['k']![1]);"]
+      "flow": [
+        "final m = <String, List<Map<String, List<{T}>>>>{'k': [{'a': [{K}, {K2}]}]};",
+        "m['k']![0]['a']![0] = {SRC};",
+        "{SINK}(m['k']![0]['a']![0]);"
+      ],
+      "ctrl": [
+        "final m = <String, List<Map<String, List<{T}>>>>{'k': [{'a': [{K}, {K2}]}]};",
+        "m['k']![0]['a']![0] = {SRC};",
+        "{SINK}(m['k']![0]['a']![1]);"
+      ]
     },
     {
       "name": "ptr-1",

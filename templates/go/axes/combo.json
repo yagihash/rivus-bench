@@ -172,26 +172,7 @@
     },
     {
       "name": "alias-elem-into-iter",
-      "flow": [
-        "a := {K}",
-        "b := {K2}",
-        "_ = b",
-        "xs := []*{T}{&a}",
-        "for _, p := range xs {",
-        "\t*p = {SRC}",
-        "}",
-        "{SINK}(a)"
-      ],
-      "ctrl": [
-        "a := {K}",
-        "b := {K2}",
-        "_ = b",
-        "xs := []*{T}{&b}",
-        "for _, p := range xs {",
-        "\t*p = {SRC}",
-        "}",
-        "{SINK}(a)"
-      ]
+      "n_a": "n/a: Go has no consuming iterator; the range loop is alias-elem-for"
     },
     {
       "name": "alias-elem-iter-mut",
@@ -263,29 +244,7 @@
     },
     {
       "name": "alias-key-iter",
-      "decls": [
-        "type st{N} struct{ f {T} }"
-      ],
-      "flow": [
-        "s := {SRC}",
-        "c := {K}",
-        "_, _ = s, c",
-        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
-        "for _, p := range m {",
-        "\tp.f = s",
-        "}",
-        "{SINK}(m[\"k\"].f)"
-      ],
-      "ctrl": [
-        "s := {SRC}",
-        "c := {K}",
-        "_, _ = s, c",
-        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
-        "for _, p := range m {",
-        "\tp.f = c",
-        "}",
-        "{SINK}(m[\"k\"].f)"
-      ]
+      "n_a": "n/a: Go has no by-reference iterator over a map; the range loop is alias-key-values"
     }
   ]
 }
