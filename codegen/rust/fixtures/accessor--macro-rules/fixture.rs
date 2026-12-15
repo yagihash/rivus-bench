@@ -1,5 +1,7 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
+// accessor--macro-rules: for each unit a flow function and its control, which differs from it in one line.
+
 macro_rules! get_v {
     ($c:expr) => {
         $c.v
@@ -11,8 +13,6 @@ macro_rules! get_w {
         $c.w
     };
 }
-
-// accessor--macro-rules: for each unit a flow function and its control, which differs from it in one line.
 
 struct CellInt {
     v: i64,

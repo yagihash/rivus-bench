@@ -40,7 +40,8 @@ fn probe(name: &str) -> String {
 pub fn get(input: TokenStream) -> TokenStream {
     let n = name_of(input.clone());
     let t = ty_of(input);
-    format!("impl {n} {{ fn get_v(&self) -> {t} {{ {} self.v.clone() }} fn get_w(&self) -> {t} {{ {} self.w.clone() }} }}", probe("get_v"), probe("get_w")).parse().unwrap()
+    let cl = if t == "String" { ".clone()" } else { "" };
+    format!("impl {n} {{ fn get_v(&self) -> {t} {{ {} self.v{cl} }} fn get_w(&self) -> {t} {{ {} self.w{cl} }} }}", probe("get_v"), probe("get_w")).parse().unwrap()
 }
 
 

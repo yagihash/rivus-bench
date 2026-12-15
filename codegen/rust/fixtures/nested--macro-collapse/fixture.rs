@@ -24,19 +24,17 @@ macro_rules! outer_int {
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:24:15 flow_int");
     let a = source();
-    let b = 20;
     sink(outer_int!(a));
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:31:15 ctrl_int");
+    let _a = p("fixture.rs:30:15 ctrl_int");
     let a = source();
-    let b = 20;
-    sink(outer_int!(b));
+    sink(outer_int!(20));
 }
 
 fn on_string(v: String) -> String {
-    let _a = p("fixture.rs:38:4 on_string");
+    let _a = p("fixture.rs:36:4 on_string");
     v
 }
 
@@ -55,15 +53,13 @@ macro_rules! outer_string {
 }
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:57:15 flow_string");
+    let _a = p("fixture.rs:55:15 flow_string");
     let a = source_string();
-    let b = "c20".to_string();
     sink_string(outer_string!(a));
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:64:15 ctrl_string");
+    let _a = p("fixture.rs:61:15 ctrl_string");
     let a = source_string();
-    let b = "c20".to_string();
-    sink_string(outer_string!(b));
+    sink_string(outer_string!("c20".to_string()));
 }

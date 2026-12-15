@@ -21,26 +21,24 @@ def_call_int!(call_int);
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:21:15 flow_int");
     let a = source();
-    let b = 20;
     sink(call_int(a));
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:28:15 ctrl_int");
+    let _a = p("fixture.rs:27:15 ctrl_int");
     let a = source();
-    let b = 20;
-    sink(call_int(b));
+    sink(call_int(20));
 }
 
 fn on_string(v: String) -> String {
-    let _a = p("fixture.rs:35:4 on_string");
+    let _a = p("fixture.rs:33:4 on_string");
     v
 }
 
 macro_rules! def_call_string {
     ($f:ident) => {
         fn $f(v: String) -> String {
-            let _a = p("fixture.rs:42:9 call_string");
+            let _a = p("fixture.rs:40:9 call_string");
             on_string(v)
         }
     };
@@ -49,15 +47,13 @@ macro_rules! def_call_string {
 def_call_string!(call_string);
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:51:15 flow_string");
+    let _a = p("fixture.rs:49:15 flow_string");
     let a = source_string();
-    let b = "c20".to_string();
     sink_string(call_string(a));
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:58:15 ctrl_string");
+    let _a = p("fixture.rs:55:15 ctrl_string");
     let a = source_string();
-    let b = "c20".to_string();
-    sink_string(call_string(b));
+    sink_string(call_string("c20".to_string()));
 }

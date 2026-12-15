@@ -30,6 +30,7 @@ type lang struct {
 	table            func(fns []string) string                                     // the table of the variants the driver runs
 	probe            func(file string, src []byte, main []byte) ([]byte, []string) // the entry probes of one file
 	driver           func(fns []string) []byte
+	headAfterComment bool                                                // the Head lines after its leading `use` lines come after the fixture's header comment (Rust: a shared macro)
 	genImport        string                                              // the import a probed generated file needs after its package clause (Go: the runtime)
 	extras           func(id string, v Variant) map[string][]byte        // the manifest of Rust
 	registerFiles    func(driver []byte, names []string) ([]byte, error) // the driver that registers the generated source files with the call probe
@@ -78,7 +79,7 @@ var langs = map[string]lang{"go": {
 		return "use crate::rt::{p, sink, sink_string, source, source_string};\n"
 	},
 	probe:  func(file string, src, _ []byte) ([]byte, []string) { return gen.FillProbesRust(src) },
-	driver: rustDriver,
+	driver: rustDriver, headAfterComment: true,
 	extras: func(id string, v Variant) map[string][]byte {
 		m := map[string][]byte{"Cargo.toml": rustCargoToml(id, v)}
 		if hasPm(v) {
@@ -125,10 +126,21 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 	var errs []string
 	var b strings.Builder
 	b.WriteString(l.header(f.ID))
-	if len(f.Variant.Head) > 0 {
-		b.WriteString("\n" + strings.Join(f.Variant.Head, "\n") + "\n")
+	before, after := f.Variant.Head, []string(nil)
+	if l.headAfterComment {
+		n := 0
+		for n < len(before) && strings.HasPrefix(before[n], "use ") {
+			n++
+		}
+		before, after = before[:n], before[n:]
+	}
+	if len(before) > 0 {
+		b.WriteString("\n" + strings.Join(before, "\n") + "\n")
 	}
 	fmt.Fprintf(&b, "\n// %s: for each unit a flow function and its control, which differs from it in one line.\n", f.ID)
+	if len(after) > 0 {
+		b.WriteString("\n" + strings.Join(after, "\n") + "\n")
+	}
 	var fns []string
 	gens := make([]strings.Builder, len(f.Variant.Gen))
 	for i, g := range f.Variant.Gen {

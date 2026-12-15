@@ -1,9 +1,11 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
+// dispatch--macro-item: for each unit a flow function and its control, which differs from it in one line.
+
 macro_rules! def_get {
     ($f:ident, $a:ident, $b:ident, $c:ty, $t:ty) => {
         fn $f(c: $c, name: &str) -> $t {
-            let _a = p("fixture.rs:5:9 get");
+            let _a = p("fixture.rs:7:9 get");
             match name {
                 "alpha" => $a(c),
                 "beta" => $b(c),
@@ -12,8 +14,6 @@ macro_rules! def_get {
         }
     };
 }
-
-// dispatch--macro-item: for each unit a flow function and its control, which differs from it in one line.
 
 struct CellInt {
     alpha: i64,

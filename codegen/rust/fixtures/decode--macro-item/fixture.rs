@@ -1,15 +1,15 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
+// decode--macro-item: for each unit a flow function and its control, which differs from it in one line.
+
 macro_rules! def_from_map {
     ($f:ident, $c:ident, $t:ty) => {
         fn $f(x: std::collections::BTreeMap<&'static str, $t>) -> $c {
-            let _a = p("fixture.rs:5:9 from_map");
+            let _a = p("fixture.rs:7:9 from_map");
             $c { alpha: x["alpha"].clone(), beta: x["beta"].clone() }
         }
     };
 }
-
-// decode--macro-item: for each unit a flow function and its control, which differs from it in one line.
 
 struct CellInt {
     alpha: i64,

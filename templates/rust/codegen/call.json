@@ -4,22 +4,22 @@
    {
     "name": "macro-rules",
     "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "macro_rules! call_{L} {", "    ($v:expr) => {", "        on_{L}($v)", "    };", "}"],
-    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(a));"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(b));"],
+    "flow": ["let a = {SRC};", "{SINK}(call_{L}!(a));"],
+    "ctrl": ["let a = {SRC};", "{SINK}(call_{L}!({K}));"],
     "mark": "call_{L}!("
    },
    {
     "name": "macro-item",
     "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "macro_rules! def_call_{L} {", "    ($f:ident) => {", "        fn $f(v: {T}) -> {T} {", "            @@PROBE call_{L}|fn@@", "            on_{L}(v)", "        }", "    };", "}", "", "def_call_{L}!(call_{L});"],
-    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}(a));"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}(b));"],
+    "flow": ["let a = {SRC};", "{SINK}(call_{L}(a));"],
+    "ctrl": ["let a = {SRC};", "{SINK}(call_{L}({K}));"],
     "mark": "def_call_{L}!("
    },
    {
     "name": "macro-collapse",
     "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "#[collapse_debuginfo(yes)]", "macro_rules! call_{L} {", "    ($v:expr) => {", "        on_{L}($v)", "    };", "}"],
-    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(a));"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(b));"],
+    "flow": ["let a = {SRC};", "{SINK}(call_{L}!(a));"],
+    "ctrl": ["let a = {SRC};", "{SINK}(call_{L}!({K}));"],
     "mark": "call_{L}!(",
     "implicit_calls": ["macro-expansion"]
    },
@@ -27,8 +27,8 @@
     "name": "derive",
     "head": ["use pm::*;"],
     "decls": ["#[derive(Call)]", "struct Wrap{N}({T});", "", "impl Wrap{N} {", "    fn make(v: {T}) -> Wrap{N} {", "        @@PROBE make|make@@", "        Wrap{N}(v)", "    }", "}"],
-    "flow": ["let a = {SRC};", "let b = {K};", "let w = Wrap{N}::from(a);", "{SINK}(w.0);"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "let w = Wrap{N}::from(b);", "{SINK}(w.0);"],
+    "flow": ["let a = {SRC};", "let w = Wrap{N}::from(a);", "{SINK}(w.0);"],
+    "ctrl": ["let a = {SRC};", "let w = Wrap{N}::from({K});", "{SINK}(w.0);"],
     "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Call)]", "pub fn call(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl From<{t}> for {n} {{ fn from(v: {t}) -> {n} {{ {} {n}::make(v) }} }}\", probe(\"from\")).parse().unwrap()", "}"]}],
     "mark": "struct Wrap{N}",
     "implicit_calls": ["proc-macro-derive"]

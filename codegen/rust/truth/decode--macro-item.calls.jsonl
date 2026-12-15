@@ -1,8 +1,8 @@
-{"callee":"fixture.rs:5:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:26:13"}
-{"callee":"fixture.rs:5:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:35:13"}
-{"callee":"fixture.rs:5:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:44:13"}
-{"callee":"fixture.rs:5:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:53:13"}
-{"callee":"fixture.rs:5:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:69:13"}
-{"callee":"fixture.rs:5:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:78:13"}
-{"callee":"fixture.rs:5:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:87:13"}
-{"callee":"fixture.rs:5:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:96:13"}
+{"callee":"fixture.rs:7:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:26:13"}
+{"callee":"fixture.rs:7:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:35:13"}
+{"callee":"fixture.rs:7:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:44:13"}
+{"callee":"fixture.rs:7:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:53:13"}
+{"callee":"fixture.rs:7:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:69:13"}
+{"callee":"fixture.rs:7:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:78:13"}
+{"callee":"fixture.rs:7:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:87:13"}
+{"callee":"fixture.rs:7:9 from_map","fixture":"decode--macro-item","implicit":false,"site":"fixture.rs:96:13"}

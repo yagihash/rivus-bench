@@ -5,8 +5,8 @@
     "name": "macro-rules",
     "head": ["macro_rules! show {", "    ($c:expr) => {", "        format!(\"v={}\", $c.v)", "    };", "}"],
     "decls": ["struct Cell{N} {", "    v: {T},", "}"],
-    "flow": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: a };", "let s = show!(c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: b };", "let s = show!(c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "flow": ["let a = {SRC};", "let c = Cell{N} { v: a };", "let s = show!(c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "ctrl": ["let a = {SRC};", "let c = Cell{N} { v: {K} };", "let s = show!(c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
     "mark": "show!(",
     "mark_after": "fn flow_{L}()"
    },
@@ -14,8 +14,8 @@
     "name": "macro-item",
     "head": ["macro_rules! impl_show {", "    ($c:ident) => {", "        impl std::fmt::Display for $c {", "            fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {", "                @@PROBE fmt|fmt@@", "                write!(f, \"v={}\", self.v)", "            }", "        }", "    };", "}"],
     "decls": ["struct Cell{N} {", "    v: {T},", "}", "", "impl_show!(Cell{N});"],
-    "flow": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: a };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: b };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "flow": ["let a = {SRC};", "let c = Cell{N} { v: a };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "ctrl": ["let a = {SRC};", "let c = Cell{N} { v: {K} };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
     "mark": "impl_show!(Cell{N}",
     "implicit_calls": ["fmt"]
    },
@@ -23,8 +23,8 @@
     "name": "derive",
     "head": ["use pm::*;"],
     "decls": ["struct Inner{N}({T});", "", "impl std::fmt::Display for Inner{N} {", "    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {", "        @@PROBE fmt|fmt@@", "        write!(f, \"{}\", self.0)", "    }", "}", "", "#[derive(Show)]", "struct Cell{N} {", "    v: Inner{N},", "}"],
-    "flow": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: Inner{N}(a) };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: Inner{N}(b) };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "flow": ["let a = {SRC};", "let c = Cell{N} { v: Inner{N}(a) };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "ctrl": ["let a = {SRC};", "let c = Cell{N} { v: Inner{N}({K}) };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
     "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Show)]", "pub fn show(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ {} write!(f, \\\"v={{}}\\\", self.v) }} }}\", probe(\"fmt\")).parse().unwrap()", "}"]}],
     "mark": "struct Cell{N}",
     "implicit_calls": ["fmt", "proc-macro-derive"]
