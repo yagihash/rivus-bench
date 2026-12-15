@@ -373,6 +373,33 @@ axes_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set axes
 }
 
+# `codegen_mode <lang>`: the `codegen-<lang>` job (G29): the generated fixtures of codegen/<lang> are compared with the commit, then the truth is taken
+# twice and each take is compared with the commit (so the two takes are equal to each other and to the commit), then the set is checked.
+# The log says the seconds of each part ("codegen <lang> take N: S s"). Nothing to do while the language has no templates/<lang>/codegen.
+codegen_mode() {
+  local lang=$1 pass start
+  if [ ! -d "templates/$lang/codegen" ]; then
+    echo "no templates/$lang/codegen: nothing to check"
+    return 0
+  fi
+  if [ "$lang" = dart ]; then
+    group "dart pub get"
+    (cd grammar/dart && dart pub get)
+  fi
+  group "Check the codegen files ($lang)"
+  "$HARNESS" gen-codegen -lang "$lang"
+  check_clean "codegen/$lang"
+  for pass in 1 2; do
+    group "Check the codegen truth ($lang, take $pass of 2)"
+    start=$SECONDS
+    "$HARNESS" take-truth -lang "$lang" -set codegen -twice=false
+    echo "codegen $lang take $pass: $((SECONDS - start)) s"
+    check_clean "codegen/$lang"
+  done
+  group "Check the codegen grammar ($lang)"
+  "$HARNESS" check-grammar -lang "$lang" -set codegen
+}
+
 # `stdlib_mode <lang> [<shard> <shards>]`: the `stdlib-<lang>` job (G16, G20): the generated stdlib/<lang> files are compared with the commit and the
 # set is checked, and (every language) the truth is taken again and compared with the commit. Nothing to do while the language has no templates/<lang>/stdlib.
 # The take is per kind: shard <shard> (1-based) of <shards> takes every <shards>th kind (the files and the grammar are checked whole by each shard),

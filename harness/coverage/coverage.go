@@ -352,7 +352,7 @@ func Render(root string) ([]byte, error) {
 		}
 		out += "\n" + s
 	}
-	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + combosAsyncSection(sum) + combosDynSection(sum) + combosNestSection(sum) + programsSection(sum) + axesSection(sum) + stdlibSection(sum)), nil
+	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + combosAsyncSection(sum) + combosDynSection(sum) + combosNestSection(sum) + programsSection(sum) + axesSection(sum) + codegenSection(sum) + stdlibSection(sum)), nil
 }
 
 // Counts is the number of rows per state.
@@ -430,16 +430,17 @@ func (c *Counts) addRow(lang string, r table.Row) {
 
 // Summary is the content of coverage.json.
 type Summary struct {
-	Categories  []Category            `json:"categories"`
-	Combos      map[string]*ComboLang `json:"combos"`
-	CombosRet   map[string]*ComboLang `json:"combos_ret"`
-	CombosXmod  map[string]*ComboLang `json:"combos_xmod,omitempty"`  // only the languages that have a combos/<lang>/xmod tree (G17)
-	CombosAsync map[string]*ComboLang `json:"combos_async,omitempty"` // only the languages that have a combos/<lang>/async tree (G18)
-	CombosNest  map[string]*ComboLang `json:"combos_nest,omitempty"`  // only the languages that have a combos/<lang>/nest tree (G23)
-	CombosDyn   map[string]*ComboLang `json:"combos_dyn,omitempty"`   // only the languages that have a combos/<lang>/dyn tree (G22)
-	Programs    map[string]*ProgLang  `json:"programs,omitempty"`     // only the languages that have a programs/<lang> tree
-	Axes        map[string]*AxisLang  `json:"axes,omitempty"`         // only the languages that have an axes/<lang> tree (G24)
-	Stdlib      map[string]*StdLang   `json:"stdlib,omitempty"`       // only the languages that have a stdlib/<lang> tree (G16)
+	Categories  []Category              `json:"categories"`
+	Combos      map[string]*ComboLang   `json:"combos"`
+	CombosRet   map[string]*ComboLang   `json:"combos_ret"`
+	CombosXmod  map[string]*ComboLang   `json:"combos_xmod,omitempty"`  // only the languages that have a combos/<lang>/xmod tree (G17)
+	CombosAsync map[string]*ComboLang   `json:"combos_async,omitempty"` // only the languages that have a combos/<lang>/async tree (G18)
+	CombosNest  map[string]*ComboLang   `json:"combos_nest,omitempty"`  // only the languages that have a combos/<lang>/nest tree (G23)
+	CombosDyn   map[string]*ComboLang   `json:"combos_dyn,omitempty"`   // only the languages that have a combos/<lang>/dyn tree (G22)
+	Programs    map[string]*ProgLang    `json:"programs,omitempty"`     // only the languages that have a programs/<lang> tree
+	Codegen     map[string]*CodegenLang `json:"codegen,omitempty"`      // only the languages that have a codegen/<lang> tree (G29)
+	Axes        map[string]*AxisLang    `json:"axes,omitempty"`         // only the languages that have an axes/<lang> tree (G24)
+	Stdlib      map[string]*StdLang     `json:"stdlib,omitempty"`       // only the languages that have a stdlib/<lang> tree (G16)
 }
 
 // BuildSummary counts the rows of every language that has a table, in the order of Langs.
@@ -558,6 +559,14 @@ func BuildSummary(root string) (Summary, error) {
 				sum.Axes = map[string]*AxisLang{}
 			}
 			sum.Axes[l.Lang] = al
+		}
+		if cl, err := buildCodegen(root, l.Lang); err != nil {
+			return sum, err
+		} else if cl != nil {
+			if sum.Codegen == nil {
+				sum.Codegen = map[string]*CodegenLang{}
+			}
+			sum.Codegen[l.Lang] = cl
 		}
 		if sl, err := buildStdlib(root, l.Lang); err != nil {
 			return sum, err

@@ -84,7 +84,7 @@ func mayMatch(dir string, prefixes []string) bool {
 }
 
 // treeTop are the top-level directories a tree reads.
-var treeTop = map[string]bool{"truth": true, "perf": true, "combos": true, "programs": true, "stdlib": true, "axes": true}
+var treeTop = map[string]bool{"truth": true, "perf": true, "combos": true, "programs": true, "stdlib": true, "axes": true, "codegen": true}
 
 // DirTree reads the files on disk below root (the ref WORKTREE; `truth` and `perf` only).
 type DirTree struct{ Root string }
@@ -109,8 +109,8 @@ func (t DirTree) Files(prefixes ...string) ([]File, error) {
 			if (top == "programs" || top == "stdlib") && strings.Count(rel, "/") == 2 && !strings.HasSuffix(rel, "/truth") {
 				return filepath.SkipDir // programs/<lang>/<name> and stdlib/<lang>/<kind>: their files are not truth
 			}
-			if top == "axes" && strings.HasSuffix(rel, "/fixtures") {
-				return filepath.SkipDir // axes/<lang>/fixtures: the fixtures are not truth
+			if (top == "axes" || top == "codegen") && strings.HasSuffix(rel, "/fixtures") {
+				return filepath.SkipDir // axes/<lang>/fixtures and codegen/<lang>/fixtures: the fixtures are not truth
 			}
 			if !treeTop[top] || !mayMatch(rel+"/", prefixes) {
 				return filepath.SkipDir
@@ -154,7 +154,7 @@ func (t GitTree) git(stdin io.Reader, args ...string) ([]byte, error) {
 }
 
 func (t GitTree) Files(prefixes ...string) ([]File, error) {
-	list, err := t.git(nil, "ls-tree", "-r", "-z", "--full-tree", t.Ref, "--", "truth", "perf", "combos", "programs", "stdlib", "axes")
+	list, err := t.git(nil, "ls-tree", "-r", "-z", "--full-tree", t.Ref, "--", "truth", "perf", "combos", "programs", "stdlib", "axes", "codegen")
 	if err != nil {
 		return nil, err
 	}
