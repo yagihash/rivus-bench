@@ -36,6 +36,7 @@ var Plan = []PlanAxis{
 	{Axis: "branch", Variants: []string{"local", "call", "switch"}},
 	{Axis: "closure", Variants: []string{"local", "call"}},
 	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}},
+	{Axis: "combo", Variants: comboVariants(), Langs: []string{"go", "dart", "rust"}},
 }
 
 // PlanAxis is one axis of Plan.
@@ -82,6 +83,13 @@ func depthVariants() []string {
 		}
 	}
 	return out
+}
+
+// comboVariants are the variants of the combo axis, two things in one path: a container of tuples or a map, the key side against the
+// value side (elem-field-key and -val; elem-field-mapkey and -mapval); an element that holds a closure that captures a value with a
+// field (elem-field-cap-field, rivus's most frequent cut-off shape); and the same field of two values of one type (inst-field).
+func comboVariants() []string {
+	return []string{"elem-field-key", "elem-field-val", "elem-field-mapkey", "elem-field-mapval", "elem-field-cap-field", "inst-field"}
 }
 
 // Types are the types of the pairs of every fixture, in the order of the rows.
@@ -147,19 +155,20 @@ func Load(dir string) (map[string]Table, error) {
 }
 
 var (
-	nameRE = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+	nameRE = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
 	slotRE = regexp.MustCompile(`\{[A-Z0-9]+\}`)
 )
 
 // slots are the slots of a body; a line with another one is wrong.
 var slots = map[string]bool{"{T}": true, "{N}": true, "{L}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true}
 
-// Validate checks the tables against Plan: a known axis, the variants of the plan in its order, and the shape of each pair. All problems
-// are returned, in the order of Plan.
-func Validate(tables map[string]Table) []string {
+// Validate checks the tables of lang against its plan (PlanFor): a known axis that lang has (a table of another axis would make fixtures
+// and truth but no coverage cell), the variants of the plan in its order, and the shape of each pair. All problems are returned, in the
+// order of the plan.
+func Validate(lang string, tables map[string]Table) []string {
 	var errs []string
 	known := map[string]bool{}
-	for _, p := range Plan {
+	for _, p := range PlanFor(lang) {
 		known[p.Axis] = true
 		t, ok := tables[p.Axis]
 		if !ok {
@@ -178,7 +187,7 @@ func Validate(tables map[string]Table) []string {
 	}
 	for a := range tables {
 		if !known[a] {
-			errs = append(errs, fmt.Sprintf("%s: no such axis", a))
+			errs = append(errs, fmt.Sprintf("%s: no such axis for %s", a, lang))
 		}
 	}
 	sort.Strings(errs)
@@ -190,7 +199,7 @@ func validateVariant(axis string, v Variant) []string {
 	var errs []string
 	bad := func(format string, a ...any) { errs = append(errs, id+": "+fmt.Sprintf(format, a...)) }
 	if !nameRE.MatchString(v.Name) {
-		bad("the variant name is not lower-case letters, digits and hyphens")
+		bad("the variant name is not lower-case letters and digits in words joined by single hyphens")
 	}
 	if v.NA != "" {
 		if len(v.Flow)+len(v.Ctrl)+len(v.Decls) > 0 {

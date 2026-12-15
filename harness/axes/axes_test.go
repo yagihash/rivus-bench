@@ -41,7 +41,7 @@ func TestValidate(t *testing.T) {
 		{"n/a with a body", Table{"ctx", []Variant{{Name: "local", NA: "r", Flow: []string{"x"}}, {Name: "call", NA: "r"}}}, "n_a has no decls"},
 	}
 	for _, c := range cases {
-		got := strings.Join(Validate(map[string]Table{c.t.Axis: c.t}), "\n")
+		got := strings.Join(Validate("go", map[string]Table{c.t.Axis: c.t}), "\n")
 		if c.want == "" && got != "" || c.want != "" && !strings.Contains(got, c.want) {
 			t.Errorf("%s: want %q, got %q", c.name, c.want, got)
 		}
@@ -117,5 +117,29 @@ func TestNoTableNoFixtures(t *testing.T) {
 	}
 	if _, errs := Generate(root, "perl"); len(errs) != 1 {
 		t.Errorf("a language with no generator: %v", errs)
+	}
+}
+
+func TestNameRE(t *testing.T) {
+	for name, ok := range map[string]bool{"local": true, "fld-2": true, "elem-field-cap-field": true, "a--b": false, "a-": false, "-a": false, "2a": false, "A": false, "": false} {
+		if nameRE.MatchString(name) != ok {
+			t.Errorf("%q: want %v", name, ok)
+		}
+	}
+}
+
+func TestValidateRejectsAxisOfAnotherLanguage(t *testing.T) {
+	old := Plan
+	defer func() { Plan = old }()
+	Plan = []PlanAxis{{Axis: "ctx", Variants: []string{"local"}, Langs: []string{"go"}}}
+	tb := map[string]Table{"ctx": {Axis: "ctx", Variants: []Variant{{Name: "local", NA: "r"}}}}
+	if errs := Validate("go", tb); len(errs) != 0 {
+		t.Errorf("go has the axis: %v", errs)
+	}
+	if errs := Validate("dart", tb); len(errs) != 1 || !strings.Contains(errs[0], "no such axis for dart") {
+		t.Errorf("dart has no such axis: %v", errs)
+	}
+	if got := Fixtures("dart", tb); len(got) != 0 {
+		t.Errorf("fixtures of an axis the language lacks: %v", got)
 	}
 }

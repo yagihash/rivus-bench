@@ -1,0 +1,107 @@
+{
+  "axis": "combo",
+  "variants": [
+    {
+      "name": "elem-field-key",
+      "decls": [
+        "type kv{N} struct{ k, v {T} }"
+      ],
+      "flow": [
+        "xs := []kv{N}{{{SRC}, {K}}}",
+        "{SINK}(xs[0].k)"
+      ],
+      "ctrl": [
+        "xs := []kv{N}{{{SRC}, {K}}}",
+        "{SINK}(xs[0].v)"
+      ]
+    },
+    {
+      "name": "elem-field-val",
+      "decls": [
+        "type kv{N} struct{ k, v {T} }"
+      ],
+      "flow": [
+        "xs := []kv{N}{{{K}, {SRC}}}",
+        "{SINK}(xs[0].v)"
+      ],
+      "ctrl": [
+        "xs := []kv{N}{{{K}, {SRC}}}",
+        "{SINK}(xs[0].k)"
+      ]
+    },
+    {
+      "name": "elem-field-mapkey",
+      "flow": [
+        "m := map[{T}]{T}{{SRC}: {K}}",
+        "for k, v := range m {",
+        "\t_, _ = k, v",
+        "\t{SINK}(k)",
+        "}"
+      ],
+      "ctrl": [
+        "m := map[{T}]{T}{{SRC}: {K}}",
+        "for k, v := range m {",
+        "\t_, _ = k, v",
+        "\t{SINK}(v)",
+        "}"
+      ]
+    },
+    {
+      "name": "elem-field-mapval",
+      "flow": [
+        "m := map[{T}]{T}{{K}: {SRC}}",
+        "for k, v := range m {",
+        "\t_, _ = k, v",
+        "\t{SINK}(v)",
+        "}"
+      ],
+      "ctrl": [
+        "m := map[{T}]{T}{{K}: {SRC}}",
+        "for k, v := range m {",
+        "\t_, _ = k, v",
+        "\t{SINK}(k)",
+        "}"
+      ]
+    },
+    {
+      "name": "elem-field-cap-field",
+      "decls": [
+        "type cv{N} struct{ a, b {T} }",
+        "",
+        "type hold{N} struct{ f func() {T} }"
+      ],
+      "flow": [
+        "c := cv{N}{a: {SRC}, b: {K}}",
+        "hs := []hold{N}{{f: func() {T} {",
+        "\treturn c.a",
+        "}}}",
+        "{SINK}(hs[0].f())"
+      ],
+      "ctrl": [
+        "c := cv{N}{a: {SRC}, b: {K}}",
+        "hs := []hold{N}{{f: func() {T} {",
+        "\treturn c.b",
+        "}}}",
+        "{SINK}(hs[0].f())"
+      ]
+    },
+    {
+      "name": "inst-field",
+      "decls": [
+        "type st{N} struct{ f {T} }"
+      ],
+      "flow": [
+        "var a, b st{N}",
+        "a.f = {SRC}",
+        "b.f = {K}",
+        "{SINK}(a.f)"
+      ],
+      "ctrl": [
+        "var a, b st{N}",
+        "a.f = {SRC}",
+        "b.f = {K}",
+        "{SINK}(b.f)"
+      ]
+    }
+  ]
+}

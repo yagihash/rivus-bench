@@ -60,7 +60,7 @@ func Take(root, lang string, only []string) (map[string][]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	fixtures := Fixtures(tables)
+	fixtures := Fixtures(lang, tables)
 	tmp, err := os.MkdirTemp("", "take-axes-")
 	if err != nil {
 		return nil, err
