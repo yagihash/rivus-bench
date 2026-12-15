@@ -56,6 +56,8 @@ func itoa(n int) string { b, _ := json.Marshal(n); return string(b) }
 // The check of the committed truth names a control that has the (source, sink) of a flow row of its file, and a row that is missing, and
 // passes on the eight rows of a keyed shape.
 func TestCheckTruth(t *testing.T) {
+	defer func(n int) { goShapes = n }(goShapes)
+	goShapes = 9 // encode is a shape of a later part of the Go plan
 	root := t.TempDir()
 	tbl := `{"shape":"encode","variants":[
  {"name":"generate-func","decls":["type t{N} struct{ v {T} }"],"flow":["a := {SRC}","b := {K}","_, _ = a, b","{SINK}(a)"],"ctrl":["a := {SRC}","b := {K}","_, _ = a, b","{SINK}(b)"],
@@ -140,7 +142,7 @@ func TestMeta(t *testing.T) {
 	if err := json.Unmarshal(b, &m); err != nil {
 		t.Fatal(err)
 	}
-	if m["toolchain"] != "go1.27.5" || m["contexts"] != nil || len(m["shapes"].(map[string]any)) != 9 || len(m["keys"].([]any)) != 2 {
+	if m["toolchain"] != "go1.27.5" || m["contexts"] != nil || len(m["shapes"].(map[string]any)) != goShapes || len(m["keys"].([]any)) != 2 {
 		t.Errorf("%s", b)
 	}
 }
