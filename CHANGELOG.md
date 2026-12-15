@@ -1,5 +1,28 @@
 # Changelog
 
+## [v0.44.0](https://github.com/yagihash/rivus-bench/compare/v0.43.0...v0.44.0) - 2026-12-15
+
+### Features
+- feat: codegen-go generator and the passthru, call, accessor and copy shapes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/834
+- feat: codegen-go format, encode and decode shapes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/837
+- feat: codegen-go dispatch and table shapes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/836
+- feat: codegen-rust macro-rules, macro-collapse (passthru, call, accessor, copy) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/843
+- feat: codegen-rust format, encode, decode, dispatch, nested by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/844
+### Bug Fixes
+- fix: read Dart part files for derived calls; check gen names and Go generator input by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/842
+### Other changes
+- feat: add the alias axis (local, call, held, field) to the axes sets by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/827
+- docs: describe the G28 axes in SPEC §11 and the README by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/829
+- fix: give elel-N N container levels; make duplicate Go alias cells n/a by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/830
+- feat: add the codegen package: plan, tables, generator (G29 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/831
+- feat: take the codegen truth (G29 2/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/832
+- feat: codegen cells, truth-diff kinds and CI jobs (G29 3/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/833
+- feat: codegen-dart passthru, call, accessor and copy shapes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/838
+- feat: codegen-dart format, encode and decode shapes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/839
+- feat: codegen-dart dispatch and table shapes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/840
+- fix: dart depth--cap-3 passes the depth as a parameter; axes docs nits by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/841
+- feat: codegen-rust macro-item cells and table--macro-item by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/845
+
 ## [v0.43.0](https://github.com/yagihash/rivus-bench/compare/v0.42.0...v0.43.0) - 2026-12-15
 
 ### Other changes
