@@ -130,9 +130,12 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 			gens[i].WriteString(strings.Join(g.Head, "\n") + "\n")
 		}
 	}
+	typed := map[string]bool{} // the types whose declarations and generated code are written: a keyed shape has a unit for each key of one type
 	for _, u := range Units(f.Shape) {
 		s, _ := axes.SlotsOf(name, u.Type)
-		if len(f.Variant.Decls) > 0 {
+		first := !typed[u.Type]
+		typed[u.Type] = true
+		if first && len(f.Variant.Decls) > 0 {
 			b.WriteString("\n" + strings.Join(fill(f.Variant.Decls, s, u), "\n") + "\n")
 		}
 		for _, fn := range []struct {
@@ -150,7 +153,9 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 			fns = append(fns, fn.name)
 		}
 		for i, g := range f.Variant.Gen {
-			gens[i].WriteString(strings.Join(fill(g.Lines, s, u), "\n") + "\n")
+			if first {
+				gens[i].WriteString(strings.Join(fill(g.Lines, s, u), "\n") + "\n")
+			}
 		}
 	}
 	if l.table != nil {

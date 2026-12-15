@@ -150,6 +150,9 @@ func TestGenerateRustKeyedAndPm(t *testing.T) {
 		t.Error("macro-rules has a pm dependency")
 	}
 	d := "codegen/rust/fixtures/encode--derive/"
+	if n := strings.Count(string(files[d+"fixture.rs"]), "struct EInt("); n != 1 {
+		t.Errorf("the type of a keyed shape is declared %d times, want once for its two keys", n)
+	}
 	if !strings.Contains(string(files[d+"Cargo.toml"]), "[dependencies]\npm = { path = \"pm\" }") || files[d+"pm/src/lib.rs"] == nil {
 		t.Errorf("the derive fixture lacks its pm crate:\n%s", files[d+"Cargo.toml"])
 	}

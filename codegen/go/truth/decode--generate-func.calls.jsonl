@@ -1,8 +1,8 @@
-{"callee":"fixture_gen.go:16:6 DecodeCellInt_beta","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:29:7"}
-{"callee":"fixture_gen.go:16:6 DecodeCellInt_beta","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:35:7"}
-{"callee":"fixture_gen.go:23:6 DecodeCellString_alpha","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:43:7"}
-{"callee":"fixture_gen.go:23:6 DecodeCellString_alpha","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:49:7"}
-{"callee":"fixture_gen.go:30:6 DecodeCellString_beta","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:57:7"}
-{"callee":"fixture_gen.go:30:6 DecodeCellString_beta","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:63:7"}
-{"callee":"fixture_gen.go:9:6 DecodeCellInt_alpha","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:15:7"}
-{"callee":"fixture_gen.go:9:6 DecodeCellInt_alpha","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:21:7"}
+{"callee":"fixture_gen.go:16:6 DecodeCellString","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:41:7"}
+{"callee":"fixture_gen.go:16:6 DecodeCellString","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:47:7"}
+{"callee":"fixture_gen.go:16:6 DecodeCellString","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:53:7"}
+{"callee":"fixture_gen.go:16:6 DecodeCellString","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:59:7"}
+{"callee":"fixture_gen.go:9:6 DecodeCellInt","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:15:7"}
+{"callee":"fixture_gen.go:9:6 DecodeCellInt","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:21:7"}
+{"callee":"fixture_gen.go:9:6 DecodeCellInt","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:27:7"}
+{"callee":"fixture_gen.go:9:6 DecodeCellInt","fixture":"decode--generate-func","implicit":false,"site":"fixture.go:33:7"}
