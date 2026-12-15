@@ -90,6 +90,45 @@
       "decls": ["struct Lv1{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Lv2{N} {", "    x: Lv1{N},", "}", "", "struct Lv3{N} {", "    x: Lv2{N},", "}", "", "struct Lv4{N} {", "    x: Lv3{N},", "}", "", "struct Lv5{N} {", "    x: Lv4{N},", "}"],
       "flow": ["let mut m = std::collections::BTreeMap::new();", "m.insert(\"k\", Lv5{N} { x: Lv4{N} { x: Lv3{N} { x: Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } } } } });", "m.get_mut(\"k\").unwrap().x.x.x.x.a = {SRC};", "{SINK}(m[\"k\"].x.x.x.x.a.clone());"],
       "ctrl": ["let mut m = std::collections::BTreeMap::new();", "m.insert(\"k\", Lv5{N} { x: Lv4{N} { x: Lv3{N} { x: Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } } } } });", "m.get_mut(\"k\").unwrap().x.x.x.x.a = {SRC};", "{SINK}(m[\"k\"].x.x.x.x.b.clone());"]
+    },
+    {
+      "name": "elel-2",
+      "flow": ["let mut xs = vec![vec![{K}, {K2}], vec![{K}, {K2}]];", "xs[0][0] = {SRC};", "{SINK}(xs[0][0].clone());"],
+      "ctrl": ["let mut xs = vec![vec![{K}, {K2}], vec![{K}, {K2}]];", "xs[0][0] = {SRC};", "{SINK}(xs[0][1].clone());"]
+    },
+    {
+      "name": "elel-3",
+      "flow": ["let mut xs = vec![std::collections::HashMap::new(), std::collections::HashMap::new()];", "xs[0].insert(\"a\", {SRC});", "xs[0].insert(\"b\", {K});", "{SINK}(xs[0][\"a\"].clone());"],
+      "ctrl": ["let mut xs = vec![std::collections::HashMap::new(), std::collections::HashMap::new()];", "xs[0].insert(\"a\", {SRC});", "xs[0].insert(\"b\", {K});", "{SINK}(xs[0][\"b\"].clone());"]
+    },
+    {
+      "name": "elel-4",
+      "flow": ["let mut m = std::collections::HashMap::new();", "m.insert(\"k\", vec![{K}, {K2}]);", "m.get_mut(\"k\").unwrap()[0] = {SRC};", "{SINK}(m[\"k\"][0].clone());"],
+      "ctrl": ["let mut m = std::collections::HashMap::new();", "m.insert(\"k\", vec![{K}, {K2}]);", "m.get_mut(\"k\").unwrap()[0] = {SRC};", "{SINK}(m[\"k\"][1].clone());"]
+    },
+    {
+      "name": "ptr-1",
+      "decls": ["struct Lv1{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Lv2{N} {", "    x: Lv1{N},", "}"],
+      "flow": ["let mut s = Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } };", "let p = &mut s;", "p.x.a = {SRC};", "{SINK}(p.x.a.clone());"],
+      "ctrl": ["let mut s = Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } };", "let p = &mut s;", "p.x.a = {SRC};", "{SINK}(p.x.b.clone());"]
+    },
+    {
+      "name": "ptr-2",
+      "decls": ["struct Lv1{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Lv2{N} {", "    x: Lv1{N},", "}"],
+      "flow": ["let mut s = Box::new(Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } });", "s.x.a = {SRC};", "{SINK}(s.x.a.clone());"],
+      "ctrl": ["let mut s = Box::new(Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } });", "s.x.a = {SRC};", "{SINK}(s.x.b.clone());"]
+    },
+    {
+      "name": "ptr-3",
+      "decls": ["struct Lv1{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Lv2{N} {", "    x: Lv1{N},", "}"],
+      "flow": ["let mut s = Box::new(Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } });", "let p = &mut s;", "p.x.a = {SRC};", "{SINK}(p.x.a.clone());"],
+      "ctrl": ["let mut s = Box::new(Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } });", "let p = &mut s;", "p.x.a = {SRC};", "{SINK}(p.x.b.clone());"]
+    },
+    {
+      "name": "ptr-4",
+      "decls": ["struct Lv1{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Lv2{N} {", "    x: Lv1{N},", "}"],
+      "flow": ["let s = std::rc::Rc::new(std::cell::RefCell::new(Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } }));", "s.borrow_mut().x.a = {SRC};", "{SINK}(s.borrow().x.a.clone());"],
+      "ctrl": ["let s = std::rc::Rc::new(std::cell::RefCell::new(Lv2{N} { x: Lv1{N} { a: {K}, b: {K2} } }));", "s.borrow_mut().x.a = {SRC};", "{SINK}(s.borrow().x.b.clone());"]
     }
   ]
 }

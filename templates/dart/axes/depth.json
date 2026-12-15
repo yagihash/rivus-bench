@@ -90,6 +90,37 @@
       "decls": ["class Lv1{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Lv2{N} {", "  final x = Lv1{N}();", "}", "", "class Lv3{N} {", "  final x = Lv2{N}();", "}", "", "class Lv4{N} {", "  final x = Lv3{N}();", "}", "", "class Lv5{N} {", "  final x = Lv4{N}();", "}"],
       "flow": ["final m = {'k': Lv5{N}()};", "m['k']!.x.x.x.x.a = {SRC};", "{SINK}(m['k']!.x.x.x.x.a);"],
       "ctrl": ["final m = {'k': Lv5{N}()};", "m['k']!.x.x.x.x.a = {SRC};", "{SINK}(m['k']!.x.x.x.x.b);"]
+    },
+    {
+      "name": "elel-2",
+      "flow": ["final xs = [[{K}, {K2}], [{K}, {K2}]];", "xs[0][0] = {SRC};", "{SINK}(xs[0][0]);"],
+      "ctrl": ["final xs = [[{K}, {K2}], [{K}, {K2}]];", "xs[0][0] = {SRC};", "{SINK}(xs[0][1]);"]
+    },
+    {
+      "name": "elel-3",
+      "flow": ["final xs = <Map<String, {T}>>[{'a': {K}, 'b': {K2}}, {'a': {K}, 'b': {K2}}];", "xs[0]['a'] = {SRC};", "{SINK}(xs[0]['a']!);"],
+      "ctrl": ["final xs = <Map<String, {T}>>[{'a': {K}, 'b': {K2}}, {'a': {K}, 'b': {K2}}];", "xs[0]['a'] = {SRC};", "{SINK}(xs[0]['b']!);"]
+    },
+    {
+      "name": "elel-4",
+      "flow": ["final m = <String, List<{T}>>{'k': [{K}, {K2}]};", "m['k']![0] = {SRC};", "{SINK}(m['k']![0]);"],
+      "ctrl": ["final m = <String, List<{T}>>{'k': [{K}, {K2}]};", "m['k']![0] = {SRC};", "{SINK}(m['k']![1]);"]
+    },
+    {
+      "name": "ptr-1",
+      "n_a": "n/a: Dart has no pointer or reference to a value; an object variable is already its reference"
+    },
+    {
+      "name": "ptr-2",
+      "n_a": "n/a: Dart has no pointer or reference to a value; an object variable is already its reference"
+    },
+    {
+      "name": "ptr-3",
+      "n_a": "n/a: Dart has no pointer or reference to a value; an object variable is already its reference"
+    },
+    {
+      "name": "ptr-4",
+      "n_a": "n/a: Dart has no pointer or reference to a value; an object variable is already its reference"
     }
   ]
 }
