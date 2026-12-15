@@ -100,6 +100,180 @@
         "b.f = {K};",
         "{SINK}(b.f);"
       ]
+    },
+    {
+      "name": "alias-elem-index",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} f = {K};",
+        "}"
+      ],
+      "flow": [
+        "final a = Obj{N}();",
+        "final b = Obj{N}();",
+        "final xs = [a];",
+        "xs[0].f = {SRC};",
+        "{SINK}(a.f);"
+      ],
+      "ctrl": [
+        "final a = Obj{N}();",
+        "final b = Obj{N}();",
+        "final xs = [b];",
+        "xs[0].f = {SRC};",
+        "{SINK}(a.f);"
+      ]
+    },
+    {
+      "name": "alias-elem-for",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} f = {K};",
+        "}"
+      ],
+      "flow": [
+        "final a = Obj{N}();",
+        "final b = Obj{N}();",
+        "final xs = [a];",
+        "for (final p in xs) {",
+        "  p.f = {SRC};",
+        "}",
+        "{SINK}(a.f);"
+      ],
+      "ctrl": [
+        "final a = Obj{N}();",
+        "final b = Obj{N}();",
+        "final xs = [b];",
+        "for (final p in xs) {",
+        "  p.f = {SRC};",
+        "}",
+        "{SINK}(a.f);"
+      ]
+    },
+    {
+      "name": "alias-elem-pop",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} f = {K};",
+        "}"
+      ],
+      "flow": [
+        "final a = Obj{N}();",
+        "final b = Obj{N}();",
+        "final xs = <Obj{N}>[];",
+        "xs.add(a);",
+        "xs.removeLast().f = {SRC};",
+        "{SINK}(a.f);"
+      ],
+      "ctrl": [
+        "final a = Obj{N}();",
+        "final b = Obj{N}();",
+        "final xs = <Obj{N}>[];",
+        "xs.add(b);",
+        "xs.removeLast().f = {SRC};",
+        "{SINK}(a.f);"
+      ]
+    },
+    {
+      "name": "alias-elem-into-iter",
+      "n_a": "n/a: Dart has no consuming iterator that yields references; for-in and removeLast yield the object itself (alias-elem-for, alias-elem-pop)"
+    },
+    {
+      "name": "alias-elem-iter-mut",
+      "n_a": "n/a: Dart has no by-reference iterator; an element of a list is already its object (alias-elem-index)"
+    },
+    {
+      "name": "alias-elem-box",
+      "n_a": "n/a: Dart has no pointer or reference to a value; an object variable is already its reference"
+    },
+    {
+      "name": "alias-key-direct",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} f = {K2};",
+        "}"
+      ],
+      "flow": [
+        "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
+        "m['j']!.f = {SRC};",
+        "{SINK}(m['j']!.f);"
+      ],
+      "ctrl": [
+        "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
+        "m['j']!.f = {SRC};",
+        "{SINK}(m['k']!.f);"
+      ]
+    },
+    {
+      "name": "alias-key-ref",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} f = {K2};",
+        "}"
+      ],
+      "flow": [
+        "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
+        "final p = m['j']!;",
+        "p.f = {SRC};",
+        "{SINK}(m['j']!.f);"
+      ],
+      "ctrl": [
+        "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
+        "final p = m['j']!;",
+        "p.f = {SRC};",
+        "{SINK}(m['k']!.f);"
+      ]
+    },
+    {
+      "name": "alias-key-values",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} f = {K2};",
+        "}"
+      ],
+      "flow": [
+        "final s = {SRC};",
+        "final c = {K};",
+        "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
+        "for (final p in m.values) {",
+        "  p.f = s;",
+        "}",
+        "{SINK}(m['k']!.f);"
+      ],
+      "ctrl": [
+        "final s = {SRC};",
+        "final c = {K};",
+        "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
+        "for (final p in m.values) {",
+        "  p.f = c;",
+        "}",
+        "{SINK}(m['k']!.f);"
+      ]
+    },
+    {
+      "name": "alias-key-iter",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} f = {K2};",
+        "}"
+      ],
+      "flow": [
+        "final s = {SRC};",
+        "final c = {K};",
+        "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
+        "for (final e in m.entries) {",
+        "  e.value.f = s;",
+        "}",
+        "{SINK}(m['k']!.f);"
+      ],
+      "ctrl": [
+        "final s = {SRC};",
+        "final c = {K};",
+        "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
+        "for (final e in m.entries) {",
+        "  e.value.f = c;",
+        "}",
+        "{SINK}(m['k']!.f);"
+      ]
     }
   ]
 }

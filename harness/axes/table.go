@@ -87,9 +87,14 @@ func depthVariants() []string {
 
 // comboVariants are the variants of the combo axis, two things in one path: a container of tuples or a map, the key side against the
 // value side (elem-field-key and -val; elem-field-mapkey and -mapval); an element that holds a closure that captures a value with a
-// field (elem-field-cap-field, rivus's most frequent cut-off shape); and the same field of two values of one type (inst-field).
+// field (elem-field-cap-field, rivus's most frequent cut-off shape); the same field of two values of one type (inst-field); and a write
+// through a reference that a container holds: an element (alias-elem-index, -for, -pop, -into-iter, -iter-mut, -box: the reference is
+// held in a list and written after it is read out in the way the name says) or the value of a map entry (alias-key-direct, -ref, -values,
+// -iter), with a control that reads another variable or another key.
 func comboVariants() []string {
-	return []string{"elem-field-key", "elem-field-val", "elem-field-mapkey", "elem-field-mapval", "elem-field-cap-field", "inst-field"}
+	return []string{"elem-field-key", "elem-field-val", "elem-field-mapkey", "elem-field-mapval", "elem-field-cap-field", "inst-field",
+		"alias-elem-index", "alias-elem-for", "alias-elem-pop", "alias-elem-into-iter", "alias-elem-iter-mut", "alias-elem-box",
+		"alias-key-direct", "alias-key-ref", "alias-key-values", "alias-key-iter"}
 }
 
 // Types are the types of the pairs of every fixture, in the order of the rows.

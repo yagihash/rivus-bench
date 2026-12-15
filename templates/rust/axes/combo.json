@@ -103,6 +103,232 @@
         "b.f = {K};",
         "{SINK}(b.f.clone());"
       ]
+    },
+    {
+      "name": "alias-elem-index",
+      "flow": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut xs = vec![&mut a];",
+        "*xs[0] = {SRC};",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut xs = vec![&mut b];",
+        "*xs[0] = {SRC};",
+        "{SINK}(a.clone());"
+      ]
+    },
+    {
+      "name": "alias-elem-for",
+      "flow": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let xs = vec![&mut a];",
+        "for p in xs {",
+        "    *p = {SRC};",
+        "}",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let xs = vec![&mut b];",
+        "for p in xs {",
+        "    *p = {SRC};",
+        "}",
+        "{SINK}(a.clone());"
+      ]
+    },
+    {
+      "name": "alias-elem-pop",
+      "flow": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut xs = Vec::new();",
+        "xs.push(&mut a);",
+        "if let Some(p) = xs.pop() {",
+        "    *p = {SRC};",
+        "}",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut xs = Vec::new();",
+        "xs.push(&mut b);",
+        "if let Some(p) = xs.pop() {",
+        "    *p = {SRC};",
+        "}",
+        "{SINK}(a.clone());"
+      ]
+    },
+    {
+      "name": "alias-elem-into-iter",
+      "flow": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let xs = vec![&mut a];",
+        "for p in xs.into_iter() {",
+        "    *p = {SRC};",
+        "}",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let xs = vec![&mut b];",
+        "for p in xs.into_iter() {",
+        "    *p = {SRC};",
+        "}",
+        "{SINK}(a.clone());"
+      ]
+    },
+    {
+      "name": "alias-elem-iter-mut",
+      "flow": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut xs = vec![&mut a];",
+        "for p in xs.iter_mut() {",
+        "    **p = {SRC};",
+        "}",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut xs = vec![&mut b];",
+        "for p in xs.iter_mut() {",
+        "    **p = {SRC};",
+        "}",
+        "{SINK}(a.clone());"
+      ]
+    },
+    {
+      "name": "alias-elem-box",
+      "flow": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut p = Box::new(&mut a);",
+        "**p = {SRC};",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut p = Box::new(&mut b);",
+        "**p = {SRC};",
+        "{SINK}(a.clone());"
+      ]
+    },
+    {
+      "name": "alias-key-direct",
+      "decls": [
+        "struct St{N} {",
+        "    f: {T},",
+        "}"
+      ],
+      "flow": [
+        "let mut m = std::collections::BTreeMap::new();",
+        "m.insert(\"j\", St{N} { f: {K2} });",
+        "m.insert(\"k\", St{N} { f: {K2} });",
+        "m.get_mut(\"j\").unwrap().f = {SRC};",
+        "{SINK}(m[\"j\"].f.clone());"
+      ],
+      "ctrl": [
+        "let mut m = std::collections::BTreeMap::new();",
+        "m.insert(\"j\", St{N} { f: {K2} });",
+        "m.insert(\"k\", St{N} { f: {K2} });",
+        "m.get_mut(\"j\").unwrap().f = {SRC};",
+        "{SINK}(m[\"k\"].f.clone());"
+      ]
+    },
+    {
+      "name": "alias-key-ref",
+      "decls": [
+        "struct St{N} {",
+        "    f: {T},",
+        "}"
+      ],
+      "flow": [
+        "let mut m = std::collections::BTreeMap::new();",
+        "m.insert(\"j\", St{N} { f: {K2} });",
+        "m.insert(\"k\", St{N} { f: {K2} });",
+        "let p = m.get_mut(\"j\").unwrap();",
+        "p.f = {SRC};",
+        "{SINK}(m[\"j\"].f.clone());"
+      ],
+      "ctrl": [
+        "let mut m = std::collections::BTreeMap::new();",
+        "m.insert(\"j\", St{N} { f: {K2} });",
+        "m.insert(\"k\", St{N} { f: {K2} });",
+        "let p = m.get_mut(\"j\").unwrap();",
+        "p.f = {SRC};",
+        "{SINK}(m[\"k\"].f.clone());"
+      ]
+    },
+    {
+      "name": "alias-key-values",
+      "decls": [
+        "struct St{N} {",
+        "    f: {T},",
+        "}"
+      ],
+      "flow": [
+        "let s = {SRC};",
+        "let c = {K};",
+        "let mut m = std::collections::BTreeMap::new();",
+        "m.insert(\"j\", St{N} { f: {K2} });",
+        "m.insert(\"k\", St{N} { f: {K2} });",
+        "for v in m.values_mut() {",
+        "    v.f = s.clone();",
+        "}",
+        "{SINK}(m[\"k\"].f.clone());"
+      ],
+      "ctrl": [
+        "let s = {SRC};",
+        "let c = {K};",
+        "let mut m = std::collections::BTreeMap::new();",
+        "m.insert(\"j\", St{N} { f: {K2} });",
+        "m.insert(\"k\", St{N} { f: {K2} });",
+        "for v in m.values_mut() {",
+        "    v.f = c.clone();",
+        "}",
+        "{SINK}(m[\"k\"].f.clone());"
+      ]
+    },
+    {
+      "name": "alias-key-iter",
+      "decls": [
+        "struct St{N} {",
+        "    f: {T},",
+        "}"
+      ],
+      "flow": [
+        "let s = {SRC};",
+        "let c = {K};",
+        "let mut m = std::collections::BTreeMap::new();",
+        "m.insert(\"j\", St{N} { f: {K2} });",
+        "m.insert(\"k\", St{N} { f: {K2} });",
+        "for (_, v) in m.iter_mut() {",
+        "    v.f = s.clone();",
+        "}",
+        "{SINK}(m[\"k\"].f.clone());"
+      ],
+      "ctrl": [
+        "let s = {SRC};",
+        "let c = {K};",
+        "let mut m = std::collections::BTreeMap::new();",
+        "m.insert(\"j\", St{N} { f: {K2} });",
+        "m.insert(\"k\", St{N} { f: {K2} });",
+        "for (_, v) in m.iter_mut() {",
+        "    v.f = c.clone();",
+        "}",
+        "{SINK}(m[\"k\"].f.clone());"
+      ]
     }
   ]
 }
