@@ -30,9 +30,9 @@ type lang struct {
 	table            func(fns []string) string                                     // the table of the variants the driver runs
 	probe            func(file string, src []byte, main []byte) ([]byte, []string) // the entry probes of one file
 	driver           func(fns []string) []byte
-	genImport        string                                       // the import a probed generated file needs after its package clause (Go: the runtime)
-	extras           func(id string, v Variant) map[string][]byte // the manifest of Rust
-	registerFiles    func(driver []byte, names []string) []byte   // the driver that registers the generated source files with the call probe
+	genImport        string                                              // the import a probed generated file needs after its package clause (Go: the runtime)
+	extras           func(id string, v Variant) map[string][]byte        // the manifest of Rust
+	registerFiles    func(driver []byte, names []string) ([]byte, error) // the driver that registers the generated source files with the call probe
 }
 
 var langs = map[string]lang{"go": {
@@ -192,7 +192,11 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 		files[g.Name] = src
 	}
 	if l.registerFiles != nil && len(sources) > 0 {
-		files[l.driverFile] = l.registerFiles(files[l.driverFile], sources)
+		d, err := l.registerFiles(files[l.driverFile], sources)
+		if err != nil {
+			errs = append(errs, f.ID+": "+err.Error())
+		}
+		files[l.driverFile] = d
 	}
 	if l.extras != nil {
 		for n, c := range l.extras(f.ID, f.Variant) {

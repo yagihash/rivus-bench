@@ -530,35 +530,3 @@ func checkComboCells(cl *ComboLang) []string {
 	}
 	return errs
 }
-
-// CheckSetNoTodo is the --no-todo check of one set of check-grammar -set <set> -no-todo: the cells of that set only (combos, combos-ret,
-// combos-async, combos-dyn, combos-nest, programs, axes, codegen). It is the same rule as the parts of CheckCombosNoTodo and the
-// per-language check, so a set's job tightens nothing the language job did not already require. ok is false for a set with no such check
-// (combos-xmod is excepted above; stdlib has none).
-func CheckSetNoTodo(root, lang, set string) (errs []string, ok bool) {
-	switch set {
-	case "programs":
-		return CheckProgramsNoTodo(root, lang), true
-	case "axes":
-		return CheckAxesNoTodo(root, lang), true
-	case "codegen":
-		return CheckCodegenNoTodo(root, lang), true
-	}
-	sum, err := BuildSummary(root)
-	if err != nil {
-		return []string{err.Error()}, true
-	}
-	switch set {
-	case "combos":
-		return checkComboCells(sum.Combos[lang]), true
-	case "combos-ret":
-		return checkComboCells(sum.CombosRet[lang]), true
-	case "combos-async":
-		return checkComboCells(sum.CombosAsync[lang]), true
-	case "combos-dyn":
-		return checkComboCells(sum.CombosDyn[lang]), true
-	case "combos-nest":
-		return checkComboCells(sum.CombosNest[lang]), true
-	}
-	return nil, false
-}

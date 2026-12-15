@@ -214,3 +214,15 @@ func TestGenPosMarkAfter(t *testing.T) {
 		}
 	}
 }
+
+// Two types that have the same gen fail the take: the mark cannot tell their generated code apart.
+func TestCheckDistinctGen(t *testing.T) {
+	ok := []Row{{Type: "int", Gen: "fixture.go:3:1"}, {Type: "string", Gen: "fixture.go:9:1"}, {Type: "string", Gen: "fixture.go:9:1"}}
+	if err := checkDistinctGen(ok); err != nil {
+		t.Errorf("distinct gens: %v", err)
+	}
+	err := checkDistinctGen([]Row{{Type: "int", Gen: "fixture.go:3:1"}, {Type: "string", Gen: "fixture.go:3:1"}})
+	if err == nil || !strings.Contains(err.Error(), "same gen") {
+		t.Errorf("the same gen for two types: %v", err)
+	}
+}

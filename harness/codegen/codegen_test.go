@@ -277,3 +277,14 @@ func TestNoTableNoFixtures(t *testing.T) {
 		t.Errorf("a language with no generator: %v", errs)
 	}
 }
+
+// A Dart driver without the anchor that the part files are registered at fails, instead of being left as it is.
+func TestDartRegisterFilesNeedsAnchor(t *testing.T) {
+	out, err := dartRegisterFiles([]byte("runFlows(flows: flowVariants)"), []string{"fixture.g.dart"})
+	if err != nil || !strings.Contains(string(out), "extraFiles: ['fixture.g.dart']") {
+		t.Errorf("with the anchor: %s %v", out, err)
+	}
+	if _, err := dartRegisterFiles([]byte("main() {}"), []string{"fixture.g.dart"}); err == nil {
+		t.Error("no anchor, no error")
+	}
+}

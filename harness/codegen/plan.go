@@ -33,7 +33,7 @@ var goShapes = 9
 // dartShapes is the same for Dart: passthru, call, accessor, copy, format, encode, decode, dispatch and table: all of them.
 var dartShapes = 9
 
-// rustMechanisms are the mechanisms (of the plan's five) that have templates: a mechanism joins them with its tables, fixtures and truth, so
+// rustMechanisms are the mechanisms (of the plan's four) that have templates: a mechanism joins them with its tables, fixtures and truth, so
 // that no cell is todo. Every shape is delivered, and every mechanism: the Rust plan has 30 cells.
 var rustMechanisms = []string{"macro-rules", "macro-item", "macro-collapse", "derive"}
 

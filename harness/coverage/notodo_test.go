@@ -94,3 +94,32 @@ func TestCommittedCombosNoTodo(t *testing.T) {
 		}
 	}
 }
+
+// CheckSetNoTodo fails for a tree with one todo cell in the set, for each set that has the check, and is silent for a set that has none.
+func TestCheckSetNoTodoEachSet(t *testing.T) {
+	todo := &ComboLang{Rows: []ComboRow{{ID: "go-x@y", State: "todo", Reason: "r"}}}
+	sum := &Summary{
+		Combos: map[string]*ComboLang{"go": todo}, CombosRet: map[string]*ComboLang{"go": todo}, CombosAsync: map[string]*ComboLang{"go": todo},
+		CombosDyn: map[string]*ComboLang{"go": todo}, CombosNest: map[string]*ComboLang{"go": todo},
+	}
+	for _, set := range []string{"combos", "combos-ret", "combos-async", "combos-dyn", "combos-nest"} {
+		if errs, ok := checkComboSetNoTodo(sum, "go", set); !ok || len(errs) != 1 {
+			t.Errorf("%s: ok=%v errs=%v", set, ok, errs)
+		}
+	}
+	if _, ok := checkComboSetNoTodo(sum, "go", "stdlib"); ok {
+		t.Error("stdlib has no such check")
+	}
+
+	root := t.TempDir()
+	writeFile(t, root, "templates/go/programs/reqhandler/reach.json", reachJSON)
+	writeFile(t, root, "programs/go/_meta.json", "{}") // a program with no truth
+	writeFile(t, root, "axes/go/_meta.json", "{}")
+	writeFile(t, root, "templates/go/axes/ctx.json", `{"axis":"ctx","variants":[{"name":"local","flow":["{SRC}","{SINK}"],"ctrl":["{SRC}","{SINK}()"]}]}`)
+	writeFile(t, root, "codegen/go/_meta.json", "{}") // the plan's cells have no table
+	for _, set := range []string{"programs", "axes", "codegen"} {
+		if errs, ok := CheckSetNoTodo(root, "go", set); !ok || len(errs) == 0 {
+			t.Errorf("%s: ok=%v errs=%v", set, ok, errs)
+		}
+	}
+}

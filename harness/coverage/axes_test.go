@@ -3,6 +3,8 @@ package coverage
 import (
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/codegen"
 )
 
 // A cell of the axes matrix is template with the count of its rows, n/a with the table's reason, or todo; a language with no axes/<lang>
@@ -99,8 +101,14 @@ func TestCodegenCells(t *testing.T) {
 			n++
 		}
 	}
-	if n != 66 || len(by) != 66 {
-		t.Errorf("%d cells (%d ids), the plan has 66", n, len(by))
+	want := 0
+	for _, l := range []string{"rust", "dart", "go"} {
+		for _, ps := range codegen.PlanFor(l) {
+			want += len(ps.Mechanisms) // one cell for each (shape, mechanism) of the plan
+		}
+	}
+	if n != want || len(by) != want {
+		t.Errorf("%d cells (%d ids), the plan has %d", n, len(by), want)
 	}
 	if r := by["rust-codegen-passthru--macro-rules"]; r.State != "template" || r.Rows != 4 || r.Shape != "passthru" || r.Mechanism != "macro-rules" {
 		t.Errorf("template: %+v", r)
