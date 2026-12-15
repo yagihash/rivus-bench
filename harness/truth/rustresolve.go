@@ -1,7 +1,7 @@
 package truth
 
 // The resolver of the Rust truth (the input-hash group `calls`, see inputs.go): what classifies an observed edge as explicit or implicit and
-// which kind claims it. Moved here from rust.go with no change of code.
+// which kind claims it. It was split out of rust.go; the code has changed since.
 
 import (
 	"fmt"
@@ -251,7 +251,7 @@ func rustDeriveStmt(lines []string, line int, tr string) (int, int, bool) {
 	}
 	for i--; i >= 0 && strings.HasPrefix(strings.TrimSpace(lines[i]), "#["); i-- {
 		ln := strings.TrimSpace(lines[i])
-		off := len(lines[i]) - len(strings.TrimLeft(lines[i], " \t"))
+		off := rustIndent(lines[i])
 		list := ""
 		switch {
 		case strings.HasPrefix(ln, "#[derive("):
@@ -645,10 +645,9 @@ func rustValueCallee(files map[string][]string, callee string) bool {
 	if l < 1 || l > len(lines) {
 		return false
 	}
-	indent := func(s string) int { return len(s) - len(strings.TrimLeft(s, " \t")) }
-	in := indent(lines[l-1])
+	in := rustIndent(lines[l-1])
 	for i := l - 2; i >= 0 && in > 0; i-- {
-		if strings.TrimSpace(lines[i]) == "" || indent(lines[i]) >= in {
+		if strings.TrimSpace(lines[i]) == "" || rustIndent(lines[i]) >= in {
 			continue
 		}
 		return !rustImplLineRe.MatchString(rustBlockHeader(lines, i))
@@ -656,16 +655,22 @@ func rustValueCallee(files map[string][]string, callee string) bool {
 	return true
 }
 
+// rustIndent is the width of the leading spaces and tabs of a line.
+func rustIndent(s string) int { return len(s) - len(strings.TrimLeft(s, " \t")) }
+
+// rustWhereRe matches a line that starts with the keyword `where` (not a name such as `wherever`).
+var rustWhereRe = regexp.MustCompile(`^where\b`)
+
 // rustBlockHeader returns the line that opens the block whose opener is lines[i]: when the `{` is on a line of its own (after a `where`
 // clause), the header is the nearest line above it at the same indentation that is not the `where` of that clause.
 func rustBlockHeader(lines []string, i int) string {
 	if strings.TrimSpace(lines[i]) != "{" {
 		return lines[i]
 	}
-	in := len(lines[i]) - len(strings.TrimLeft(lines[i], " \t"))
+	in := rustIndent(lines[i])
 	for k := i - 1; k >= 0; k-- {
 		t := strings.TrimSpace(lines[k])
-		if t == "" || len(lines[k])-len(strings.TrimLeft(lines[k], " \t")) > in || strings.HasPrefix(t, "where") {
+		if t == "" || rustIndent(lines[k]) > in || rustWhereRe.MatchString(t) {
 			continue
 		}
 		return lines[k]
@@ -766,18 +771,33 @@ func rustRe(pattern string) *regexp.Regexp {
 // whose block has not been closed by a line that starts with `}` at its own indentation. A binding of another function is not in scope
 // at the site, and a closure is part of its function. With no such `fn` (a snippet), it returns before unchanged.
 func rustEnclosingFn(before []string) []string {
-	indent := func(s string) int { return len(s) - len(strings.TrimLeft(s, " \t")) }
 	closed := map[int]bool{}
 	for i := len(before) - 2; i >= 0; i-- {
 		l := before[i]
 		if strings.HasPrefix(strings.TrimLeft(l, " \t"), "}") {
-			closed[indent(l)] = true
+			closed[rustIndent(l)] = true
 		}
-		if rustFnLineRe.MatchString(l) && !closed[indent(l)] && strings.HasSuffix(strings.TrimSpace(l), "{") {
+		if rustFnLineRe.MatchString(l) && !closed[rustIndent(l)] && rustOpensBlock(before, i) {
 			return before[i:]
 		}
 	}
 	return before
+}
+
+// rustOpensBlock tells whether the `fn` signature that starts at lines[i] ends in a block: the first line from i that ends with `{` comes
+// before one that ends with `;` (a declaration with no body, as in a trait) or `}` (a one-line fn). The signature can span several lines, and its `{` can be on a
+// line of its own after a `where` clause (the opener rustBlockHeader reads).
+func rustOpensBlock(lines []string, i int) bool {
+	for k := i; k < len(lines); k++ {
+		t := strings.TrimSpace(lines[k])
+		if strings.HasSuffix(t, ";") || strings.HasSuffix(t, "}") { // no body, or a body that closes on its own line (`fn get(&self) -> i64 { 1 }`)
+			return false
+		}
+		if strings.HasSuffix(t, "{") {
+			return true
+		}
+	}
+	return false
 }
 
 // rustClosureIDRe is the id of a closure: its file, and the line and column of its first `|`. rustClosureIIFERe matches the text of a closure that is called where it is written.

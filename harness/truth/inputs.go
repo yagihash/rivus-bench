@@ -219,6 +219,7 @@ func RustInputs(root string) (string, func(id string, row table.Row, m *table.Me
 				return "", err
 			}
 			all = append(all, b...)
+			all = append(all, '\n') // a name does not run across the end of one file into the next
 		}
 		for _, n := range rustStdNamesIn(string(all)) {
 			part(h, "std "+n, []byte(rustStdEntries[n]))
@@ -259,7 +260,7 @@ const InputsExt = ".inputs"
 
 // ReadInputs reads truth/<lang>/_inputs.json and the <id>.inputs files: the shared hash and fixture -> hash. A missing index is an empty
 // one, and so is one of schema 1 (its fixture hashes include the shared inputs): everything is stale. Schema 2 is read as it was written
-// (the hashes are in the index), so that the first take after this change converts it.
+// (the hashes are in the index), so that the first take after this change converts it. Schema 3 is read as empty too (its hashes cover less).
 func ReadInputs(root, lang string) (string, map[string]string, error) {
 	b, err := os.ReadFile(filepath.Join(root, "truth", lang, InputsFile))
 	if os.IsNotExist(err) {
@@ -286,7 +287,7 @@ func ReadInputs(root, lang string) (string, map[string]string, error) {
 		return v.Shared, v.Fixtures, nil
 	case inputsSchema:
 	default:
-		return "", nil, fmt.Errorf("%s: unknown schema %d (this harness reads schema %d, and 2 and 1)", InputsFile, v.Schema, inputsSchema)
+		return "", nil, fmt.Errorf("%s: unknown schema %d (this harness reads schema %d and 2; 1 and 3 are read as empty)", InputsFile, v.Schema, inputsSchema)
 	}
 	ents, err := os.ReadDir(filepath.Join(root, "truth", lang))
 	if err != nil {
