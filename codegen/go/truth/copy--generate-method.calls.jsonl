@@ -1,0 +1,4 @@
+{"callee":"fixture_gen.go:17:21 CellString.WithV","fixture":"copy--generate-method","implicit":false,"site":"fixture.go:27:7"}
+{"callee":"fixture_gen.go:17:21 CellString.WithV","fixture":"copy--generate-method","implicit":false,"site":"fixture.go:33:7"}
+{"callee":"fixture_gen.go:7:18 CellInt.WithV","fixture":"copy--generate-method","implicit":false,"site":"fixture.go:13:7"}
+{"callee":"fixture_gen.go:7:18 CellInt.WithV","fixture":"copy--generate-method","implicit":false,"site":"fixture.go:19:7"}

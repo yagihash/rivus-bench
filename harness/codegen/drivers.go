@@ -12,6 +12,15 @@ import (
 func goDriver([]string) []byte   { return []byte(codegenHeader(axes.GoDriver)) }
 func dartDriver([]string) []byte { return []byte(codegenHeader(axes.DartDriver)) }
 
+// goRegisterFiles is the line that makes a generated file a fixture file for the call probe: a call from its code has its own site.
+func goRegisterFiles(names []string) string {
+	q := make([]string, len(names))
+	for i, n := range names {
+		q[i] = fmt.Sprintf("%q", n)
+	}
+	return "\n// the generated files of the fixture are fixture files for the call probe\nvar _ = rt.SetExtraFiles(" + strings.Join(q, ", ") + ")\n"
+}
+
 // codegenHeader says that a driver of the axes set is written by gen-codegen.
 func codegenHeader(s string) string {
 	return strings.NewReplacer("gen-axes", "gen-codegen", "axes fixture", "codegen fixture").Replace(s)

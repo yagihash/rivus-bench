@@ -27,6 +27,12 @@ if [ "${1:-}" = axes ]; then # the `axes-go` job (G24: the pairs of a flow and i
   exit 0
 fi
 if [ "${1:-}" = codegen ]; then # the `codegen-go` job (G29: generated code and macros)
+  if [ -d codegen/go/fixtures ]; then
+    # Our generator (codegen/go/gen) writes each fixture_gen.go: what it writes is what is committed.
+    group "Check that go generate writes the committed files"
+    go generate ./codegen/go/fixtures/...
+    check_clean codegen/go
+  fi
   codegen_mode go
   exit 0
 fi
@@ -87,7 +93,7 @@ tests_mode() {
     echo "error: no packages to test under ./harness/..." >&2
     exit 1
   fi
-  go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... -skip "^TestTakeTwiceMatchesCommitted\$|$real_tag_tests"
+  go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... ./codegen/go/gen/... -skip "^TestTakeTwiceMatchesCommitted\$|$real_tag_tests"
 
   # The real-tag tests run on their own with -v, so that the log shows each PASS; with the tags they must not skip.
   group "Test the real-tag truthdiff tests"
