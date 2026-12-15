@@ -150,7 +150,10 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 	}
 	typed := map[string]bool{} // the types whose declarations and generated code are written: a keyed shape has a unit for each key of one type
 	for _, u := range Units(f.Shape) {
-		s, _ := axes.SlotsOf(name, u.Type)
+		s, ok := axes.SlotsOf(name, u.Type)
+		if !ok {
+			return nil, append(errs, fmt.Sprintf("%s: no type slots for %s of -lang %s", f.ID, u.Type, name))
+		}
 		first := !typed[u.Type]
 		typed[u.Type] = true
 		if first && len(f.Variant.Decls) > 0 {
@@ -216,7 +219,10 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 		}
 	}
 	for _, u := range Units(f.Shape) { // a mark, and the text it is searched after, are in the rendered file: not only found at take time
-		s, _ := axes.SlotsOf(name, u.Type)
+		s, ok := axes.SlotsOf(name, u.Type)
+		if !ok {
+			return nil, append(errs, fmt.Sprintf("%s: no type slots for %s of -lang %s", f.ID, u.Type, name))
+		}
 		file, text := l.file, files[l.file]
 		if f.Variant.MarkFile != "" {
 			file, text = f.Variant.MarkFile, files[f.Variant.MarkFile]

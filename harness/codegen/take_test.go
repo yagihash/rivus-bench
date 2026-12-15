@@ -226,3 +226,23 @@ func TestCheckDistinctGen(t *testing.T) {
 		t.Errorf("the same gen for two types: %v", err)
 	}
 }
+
+// A pm/src that cannot be read (here a file in place of the directory) fails the take; one that is not there is fine and reaches the build.
+func TestTakeFixtureReadsPmSrcErrors(t *testing.T) {
+	root := t.TempDir()
+	f := Fixture{ID: "passthru--x", Shape: "passthru"}
+	dir := filepath.Join(Dir(root, "go"), "fixtures", f.ID)
+	if err := os.MkdirAll(filepath.Join(dir, "pm"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, toolchains["go"].lang.File), []byte("package main\n\nfunc main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "pm", "src"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err := takeFixture(toolchains["go"], root, "go", f, t.TempDir())
+	if err == nil || !strings.Contains(err.Error(), "pm/src") {
+		t.Errorf("an unreadable pm/src: %v", err)
+	}
+}

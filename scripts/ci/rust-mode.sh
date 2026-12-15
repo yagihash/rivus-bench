@@ -49,3 +49,10 @@ rust_hand_edited() {
 rust_arch_take_flags() {
   if [ "$1" = 1 ]; then echo; else echo -skip-unchanged; fi
 }
+
+# `rust_inputs_shrunk <index before> <index after>` succeeds when the index after has fewer fixture entries than the one before: the take of
+# the `arch` rows rewrote it with its own entries only (a stale `shared`), and only a full take brings the others back.
+_rust_entries() { grep -c '^  *"[^"]*": *"[0-9a-f]*",\{0,1\}$' "$1" 2>/dev/null || true; }
+rust_inputs_shrunk() {
+  [ "$(_rust_entries "$2")" -lt "$(_rust_entries "$1")" ]
+}
