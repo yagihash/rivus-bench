@@ -47,6 +47,27 @@ if [ "${1:-}" = combos ]; then
   exit 0
 fi
 
+# The `dart` job: a matrix of <shards> shards (`dart.sh <shard> <shards>`, CI-TIME-2 2026-12-16: one job took 250-376 s). The parts below are
+# listed in order and part N goes to shard N mod <shards>: with 2 shards, shard 1 runs the static checks and the truth take, shard 2 runs
+# the tests. Every shard runs pub get and the kinds check (the first steps). shard_packages_check fails when the shards together do not
+# list each part exactly once.
+dart_parts="static
+tests
+truth"
+shard=${1:-1}
+shards=${2:-1}
+if [ "$shard" -lt 1 ] || [ "$shard" -gt "$shards" ]; then
+  echo "error: shard $shard is not in 1..$shards" >&2
+  exit 1
+fi
+shard_packages_check "$dart_parts" "$shards"
+mine=" $(shard_packages "$dart_parts" "$shard" "$shards" | tr '\n' ' ')"
+if [ "$mine" = " " ]; then
+  echo "error: no part to run in shard $shard of $shards" >&2
+  exit 1
+fi
+run_part() { case "$mine" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+
 group "dart pub get"
 (cd grammar/dart && dart pub get)
 
@@ -59,45 +80,51 @@ group "List the Dart kinds"
 group "Check that grammar/dart is up to date"
 git diff --exit-code grammar/dart/
 
-# The Dart runtime tests skip without dart, so they run here (the go job has no Dart).
-# The harness/truth tests that need dart also skip in the go job. TestTakeDartMatchesCommitted is skipped: it only repeats "Check the Dart truth" below.
-group "Test the Dart runtime and truth"
-go test ./harness/rt/dart
-go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
+if run_part tests; then
+  # The Dart runtime tests skip without dart, so they run here (the go job has no Dart).
+  # The harness/truth tests that need dart also skip in the go job. TestTakeDartMatchesCommitted is skipped: it only repeats "Check the Dart truth" below.
+  group "Test the Dart runtime and truth"
+  go test ./harness/rt/dart
+  go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
+fi
 
-group "Check the Dart table"
-"$HARNESS" check-grammar -lang dart --no-todo
+if run_part static; then
+  group "Check the Dart table"
+  "$HARNESS" check-grammar -lang dart --no-todo
 
-# Rows marked `experimental <flag>` are n/a because the syntax is behind that experiment: fail when it ships.
-group "Check that the experiments are still experiments"
-"$HARNESS" check-experiments -lang dart
+  # Rows marked `experimental <flag>` are n/a because the syntax is behind that experiment: fail when it ships.
+  group "Check that the experiments are still experiments"
+  "$HARNESS" check-experiments -lang dart
 
-group "Check the Dart fixtures"
-"$HARNESS" generate -lang dart
-git add -N fixtures/dart
-git diff --exit-code fixtures/dart
+  group "Check the Dart fixtures"
+  "$HARNESS" generate -lang dart
+  git add -N fixtures/dart
+  git diff --exit-code fixtures/dart
 
-# The scale programs: the committed perf/dart/ must be what the generator makes, and a build and run of each
-# must give the truth it claims.
-group "Check the Dart scale programs"
-"$HARNESS" gen-scale -committed -lang dart
-git add -N perf/dart/
-git diff --exit-code perf/dart/
+  # The scale programs: the committed perf/dart/ must be what the generator makes, and a build and run of each
+  # must give the truth it claims.
+  group "Check the Dart scale programs"
+  "$HARNESS" gen-scale -committed -lang dart
+  git add -N perf/dart/
+  git diff --exit-code perf/dart/
 
-group "Check the Dart scale truth by running"
-"$HARNESS" check-scale -lang dart
+  group "Check the Dart scale truth by running"
+  "$HARNESS" check-scale -lang dart
 
-dart_smoke_build() { dart compile kernel -o "$2/$1.dill" bench.dart; }
-scale_smoke dart dart_smoke_build
+  dart_smoke_build() { dart compile kernel -o "$2/$1.dill" bench.dart; }
+  scale_smoke dart dart_smoke_build
 
-# The fixtures read the runtime through package:rivus_bench_rt (a path dependency, so pub get needs no download). An analyzer
-# run on one fixture shows that the import resolves, as a tool with fixtures/dart as its root sees it. A warning of the fixture itself (an unused variable) is not fatal; an unresolved import is an error.
-group "Analyze one Dart fixture"
-(cd fixtures/dart && dart pub get && dart analyze --no-fatal-warnings adjacentstrings)
-git diff --exit-code fixtures/dart
+  # The fixtures read the runtime through package:rivus_bench_rt (a path dependency, so pub get needs no download). An analyzer
+  # run on one fixture shows that the import resolves, as a tool with fixtures/dart as its root sees it. A warning of the fixture itself (an unused variable) is not fatal; an unresolved import is an error.
+  group "Analyze one Dart fixture"
+  (cd fixtures/dart && dart pub get && dart analyze --no-fatal-warnings adjacentstrings)
+  git diff --exit-code fixtures/dart
+fi
 
-# One take compared with the committed truth (no -twice): the diff is the determinism check, and a second take would double the longest step.
-group "Check the Dart truth"
-"$HARNESS" take-truth -lang dart -twice=false
-git add -N truth/dart
-git diff --exit-code truth/dart
+if run_part truth; then
+  # One take compared with the committed truth (no -twice): the diff is the determinism check, and a second take would double the longest step.
+  group "Check the Dart truth"
+  "$HARNESS" take-truth -lang dart -twice=false
+  git add -N truth/dart
+  git diff --exit-code truth/dart
+fi
