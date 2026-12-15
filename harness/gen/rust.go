@@ -97,17 +97,13 @@ publish = false
 name = "` + id + `"
 path = "main.rs"
 ` + deps + `
-` + RustProfileDev)
-}
-
-// RustProfileDev is the [profile.dev] section of every Rust fixture's manifest (the profile the call probe needs), for the manifests of other
-// packages that write their own (harness/combos' workspace of xmod).
-const RustProfileDev = `[profile.dev]
+[profile.dev]
 opt-level = 0
 debug = 1
 incremental = false
 panic = "unwind"
-`
+`)
+}
 
 // codeRust returns a line of Rust without the text of string and char literals (the quotes stay)
 // and without the // comment. A lifetime or loop label (`'a`) is not a char literal and stays.
