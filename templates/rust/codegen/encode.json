@@ -16,6 +16,15 @@
     "flow": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = to_map_{L}(c);", "let out = m[\"{KEY}\"].clone();", "{SINK}(out);"],
     "ctrl": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = to_map_{L}(c);", "let out = m[\"{OKEY}\"].clone();", "{SINK}(out);"],
     "mark": "def_to_map_{L}!("
+   },
+   {
+    "name": "derive",
+    "head": ["use pm::*;"],
+    "decls": ["#[derive(Enc)] struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}"],
+    "flow": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = c.to_map();", "let out = m[\"{KEY}\"].clone();", "{SINK}(out);"],
+    "ctrl": ["let c = Cell{N} { {KEY}: {SRC}, {OKEY}: {K} };", "let m = c.to_map();", "let out = m[\"{OKEY}\"].clone();", "{SINK}(out);"],
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Enc)]", "pub fn enc(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl {n} {{ fn to_map(self) -> std::collections::BTreeMap<&'static str, {t}> {{ {} let mut m = std::collections::BTreeMap::new(); m.insert(\\\"alpha\\\", self.alpha); m.insert(\\\"beta\\\", self.beta); m }} }}\", probe(\"to_map\")).parse().unwrap()", "}"]}],
+    "mark": "Enc)] struct Cell{N}"
    }
   ]
 }

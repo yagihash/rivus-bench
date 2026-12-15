@@ -18,6 +18,16 @@
     "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: b };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
     "mark": "impl_show!(Cell{N}",
     "implicit_calls": ["fmt"]
+   },
+   {
+    "name": "derive",
+    "head": ["use pm::*;"],
+    "decls": ["struct Inner{N}({T});", "", "impl std::fmt::Display for Inner{N} {", "    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {", "        @@PROBE fmt|fmt@@", "        write!(f, \"{}\", self.0)", "    }", "}", "", "#[derive(Show)] struct Cell{N} {", "    v: Inner{N},", "}"],
+    "flow": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: Inner{N}(a) };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: Inner{N}(b) };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Show)]", "pub fn show(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ {} f.write_str(\\\"v=\\\")?; std::fmt::Display::fmt(&self.v, f) }} }}\", probe(\"fmt\")).parse().unwrap()", "}"]}],
+    "mark": "Show)] struct Cell{N}",
+    "implicit_calls": ["fmt", "proc-macro-derive"]
    }
   ]
 }

@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:26:10 dup","fixture":"copy--derive","implicit":false,"site":"fixture.rs:34:15"}
+{"callee":"fixture.rs:26:10 dup","fixture":"copy--derive","implicit":false,"site":"fixture.rs:41:15"}
+{"callee":"fixture.rs:7:10 dup","fixture":"copy--derive","implicit":false,"site":"fixture.rs:15:15"}
+{"callee":"fixture.rs:7:10 dup","fixture":"copy--derive","implicit":false,"site":"fixture.rs:22:15"}
