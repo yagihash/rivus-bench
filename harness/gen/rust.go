@@ -155,6 +155,7 @@ func rawRustStart(l string, i int) bool {
 
 // isArmBarRust tells whether the `|` that closureExprRe found on the line opens a pattern with a leading bar and no closure. A `=>` or an
 // `if` guard before the bar means the `|x|` is in an arm's guard or body, where it is a closure (`Some(v) if v.any(|x| x > 0) => 1`).
+// Only the line itself is read: a guard or an earlier arm on a line above is not seen (TestIsArmBarRust pins this), so the line is judged by its own text.
 func isArmBarRust(cl string) bool {
 	loc := armBarRustRe.FindStringIndex(cl)
 	return loc != nil && !strings.Contains(cl[:loc[0]], "=>") && !ifWordRustRe.MatchString(cl[:loc[0]])

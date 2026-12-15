@@ -446,7 +446,8 @@ var (
 )
 
 // rustProcDeriveAttrRe finds the `#[proc_macro_derive(Name` attributes of a crate of the fixture, and rustWriteFieldRe the `write!(f, .. self.field` that
-// a derive's output writes (the output is a string in the macro's source).
+// a derive's output writes (the output is a string in the macro's source). The formatter must be named `f`: `write!(fmt, ..)` is not found, and the
+// derive's `fmt` then stays unclaimed (the take fails, it is not taken for another call).
 var (
 	rustProcDeriveAttrRe = regexp.MustCompile(`#\[proc_macro_derive\((\w+)`)
 	rustWriteFieldRe     = regexp.MustCompile(`write!\(f,[^;]*\bself\.\w+`)
@@ -637,6 +638,8 @@ func rustUseAliasCall(before []string, text, name string) bool {
 	return false
 }
 
+var rustIndexRe = regexp.MustCompile(`\s*\[[^\]]*\]`)
+
 var rustFnLineRe = regexp.MustCompile(`\bfn\s+\w+`)
 
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
@@ -662,8 +665,8 @@ func rustValueCall(files map[string][]string, before []string, pre, text string,
 		if m == nil {
 			continue
 		}
-		path := strings.Split(m[1], ".")
-		if len(path) > 1 { // a field: its declaration, in any file of the fixture
+		path := strings.Split(rustIndexRe.ReplaceAllString(m[1], ""), ".") // `hs[a.b].f` is `hs.f`: a dot in an index is not a field
+		if len(path) > 1 {                                                 // a field: its declaration, in any file of the fixture
 			return rustFieldIsFn(files, path[len(path)-1])
 		}
 		return rustVarIsValue(append(before[:len(before):len(before)], pre), path[0], closure)
@@ -947,8 +950,9 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 		if sym || e.Via != "" || !value && (!named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustMacroFnCall(macros, all, e, text) || rustMacroParamCall(macros, file, e, text) || rustUseAliasCall(lines[:e.Line-1], text, name))) {
 			r.Implicit = true
 			var ks []string
+			deriveWrites := rustDeriveWritesField(ownDerives, pre, text, e) // the one decision: this site is a `fmt` that a derive's `write!` makes
 			for _, k := range kinds {
-				if rustConstructs[k](pre, text, e) || k == "extern-symbol" && sym || k == "proc-macro-derive" && rustDeriveWritesField(ownDerives, pre, text, e) {
+				if rustConstructs[k](pre, text, e) || k == "extern-symbol" && sym || k == "proc-macro-derive" && deriveWrites {
 					ks = append(ks, k)
 				}
 			}
@@ -982,7 +986,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
 					r.ViaEntry = "std::" + rustMacro(text)
-					if r.Kind == "proc-macro-derive" { // the `write!` that the derive's output writes; the site is the derive's name
+					if r.Kind == "proc-macro-derive" && deriveWrites { // the `write!` that the derive's output writes; the site is the derive's name
 						r.ViaEntry = "std::write"
 					}
 				}
@@ -1124,7 +1128,8 @@ var (
 	rustMacroModels  sync.Map // file-set key -> rustMacroModel
 )
 
-// rustMatchClose is the index of the bracket that closes the one at s[open], skipping strings and `//` comments; -1 if there is none.
+// rustMatchClose is the index of the bracket that closes the one at s[open], skipping strings, char literals, and `//` and (nested) `/* */`
+// comments; -1 if there is none. A `'` that opens no char literal is a lifetime and is skipped alone.
 func rustMatchClose(s string, open int) int {
 	depth := 0
 	for i := open; i < len(s); i++ {
@@ -1135,10 +1140,31 @@ func rustMatchClose(s string, open int) int {
 					i++
 				}
 			}
+		case '\'':
+			if i+1 < len(s) && s[i+1] == '\\' { // '\n', '\'', '\u{..}'
+				for i += 3; i < len(s) && s[i] != '\''; i++ { // i+2 is the escaped char, which may be a quote
+				}
+			} else if i+2 < len(s) && s[i+2] == '\'' { // 'x', '"', '{'
+				i += 2
+			} else if r, n := utf8.DecodeRuneInString(s[i+1:]); n > 1 && i+1+n < len(s) && s[i+1+n] == '\'' && r != utf8.RuneError { // a char of more than one byte
+				i += 1 + n
+			}
 		case '/':
 			if i+1 < len(s) && s[i+1] == '/' {
 				for i < len(s) && s[i] != '\n' {
 					i++
+				}
+			} else if i+1 < len(s) && s[i+1] == '*' {
+				for n := 0; i < len(s); i++ {
+					if strings.HasPrefix(s[i:], "/*") {
+						n++
+						i++
+					} else if strings.HasPrefix(s[i:], "*/") {
+						i++
+						if n--; n == 0 {
+							break
+						}
+					}
 				}
 			}
 		case '(', '{', '[':
@@ -1152,7 +1178,7 @@ func rustMatchClose(s string, open int) int {
 	return -1
 }
 
-// rustSplitArgs splits the arguments of an invocation at the commas outside brackets and the `<..>` of a type.
+// rustSplitArgs splits the arguments of an invocation at the commas outside brackets and the `<..>` of a type; the `>` of `->` is not a bracket.
 func rustSplitArgs(s string) []string {
 	var parts []string
 	depth, start := 0, 0
@@ -1160,8 +1186,12 @@ func rustSplitArgs(s string) []string {
 		switch s[i] {
 		case '(', '[', '{', '<':
 			depth++
-		case ')', ']', '}', '>':
+		case ')', ']', '}':
 			depth--
+		case '>':
+			if i == 0 || s[i-1] != '-' { // the `>` of `->` (`fn(i64) -> i64`) closes nothing
+				depth--
+			}
 		case ',':
 			if depth == 0 {
 				parts = append(parts, strings.TrimSpace(s[start:i]))
@@ -1270,7 +1300,7 @@ func rustMacroFnCall(m rustMacroModel, files map[string][]string, e Edge, text s
 	col, _ := strconv.Atoi(id[3])
 	d := m.at(id[1], line)
 	ls := files[id[1]]
-	if d == nil || line > len(ls) || col > len(ls[line-1]) {
+	if d == nil || line < 1 || line > len(ls) || col < 1 || col > len(ls[line-1]) {
 		return false
 	}
 	fp := rustFnParamRe.FindStringSubmatch(ls[line-1][col-1:])
@@ -1288,7 +1318,8 @@ func rustMacroFnCall(m rustMacroModel, files map[string][]string, e Edge, text s
 var rustMetaCallRe = regexp.MustCompile(`^\$(\w+)\s*\(`)
 
 // rustMacroParamCall tells whether the site (text) is `$a(` in a transcriber, a call through a metavariable, and the callee of e is the name that
-// an invocation of that macro binds to `$a` (the last segment of the bound path; only an `ident` binding is read).
+// an invocation of that macro binds to `$a` (only a single-identifier binding is read, so a `ty` parameter bound to a plain name counts, a path or a
+// generic type does not). The bindings of every invocation of the macro are pooled: the name of any use matches, as the transcriber is shared.
 func rustMacroParamCall(m rustMacroModel, file string, e Edge, text string) bool {
 	mc := rustMetaCallRe.FindStringSubmatch(text)
 	d := m.at(file, e.Line)
@@ -1296,5 +1327,13 @@ func rustMacroParamCall(m rustMacroModel, file string, e Edge, text string) bool
 		return false
 	}
 	name, ok := rustCalleeName(e.Callee)
-	return ok && slices.Contains(d.bound(mc[1]), name)
+	if !ok {
+		return false
+	}
+	for _, n := range d.bound(mc[1]) {
+		if rustIdentRe.MatchString(n) && n == name {
+			return true
+		}
+	}
+	return false
 }
