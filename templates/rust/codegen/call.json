@@ -9,6 +9,13 @@
     "mark": "call_{L}!("
    },
    {
+    "name": "macro-item",
+    "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "macro_rules! def_call_{L} {", "    ($f:ident) => {", "        fn $f(v: {T}) -> {T} {", "            on_{L}(v)", "        }", "    };", "}", "", "def_call_{L}!(call_{L});"],
+    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}(a));"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}(b));"],
+    "mark": "def_call_{L}!("
+   },
+   {
     "name": "macro-collapse",
     "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "#[collapse_debuginfo(yes)]", "macro_rules! call_{L} {", "    ($v:expr) => {", "        on_{L}($v)", "    };", "}"],
     "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(a));"],

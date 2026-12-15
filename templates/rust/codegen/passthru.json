@@ -8,6 +8,14 @@
     "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(thru!(b));"],
     "mark": "thru!(",
     "mark_after": "fn flow_{L}()"
+   },
+   {
+    "name": "macro-item",
+    "head": ["macro_rules! def_thru {", "    ($f:ident, $t:ty) => {", "        fn $f(v: $t) -> $t {", "            v", "        }", "    };", "}"],
+    "decls": ["def_thru!(thru_{L}, {T});"],
+    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(thru_{L}(a));"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(thru_{L}(b));"],
+    "mark": "def_thru!(thru_{L}"
    }
   ]
 }

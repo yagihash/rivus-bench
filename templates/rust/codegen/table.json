@@ -1,0 +1,13 @@
+{
+  "shape": "table",
+  "variants": [
+   {
+    "name": "macro-item",
+    "head": ["macro_rules! def_names {", "    ($names:ident, $($n:literal),*) => {", "        fn $names() -> &'static [&'static str] {", "            &[$($n),*]", "        }", "    };", "}"],
+    "decls": ["enum Field{N} {", "    V,", "    W,", "}", "", "def_names!(names_{L}, \"v\", \"w\");"],
+    "flow": ["let a = {SRC};", "let b = {K};", "let mut m = std::collections::BTreeMap::<&str, {T}>::new();", "m.insert(names_{L}()[Field{N}::V as usize], a);", "m.insert(names_{L}()[Field{N}::W as usize], b);", "{SINK}(m[\"v\"].clone());"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "let mut m = std::collections::BTreeMap::<&str, {T}>::new();", "m.insert(names_{L}()[Field{N}::V as usize], a);", "m.insert(names_{L}()[Field{N}::W as usize], b);", "{SINK}(m[\"w\"].clone());"],
+    "mark": "def_names!(names_{L}"
+   }
+  ]
+}

@@ -37,8 +37,8 @@ var dartShapes = 9
 // templates: a shape or a mechanism joins them with its tables, fixtures and truth, so that no cell is todo. The Rust plan has 30 cells
 // when all are delivered.
 var (
-	rustShapes     = []string{"passthru", "call", "accessor", "copy", "format", "encode", "decode", "dispatch", "nested"}
-	rustMechanisms = []string{"macro-rules", "macro-collapse"}
+	rustShapes     = []string{"passthru", "call", "accessor", "copy", "format", "encode", "decode", "dispatch", "table", "nested"}
+	rustMechanisms = []string{"macro-rules", "macro-item", "macro-collapse"}
 )
 
 // PlanFor is the cells of lang: for Rust the delivered ones (30 of the full plan), and for Go and Dart the 18 of the full plan as far as goShapes and dartShapes have them.
