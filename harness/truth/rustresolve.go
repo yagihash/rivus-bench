@@ -1094,7 +1094,11 @@ func rustStdGuard(at, text string, names []string) error {
 type rustMacroDef struct {
 	file     string
 	from, to int
-	invs     []map[string]string
+	// repeat is set when the last matcher is a repetition `$($n:frag),*`: the invocation may then have more arguments than the plain
+	// parameters, down to repMin more. The repeated bindings are not read; only the plain parameters are bound.
+	repeat bool
+	repMin int
+	invs   []map[string]string
 }
 
 // bound is the names that the invocations bind to the metavariable param.
@@ -1122,7 +1126,10 @@ func (m rustMacroModel) at(file string, line int) *rustMacroDef {
 
 var (
 	rustMacroRulesRe = regexp.MustCompile(`\bmacro_rules!\s*(\w+)\s*\{`)
-	rustMacroArmRe   = regexp.MustCompile(`^\s*\(([^()]*)\)\s*=>\s*\{`)
+	rustMacroArmRe   = regexp.MustCompile(`^\s*\(((?:[^()]|\([^()]*\))*)\)\s*=>\s*\{`) // the matcher may hold one level of parentheses: `$($n:lit),*`
+	// rustMacroRepRe is a repetition `$($n:frag)`, with the quantifier (`*`, `+`, `?`) that follows it, if it is not a piece of its own after the separator.
+	rustMacroRepRe   = regexp.MustCompile(`^\$\(\s*\$\w+\s*:\s*\w+\s*\)\s*([*+?])?$`)
+	rustMacroQuantRe = regexp.MustCompile(`^[*+?]$`)
 	rustMacroParamRe = regexp.MustCompile(`^\$(\w+)\s*:\s*(ident|ty)$`)
 	rustIdentRe      = regexp.MustCompile(`^\w+$`)
 	rustMacroModels  sync.Map // file-set key -> rustMacroModel
@@ -1243,9 +1250,23 @@ func rustReadMacros(srcs map[string][]byte) rustMacroModel {
 				continue
 			}
 			var ps []string
-			ok := true
-			for _, p := range rustSplitArgs(body[arm[2]:arm[3]]) {
-				pm := rustMacroParamRe.FindStringSubmatch(p)
+			ok, repeat, repMin := true, false, 0
+			pieces := rustSplitArgs(body[arm[2]:arm[3]])
+			for i := 0; i < len(pieces) && ok; i++ {
+				if rm := rustMacroRepRe.FindStringSubmatch(pieces[i]); rm != nil { // a repetition: only as the last matcher
+					q := rm[1]
+					if q == "" && i+1 < len(pieces) && rustMacroQuantRe.MatchString(pieces[i+1]) { // `$($n:lit),*`: the separator split the quantifier off
+						q = pieces[i+1]
+						i++
+					}
+					ok = q != "" && i == len(pieces)-1
+					repeat = true
+					if q == "+" {
+						repMin = 1
+					}
+					continue
+				}
+				pm := rustMacroParamRe.FindStringSubmatch(pieces[i])
 				if pm == nil {
 					ok = false
 					break
@@ -1255,7 +1276,7 @@ func rustReadMacros(srcs map[string][]byte) rustMacroModel {
 			if !ok {
 				continue
 			}
-			d := &rustMacroDef{file: f, from: lineOf(s, open+1+tOpen), to: lineOf(s, open+1+tEnd)}
+			d := &rustMacroDef{file: f, from: lineOf(s, open+1+tOpen), to: lineOf(s, open+1+tEnd), repeat: repeat, repMin: repMin}
 			params[d], names[d] = ps, s[m[2]:m[3]]
 			model = append(model, d)
 		}
@@ -1270,7 +1291,7 @@ func rustReadMacros(srcs map[string][]byte) rustMacroModel {
 					continue
 				}
 				args := rustSplitArgs(s[m[1]:end])
-				if len(args) != len(params[d]) {
+				if n := len(params[d]); len(args) < n+d.repMin || len(args) > n && !d.repeat {
 					continue
 				}
 				b := map[string]string{}

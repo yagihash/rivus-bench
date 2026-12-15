@@ -3,10 +3,10 @@ use crate::rt::{p, sink, sink_string, source, source_string};
 // table--macro-item: for each unit a flow function and its control, which differs from it in one line.
 
 macro_rules! def_names {
-    ($f:ident) => {
+    ($f:ident, $($n:literal),*) => {
         fn $f() -> &'static [&'static str] {
             let _a = p("fixture.rs:7:9 names");
-            &["v", "w"]
+            &[$($n),*]
         }
     };
 }
@@ -16,7 +16,7 @@ enum FieldInt {
     W,
 }
 
-def_names!(names_int);
+def_names!(names_int, "v", "w");
 
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:21:15 flow_int");
@@ -43,7 +43,7 @@ enum FieldString {
     W,
 }
 
-def_names!(names_string);
+def_names!(names_string, "v", "w");
 
 pub(crate) fn flow_string() {
     let _a = p("fixture.rs:48:15 flow_string");
