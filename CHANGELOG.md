@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.45.0](https://github.com/yagihash/rivus-bench/compare/v0.44.0...v0.45.0) - 2026-12-15
+
+### Other changes
+- feat: codegen-rust derive cells for passthru, call and accessor by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/846
+- feat: codegen-rust derive cells for copy, format and encode by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/847
+- feat: codegen-rust derive cells for decode, dispatch and table by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/848
+- docs: codegen set in SPEC and README by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/850
+- test: Go codegen table equals generator; -no-todo with -set by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/851
+- ci: shard the go tests in 2 and combos-dyn-dart in 3 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/852
+- fix: put the codegen shapes back into their natural form by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/853
+- fix: small fixes from the G29 reviews (tests, comments, boundary checks) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/854
+- ci: retake the arch fixtures whose hash moved before -verify-inputs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/855
+- fix: resolver and hash hygiene for the Rust harness by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/856
+
 ## [v0.44.0](https://github.com/yagihash/rivus-bench/compare/v0.43.0...v0.44.0) - 2026-12-15
 
 ### Features
