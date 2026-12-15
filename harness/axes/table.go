@@ -16,24 +16,55 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
 
 // Plan is the axes and their variants, in the order of the set. A table must have an entry for each variant of its axis (or say why the
 // language has none).
-var Plan = []struct {
+//
+// Langs are the languages that have the axis; nil is all of them. A language joins an axis with the task that writes its table, and until
+// then has no cell for it (so that no cell is todo meanwhile).
+var Plan = []PlanAxis{
+	{Axis: "ctx", Variants: []string{"local", "call"}},
+	{Axis: "field", Variants: []string{"local", "call", "nested"}},
+	{Axis: "index", Variants: []string{"local", "call", "map"}},
+	{Axis: "recv", Variants: []string{"static", "local", "call"}},
+	{Axis: "alloc", Variants: []string{"local", "call"}},
+	{Axis: "overwrite", Variants: []string{"local", "call", "ref"}},
+	{Axis: "branch", Variants: []string{"local", "call", "switch"}},
+	{Axis: "closure", Variants: []string{"local", "call"}},
+	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go"}},
+}
+
+// PlanAxis is one axis of Plan.
+type PlanAxis struct {
 	Axis     string
 	Variants []string
-}{
-	{"ctx", []string{"local", "call"}},
-	{"field", []string{"local", "call", "nested"}},
-	{"index", []string{"local", "call", "map"}},
-	{"recv", []string{"static", "local", "call"}},
-	{"alloc", []string{"local", "call"}},
-	{"overwrite", []string{"local", "call", "ref"}},
-	{"branch", []string{"local", "call", "switch"}},
-	{"closure", []string{"local", "call"}},
+	Langs    []string
+}
+
+// PlanFor is the axes of Plan that lang has.
+func PlanFor(lang string) []PlanAxis {
+	var out []PlanAxis
+	for _, p := range Plan {
+		if p.Langs == nil || slices.Contains(p.Langs, lang) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// depthVariants are the field chains of depth 1 to 5: a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g (mapfld).
+func depthVariants() []string {
+	var out []string
+	for _, k := range []string{"fld", "elfld", "mapfld"} {
+		for n := 1; n <= 5; n++ {
+			out = append(out, fmt.Sprintf("%s-%d", k, n))
+		}
+	}
+	return out
 }
 
 // Types are the types of the pairs of every fixture, in the order of the rows.
@@ -99,7 +130,7 @@ func Load(dir string) (map[string]Table, error) {
 }
 
 var (
-	nameRE = regexp.MustCompile(`^[a-z]+$`)
+	nameRE = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 	slotRE = regexp.MustCompile(`\{[A-Z0-9]+\}`)
 )
 
@@ -142,7 +173,7 @@ func validateVariant(axis string, v Variant) []string {
 	var errs []string
 	bad := func(format string, a ...any) { errs = append(errs, id+": "+fmt.Sprintf(format, a...)) }
 	if !nameRE.MatchString(v.Name) {
-		bad("the variant name is not lower-case letters")
+		bad("the variant name is not lower-case letters, digits and hyphens")
 	}
 	if v.NA != "" {
 		if len(v.Flow)+len(v.Ctrl)+len(v.Decls) > 0 {

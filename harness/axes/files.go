@@ -60,7 +60,7 @@ func Meta(root, lang string) ([]byte, error) {
 	}
 	delete(m, "contexts")
 	axes := map[string][]string{}
-	for _, p := range Plan {
+	for _, p := range PlanFor(lang) {
 		axes[p.Axis] = p.Variants
 	}
 	m["axes"], m["types"] = axes, Types
