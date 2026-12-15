@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -29,6 +30,7 @@ type lang struct {
 	table            func(fns []string) string                                     // the table of the variants the driver runs
 	probe            func(file string, src []byte, main []byte) ([]byte, []string) // the entry probes of one file
 	driver           func(fns []string) []byte
+	genImport        string                                       // the import a probed generated file needs after its package clause (Go: the runtime)
 	extras           func(id string, v Variant) map[string][]byte // the manifest of Rust
 }
 
@@ -51,7 +53,7 @@ var langs = map[string]lang{"go": {
 		}
 		return gen.InsertProbesIn(file, src, main)
 	},
-	driver: goDriver,
+	driver: goDriver, genImport: "import rt \"github.com/yagihash/rivus-bench/harness/rt/go\"",
 }, "dart": {
 	file: "fixture.dart", driverFile: "main.dart", indent: "  ", open: "void {FN}() {", close: "}", probeLine: "@@PROBE {FN}|{FN}@@",
 	header: func(id string) string { return "import 'package:rivus_bench_rt/rt.dart';\n" },
@@ -80,6 +82,8 @@ var langs = map[string]lang{"go": {
 		return map[string][]byte{"Cargo.toml": rustCargoToml(id, v)}
 	},
 }}
+
+var packageRE = regexp.MustCompile(`(?m)^package .*$`)
 
 func fill(lines []string, s axes.TypeSlots, u Unit) []string {
 	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2, "{KEY}", u.Key, "{OKEY}", u.Other())
@@ -160,6 +164,9 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 		src := []byte(gens[i].String())
 		if filepath.Ext(g.Name) == filepath.Ext(l.file) && !strings.HasPrefix(g.Name, "pm/") {
 			var perrs []string
+			if l.genImport != "" && !bytes.Contains(src, []byte(l.genImport)) {
+				src = []byte(packageRE.ReplaceAllString(string(src), "$0\n\n"+l.genImport))
+			}
 			if src, perrs = l.probe(g.Name, src, main); len(perrs) > 0 {
 				errs = append(errs, f.ID+": "+strings.Join(perrs, "; "))
 			}

@@ -100,7 +100,7 @@ func Take(root, lang string, only []string) (map[string][]byte, error) {
 		return nil, fmt.Errorf("%s", strings.Join(msgs, "\n"))
 	}
 	if lang == "dart" {
-		derived, err := dartDerivedCalls(root)
+		derived, err := dartDerivedCalls(root, filepath.Join("axes", "dart", "fixtures"))
 		if err != nil {
 			return nil, err
 		}
@@ -372,4 +372,15 @@ func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		return "", fmt.Errorf("build: %w\n%s", err, b)
 	}
 	return bin, nil
+}
+
+// CheckRun is the flow check of one function of a pair by the run, for a set that takes its pairs the way this one does (G29).
+func CheckRun(fn string, flow bool, typ string, obs truth.FlowObs, strs truth.FlowStrObs) string {
+	return checkRun(fn, flow, typ, obs, strs)
+}
+
+// Ends returns the positions of the one source call and the one sink call of the function fn of a fixture file of lang that this
+// generator wrote (a function that starts at a line of its own and ends at the next `}` at the start of a line).
+func Ends(lang string, src []byte, fn string) (source, sink string, err error) {
+	return toolchains[lang].ends(src, fn)
 }
