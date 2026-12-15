@@ -1,0 +1,20 @@
+{
+  "shape": "call",
+  "variants": [
+   {
+    "name": "macro-rules",
+    "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "macro_rules! call_{L} {", "    ($v:expr) => {", "        on_{L}($v)", "    };", "}"],
+    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(a));"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(b));"],
+    "mark": "call_{L}!("
+   },
+   {
+    "name": "macro-collapse",
+    "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "#[collapse_debuginfo(yes)]", "macro_rules! call_{L} {", "    ($v:expr) => {", "        on_{L}($v)", "    };", "}"],
+    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(a));"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(b));"],
+    "mark": "call_{L}!(",
+    "implicit_calls": ["macro-expansion"]
+   }
+  ]
+}

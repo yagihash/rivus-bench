@@ -1,0 +1,14 @@
+{
+  "shape": "accessor",
+  "variants": [
+   {
+    "name": "macro-rules",
+    "head": ["macro_rules! get_v {", "    ($c:expr) => {", "        $c.v", "    };", "}", "", "macro_rules! get_w {", "    ($c:expr) => {", "        $c.w", "    };", "}"],
+    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}"],
+    "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(get_v!(c));"],
+    "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(get_w!(c));"],
+    "mark": "get_v!(",
+    "mark_after": "fn flow_{L}()"
+   }
+  ]
+}

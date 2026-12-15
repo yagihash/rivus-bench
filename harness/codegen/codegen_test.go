@@ -7,7 +7,17 @@ import (
 	"testing"
 )
 
+// fullRustPlan makes the Rust plan the full one of 30 cells for a test (the real one grows as its shapes and mechanisms are delivered).
+func fullRustPlan(t *testing.T) {
+	t.Helper()
+	shapes, mechs := rustShapes, rustMechanisms
+	t.Cleanup(func() { rustShapes, rustMechanisms = shapes, mechs })
+	rustShapes = Shapes
+	rustMechanisms = []string{"macro-rules", "macro-item", "macro-collapse", "derive"}
+}
+
 func TestPlanCounts(t *testing.T) {
+	fullRustPlan(t)
 	for lang, want := range map[string]int{"rust": 30, "dart": 18, "go": 18} {
 		n := 0
 		for _, p := range PlanFor(lang) {
@@ -46,6 +56,7 @@ func v(mod func(*Variant)) Variant {
 }
 
 func TestValidate(t *testing.T) {
+	fullRustPlan(t)
 	cases := []struct {
 		name string
 		t    Table
@@ -134,6 +145,7 @@ const rustTable = `{"shape":"encode","variants":[
   "gen":[{"name":"pm/Cargo.toml","head":["[package]","name = \"pm\""]},{"name":"pm/src/lib.rs","head":["// the derive"]}],"mark":"Enc"}]}`
 
 func TestGenerateRustKeyedAndPm(t *testing.T) {
+	fullRustPlan(t)
 	root := t.TempDir()
 	writeTable(t, root, "rust", "encode", strings.Replace(rustTable, `"name":"macro-item","n_a":"r"}`, `"name":"macro-item","n_a":"r"},{"name":"x"`, 0))
 	files, errs := Generate(root, "rust")
