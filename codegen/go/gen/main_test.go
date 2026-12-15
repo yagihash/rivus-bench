@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-const input = "package main\n\ntype Cell struct{ v, w int }\n"
+const input = "package main\n\ntype Cell struct{ v, w int }\n\ntype Getter interface {\n\tAlpha() int\n\tBeta() int\n}\n\ntype Field int\n\nconst (\n\tVi Field = iota\n\tWi\n)\n"
 
 func generate(t *testing.T, shape, as string) string {
 	t.Helper()
@@ -16,7 +16,7 @@ func generate(t *testing.T, shape, as string) string {
 	}
 	t.Chdir(dir)
 	t.Setenv("GOFILE", "fixture.go")
-	if err := run(shape, as, []string{"Cell"}); err != nil {
+	if err := run(shape, as, []string{typeFor(shape, as)}); err != nil {
 		t.Fatal(err)
 	}
 	b, err := os.ReadFile(dir + "/fixture_gen.go")
@@ -24,6 +24,19 @@ func generate(t *testing.T, shape, as string) string {
 		t.Fatal(err)
 	}
 	return string(b)
+}
+
+// typeFor is the type of input that a shape is generated for.
+func typeFor(shape, as string) string {
+	switch shape {
+	case "table":
+		return "Field"
+	case "dispatch":
+		if as == "method" {
+			return "Getter"
+		}
+	}
+	return "Cell"
 }
 
 func TestGenerators(t *testing.T) {
@@ -40,6 +53,10 @@ func TestGenerators(t *testing.T) {
 		"encode/func":     {"func CellEncode(c Cell) map[string]string"},
 		"decode/method":   {"func (c *Cell) Decode(m map[string]string)", `fmt.Sscan(m["w"], &c.w)`},
 		"decode/func":     {"func DecodeCell(m map[string]string) Cell", "return c"},
+		"dispatch/func":   {"func CellGet(c Cell, name string) int", `case "w":`},
+		"dispatch/method": {"type MockGetter struct", "func (m *MockGetter) Beta() int", "return m.BetaRet"},
+		"table/func":      {`const _Field_name = "ViWi"`, "[...]uint8{0, 2, 4}", "func FieldName(i Field) string"},
+		"table/method":    {"func (i Field) String() string"},
 		"passthru/func":   {"func CellThru(v int) int"},
 		"passthru/method": {"func (c Cell) Thru(v int) int"},
 	} {
@@ -65,7 +82,7 @@ func TestErrors(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Chdir(dir)
-	if err := run("accessor", "func", []string{"Missing"}); err == nil || !strings.Contains(err.Error(), "no struct type Missing") {
+	if err := run("accessor", "func", []string{"Missing"}); err == nil || !strings.Contains(err.Error(), "no struct or interface type Missing") {
 		t.Errorf("a missing type: %v", err)
 	}
 }

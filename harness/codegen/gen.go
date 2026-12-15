@@ -87,7 +87,7 @@ var langs = map[string]lang{"go": {
 var packageRE = regexp.MustCompile(`(?m)^package .*$`)
 
 func fill(lines []string, s axes.TypeSlots, u Unit) []string {
-	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2, "{KEY}", u.Key, "{OKEY}", u.Other())
+	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2, "{KEY}", u.Key, "{OKEY}", u.Other(), "{I}", u.Type[:1])
 	out := make([]string, len(lines))
 	for i, l := range lines {
 		out[i] = r.Replace(l)

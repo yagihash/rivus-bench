@@ -1,0 +1,8 @@
+{"callee":"fixture_gen.go:11:19 FieldInt.String","fixture":"table--generate-method","implicit":false,"site":"fixture.go:19:4"}
+{"callee":"fixture_gen.go:11:19 FieldInt.String","fixture":"table--generate-method","implicit":false,"site":"fixture.go:20:4"}
+{"callee":"fixture_gen.go:11:19 FieldInt.String","fixture":"table--generate-method","implicit":false,"site":"fixture.go:27:4"}
+{"callee":"fixture_gen.go:11:19 FieldInt.String","fixture":"table--generate-method","implicit":false,"site":"fixture.go:28:4"}
+{"callee":"fixture_gen.go:19:22 FieldString.String","fixture":"table--generate-method","implicit":false,"site":"fixture.go:42:4"}
+{"callee":"fixture_gen.go:19:22 FieldString.String","fixture":"table--generate-method","implicit":false,"site":"fixture.go:43:4"}
+{"callee":"fixture_gen.go:19:22 FieldString.String","fixture":"table--generate-method","implicit":false,"site":"fixture.go:50:4"}
+{"callee":"fixture_gen.go:19:22 FieldString.String","fixture":"table--generate-method","implicit":false,"site":"fixture.go:51:4"}

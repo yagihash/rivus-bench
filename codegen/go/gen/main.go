@@ -6,7 +6,8 @@
 // takes each named struct type and writes code for it:
 //
 //	-shape  what is generated: passthru (a function that returns its argument), call (it calls the hand-written hook on<Type>, or the
-//	        method on), accessor (a getter for each field), copy (Dup, or a WithX for each field), format (a string of the first field), encode
+//	        method on), dispatch (a switch on the name of a field, or a mock of an interface that returns the values set on it), table (the
+//	        name table of the constants of an enum type, and its index, as stringer writes it), accessor (a getter for each field), copy (Dup, or a WithX for each field), format (a string of the first field), encode
 //	        (a map of the fields by name) and decode (the fields from such a map)
 //	-as     func (a function <Type><Name> that takes the value) or method (a method of <Type>); the accessor method is the nil-checking GetX
 //	        of a protobuf message
@@ -30,10 +31,13 @@ import (
 
 type field struct{ Name, Up, Type string }
 
-// data is what a template sees: the type, its fields, and the type of the first field (the value that goes in and comes out).
+// data is what a template sees: the type, its fields (the methods of an interface), the type of the first field (the value that goes
+// in and comes out), and for a type with constants (an enum) the names of the constants joined, with the index of each in them.
 type data struct {
 	Type, Elem string
 	Fields     []field
+	Names      string
+	Index      []int
 }
 
 // templates are the generated code, by shape/as. Each starts with the blank line that separates it from the code above.
@@ -113,6 +117,45 @@ func (c *{{.Type}}) Decode(m map[string]string) { {{- range .Fields}}
 	fmt.Sscan(m["{{.Name}}"], &c.{{.Name}}){{end}}
 }
 `,
+	"dispatch/func": `
+func {{.Type}}Get(c {{.Type}}, name string) {{.Elem}} {
+	switch name {
+{{- range .Fields}}
+	case "{{.Name}}":
+		return c.{{.Name}}
+{{- end}}
+	}
+	var zero {{.Elem}}
+	return zero
+}
+`,
+	"dispatch/method": `
+type Mock{{.Type}} struct { {{- range .Fields}}
+	{{.Name}}Ret {{.Type}}{{end}}
+}
+{{range .Fields}}
+func (m *Mock{{$.Type}}) {{.Name}}() {{.Type}} {
+	return m.{{.Name}}Ret
+}
+{{end}}`,
+	"table/func": `
+const _{{.Type}}_name = "{{.Names}}"
+
+var _{{.Type}}_index = [...]uint8{0{{range .Index}}, {{.}}{{end}}}
+
+func {{.Type}}Name(i {{.Type}}) string {
+	return _{{.Type}}_name[_{{.Type}}_index[i]:_{{.Type}}_index[i+1]]
+}
+`,
+	"table/method": `
+const _{{.Type}}_name = "{{.Names}}"
+
+var _{{.Type}}_index = [...]uint8{0{{range .Index}}, {{.}}{{end}}}
+
+func (i {{.Type}}) String() string {
+	return _{{.Type}}_name[_{{.Type}}_index[i]:_{{.Type}}_index[i+1]]
+}
+`,
 	"copy/method": `{{range .Fields}}
 func (c {{$.Type}}) With{{.Up}}({{.Name}} {{.Type}}) {{$.Type}} {
 	c.{{.Name}} = {{.Name}}
@@ -152,7 +195,7 @@ func run(shape, as string, typeNames []string) error {
 	if err != nil {
 		return err
 	}
-	structs, err := structsOf(in, src)
+	structs, consts, err := declsOf(in, src)
 	if err != nil {
 		return err
 	}
@@ -164,11 +207,19 @@ func run(shape, as string, typeNames []string) error {
 	}
 	t := template.Must(template.New(shape).Parse(tmpl))
 	for _, n := range typeNames {
-		fs, ok := structs[n]
-		if !ok || len(fs) == 0 {
-			return fmt.Errorf("%s: no struct type %s with fields", in, n)
+		fs, cs := structs[n], consts[n]
+		if len(fs) == 0 && len(cs) == 0 {
+			return fmt.Errorf("%s: no struct or interface type %s with fields or methods, and no constants of type %s", in, n, n)
 		}
-		if err := t.Execute(&b, data{Type: n, Elem: fs[0].Type, Fields: fs}); err != nil {
+		d := data{Type: n, Fields: fs, Names: strings.Join(cs, "")}
+		if len(fs) > 0 {
+			d.Elem = fs[0].Type
+		}
+		for end := 0; len(cs) > 0 && len(d.Index) < len(cs); {
+			end += len(cs[len(d.Index)])
+			d.Index = append(d.Index, end)
+		}
+		if err := t.Execute(&b, d); err != nil {
 			return err
 		}
 	}
@@ -179,33 +230,51 @@ func run(shape, as string, typeNames []string) error {
 	return os.WriteFile(out, probed, 0o644)
 }
 
-// structsOf is the fields of each struct type that the file declares, in order.
-func structsOf(name string, src []byte) (map[string][]field, error) {
+// declsOf is what the file declares: the fields of each struct type (the methods of an interface type, which take nothing and return one
+// value, with their result as the type), and the constants of each type, in order.
+func declsOf(name string, src []byte) (map[string][]field, map[string][]string, error) {
 	f, err := parser.ParseFile(token.NewFileSet(), name, src, 0)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	out := map[string][]field{}
+	fields, consts := map[string][]field{}, map[string][]string{}
 	for _, d := range f.Decls {
 		g, ok := d.(*ast.GenDecl)
 		if !ok {
 			continue
 		}
+		cur := "" // the type of the constants of the block, which the specs without one repeat
 		for _, s := range g.Specs {
-			ts, ok := s.(*ast.TypeSpec)
-			if !ok {
-				continue
-			}
-			st, ok := ts.Type.(*ast.StructType)
-			if !ok {
-				continue
-			}
-			for _, fl := range st.Fields.List {
-				for _, n := range fl.Names {
-					out[ts.Name.Name] = append(out[ts.Name.Name], field{n.Name, strings.ToUpper(n.Name[:1]) + n.Name[1:], types.ExprString(fl.Type)})
+			switch s := s.(type) {
+			case *ast.TypeSpec:
+				var list []*ast.Field
+				switch t := s.Type.(type) {
+				case *ast.StructType:
+					list = t.Fields.List
+				case *ast.InterfaceType:
+					list = t.Methods.List
+				}
+				for _, fl := range list {
+					typ := types.ExprString(fl.Type)
+					if ft, ok := fl.Type.(*ast.FuncType); ok && ft.Results != nil && len(ft.Results.List) == 1 {
+						typ = types.ExprString(ft.Results.List[0].Type)
+					}
+					for _, n := range fl.Names {
+						fields[s.Name.Name] = append(fields[s.Name.Name], field{n.Name, strings.ToUpper(n.Name[:1]) + n.Name[1:], typ})
+					}
+				}
+			case *ast.ValueSpec:
+				if g.Tok != token.CONST {
+					continue
+				}
+				if s.Type != nil {
+					cur = types.ExprString(s.Type)
+				}
+				for _, n := range s.Names {
+					consts[cur] = append(consts[cur], n.Name)
 				}
 			}
 		}
 	}
-	return out, nil
+	return fields, consts, nil
 }

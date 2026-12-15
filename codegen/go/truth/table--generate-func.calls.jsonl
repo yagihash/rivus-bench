@@ -1,0 +1,8 @@
+{"callee":"fixture_gen.go:11:6 FieldIntName","fixture":"table--generate-func","implicit":false,"site":"fixture.go:19:4"}
+{"callee":"fixture_gen.go:11:6 FieldIntName","fixture":"table--generate-func","implicit":false,"site":"fixture.go:20:4"}
+{"callee":"fixture_gen.go:11:6 FieldIntName","fixture":"table--generate-func","implicit":false,"site":"fixture.go:27:4"}
+{"callee":"fixture_gen.go:11:6 FieldIntName","fixture":"table--generate-func","implicit":false,"site":"fixture.go:28:4"}
+{"callee":"fixture_gen.go:19:6 FieldStringName","fixture":"table--generate-func","implicit":false,"site":"fixture.go:42:4"}
+{"callee":"fixture_gen.go:19:6 FieldStringName","fixture":"table--generate-func","implicit":false,"site":"fixture.go:43:4"}
+{"callee":"fixture_gen.go:19:6 FieldStringName","fixture":"table--generate-func","implicit":false,"site":"fixture.go:50:4"}
+{"callee":"fixture_gen.go:19:6 FieldStringName","fixture":"table--generate-func","implicit":false,"site":"fixture.go:51:4"}
