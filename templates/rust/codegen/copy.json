@@ -1,0 +1,12 @@
+{
+  "shape": "copy",
+  "variants": [
+   {
+    "name": "macro-rules",
+    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "macro_rules! dup_{L} {", "    ($c:expr) => {{", "        let x = $c;", "        Cell{N} { v: x.v.clone(), w: x.w.clone() }", "    }};", "}"],
+    "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = dup_{L}!(c);", "{SINK}(d.v);"],
+    "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = dup_{L}!(c);", "{SINK}(d.w);"],
+    "mark": "dup_{L}!("
+   }
+  ]
+}

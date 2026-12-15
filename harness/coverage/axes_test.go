@@ -76,12 +76,14 @@ func TestAxesNoTodo(t *testing.T) {
 	}
 }
 
-// A cell of the codegen matrix is template with the count of its rows, n/a with the table's reason, or todo; the plan has 66 cells in all.
+// A cell of the codegen matrix is template with the count of its rows, n/a with the table's reason, or todo; the plan has 41 cells in all.
 func TestCodegenCells(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, root, "codegen/rust/_meta.json", "{}")
 	writeFile(t, root, "templates/rust/codegen/passthru.json", `{"shape":"passthru","variants":[
-	  {"name":"macro-rules","flow":["{SRC}","{SINK}"],"ctrl":["{SRC}","{SINK}()"],"mark":"x!("},{"name":"macro-item","n_a":"n/a: no such thing"}]}`)
+	  {"name":"macro-rules","flow":["{SRC}","{SINK}"],"ctrl":["{SRC}","{SINK}()"],"mark":"x!("}]}`)
+	writeFile(t, root, "templates/rust/codegen/call.json", `{"shape":"call","variants":[
+	  {"name":"macro-rules","flow":["{SRC}","{SINK}"],"ctrl":["{SRC}","{SINK}()"],"mark":"x!("},{"name":"macro-collapse","n_a":"n/a: no such thing"}]}`)
 	writeFile(t, root, "codegen/rust/truth/passthru--macro-rules.flow.jsonl", "{}\n{}\n{}\n{}\n")
 	writeFile(t, root, "codegen/dart/_meta.json", "{}")
 	writeFile(t, root, "codegen/go/_meta.json", "{}")
@@ -97,16 +99,16 @@ func TestCodegenCells(t *testing.T) {
 			n++
 		}
 	}
-	if n != 66 || len(by) != 66 {
-		t.Errorf("%d cells (%d ids), the plan has 66", n, len(by))
+	if n != 41 || len(by) != 41 {
+		t.Errorf("%d cells (%d ids), the plan has 41", n, len(by))
 	}
 	if r := by["rust-codegen-passthru--macro-rules"]; r.State != "template" || r.Rows != 4 || r.Shape != "passthru" || r.Mechanism != "macro-rules" {
 		t.Errorf("template: %+v", r)
 	}
-	if r := by["rust-codegen-passthru--macro-item"]; r.State != "n/a" || r.Reason != "no such thing" {
+	if r := by["rust-codegen-call--macro-collapse"]; r.State != "n/a" || r.Reason != "no such thing" {
 		t.Errorf("n/a: %+v", r)
 	}
-	if r := by["rust-codegen-passthru--derive"]; r.State != "todo" || !strings.Contains(r.Reason, "no template") {
+	if r := by["rust-codegen-accessor--macro-rules"]; r.State != "todo" || !strings.Contains(r.Reason, "no template") {
 		t.Errorf("no variant: %+v", r)
 	}
 	if md := codegenSection(sum); !strings.Contains(md, "| `rust-codegen-passthru--macro-rules` | template | 4 |") {

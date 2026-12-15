@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:30:4 on_string","fixture":"call--macro-rules","implicit":false,"site":"fixture.rs:37:9"}
+{"callee":"fixture.rs:5:4 on_int","fixture":"call--macro-rules","implicit":false,"site":"fixture.rs:12:9"}

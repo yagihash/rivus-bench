@@ -1,0 +1,13 @@
+{
+  "shape": "passthru",
+  "variants": [
+   {
+    "name": "macro-rules",
+    "head": ["macro_rules! thru {", "    ($v:expr) => {", "        $v", "    };", "}"],
+    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(thru!(a));"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(thru!(b));"],
+    "mark": "thru!(",
+    "mark_after": "fn flow_{L}()"
+   }
+  ]
+}
