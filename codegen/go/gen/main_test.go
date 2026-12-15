@@ -34,6 +34,12 @@ func TestGenerators(t *testing.T) {
 		"copy/func":       {"return Cell{v: c.v, w: c.w}"},
 		"call/func":       {"return onCell(v)"},
 		"call/method":     {"return c.on(v)"},
+		"format/method":   {"func (c Cell) String() string", `fmt.Sprintf("v=%v", c.v)`, "import \"fmt\""},
+		"format/func":     {"func CellFormat(c Cell) string"},
+		"encode/method":   {"func (c Cell) Encode() map[string]string", `"w": fmt.Sprint(c.w),`},
+		"encode/func":     {"func CellEncode(c Cell) map[string]string"},
+		"decode/method":   {"func (c *Cell) Decode(m map[string]string)", `fmt.Sscan(m["w"], &c.w)`},
+		"decode/func":     {"func DecodeCell(m map[string]string) Cell", "return c"},
 		"passthru/func":   {"func CellThru(v int) int"},
 		"passthru/method": {"func (c Cell) Thru(v int) int"},
 	} {

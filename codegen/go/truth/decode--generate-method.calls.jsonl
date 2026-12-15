@@ -1,0 +1,8 @@
+{"callee":"fixture_gen.go:14:24 CellInt_beta.Decode","fixture":"decode--generate-method","implicit":false,"site":"fixture.go:32:2"}
+{"callee":"fixture_gen.go:14:24 CellInt_beta.Decode","fixture":"decode--generate-method","implicit":false,"site":"fixture.go:39:2"}
+{"callee":"fixture_gen.go:19:28 CellString_alpha.Decode","fixture":"decode--generate-method","implicit":false,"site":"fixture.go:48:2"}
+{"callee":"fixture_gen.go:19:28 CellString_alpha.Decode","fixture":"decode--generate-method","implicit":false,"site":"fixture.go:55:2"}
+{"callee":"fixture_gen.go:24:27 CellString_beta.Decode","fixture":"decode--generate-method","implicit":false,"site":"fixture.go:64:2"}
+{"callee":"fixture_gen.go:24:27 CellString_beta.Decode","fixture":"decode--generate-method","implicit":false,"site":"fixture.go:71:2"}
+{"callee":"fixture_gen.go:9:25 CellInt_alpha.Decode","fixture":"decode--generate-method","implicit":false,"site":"fixture.go:16:2"}
+{"callee":"fixture_gen.go:9:25 CellInt_alpha.Decode","fixture":"decode--generate-method","implicit":false,"site":"fixture.go:23:2"}

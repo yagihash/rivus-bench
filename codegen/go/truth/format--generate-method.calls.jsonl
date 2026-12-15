@@ -1,0 +1,4 @@
+{"callee":"fixture_gen.go:13:21 CellString.String","fixture":"format--generate-method","implicit":true,"kind":"tostring","site":"fixture.go:42:7","via":"std","via_entry":"fmt.Sprint"}
+{"callee":"fixture_gen.go:13:21 CellString.String","fixture":"format--generate-method","implicit":true,"kind":"tostring","site":"fixture.go:52:7","via":"std","via_entry":"fmt.Sprint"}
+{"callee":"fixture_gen.go:9:18 CellInt.String","fixture":"format--generate-method","implicit":true,"kind":"tostring","site":"fixture.go:20:7","via":"std","via_entry":"fmt.Sprint"}
+{"callee":"fixture_gen.go:9:18 CellInt.String","fixture":"format--generate-method","implicit":true,"kind":"tostring","site":"fixture.go:30:7","via":"std","via_entry":"fmt.Sprint"}
