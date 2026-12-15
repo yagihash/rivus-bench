@@ -22,11 +22,11 @@
    {
     "name": "derive",
     "head": ["use pm::*;"],
-    "decls": ["struct Inner{N}({T});", "", "impl std::fmt::Display for Inner{N} {", "    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {", "        @@PROBE fmt|fmt@@", "        write!(f, \"{}\", self.0)", "    }", "}", "", "#[derive(Show{N})]", "struct Cell{N} {", "    v: Inner{N},", "}"],
+    "decls": ["struct Inner{N}({T});", "", "impl std::fmt::Display for Inner{N} {", "    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {", "        @@PROBE fmt|fmt@@", "        write!(f, \"{}\", self.0)", "    }", "}", "", "#[derive(Show)] struct Cell{N} {", "    v: Inner{N},", "}"],
     "flow": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: Inner{N}(a) };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
     "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: Inner{N}(b) };", "let s = format!(\"{}\", c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
-    "gen": [{"name": "pm/src/lib.rs", "head": ["use proc_macro::{TokenStream, TokenTree};", "", "@@NAME_OF@@"], "lines": ["", "// Display for the struct, which writes its field by calling the field's own Display::fmt.", "#[proc_macro_derive(Show{N})]", "pub fn show_{L}(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ let _a = crate::rt::p(\\\"@@GEN@@ fmt\\\").guard(); f.write_str(\\\"v=\\\")?; std::fmt::Display::fmt(&self.v, f) }} }}\").parse().unwrap()", "}"]}],
-    "mark": "Show{N}",
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Show)]", "pub fn show(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ {} f.write_str(\\\"v=\\\")?; std::fmt::Display::fmt(&self.v, f) }} }}\", probe(\"fmt\")).parse().unwrap()", "}"]}],
+    "mark": "Show)] struct Cell{N}",
     "implicit_calls": ["fmt", "proc-macro-derive"]
    }
   ]

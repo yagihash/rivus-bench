@@ -19,11 +19,11 @@
    {
     "name": "derive",
     "head": ["use pm::*;"],
-    "decls": ["#[derive(Dup{N})]", "struct Cell{N} {", "    v: {T},", "    w: {T},", "}"],
+    "decls": ["#[derive(Dup)] struct Cell{N} {", "    v: {T},", "    w: {T},", "}"],
     "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = c.dup();", "{SINK}(d.v);"],
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "let d = c.dup();", "{SINK}(d.w);"],
-    "gen": [{"name": "pm/src/lib.rs", "head": ["use proc_macro::{TokenStream, TokenTree};", "", "@@NAME_OF@@"], "lines": ["", "// A dup method that builds a new struct from clones of the fields.", "#[proc_macro_derive(Dup{N})]", "pub fn dup_{L}(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl {n} {{ fn dup(&self) -> {n} {{ let _a = crate::rt::p(\\\"@@GEN@@ dup\\\").guard(); {n} {{ v: self.v.clone(), w: self.w.clone() }} }} }}\").parse().unwrap()", "}"]}],
-    "mark": "Dup{N}"
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Dup)]", "pub fn dup(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl {n} {{ fn dup(&self) -> {n} {{ {} {n} {{ v: self.v.clone(), w: self.w.clone() }} }} }}\", probe(\"dup\")).parse().unwrap()", "}"]}],
+    "mark": "Dup)] struct Cell{N}"
    }
   ]
 }
