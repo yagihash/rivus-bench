@@ -1,0 +1,31 @@
+{
+  "shape": "dispatch",
+  "variants": [
+   {
+    "name": "part-fn",
+    "head": ["part 'fixture.g.dart';"],
+    "decls": ["class Cell{N} {", "  final {T} alpha;", "  final {T} beta;", "", "  Cell{N}({required this.alpha, required this.beta});", "}"],
+    "flow": ["final c = Cell{N}(alpha: {SRC}, beta: {K});", "{SINK}(_Cell{N}Get(c, 'alpha'));"],
+    "ctrl": ["final c = Cell{N}(alpha: {SRC}, beta: {K});", "{SINK}(_Cell{N}Get(c, 'beta'));"],
+    "gen": [
+      {"name": "fixture.g.dart", "head": ["// GENERATED CODE - DO NOT MODIFY BY HAND", "", "part of 'fixture.dart';"],
+       "lines": ["", "{T} _Cell{N}Get(Cell{N} c, String name) {", "  @@PROBE _Cell{N}Get|_Cell{N}Get@@", "  switch (name) {", "    case 'alpha':", "      return c.alpha;", "    case 'beta':", "      return c.beta;", "  }", "  throw ArgumentError.value(name, 'name');", "}"]}
+    ],
+    "mark": "{T} _Cell{N}Get(",
+    "mark_file": "fixture.g.dart"
+   },
+   {
+    "name": "part-mixin",
+    "head": ["part 'fixture.g.dart';"],
+    "decls": ["class Cell{N} with _Cell{N}Mixin {", "  final {T} alpha;", "  final {T} beta;", "", "  Cell{N}({required this.alpha, required this.beta});", "}"],
+    "flow": ["final c = Cell{N}(alpha: {SRC}, beta: {K});", "{SINK}(c.lookup('alpha'));"],
+    "ctrl": ["final c = Cell{N}(alpha: {SRC}, beta: {K});", "{SINK}(c.lookup('beta'));"],
+    "gen": [
+      {"name": "fixture.g.dart", "head": ["// GENERATED CODE - DO NOT MODIFY BY HAND", "", "part of 'fixture.dart';"],
+       "lines": ["", "mixin _Cell{N}Mixin {", "  {T} get alpha;", "  {T} get beta;", "", "  {T} lookup(String name) {", "    @@PROBE _Cell{N}Mixin.lookup|lookup@@", "    switch (name) {", "      case 'alpha':", "        return alpha;", "      case 'beta':", "        return beta;", "    }", "    throw ArgumentError.value(name, 'name');", "  }", "}"]}
+    ],
+    "mark": "{T} lookup(",
+    "mark_file": "fixture.g.dart"
+   }
+  ]
+}
