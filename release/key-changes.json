@@ -24,5 +24,22 @@
   {"kind": "axis-flow", "lang": "go", "fixture": "combo--alias-elem-into-iter", "pr": 830, "reason": "the same program as combo--alias-elem-for; Go has no consuming iterator, so the cell is n/a (G28-CHECK)"},
   {"kind": "axis-calls", "lang": "go", "fixture": "combo--alias-elem-into-iter", "pr": 830, "reason": "the same program as combo--alias-elem-for; Go has no consuming iterator, so the cell is n/a (G28-CHECK)"},
   {"kind": "axis-flow", "lang": "go", "fixture": "combo--alias-key-iter", "pr": 830, "reason": "the same program as combo--alias-key-values; Go has no by-reference iterator over a map, so the cell is n/a (G28-CHECK)"},
-  {"kind": "axis-calls", "lang": "go", "fixture": "combo--alias-key-iter", "pr": 830, "reason": "the same program as combo--alias-key-values; Go has no by-reference iterator over a map, so the cell is n/a (G28-CHECK)"}
+  {"kind": "axis-calls", "lang": "go", "fixture": "combo--alias-key-iter", "pr": 830, "reason": "the same program as combo--alias-key-values; Go has no by-reference iterator over a map, so the cell is n/a (G28-CHECK)"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "accessor--part-fn", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "accessor--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "call--part-fn", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "call--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "copy--part-fn", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "copy--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "decode--part-fn", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "decode--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "dispatch--part-fn", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "dispatch--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "encode--part-fn", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "encode--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "format--part-fn", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "format--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "passthru--part-fn", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "passthru--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"},
+  {"kind": "codegen-calls", "lang": "dart", "fixture": "table--part-mixin", "pr": 853, "reason": "generated identifiers renamed to the generator form `_$Name`; same function"}
 ]
