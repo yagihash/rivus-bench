@@ -35,7 +35,7 @@ var Plan = []PlanAxis{
 	{Axis: "overwrite", Variants: []string{"local", "call", "ref"}},
 	{Axis: "branch", Variants: []string{"local", "call", "switch"}},
 	{Axis: "closure", Variants: []string{"local", "call"}},
-	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go"}},
+	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}},
 }
 
 // PlanAxis is one axis of Plan.

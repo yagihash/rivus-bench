@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:24:7 Lv1String","derived":"static","fixture":"depth--fld-1","implicit":false,"site":"fixture.dart:31:13"}
+{"callee":"fixture.dart:24:7 Lv1String","derived":"static","fixture":"depth--fld-1","implicit":false,"site":"fixture.dart:38:13"}
+{"callee":"fixture.dart:5:7 Lv1Int","derived":"static","fixture":"depth--fld-1","implicit":false,"site":"fixture.dart:12:13"}
+{"callee":"fixture.dart:5:7 Lv1Int","derived":"static","fixture":"depth--fld-1","implicit":false,"site":"fixture.dart:19:13"}
