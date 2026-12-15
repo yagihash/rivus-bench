@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks that every committed _meta.json of a language records the toolchain that CI installs, as the repository pins it:
 #   go:   the `toolchain` line of go.mod                         (`toolchain go1.27.5`   <-> "go1.27.5")
-#   dart: the `sdk:` pins of .github/workflows/ci.yml, each with the renovate dart-version comment  (`sdk: 3.14.1`         <-> "3.14.1 (stable)")
+#   dart: the `sdk:` pins of .github/workflows/ci.yml, each with the renovate dart-version comment  (`sdk: 3.14.1` <-> "3.14.1 (stable)")
 #   rust: the `channel` of rust-toolchain.toml                   (`channel = "1.100.0"` <-> "1.100.0 (0ef1bc386 2026-11-09)")
 # A bump of a pin that does not retake the truth (or a truth taken with another toolchain) fails here, not later as a diff of the take.
 #   scripts/ci/check-meta-pins.sh <go|dart|rust>

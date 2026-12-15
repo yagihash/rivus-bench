@@ -98,6 +98,8 @@ func TestPRRules(t *testing.T) {
 		{"chore", git(mergeCommit("m", 9, "chore: x")), 9, Unknown},
 		{"trailer over prefix", git(mergeCommit("m", 10, "fix: x"), "feat: a", "b\n\nTruth-Reason: toolchain-update\n"), 10, ToolchainUpdate},
 		{"squash", git(Commit{"s", "fix: y (#5)", ""}), 0, TemplateFix},
+		{"squash trailer of an earlier commit", git(Commit{"s", "feat: y (#5)", "* feat: a\n\nTruth-Reason: new-variant\n\n* fix: b\n\n* wip\n"}), 0, NewVariant},
+		{"squash with a bad trailer first", git(Commit{"s", "feat: y (#5)", "* a\n\nTruth-Reason: bogus\n\n* b\n\nTruth-Reason: positions\n"}), 0, Positions},
 		{"squash trailer", git(Commit{"s", "feat: y", "Truth-Reason: new-variant\n"}), 0, NewVariant},
 		{"untouched path", fakeGit{}, 0, Unknown},
 	} {

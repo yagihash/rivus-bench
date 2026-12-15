@@ -476,9 +476,13 @@ func lookupPR(ctx Context, paths []string) (prInfo, error) {
 		}
 	}
 	for _, msg := range msgs {
-		if m := trailer.FindStringSubmatch(msg); m != nil && classes[m[1]] {
-			info.class, info.trailer = m[1], m[1]
-			return info, nil
+		// A squash commit's body holds the message of every commit of the PR, so a trailer may be anywhere in it:
+		// read them all, not the first one (it may be a class that does not exist).
+		for _, m := range trailer.FindAllStringSubmatch(msg, -1) {
+			if classes[m[1]] {
+				info.class, info.trailer = m[1], m[1]
+				return info, nil
+			}
 		}
 	}
 	if m := prefixRe.FindStringSubmatch(title); m != nil {
