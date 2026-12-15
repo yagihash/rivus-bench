@@ -76,7 +76,7 @@ func TestAxesNoTodo(t *testing.T) {
 	}
 }
 
-// A cell of the codegen matrix is template with the count of its rows, n/a with the table's reason, or todo; the plan has 62 cells so far (Go plans a shape's cells when it delivers the shape: 14 of its 18).
+// A cell of the codegen matrix is template with the count of its rows, n/a with the table's reason, or todo; the plan has 66 cells in all.
 func TestCodegenCells(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, root, "codegen/rust/_meta.json", "{}")
@@ -97,8 +97,8 @@ func TestCodegenCells(t *testing.T) {
 			n++
 		}
 	}
-	if n != 62 || len(by) != 62 {
-		t.Errorf("%d cells (%d ids), the plan has 62", n, len(by))
+	if n != 66 || len(by) != 66 {
+		t.Errorf("%d cells (%d ids), the plan has 66", n, len(by))
 	}
 	if r := by["rust-codegen-passthru--macro-rules"]; r.State != "template" || r.Rows != 4 || r.Shape != "passthru" || r.Mechanism != "macro-rules" {
 		t.Errorf("template: %+v", r)
