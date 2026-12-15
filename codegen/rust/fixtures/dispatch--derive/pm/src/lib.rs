@@ -1,14 +1,14 @@
 use proc_macro::{TokenStream, TokenTree};
 
-// The name of the struct: the identifier after `struct`.
+// The name of the struct or enum: the identifier after "struct" or "enum".
 fn name_of(input: TokenStream) -> String {
-    let mut after_struct = false;
+    let mut after_keyword = false;
     for tt in input {
         if let TokenTree::Ident(i) = tt {
-            if after_struct {
+            if after_keyword {
                 return i.to_string();
             }
-            after_struct = i.to_string() == "struct";
+            after_keyword = matches!(i.to_string().as_str(), "struct" | "enum");
         }
     }
     String::new()
