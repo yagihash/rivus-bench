@@ -47,19 +47,31 @@ void main(List<String> argv) {
     // fixture.dart and the files it names in `part` directives (a generated `fixture.g.dart`): the types and the constructors are those
     // of all of them, and a site names its file.
     final srcs = <_Src>[_Src.read('fixture.dart', file)];
-    for (final d in srcs.first.parsed.unit.directives.whereType<PartDirective>()) {
+    for (final d
+        in srcs.first.parsed.unit.directives.whereType<PartDirective>()) {
       final uri = d.uri.stringValue;
-      if (uri == null || uri.contains('/') || uri.contains('..')) continue;
+      if (uri == null || uri.contains('/') || uri.contains('..')) {
+        stderr.writeln(
+          '$id: the part URI ${uri == null ? '(not a string)' : "'$uri'"} is not a file name of the fixture directory',
+        );
+        exit(1);
+      }
       final part = File('${root.path}/$id/$uri');
-      if (part.existsSync()) srcs.add(_Src.read(uri, part));
+      if (!part.existsSync()) {
+        stderr.writeln('$id: the part file $uri does not exist');
+        exit(1);
+      }
+      srcs.add(_Src.read(uri, part));
     }
     // The classes of the fixture ('' is the unnamed one), for the forwarding constructors of a mixin application: it has one for each
     // generative constructor of its superclass.
     final decls = <String, Declaration>{
       for (final f in srcs)
         for (final d in f.parsed.unit.declarations)
-          if (d is ClassDeclaration) d.namePart.typeName.lexeme: d
-          else if (d is ClassTypeAlias) d.name.lexeme: d,
+          if (d is ClassDeclaration)
+            d.namePart.typeName.lexeme: d
+          else if (d is ClassTypeAlias)
+            d.name.lexeme: d,
     };
     List<String> generative(String type, [int depth = 0]) {
       final d = decls[type];
@@ -76,104 +88,120 @@ void main(List<String> argv) {
       final body = d.body;
       if (body is BlockClassBody) {
         for (final m in body.members) {
-          if (m is! ConstructorDeclaration || m.factoryKeyword != null) continue;
+          if (m is! ConstructorDeclaration || m.factoryKeyword != null)
+            continue;
           final n = m.name?.lexeme;
           names.add(n == null || n == 'new' ? '' : n);
         }
       }
       return names.isEmpty ? const [''] : (names..sort());
     }
+
     for (final f in srcs) {
-    final source = f.source;
-    final parsed = f.parsed;
-    final lines = parsed.lineInfo;
-    void add(Token at, String type, String name, String kind) {
-      final loc = lines.getLocation(at.offset);
-      out.add({
-        if (f.name != 'fixture.dart') 'file': f.name,
-        'col': loc.columnNumber,
-        'fixture': id,
-        'kind': kind,
-        'line': loc.lineNumber,
-        'name': name,
-        'type': type,
-      });
-    }
-
-    void members(String type, Iterable<ClassMember> list) {
-      for (final m in list) {
-        if (m is! ConstructorDeclaration) continue;
-        if (m.factoryKeyword != null || m.redirectedConstructor != null) continue;
-        if (m.body is! EmptyFunctionBody && !all) continue;
-        if (m.initializers.any((i) => i is RedirectingConstructorInvocation)) {
-          continue;
-        }
-        final after = m.name;
-        final at = after ?? m.typeName2 ?? m.typeName!.token;
-        final name = after == null || after.lexeme == 'new'
-            ? (after == null ? type : '$type.new')
-            : '$type.${after.lexeme}';
-        add(at, type, name, m.initializers.isEmpty ? 'bodiless' : 'initializer-list');
+      final source = f.source;
+      final parsed = f.parsed;
+      final lines = parsed.lineInfo;
+      void add(Token at, String type, String name, String kind) {
+        final loc = lines.getLocation(at.offset);
+        out.add({
+          if (f.name != 'fixture.dart') 'file': f.name,
+          'col': loc.columnNumber,
+          'fixture': id,
+          'kind': kind,
+          'line': loc.lineNumber,
+          'name': name,
+          'type': type,
+        });
       }
-    }
 
-    // A primary constructor (`class P(final int x)`): bodiless unless a `this` member has a real body.
-    void primary(PrimaryConstructorDeclaration p) {
-      final type = p.typeName.lexeme;
-      final b = p.body;
-      if (b != null && b.body is! EmptyFunctionBody) return;
-      final after = p.constructorName?.name;
-      final hasInit = b != null && b.initializers.isNotEmpty;
-      add(
-        after ?? p.typeName,
-        type,
-        after == null || after.lexeme == 'new'
-            ? (after == null ? type : '$type.new')
-            : '$type.${after.lexeme}',
-        hasInit ? 'primary-initializer-list' : 'primary',
-      );
-    }
+      void members(String type, Iterable<ClassMember> list) {
+        for (final m in list) {
+          if (m is! ConstructorDeclaration) continue;
+          if (m.factoryKeyword != null || m.redirectedConstructor != null)
+            continue;
+          if (m.body is! EmptyFunctionBody && !all) continue;
+          if (m.initializers.any(
+            (i) => i is RedirectingConstructorInvocation,
+          )) {
+            continue;
+          }
+          final after = m.name;
+          final at = after ?? m.typeName2 ?? m.typeName!.token;
+          final name = after == null || after.lexeme == 'new'
+              ? (after == null ? type : '$type.new')
+              : '$type.${after.lexeme}';
+          add(
+            at,
+            type,
+            name,
+            m.initializers.isEmpty ? 'bodiless' : 'initializer-list',
+          );
+        }
+      }
 
-    for (final d in parsed.unit.declarations) {
-      if (d is ClassTypeAlias) {
-        // `class C = B with M;`: its implicit forwarding constructors have no body.
-        final type = d.name.lexeme;
-        for (final n in generative(d.superclass.name.lexeme)) {
-          add(d.name, type, n.isEmpty ? type : '$type.$n', 'mixin-application');
-        }
-      } else if (d is ClassDeclaration) {
-        final part = d.namePart;
-        if (part is PrimaryConstructorDeclaration) {
-          primary(part);
-          final body = d.body;
-          if (body is BlockClassBody) members(part.typeName.lexeme, body.members);
-          continue;
-        }
-        final type = part.typeName.lexeme;
-        final body = d.body;
-        if (body is BlockClassBody &&
-            !body.members.any((m) => m is ConstructorDeclaration)) {
-          add(part.typeName, type, type, 'implicit-default');
-        }
-        if (body is BlockClassBody) members(type, body.members);
-      } else if (d is EnumDeclaration) {
-        final np = d.namePart;
-        if (np is PrimaryConstructorDeclaration) primary(np);
-        members(d.namePart.typeName.lexeme, d.body.members);
-      } else if (d is ExtensionTypeDeclaration) {
-        final type = d.namePart.typeName.lexeme;
-        final cn = d.primaryConstructor.constructorName;
-        final after = cn?.name;
+      // A primary constructor (`class P(final int x)`): bodiless unless a `this` member has a real body.
+      void primary(PrimaryConstructorDeclaration p) {
+        final type = p.typeName.lexeme;
+        final b = p.body;
+        if (b != null && b.body is! EmptyFunctionBody) return;
+        final after = p.constructorName?.name;
+        final hasInit = b != null && b.initializers.isNotEmpty;
         add(
-          after ?? d.namePart.typeName,
+          after ?? p.typeName,
           type,
-          after == null ? type : '$type.${after.lexeme}',
-          'extension-type-representation',
+          after == null || after.lexeme == 'new'
+              ? (after == null ? type : '$type.new')
+              : '$type.${after.lexeme}',
+          hasInit ? 'primary-initializer-list' : 'primary',
         );
-        final eb = d.body;
-        if (eb is BlockClassBody) members(type, eb.members);
       }
-    }
+
+      for (final d in parsed.unit.declarations) {
+        if (d is ClassTypeAlias) {
+          // `class C = B with M;`: its implicit forwarding constructors have no body.
+          final type = d.name.lexeme;
+          for (final n in generative(d.superclass.name.lexeme)) {
+            add(
+              d.name,
+              type,
+              n.isEmpty ? type : '$type.$n',
+              'mixin-application',
+            );
+          }
+        } else if (d is ClassDeclaration) {
+          final part = d.namePart;
+          if (part is PrimaryConstructorDeclaration) {
+            primary(part);
+            final body = d.body;
+            if (body is BlockClassBody)
+              members(part.typeName.lexeme, body.members);
+            continue;
+          }
+          final type = part.typeName.lexeme;
+          final body = d.body;
+          if (body is BlockClassBody &&
+              !body.members.any((m) => m is ConstructorDeclaration)) {
+            add(part.typeName, type, type, 'implicit-default');
+          }
+          if (body is BlockClassBody) members(type, body.members);
+        } else if (d is EnumDeclaration) {
+          final np = d.namePart;
+          if (np is PrimaryConstructorDeclaration) primary(np);
+          members(d.namePart.typeName.lexeme, d.body.members);
+        } else if (d is ExtensionTypeDeclaration) {
+          final type = d.namePart.typeName.lexeme;
+          final cn = d.primaryConstructor.constructorName;
+          final after = cn?.name;
+          add(
+            after ?? d.namePart.typeName,
+            type,
+            after == null ? type : '$type.${after.lexeme}',
+            'extension-type-representation',
+          );
+          final eb = d.body;
+          if (eb is BlockClassBody) members(type, eb.members);
+        }
+      }
     }
     if (calls) {
       for (final f in srcs) {
@@ -189,7 +217,13 @@ void main(List<String> argv) {
       }
       return 0;
     });
-    print(const JsonEncoder.withIndent(null).convert(derived).replaceAll('},{', '},\n{').replaceFirst('[', '[\n').replaceFirst(RegExp(r'\]$'), '\n]'));
+    print(
+      const JsonEncoder.withIndent(null)
+          .convert(derived)
+          .replaceAll('},{', '},\n{')
+          .replaceFirst('[', '[\n')
+          .replaceFirst(RegExp(r'\]$'), '\n]'),
+    );
     return;
   }
   out.sort((a, b) {
@@ -199,7 +233,13 @@ void main(List<String> argv) {
     }
     return 0;
   });
-  stdout.write(const JsonEncoder.withIndent(null).convert(out).replaceAll('},{', '},\n{').replaceFirst('[', '[\n').replaceFirst(RegExp(r'\]$'), '\n]\n'));
+  stdout.write(
+    const JsonEncoder.withIndent(null)
+        .convert(out)
+        .replaceAll('},{', '},\n{')
+        .replaceFirst('[', '[\n')
+        .replaceFirst(RegExp(r'\]$'), '\n]\n'),
+  );
 }
 
 /// A source file of a fixture: its name below the fixture's directory, its text and its syntax tree.
@@ -210,7 +250,11 @@ class _Src {
     return _Src(
       name,
       source,
-      parseString(content: source, featureSet: FeatureSet.latestLanguageVersion(), throwIfDiagnostics: false),
+      parseString(
+        content: source,
+        featureSet: FeatureSet.latestLanguageVersion(),
+        throwIfDiagnostics: false,
+      ),
     );
   }
   final String name, source;
@@ -243,7 +287,9 @@ void derive(
     for (final c in ctors)
       key(
         c['type'] as String,
-        c['name'] == c['type'] ? '' : (c['name'] as String).substring((c['type'] as String).length + 1),
+        c['name'] == c['type']
+            ? ''
+            : (c['name'] as String).substring((c['type'] as String).length + 1),
       ): '${c['file'] ?? 'fixture.dart'}:${c['line']}:${c['col']} ${c['name']}',
   };
   final types = {for (final c in ctors) c['type'] as String};
@@ -257,8 +303,11 @@ void derive(
     if (d is! ClassDeclaration || body is! BlockClassBody) continue;
     for (final m in body.members) {
       final r = m is ConstructorDeclaration ? m.redirectedConstructor : null;
-      if (m is! ConstructorDeclaration || r == null || m.factoryKeyword == null) continue;
-      redirects[key(d.namePart.typeName.lexeme, m.name?.lexeme ?? '')] = ctorOf(r);
+      if (m is! ConstructorDeclaration || r == null || m.factoryKeyword == null)
+        continue;
+      redirects[key(d.namePart.typeName.lexeme, m.name?.lexeme ?? '')] = ctorOf(
+        r,
+      );
     }
   }
 
@@ -295,13 +344,19 @@ void derive(
   unit.accept(shadows);
   final shadowed = types.intersection(shadows.names);
   if (shadowed.isNotEmpty) {
-    throw StateError('$id: ${shadowed.join(', ')} is a type and also a function, method, variable or parameter: a call by that name is not told apart from a creation');
+    throw StateError(
+      '$id: ${shadowed.join(', ')} is a type and also a function, method, variable or parameter: a call by that name is not told apart from a creation',
+    );
   }
 
   unit.accept(_Creations(types, target.keys, create, lines, id, flowLine));
 
   // `this(...)` and `super(...)` of an initializer list, and the implicit `super()`.
-  void ctorCalls(String type, String? superName, Iterable<ClassMember> members) {
+  void ctorCalls(
+    String type,
+    String? superName,
+    Iterable<ClassMember> members,
+  ) {
     for (final m in members) {
       if (m is! ConstructorDeclaration || m.factoryKeyword != null) continue;
       final at = m.name ?? m.typeName2 ?? m.typeName!.token;
@@ -314,10 +369,14 @@ void derive(
         } else if (i is SuperConstructorInvocation) {
           explicit = true;
           final n = i.constructorSelector?.name2;
-          add(target[key(superName ?? '', n?.lexeme ?? '')], n ?? i.superKeyword);
+          add(
+            target[key(superName ?? '', n?.lexeme ?? '')],
+            n ?? i.superKeyword,
+          );
         }
       }
-      if (!explicit && superName != null) add(target[key(superName, '')], at, implicit: true, kind: 'super-ctor');
+      if (!explicit && superName != null)
+        add(target[key(superName, '')], at, implicit: true, kind: 'super-ctor');
     }
   }
 
@@ -326,10 +385,17 @@ void derive(
       final part = d.namePart;
       final body = d.body;
       final superName = d.extendsClause?.superclass.name.lexeme;
-      if (part is PrimaryConstructorDeclaration || body is! BlockClassBody) continue;
+      if (part is PrimaryConstructorDeclaration || body is! BlockClassBody)
+        continue;
       ctorCalls(part.typeName.lexeme, superName, body.members);
-      if (!body.members.any((m) => m is ConstructorDeclaration) && superName != null) {
-        add(target[key(superName, '')], part.typeName, implicit: true, kind: 'super-ctor');
+      if (!body.members.any((m) => m is ConstructorDeclaration) &&
+          superName != null) {
+        add(
+          target[key(superName, '')],
+          part.typeName,
+          implicit: true,
+          kind: 'super-ctor',
+        );
       }
     } else if (d is ClassTypeAlias) {
       // The forwarding constructors: one for each generative constructor of the superclass.
@@ -346,7 +412,8 @@ void derive(
       ctorCalls(type, null, d.body.members);
     } else if (d is ExtensionTypeDeclaration) {
       final eb = d.body;
-      if (eb is BlockClassBody) ctorCalls(d.namePart.typeName.lexeme, null, eb.members);
+      if (eb is BlockClassBody)
+        ctorCalls(d.namePart.typeName.lexeme, null, eb.members);
     }
   }
 }
@@ -355,7 +422,8 @@ void derive(
 // from an import prefix, the parser reads `Dot` as a prefix; it is the type when it is not followed by a name.
 (String, String) ctorOf(ConstructorName c) {
   final t = c.type;
-  if (c.name == null && t.importPrefix != null) return (t.importPrefix!.name.lexeme, t.name.lexeme);
+  if (c.name == null && t.importPrefix != null)
+    return (t.importPrefix!.name.lexeme, t.name.lexeme);
   return (t.name.lexeme, c.name?.name ?? '');
 }
 
@@ -409,7 +477,14 @@ class _Shadows extends RecursiveAstVisitor<void> {
 }
 
 class _Creations extends RecursiveAstVisitor<void> {
-  _Creations(this.types, this.keys, this.create, this.lines, this.id, this.flowLine);
+  _Creations(
+    this.types,
+    this.keys,
+    this.create,
+    this.lines,
+    this.id,
+    this.flowLine,
+  );
   final Set<String> types;
   final Iterable<String> keys;
   final void Function(String, String, Token) create;
@@ -422,8 +497,11 @@ class _Creations extends RecursiveAstVisitor<void> {
     final c = n.constructorName;
     final t = c.type;
     final (type, name) = ctorOf(c);
-    final bare = n.keyword == null && t.typeArguments == null && name.isNotEmpty;
-    final at = name.isNotEmpty && t.importPrefix != null ? t.name : c.name?.token;
+    final bare =
+        n.keyword == null && t.typeArguments == null && name.isNotEmpty;
+    final at = name.isNotEmpty && t.importPrefix != null
+        ? t.name
+        : c.name?.token;
     create(type, name, bare ? at! : (t.importPrefix?.name ?? t.name));
     super.visitInstanceCreationExpression(n);
   }
@@ -456,7 +534,9 @@ class _Creations extends RecursiveAstVisitor<void> {
     if (ctx is NamedType) {
       create(ctx.name.lexeme, name, period);
     } else if (keys.any((k) => k.endsWith('|$name'))) {
-      throw StateError('$id: the type of the dot shorthand .$name at ${lines.getLocation(n.offset)} is not a declared type');
+      throw StateError(
+        '$id: the type of the dot shorthand .$name at ${lines.getLocation(n.offset)} is not a declared type',
+      );
     }
   }
 
@@ -467,15 +547,20 @@ class _Creations extends RecursiveAstVisitor<void> {
   }
 
   @override
-  void visitDotShorthandConstructorInvocation(DotShorthandConstructorInvocation n) {
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation n,
+  ) {
     shorthand(n, n.constructorName.name, n.period);
     super.visitDotShorthandConstructorInvocation(n);
   }
 
   @override
   void visitConstructorReference(ConstructorReference n) {
-    if (types.contains(n.constructorName.type.name.lexeme) && lines.getLocation(n.offset).lineNumber < flowLine) {
-      stderr.writeln('$id: tear-off ${n.constructorName} at ${lines.getLocation(n.offset)}: no row');
+    if (types.contains(n.constructorName.type.name.lexeme) &&
+        lines.getLocation(n.offset).lineNumber < flowLine) {
+      stderr.writeln(
+        '$id: tear-off ${n.constructorName} at ${lines.getLocation(n.offset)}: no row',
+      );
     }
     super.visitConstructorReference(n);
   }

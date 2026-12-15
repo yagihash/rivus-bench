@@ -13,21 +13,25 @@ func goDriver([]string) []byte   { return []byte(codegenHeader(axes.GoDriver)) }
 func dartDriver([]string) []byte { return []byte(codegenHeader(axes.DartDriver)) }
 
 // dartRegisterFiles makes a part file a fixture file for the call probe (runDriver's extraFiles): a call from its code has its own site.
-func dartRegisterFiles(driver []byte, names []string) []byte {
+func dartRegisterFiles(driver []byte, names []string) ([]byte, error) {
+	const anchor = "flows: flowVariants)"
+	if !strings.Contains(string(driver), anchor) {
+		return nil, fmt.Errorf("the Dart driver has no %q to register the part files at", anchor)
+	}
 	q := make([]string, len(names))
 	for i, n := range names {
 		q[i] = fmt.Sprintf("'%s'", n)
 	}
-	return []byte(strings.Replace(string(driver), "flows: flowVariants)", "flows: flowVariants, extraFiles: ["+strings.Join(q, ", ")+"])", 1))
+	return []byte(strings.Replace(string(driver), anchor, "flows: flowVariants, extraFiles: ["+strings.Join(q, ", ")+"])", 1)), nil
 }
 
 // goRegisterFiles makes a generated file a fixture file for the call probe: a call from its code has its own site.
-func goRegisterFiles(driver []byte, names []string) []byte {
+func goRegisterFiles(driver []byte, names []string) ([]byte, error) {
 	q := make([]string, len(names))
 	for i, n := range names {
 		q[i] = fmt.Sprintf("%q", n)
 	}
-	return append(driver, "\n// the generated files of the fixture are fixture files for the call probe\nvar _ = rt.SetExtraFiles("+strings.Join(q, ", ")+")\n"...)
+	return append(driver, "\n// the generated files of the fixture are fixture files for the call probe\nvar _ = rt.SetExtraFiles("+strings.Join(q, ", ")+")\n"...), nil
 }
 
 // codegenHeader says that a driver of the axes set is written by gen-codegen.
@@ -107,7 +111,8 @@ fn ty_of(input: TokenStream) -> String {
     String::new()
 }
 
-// The probe of a function that the derive emits: its callee is the derive's name in the hand-written file.
+// The probe of a function that the derive emits: its callee is the derive's name in the hand-written file. Every derive of the set stands in
+// fixture.rs, so the probe names that file.
 fn probe(name: &str) -> String {
     let s = Span::call_site();
     format!("let _a = crate::rt::p(\"fixture.rs:{}:{} {name}\").guard();", s.line(), s.column())

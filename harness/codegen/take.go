@@ -223,14 +223,8 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 			prs = append(prs, pairs.Row{ID: r.ID, Pair: pairs.Pair{Source: from, Sink: to}, Flow: isFlow})
 		}
 	}
-	byType := map[string]string{} // the generated code of two types is in two places: a mark that cannot tell them apart is wrong
-	for _, r := range rows {
-		for t, g := range byType {
-			if t != r.Type && g == r.Gen {
-				return fail("the types %s and %s have the same gen %s: the mark needs a slot, or a mark_after", t, r.Type, g)
-			}
-		}
-		byType[r.Type] = r.Gen
+	if err := checkDistinctGen(rows); err != nil {
+		return fail("%v", err)
 	}
 	if err := pairs.Check(prs); err != nil {
 		return fail("%v", err)
@@ -254,6 +248,21 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 		return fail("%v", err)
 	}
 	return []byte(strings.Join(lines, "")), calls, nil
+}
+
+// checkDistinctGen fails when two types have the same gen: the generated code of two types is in two places, so a mark that cannot tell
+// them apart is wrong.
+func checkDistinctGen(rows []Row) error {
+	byType := map[string]string{}
+	for _, r := range rows {
+		for t, g := range byType {
+			if t != r.Type && g == r.Gen {
+				return fmt.Errorf("the types %s and %s have the same gen %s: the mark needs a slot, or a mark_after", t, r.Type, g)
+			}
+		}
+		byType[r.Type] = r.Gen
+	}
+	return nil
 }
 
 // genPos is the position (file:line:col, the column being the 1-based byte column) of the first place in the file of the variant's Mark

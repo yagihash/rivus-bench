@@ -181,8 +181,7 @@ func main() {
 }
 
 // parseFlags reads -shape=, -as= and -type= (the line is short enough not to need package flag). An unknown flag, a repeated one or a missing
-// one is an error, so that a typo in a go:generate line fails at once and says what it is. -as is not needed by the shapes that have no
-// func/method form, so it may be missing only when the shape has no such template; run tells that.
+// one is an error, so that a typo in a go:generate line fails at once and says what it is. All three flags are required.
 func parseFlags(args []string) (shape, as string, types []string, err error) {
 	got := map[string]string{}
 	for _, a := range args {
