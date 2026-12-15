@@ -217,6 +217,7 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 		}
 		if strings.HasPrefix(g.Name, "pm/") {
 			var perrs []string
+			src = bytes.ReplaceAll(src, []byte("@@NAME_OF@@"), []byte(pmNameOf))
 			if src, perrs = fillGenPos(src, l.file, main, f.Variant, name, units); len(perrs) > 0 {
 				errs = append(errs, f.ID+": "+strings.Join(perrs, "; "))
 			}
