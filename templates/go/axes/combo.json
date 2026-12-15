@@ -102,6 +102,190 @@
         "b.f = {K}",
         "{SINK}(b.f)"
       ]
+    },
+    {
+      "name": "alias-elem-index",
+      "flow": [
+        "a := {K}",
+        "b := {K2}",
+        "_ = b",
+        "xs := []*{T}{&a}",
+        "*xs[0] = {SRC}",
+        "{SINK}(a)"
+      ],
+      "ctrl": [
+        "a := {K}",
+        "b := {K2}",
+        "_ = b",
+        "xs := []*{T}{&b}",
+        "*xs[0] = {SRC}",
+        "{SINK}(a)"
+      ]
+    },
+    {
+      "name": "alias-elem-for",
+      "flow": [
+        "a := {K}",
+        "b := {K2}",
+        "_ = b",
+        "xs := []*{T}{&a}",
+        "for _, p := range xs {",
+        "\t*p = {SRC}",
+        "}",
+        "{SINK}(a)"
+      ],
+      "ctrl": [
+        "a := {K}",
+        "b := {K2}",
+        "_ = b",
+        "xs := []*{T}{&b}",
+        "for _, p := range xs {",
+        "\t*p = {SRC}",
+        "}",
+        "{SINK}(a)"
+      ]
+    },
+    {
+      "name": "alias-elem-pop",
+      "flow": [
+        "a := {K}",
+        "b := {K2}",
+        "_ = b",
+        "xs := []*{T}{}",
+        "xs = append(xs, &a)",
+        "p := xs[len(xs)-1]",
+        "xs = xs[:len(xs)-1]",
+        "*p = {SRC}",
+        "{SINK}(a)"
+      ],
+      "ctrl": [
+        "a := {K}",
+        "b := {K2}",
+        "_ = b",
+        "xs := []*{T}{}",
+        "xs = append(xs, &b)",
+        "p := xs[len(xs)-1]",
+        "xs = xs[:len(xs)-1]",
+        "*p = {SRC}",
+        "{SINK}(a)"
+      ]
+    },
+    {
+      "name": "alias-elem-into-iter",
+      "flow": [
+        "a := {K}",
+        "b := {K2}",
+        "_ = b",
+        "xs := []*{T}{&a}",
+        "for _, p := range xs {",
+        "\t*p = {SRC}",
+        "}",
+        "{SINK}(a)"
+      ],
+      "ctrl": [
+        "a := {K}",
+        "b := {K2}",
+        "_ = b",
+        "xs := []*{T}{&b}",
+        "for _, p := range xs {",
+        "\t*p = {SRC}",
+        "}",
+        "{SINK}(a)"
+      ]
+    },
+    {
+      "name": "alias-elem-iter-mut",
+      "n_a": "n/a: Go has no by-reference iterator; the range loop is alias-elem-for"
+    },
+    {
+      "name": "alias-elem-box",
+      "n_a": "n/a: Go has no Box; a pointer to a pointer is the depth axis (depth--ptr)"
+    },
+    {
+      "name": "alias-key-direct",
+      "decls": [
+        "type st{N} struct{ f {T} }"
+      ],
+      "flow": [
+        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
+        "m[\"j\"].f = {SRC}",
+        "{SINK}(m[\"j\"].f)"
+      ],
+      "ctrl": [
+        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
+        "m[\"j\"].f = {SRC}",
+        "{SINK}(m[\"k\"].f)"
+      ]
+    },
+    {
+      "name": "alias-key-ref",
+      "decls": [
+        "type st{N} struct{ f {T} }"
+      ],
+      "flow": [
+        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
+        "p := m[\"j\"]",
+        "p.f = {SRC}",
+        "{SINK}(m[\"j\"].f)"
+      ],
+      "ctrl": [
+        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
+        "p := m[\"j\"]",
+        "p.f = {SRC}",
+        "{SINK}(m[\"k\"].f)"
+      ]
+    },
+    {
+      "name": "alias-key-values",
+      "decls": [
+        "type st{N} struct{ f {T} }"
+      ],
+      "flow": [
+        "s := {SRC}",
+        "c := {K}",
+        "_, _ = s, c",
+        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
+        "for _, p := range m {",
+        "\tp.f = s",
+        "}",
+        "{SINK}(m[\"k\"].f)"
+      ],
+      "ctrl": [
+        "s := {SRC}",
+        "c := {K}",
+        "_, _ = s, c",
+        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
+        "for _, p := range m {",
+        "\tp.f = c",
+        "}",
+        "{SINK}(m[\"k\"].f)"
+      ]
+    },
+    {
+      "name": "alias-key-iter",
+      "decls": [
+        "type st{N} struct{ f {T} }"
+      ],
+      "flow": [
+        "s := {SRC}",
+        "c := {K}",
+        "_, _ = s, c",
+        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
+        "for _, p := range m {",
+        "\tp.f = s",
+        "}",
+        "{SINK}(m[\"k\"].f)"
+      ],
+      "ctrl": [
+        "s := {SRC}",
+        "c := {K}",
+        "_, _ = s, c",
+        "m := map[string]*st{N}{\"j\": {f: {K2}}, \"k\": {f: {K2}}}",
+        "for _, p := range m {",
+        "\tp.f = c",
+        "}",
+        "{SINK}(m[\"k\"].f)"
+      ]
     }
   ]
 }
