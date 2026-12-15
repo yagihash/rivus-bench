@@ -327,7 +327,7 @@ func genOne(root, lang, name string, fakes map[string][]byte, files map[string][
 	if name == "truth" { // programs/<lang>/truth/ holds the truth
 		return nil, nil, fmt.Errorf("templates/%s/programs/truth: a program cannot be named truth", lang)
 	}
-	for f := range src {
+	for _, f := range sortedKeys(src) {
 		if strings.HasPrefix(f, "fakes/") {
 			return nil, nil, fmt.Errorf("templates/%s/programs/%s/%s: the fakes of a program are in _fakes", lang, name, f)
 		}

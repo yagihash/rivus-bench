@@ -30,11 +30,14 @@ want "a longer version that starts with the pin fails" dart 1
 meta truth/dart "3.14.1 (stable)"
 printf '          sdk: 3.14.2 # renovate: datasource=dart-version depName=dart\n' >> "$tmp/.github/workflows/ci.yml"
 want "two sdk pins fail" dart 1
-rm "$tmp/truth/rust/_meta.json"
-cp "$tmp/.github/workflows/ci.yml" "$tmp/ci.good"
+# Back to the good file, then add a pin that agrees with the metas but has no renovate comment: only the new check can fail it.
+sed '$d' "$tmp/.github/workflows/ci.yml" > "$tmp/ci.good"
+cp "$tmp/ci.good" "$tmp/.github/workflows/ci.yml"
+want "one sdk pin again agrees" dart 0
 printf '          sdk: 3.14.1\n' >> "$tmp/.github/workflows/ci.yml"
 want "an sdk pin without the renovate comment fails" dart 1
 cp "$tmp/ci.good" "$tmp/.github/workflows/ci.yml"
+rm "$tmp/truth/rust/_meta.json"
 want "no _meta.json fails" rust 1
 want "unknown language fails" perl 2
 [ "$fail" = 0 ] && echo "check-meta-pins_test: ok"
