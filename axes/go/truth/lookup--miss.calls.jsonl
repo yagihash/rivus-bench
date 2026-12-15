@@ -1,0 +1,4 @@
+{"callee":"fixture.go:12:6 lookupInt","fixture":"lookup--miss","implicit":false,"site":"fixture.go:23:11"}
+{"callee":"fixture.go:12:6 lookupInt","fixture":"lookup--miss","implicit":false,"site":"fixture.go:32:11"}
+{"callee":"fixture.go:44:6 lookupString","fixture":"lookup--miss","implicit":false,"site":"fixture.go:55:11"}
+{"callee":"fixture.go:44:6 lookupString","fixture":"lookup--miss","implicit":false,"site":"fixture.go:64:11"}

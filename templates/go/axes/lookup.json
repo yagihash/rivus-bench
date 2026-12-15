@@ -1,0 +1,192 @@
+{
+  "axis": "lookup",
+  "variants": [
+    {
+      "name": "scan",
+      "decls": [
+        "type ent{N} struct {",
+        "\tkey string",
+        "\tv   {T}",
+        "}"
+      ],
+      "flow": [
+        "es := []ent{N}{{\"a\", {SRC}}, {\"b\", {K}}}",
+        "out := {K2}",
+        "for _, e := range es {",
+        "\tif e.key == \"a\" {",
+        "\t\tout = e.v",
+        "\t}",
+        "}",
+        "{SINK}(out)"
+      ],
+      "ctrl": [
+        "es := []ent{N}{{\"a\", {SRC}}, {\"b\", {K}}}",
+        "out := {K2}",
+        "for _, e := range es {",
+        "\tif e.key == \"b\" {",
+        "\t\tout = e.v",
+        "\t}",
+        "}",
+        "{SINK}(out)"
+      ]
+    },
+    {
+      "name": "find",
+      "decls": [
+        "type ent{N} struct {",
+        "\tkey string",
+        "\tv   {T}",
+        "}",
+        "",
+        "func find{N}(es []ent{N}, want string) {T} {",
+        "\tfor _, e := range es {",
+        "\t\tif e.key == want {",
+        "\t\t\treturn e.v",
+        "\t\t}",
+        "\t}",
+        "\treturn {K2}",
+        "}"
+      ],
+      "flow": [
+        "es := []ent{N}{{\"a\", {SRC}}, {\"b\", {K}}}",
+        "{SINK}(find{N}(es, \"a\"))"
+      ],
+      "ctrl": [
+        "es := []ent{N}{{\"a\", {SRC}}, {\"b\", {K}}}",
+        "{SINK}(find{N}(es, \"b\"))"
+      ]
+    },
+    {
+      "name": "map",
+      "flow": [
+        "m := map[string]{T}{\"a\": {SRC}, \"b\": {K}}",
+        "out := {K2}",
+        "want := \"a\"",
+        "if v, ok := m[want]; ok {",
+        "\tout = v",
+        "}",
+        "{SINK}(out)"
+      ],
+      "ctrl": [
+        "m := map[string]{T}{\"a\": {SRC}, \"b\": {K}}",
+        "out := {K2}",
+        "want := \"b\"",
+        "if v, ok := m[want]; ok {",
+        "\tout = v",
+        "}",
+        "{SINK}(out)"
+      ]
+    },
+    {
+      "name": "miss",
+      "decls": [
+        "type ent{N} struct {",
+        "\tkey string",
+        "\tv   {T}",
+        "}",
+        "",
+        "func lookup{N}(es []ent{N}, want string) ({T}, bool) {",
+        "\tfor _, e := range es {",
+        "\t\tif e.key == want {",
+        "\t\t\treturn e.v, true",
+        "\t\t}",
+        "\t}",
+        "\treturn {K2}, false",
+        "}"
+      ],
+      "flow": [
+        "es := []ent{N}{{\"a\", {SRC}}}",
+        "v, ok := lookup{N}(es, \"a\")",
+        "if !ok {",
+        "\tv = {K}",
+        "}",
+        "{SINK}(v)"
+      ],
+      "ctrl": [
+        "es := []ent{N}{{\"a\", {SRC}}}",
+        "v, ok := lookup{N}(es, \"z\")",
+        "if !ok {",
+        "\tv = {K}",
+        "}",
+        "{SINK}(v)"
+      ]
+    },
+    {
+      "name": "fifo",
+      "decls": [
+        "type fifo{N} struct {",
+        "\tin  []{T}",
+        "\tpos int",
+        "}",
+        "",
+        "func (c *fifo{N}) push(v {T}) {",
+        "\tc.in = append(c.in, v)",
+        "}",
+        "",
+        "func (c *fifo{N}) pop() {T} {",
+        "\tv := c.in[c.pos]",
+        "\tc.pos++",
+        "\treturn v",
+        "}"
+      ],
+      "flow": [
+        "c := &fifo{N}{}",
+        "c.push({SRC})",
+        "c.push({K})",
+        "a := c.pop()",
+        "b := c.pop()",
+        "_, _ = a, b",
+        "{SINK}(a)"
+      ],
+      "ctrl": [
+        "c := &fifo{N}{}",
+        "c.push({SRC})",
+        "c.push({K})",
+        "a := c.pop()",
+        "b := c.pop()",
+        "_, _ = a, b",
+        "{SINK}(b)"
+      ]
+    },
+    {
+      "name": "constkey",
+      "decls": [
+        "type slot{N} struct {",
+        "\tk string",
+        "\tv {T}",
+        "}",
+        "",
+        "type store{N} struct{ slots []slot{N} }",
+        "",
+        "func (s *store{N}) set(k string, v {T}) {",
+        "\tfor i := range s.slots {",
+        "\t\tif s.slots[i].k == k {",
+        "\t\t\ts.slots[i].v = v",
+        "\t\t}",
+        "\t}",
+        "}",
+        "",
+        "func (s *store{N}) get(k string) {T} {",
+        "\tfor i := range s.slots {",
+        "\t\tif s.slots[i].k == k {",
+        "\t\t\treturn s.slots[i].v",
+        "\t\t}",
+        "\t}",
+        "\treturn {K2}",
+        "}"
+      ],
+      "flow": [
+        "s := &store{N}{[]slot{N}{{\"a\", {K2}}, {\"b\", {K2}}}}",
+        "s.set(\"a\", {SRC})",
+        "s.set(\"b\", {K})",
+        "{SINK}(s.get(\"a\"))"
+      ],
+      "ctrl": [
+        "s := &store{N}{[]slot{N}{{\"a\", {K2}}, {\"b\", {K2}}}}",
+        "s.set(\"a\", {SRC})",
+        "s.set(\"b\", {K})",
+        "{SINK}(s.get(\"b\"))"
+      ]
+    }
+  ]
+}

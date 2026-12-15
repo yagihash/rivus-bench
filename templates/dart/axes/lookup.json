@@ -1,0 +1,186 @@
+{
+  "axis": "lookup",
+  "variants": [
+    {
+      "name": "scan",
+      "flow": [
+        "final es = [('a', {SRC}), ('b', {K})];",
+        "var out = {K2};",
+        "for (final e in es) {",
+        "  if (e.$1 == 'a') {",
+        "    out = e.$2;",
+        "  }",
+        "}",
+        "{SINK}(out);"
+      ],
+      "ctrl": [
+        "final es = [('a', {SRC}), ('b', {K})];",
+        "var out = {K2};",
+        "for (final e in es) {",
+        "  if (e.$1 == 'b') {",
+        "    out = e.$2;",
+        "  }",
+        "}",
+        "{SINK}(out);"
+      ]
+    },
+    {
+      "name": "find",
+      "decls": [
+        "{T} find{N}(List<(String, {T})> es, String want) {",
+        "  @@PROBE find{N}|find{N}@@",
+        "  for (final e in es) {",
+        "    if (e.$1 == want) {",
+        "      return e.$2;",
+        "    }",
+        "  }",
+        "  return {K2};",
+        "}"
+      ],
+      "flow": [
+        "final es = [('a', {SRC}), ('b', {K})];",
+        "{SINK}(find{N}(es, 'a'));"
+      ],
+      "ctrl": [
+        "final es = [('a', {SRC}), ('b', {K})];",
+        "{SINK}(find{N}(es, 'b'));"
+      ]
+    },
+    {
+      "name": "map",
+      "flow": [
+        "final m = {'a': {SRC}, 'b': {K}};",
+        "var out = {K2};",
+        "final want = 'a';",
+        "final v = m[want];",
+        "if (v != null) {",
+        "  out = v;",
+        "}",
+        "{SINK}(out);"
+      ],
+      "ctrl": [
+        "final m = {'a': {SRC}, 'b': {K}};",
+        "var out = {K2};",
+        "final want = 'b';",
+        "final v = m[want];",
+        "if (v != null) {",
+        "  out = v;",
+        "}",
+        "{SINK}(out);"
+      ]
+    },
+    {
+      "name": "miss",
+      "decls": [
+        "{T}? lookup{N}(List<(String, {T})> es, String want) {",
+        "  @@PROBE lookup{N}|lookup{N}@@",
+        "  for (final e in es) {",
+        "    if (e.$1 == want) {",
+        "      return e.$2;",
+        "    }",
+        "  }",
+        "  return null;",
+        "}"
+      ],
+      "flow": [
+        "final es = [('a', {SRC})];",
+        "var v = lookup{N}(es, 'a');",
+        "if (v == null) {",
+        "  v = {K};",
+        "}",
+        "{SINK}(v);"
+      ],
+      "ctrl": [
+        "final es = [('a', {SRC})];",
+        "var v = lookup{N}(es, 'z');",
+        "if (v == null) {",
+        "  v = {K};",
+        "}",
+        "{SINK}(v);"
+      ]
+    },
+    {
+      "name": "fifo",
+      "decls": [
+        "class Fifo{N} {",
+        "  final List<{T}> buf = [];",
+        "  int pos = 0;",
+        "",
+        "  void push({T} v) {",
+        "    @@PROBE Fifo{N}.push|push@@",
+        "    buf.add(v);",
+        "  }",
+        "",
+        "  {T} pop() {",
+        "    @@PROBE Fifo{N}.pop|pop@@",
+        "    final v = buf[pos];",
+        "    pos++;",
+        "    return v;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final c = Fifo{N}();",
+        "c.push({SRC});",
+        "c.push({K});",
+        "final a = c.pop();",
+        "final b = c.pop();",
+        "{SINK}(a);"
+      ],
+      "ctrl": [
+        "final c = Fifo{N}();",
+        "c.push({SRC});",
+        "c.push({K});",
+        "final a = c.pop();",
+        "final b = c.pop();",
+        "{SINK}(b);"
+      ]
+    },
+    {
+      "name": "constkey",
+      "decls": [
+        "class Slot{N} {",
+        "  final String k;",
+        "  {T} v;",
+        "",
+        "  Slot{N}(this.k, this.v);",
+        "}",
+        "",
+        "class Store{N} {",
+        "  final slots = [Slot{N}('a', {K2}), Slot{N}('b', {K2})];",
+        "",
+        "  void put(String k, {T} v) {",
+        "    @@PROBE Store{N}.put|put@@",
+        "    for (var i = 0; i < slots.length; i++) {",
+        "      if (slots[i].k == k) {",
+        "        slots[i].v = v;",
+        "      }",
+        "    }",
+        "  }",
+        "",
+        "  {T} fetch(String k) {",
+        "    @@PROBE Store{N}.fetch|fetch@@",
+        "    for (var i = 0; i < slots.length; i++) {",
+        "      if (slots[i].k == k) {",
+        "        return slots[i].v;",
+        "      }",
+        "    }",
+        "    return {K2};",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final s = Store{N}();",
+        "s.put('a', {SRC});",
+        "s.put('b', {K});",
+        "{SINK}(s.fetch('a'));"
+      ],
+      "ctrl": [
+        "final s = Store{N}();",
+        "s.put('a', {SRC});",
+        "s.put('b', {K});",
+        "{SINK}(s.fetch('b'));"
+      ]
+    }
+  ]
+}

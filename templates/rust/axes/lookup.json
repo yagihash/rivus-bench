@@ -1,0 +1,186 @@
+{
+  "axis": "lookup",
+  "variants": [
+    {
+      "name": "scan",
+      "flow": [
+        "let es = vec![(\"a\", {SRC}), (\"b\", {K})];",
+        "let mut out = {K2};",
+        "for e in &es {",
+        "    if e.0 == \"a\" {",
+        "        out = e.1.clone();",
+        "    }",
+        "}",
+        "{SINK}(out);"
+      ],
+      "ctrl": [
+        "let es = vec![(\"a\", {SRC}), (\"b\", {K})];",
+        "let mut out = {K2};",
+        "for e in &es {",
+        "    if e.0 == \"b\" {",
+        "        out = e.1.clone();",
+        "    }",
+        "}",
+        "{SINK}(out);"
+      ]
+    },
+    {
+      "name": "find",
+      "decls": [
+        "fn find_{L}(es: &[(&str, {T})], want: &str) -> {T} {",
+        "    @@PROBE find_{L}|find_{L}@@",
+        "    for e in es {",
+        "        if e.0 == want {",
+        "            return e.1.clone();",
+        "        }",
+        "    }",
+        "    {K2}",
+        "}"
+      ],
+      "flow": [
+        "let es = vec![(\"a\", {SRC}), (\"b\", {K})];",
+        "{SINK}(find_{L}(&es, \"a\"));"
+      ],
+      "ctrl": [
+        "let es = vec![(\"a\", {SRC}), (\"b\", {K})];",
+        "{SINK}(find_{L}(&es, \"b\"));"
+      ]
+    },
+    {
+      "name": "map",
+      "flow": [
+        "let m = std::collections::BTreeMap::from([(\"a\", {SRC}), (\"b\", {K})]);",
+        "let mut out = {K2};",
+        "let want = \"a\";",
+        "if let Some(v) = m.get(want) {",
+        "    out = v.clone();",
+        "}",
+        "{SINK}(out);"
+      ],
+      "ctrl": [
+        "let m = std::collections::BTreeMap::from([(\"a\", {SRC}), (\"b\", {K})]);",
+        "let mut out = {K2};",
+        "let want = \"b\";",
+        "if let Some(v) = m.get(want) {",
+        "    out = v.clone();",
+        "}",
+        "{SINK}(out);"
+      ]
+    },
+    {
+      "name": "miss",
+      "decls": [
+        "fn lookup_{L}(es: &[(&str, {T})], want: &str) -> Option<{T}> {",
+        "    @@PROBE lookup_{L}|lookup_{L}@@",
+        "    for e in es {",
+        "        if e.0 == want {",
+        "            return Some(e.1.clone());",
+        "        }",
+        "    }",
+        "    None",
+        "}"
+      ],
+      "flow": [
+        "let es = vec![(\"a\", {SRC})];",
+        "let v = match lookup_{L}(&es, \"a\") {",
+        "    Some(v) => v,",
+        "    None => {K},",
+        "};",
+        "{SINK}(v);"
+      ],
+      "ctrl": [
+        "let es = vec![(\"a\", {SRC})];",
+        "let v = match lookup_{L}(&es, \"z\") {",
+        "    Some(v) => v,",
+        "    None => {K},",
+        "};",
+        "{SINK}(v);"
+      ]
+    },
+    {
+      "name": "fifo",
+      "decls": [
+        "struct Fifo{N} {",
+        "    buf: Vec<{T}>,",
+        "    pos: usize,",
+        "}",
+        "",
+        "impl Fifo{N} {",
+        "    fn push(&mut self, v: {T}) {",
+        "        @@PROBE push|push@@",
+        "        self.buf.push(v);",
+        "    }",
+        "",
+        "    fn pop(&mut self) -> {T} {",
+        "        @@PROBE pop|pop@@",
+        "        let v = self.buf[self.pos].clone();",
+        "        self.pos += 1;",
+        "        v",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut c = Fifo{N} { buf: Vec::new(), pos: 0 };",
+        "c.push({SRC});",
+        "c.push({K});",
+        "let a = c.pop();",
+        "let b = c.pop();",
+        "{SINK}(a);"
+      ],
+      "ctrl": [
+        "let mut c = Fifo{N} { buf: Vec::new(), pos: 0 };",
+        "c.push({SRC});",
+        "c.push({K});",
+        "let a = c.pop();",
+        "let b = c.pop();",
+        "{SINK}(b);"
+      ]
+    },
+    {
+      "name": "constkey",
+      "decls": [
+        "struct Slot{N} {",
+        "    k: &'static str,",
+        "    v: {T},",
+        "}",
+        "",
+        "struct Store{N} {",
+        "    slots: Vec<Slot{N}>,",
+        "}",
+        "",
+        "impl Store{N} {",
+        "    fn set(&mut self, k: &str, v: {T}) {",
+        "        @@PROBE set|set@@",
+        "        for i in 0..self.slots.len() {",
+        "            if self.slots[i].k == k {",
+        "                self.slots[i].v = v.clone();",
+        "            }",
+        "        }",
+        "    }",
+        "",
+        "    fn get(&self, k: &str) -> {T} {",
+        "        @@PROBE get|get@@",
+        "        for i in 0..self.slots.len() {",
+        "            if self.slots[i].k == k {",
+        "                return self.slots[i].v.clone();",
+        "            }",
+        "        }",
+        "        {K2}",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut s = Store{N} { slots: vec![Slot{N} { k: \"a\", v: {K2} }, Slot{N} { k: \"b\", v: {K2} }] };",
+        "s.set(\"a\", {SRC});",
+        "s.set(\"b\", {K});",
+        "{SINK}(s.get(\"a\"));"
+      ],
+      "ctrl": [
+        "let mut s = Store{N} { slots: vec![Slot{N} { k: \"a\", v: {K2} }, Slot{N} { k: \"b\", v: {K2} }] };",
+        "s.set(\"a\", {SRC});",
+        "s.set(\"b\", {K});",
+        "{SINK}(s.get(\"b\"));"
+      ]
+    }
+  ]
+}
