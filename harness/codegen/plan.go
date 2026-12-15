@@ -29,8 +29,8 @@ type PlanShape struct {
 // fixtures and truth, so that no cell is todo): all of them but nested (which is Rust only).
 var goShapes = 9
 
-// dartShapes is the same for Dart: passthru, call, accessor and copy so far.
-var dartShapes = 4
+// dartShapes is the same for Dart: passthru, call, accessor, copy, format, encode and decode so far.
+var dartShapes = 7
 
 // PlanFor is the cells of lang: 30 for Rust, and for Go and Dart the 18 of the full plan as far as goShapes and dartShapes have them.
 func PlanFor(lang string) []PlanShape {

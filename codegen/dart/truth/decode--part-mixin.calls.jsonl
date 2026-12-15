@@ -1,0 +1,16 @@
+{"callee":"fixture.dart:44:7 CellString","derived":"static","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:52:13"}
+{"callee":"fixture.dart:44:7 CellString","derived":"static","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:60:13"}
+{"callee":"fixture.dart:44:7 CellString","derived":"static","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:68:13"}
+{"callee":"fixture.dart:44:7 CellString","derived":"static","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:76:13"}
+{"callee":"fixture.dart:7:7 CellInt","derived":"static","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:15:13"}
+{"callee":"fixture.dart:7:7 CellInt","derived":"static","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:23:13"}
+{"callee":"fixture.dart:7:7 CellInt","derived":"static","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:31:13"}
+{"callee":"fixture.dart:7:7 CellInt","derived":"static","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:39:13"}
+{"callee":"fixture.g.dart:20:8 _CellStringMixin.decode","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:53:5"}
+{"callee":"fixture.g.dart:20:8 _CellStringMixin.decode","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:61:5"}
+{"callee":"fixture.g.dart:20:8 _CellStringMixin.decode","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:69:5"}
+{"callee":"fixture.g.dart:20:8 _CellStringMixin.decode","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:77:5"}
+{"callee":"fixture.g.dart:9:8 _CellIntMixin.decode","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:16:5"}
+{"callee":"fixture.g.dart:9:8 _CellIntMixin.decode","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:24:5"}
+{"callee":"fixture.g.dart:9:8 _CellIntMixin.decode","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:32:5"}
+{"callee":"fixture.g.dart:9:8 _CellIntMixin.decode","fixture":"decode--part-mixin","implicit":false,"site":"fixture.dart:40:5"}

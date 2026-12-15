@@ -1,0 +1,16 @@
+{"callee":"fixture.dart:11:3 CellInt","derived":"static","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:16:13"}
+{"callee":"fixture.dart:11:3 CellInt","derived":"static","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:24:13"}
+{"callee":"fixture.dart:11:3 CellInt","derived":"static","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:32:13"}
+{"callee":"fixture.dart:11:3 CellInt","derived":"static","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:40:13"}
+{"callee":"fixture.dart:50:3 CellString","derived":"static","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:55:13"}
+{"callee":"fixture.dart:50:3 CellString","derived":"static","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:63:13"}
+{"callee":"fixture.dart:50:3 CellString","derived":"static","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:71:13"}
+{"callee":"fixture.dart:50:3 CellString","derived":"static","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:79:13"}
+{"callee":"fixture.g.dart:19:24 _CellStringMixin.toJson","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:56:15"}
+{"callee":"fixture.g.dart:19:24 _CellStringMixin.toJson","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:64:15"}
+{"callee":"fixture.g.dart:19:24 _CellStringMixin.toJson","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:72:15"}
+{"callee":"fixture.g.dart:19:24 _CellStringMixin.toJson","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:80:15"}
+{"callee":"fixture.g.dart:9:24 _CellIntMixin.toJson","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:17:15"}
+{"callee":"fixture.g.dart:9:24 _CellIntMixin.toJson","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:25:15"}
+{"callee":"fixture.g.dart:9:24 _CellIntMixin.toJson","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:33:15"}
+{"callee":"fixture.g.dart:9:24 _CellIntMixin.toJson","fixture":"encode--part-mixin","implicit":false,"site":"fixture.dart:41:15"}

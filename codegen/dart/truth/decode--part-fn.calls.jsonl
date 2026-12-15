@@ -1,0 +1,8 @@
+{"callee":"fixture.g.dart:10:12 _CellStringFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:52:13"}
+{"callee":"fixture.g.dart:10:12 _CellStringFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:59:13"}
+{"callee":"fixture.g.dart:10:12 _CellStringFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:66:13"}
+{"callee":"fixture.g.dart:10:12 _CellStringFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:73:13"}
+{"callee":"fixture.g.dart:5:9 _CellIntFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:17:13"}
+{"callee":"fixture.g.dart:5:9 _CellIntFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:24:13"}
+{"callee":"fixture.g.dart:5:9 _CellIntFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:31:13"}
+{"callee":"fixture.g.dart:5:9 _CellIntFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:38:13"}

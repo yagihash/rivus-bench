@@ -1,0 +1,81 @@
+import 'package:rivus_bench_rt/rt.dart';
+
+part 'fixture.g.dart';
+
+// decode--part-mixin: for each unit a flow function and its control, which differs from it in one line.
+
+class CellInt with _CellIntMixin {
+  late int alpha;
+  late int beta;
+}
+
+void flow_int_alpha() {
+  p('fixture.dart:12:6 flow_int_alpha');
+  final m = <String, dynamic>{'alpha': source(), 'beta': 20};
+  final c = CellInt();
+  c.decode(m);
+  sink(c.alpha);
+}
+
+void ctrl_int_alpha() {
+  p('fixture.dart:20:6 ctrl_int_alpha');
+  final m = <String, dynamic>{'alpha': source(), 'beta': 20};
+  final c = CellInt();
+  c.decode(m);
+  sink(c.beta);
+}
+
+void flow_int_beta() {
+  p('fixture.dart:28:6 flow_int_beta');
+  final m = <String, dynamic>{'beta': source(), 'alpha': 20};
+  final c = CellInt();
+  c.decode(m);
+  sink(c.beta);
+}
+
+void ctrl_int_beta() {
+  p('fixture.dart:36:6 ctrl_int_beta');
+  final m = <String, dynamic>{'beta': source(), 'alpha': 20};
+  final c = CellInt();
+  c.decode(m);
+  sink(c.alpha);
+}
+
+class CellString with _CellStringMixin {
+  late String alpha;
+  late String beta;
+}
+
+void flow_string_alpha() {
+  p('fixture.dart:49:6 flow_string_alpha');
+  final m = <String, dynamic>{'alpha': sourceString(), 'beta': 'c20'};
+  final c = CellString();
+  c.decode(m);
+  sinkString(c.alpha);
+}
+
+void ctrl_string_alpha() {
+  p('fixture.dart:57:6 ctrl_string_alpha');
+  final m = <String, dynamic>{'alpha': sourceString(), 'beta': 'c20'};
+  final c = CellString();
+  c.decode(m);
+  sinkString(c.beta);
+}
+
+void flow_string_beta() {
+  p('fixture.dart:65:6 flow_string_beta');
+  final m = <String, dynamic>{'beta': sourceString(), 'alpha': 'c20'};
+  final c = CellString();
+  c.decode(m);
+  sinkString(c.beta);
+}
+
+void ctrl_string_beta() {
+  p('fixture.dart:73:6 ctrl_string_beta');
+  final m = <String, dynamic>{'beta': sourceString(), 'alpha': 'c20'};
+  final c = CellString();
+  c.decode(m);
+  sinkString(c.alpha);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_int_alpha': flow_int_alpha, 'ctrl_int_alpha': ctrl_int_alpha, 'flow_int_beta': flow_int_beta, 'ctrl_int_beta': ctrl_int_beta, 'flow_string_alpha': flow_string_alpha, 'ctrl_string_alpha': ctrl_string_alpha, 'flow_string_beta': flow_string_beta, 'ctrl_string_beta': ctrl_string_beta};
