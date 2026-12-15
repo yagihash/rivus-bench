@@ -142,7 +142,7 @@ const rustTable = `{"shape":"encode","variants":[
   "flow":["let s = {SRC};","{SINK}(enc!(s, \"{KEY}\"))"],"ctrl":["let s = {SRC};","{SINK}(enc!({K}, \"{KEY}\"))"],"mark":"enc!("},
  {"name":"macro-item","n_a":"r"},
  {"name":"derive","decls":["#[derive(Enc)] struct E{N}({T});"],"flow":["let s = {SRC};","{SINK}(s)"],"ctrl":["let s = {SRC};","{SINK}({K})"],
-  "gen":[{"name":"pm/src/lib.rs","head":["// the derive"],"lines":["probe E{N} @@GEN@@"]}],"mark":"struct E{N}"}]}`
+  "gen":[{"name":"pm/src/lib.rs","head":["@@NAME_OF@@"],"lines":["probe E{N} @@GEN@@"]}],"mark":"struct E{N}"}]}`
 
 func TestGenerateRustKeyedAndPm(t *testing.T) {
 	fullRustPlan(t)
@@ -171,6 +171,9 @@ func TestGenerateRustKeyedAndPm(t *testing.T) {
 	}
 	if !strings.Contains(string(files[d+"Cargo.toml"]), "[dependencies]\npm = { path = \"pm\" }") || files[d+"pm/src/lib.rs"] == nil || !strings.Contains(string(files[d+"pm/Cargo.toml"]), "proc-macro = true") {
 		t.Errorf("the derive fixture lacks its pm crate:\n%s", files[d+"Cargo.toml"])
+	}
+	if pm := string(files[d+"pm/src/lib.rs"]); !strings.Contains(pm, "fn name_of(input: TokenStream)") || strings.Contains(pm, "@@NAME_OF@@") {
+		t.Errorf("the shared name_of is not in the pm crate:\n%s", pm)
 	}
 	// a derive's probe names the place the derive stands in the hand-written file: the mark of the type's own declaration
 	fx = string(files[d+"fixture.rs"])
