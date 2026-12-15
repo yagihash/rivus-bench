@@ -11,10 +11,11 @@
    },
    {
     "name": "macro-item",
-    "decls": ["struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}", "", "macro_rules! def_from_map_{L} {", "    ($f:ident) => {", "        fn $f(x: std::collections::BTreeMap<&'static str, {T}>) -> Cell{N} {", "            @@PROBE from_map_{L}|fn@@", "            Cell{N} { alpha: x[\"alpha\"].clone(), beta: x[\"beta\"].clone() }", "        }", "    };", "}", "", "def_from_map_{L}!(from_map_{L});"],
+    "head": ["macro_rules! def_from_map {", "    ($f:ident, $c:ident, $t:ty) => {", "        fn $f(x: std::collections::BTreeMap<&'static str, $t>) -> $c {", "            @@PROBE from_map|fn@@", "            $c { alpha: x[\"alpha\"].clone(), beta: x[\"beta\"].clone() }", "        }", "    };", "}"],
+    "decls": ["struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}", "", "def_from_map!(from_map_{L}, Cell{N}, {T});"],
     "flow": ["let mut m = std::collections::BTreeMap::new();", "m.insert(\"{KEY}\", {SRC});", "m.insert(\"{OKEY}\", {K});", "let c = from_map_{L}(m);", "{SINK}(c.{KEY});"],
     "ctrl": ["let mut m = std::collections::BTreeMap::new();", "m.insert(\"{KEY}\", {SRC});", "m.insert(\"{OKEY}\", {K});", "let c = from_map_{L}(m);", "{SINK}(c.{OKEY});"],
-    "mark": "def_from_map_{L}!("
+    "mark": "def_from_map!(from_map_{L}"
    },
    {
     "name": "derive",
