@@ -350,6 +350,128 @@
         "m[\"k\"] = e",
         "{SINK}(m[\"k\"].x.x.x.x.b)"
       ]
+    },
+    {
+      "name": "elel-2",
+      "decls": [],
+      "flow": [
+        "xs := [][]{T}{make([]{T}, 2), make([]{T}, 2)}",
+        "xs[0][0] = {SRC}",
+        "xs[0][1] = {K}",
+        "{SINK}(xs[0][0])"
+      ],
+      "ctrl": [
+        "xs := [][]{T}{make([]{T}, 2), make([]{T}, 2)}",
+        "xs[0][0] = {SRC}",
+        "xs[0][1] = {K}",
+        "{SINK}(xs[0][1])"
+      ]
+    },
+    {
+      "name": "elel-3",
+      "decls": [],
+      "flow": [
+        "m := map[string][]{T}{}",
+        "m[\"k\"] = make([]{T}, 2)",
+        "m[\"k\"][0] = {SRC}",
+        "m[\"k\"][1] = {K}",
+        "{SINK}(m[\"k\"][0])"
+      ],
+      "ctrl": [
+        "m := map[string][]{T}{}",
+        "m[\"k\"] = make([]{T}, 2)",
+        "m[\"k\"][0] = {SRC}",
+        "m[\"k\"][1] = {K}",
+        "{SINK}(m[\"k\"][1])"
+      ]
+    },
+    {
+      "name": "elel-4",
+      "decls": [],
+      "flow": [
+        "xs := []map[string]{T}{{}, {}}",
+        "xs[0][\"a\"] = {SRC}",
+        "xs[0][\"b\"] = {K}",
+        "{SINK}(xs[0][\"a\"])"
+      ],
+      "ctrl": [
+        "xs := []map[string]{T}{{}, {}}",
+        "xs[0][\"a\"] = {SRC}",
+        "xs[0][\"b\"] = {K}",
+        "{SINK}(xs[0][\"b\"])"
+      ]
+    },
+    {
+      "name": "ptr-1",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }"
+      ],
+      "flow": [
+        "var s lv2{N}",
+        "p := &s",
+        "p.x.a = {SRC}",
+        "p.x.b = {K}",
+        "{SINK}(p.x.a)"
+      ],
+      "ctrl": [
+        "var s lv2{N}",
+        "p := &s",
+        "p.x.a = {SRC}",
+        "p.x.b = {K}",
+        "{SINK}(p.x.b)"
+      ]
+    },
+    {
+      "name": "ptr-2",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }"
+      ],
+      "flow": [
+        "var s lv2{N}",
+        "p := &s",
+        "(*p).x.a = {SRC}",
+        "(*p).x.b = {K}",
+        "{SINK}((*p).x.a)"
+      ],
+      "ctrl": [
+        "var s lv2{N}",
+        "p := &s",
+        "(*p).x.a = {SRC}",
+        "(*p).x.b = {K}",
+        "{SINK}((*p).x.b)"
+      ]
+    },
+    {
+      "name": "ptr-3",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }"
+      ],
+      "flow": [
+        "var s lv2{N}",
+        "p := &s",
+        "pp := &p",
+        "(**pp).x.a = {SRC}",
+        "(**pp).x.b = {K}",
+        "{SINK}((**pp).x.a)"
+      ],
+      "ctrl": [
+        "var s lv2{N}",
+        "p := &s",
+        "pp := &p",
+        "(**pp).x.a = {SRC}",
+        "(**pp).x.b = {K}",
+        "{SINK}((**pp).x.b)"
+      ]
+    },
+    {
+      "name": "ptr-4",
+      "n_a": "n/a: Go has no shared-ownership cell type like Rust's Rc<RefCell<S>>; the shared mutable value of Go is a plain pointer (ptr-1 to ptr-3)"
     }
   ]
 }

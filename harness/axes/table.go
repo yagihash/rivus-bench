@@ -56,13 +56,21 @@ func PlanFor(lang string) []PlanAxis {
 	return out
 }
 
-// depthVariants are the field chains of depth 1 to 5: a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g (mapfld).
+// depthVariants are the variants of the depth axis: the field chains of depth 1 to 5, a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g
+// (mapfld); a container of containers (elel-2 to 4: slice of slices, map of slices, slice of maps, or the language's own); and fields
+// through a pointer or reference (ptr-1 to 4; ptr-4 is Rust's Rc<RefCell<S>>).
 func depthVariants() []string {
 	var out []string
 	for _, k := range []string{"fld", "elfld", "mapfld"} {
 		for n := 1; n <= 5; n++ {
 			out = append(out, fmt.Sprintf("%s-%d", k, n))
 		}
+	}
+	for n := 2; n <= 4; n++ {
+		out = append(out, fmt.Sprintf("elel-%d", n))
+	}
+	for n := 1; n <= 4; n++ {
+		out = append(out, fmt.Sprintf("ptr-%d", n))
 	}
 	return out
 }
