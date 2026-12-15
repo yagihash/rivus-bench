@@ -1,0 +1,14 @@
+{
+  "shape": "format",
+  "variants": [
+   {
+    "name": "macro-rules",
+    "head": ["macro_rules! show {", "    ($c:expr) => {", "        format!(\"v={}\", $c.v)", "    };", "}"],
+    "decls": ["struct Cell{N} {", "    v: {T},", "}"],
+    "flow": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: a };", "let s = show!(c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "let c = Cell{N} { v: b };", "let s = show!(c);", "let out = s[2..].parse::<{T}>().unwrap();", "{SINK}(out);"],
+    "mark": "show!(",
+    "mark_after": "fn flow_{L}()"
+   }
+  ]
+}
