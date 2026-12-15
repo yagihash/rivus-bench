@@ -125,3 +125,48 @@ func TestRustResolveSharedMacro(t *testing.T) {
 		t.Fatal("a call of an unbound name was taken as explicit")
 	}
 }
+
+const rustDispatchMacro = `use crate::rt::{p};
+
+macro_rules! def_get {
+    ($f:ident, $a:ident, $b:ident) => {
+        fn $f(c: i64, name: &str) -> i64 {
+            let _a = p("fixture.rs:5:9 get");
+            match name {
+                "alpha" => $a(c),
+                "beta" => $b(c),
+                _ => panic!("no such name"),
+            }
+        }
+    };
+}
+
+def_get!(get_int, alpha_int, beta_int);
+
+fn alpha_int(c: i64) -> i64 {
+    let _a = p("fixture.rs:18:4 alpha_int");
+    c
+}
+
+fn gamma(c: i64) -> i64 {
+    let _a = p("fixture.rs:23:4 gamma");
+    c
+}
+`
+
+func TestRustResolveMetavariableCall(t *testing.T) {
+	src := []byte(rustDispatchMacro)
+	// `$a(c)` at line 8 is a call of the name that the invocation binds to $a
+	out, err := ResolveRust(src, nil, []Edge{{Callee: "fixture.rs:18:4 alpha_int", Line: 8, Col: 28}})
+	if err != nil || out[0].Implicit {
+		t.Fatalf("$a(c): %+v, %v", out, err)
+	}
+	// the call through $b has no callee in the edges, but a callee that no invocation binds to $a is not explicit
+	if _, err := ResolveRust(src, nil, []Edge{{Callee: "fixture.rs:23:4 gamma", Line: 8, Col: 28}}); err == nil {
+		t.Fatal("a callee that $a is not bound to was taken as explicit")
+	}
+	// a callee bound to $a, called at a site that is not a metavariable call
+	if _, err := ResolveRust(src, nil, []Edge{{Callee: "fixture.rs:18:4 alpha_int", Line: 7, Col: 13}}); err == nil {
+		t.Fatal("a site that is no call was taken as explicit")
+	}
+}
