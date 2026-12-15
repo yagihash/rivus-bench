@@ -499,6 +499,10 @@ jobs:
     if: needs.changes.outputs.go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2] # half of the packages each (shard 1: vet and script tests; shard 2: real-tag and race tests), to stay under 6 minutes
     permissions:
       contents: read
 
@@ -522,7 +526,7 @@ jobs:
           rustc -vV
 
       - name: Run the Go checks
-        run: ./scripts/ci/go.sh
+        run: ./scripts/ci/go.sh ${{ matrix.shard }} 2
 
   # Stage 2: the Go grammar, fixtures, scale programs and truth take (`go.sh truth`).
   truth-go:
@@ -1123,7 +1127,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2] # the takes of half of the fixtures each, to stay under 6 minutes
+        shard: [1, 2, 3] # the takes of a third of the fixtures each, to stay under 6 minutes
     permissions:
       contents: read
 
@@ -1149,7 +1153,7 @@ jobs:
           cache: true
 
       - name: Run the Dart dyn combos checks
-        run: ./scripts/ci/dart.sh dyn ${{ matrix.shard }} 2
+        run: ./scripts/ci/dart.sh dyn ${{ matrix.shard }} 3
 
   combos-async-dart:
     needs: changes
