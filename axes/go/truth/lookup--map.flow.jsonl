@@ -1,0 +1,4 @@
+{"axis":"lookup","fixture":"lookup--map","flow":false,"func":"ctrl_int","id":"int--ctrl","implicit":false,"pair":"lookup--map--int","sink":"fixture.go:24:2","source":"fixture.go:18:27","type":"int","variant":"map"}
+{"axis":"lookup","fixture":"lookup--map","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"lookup--map--string","sink":"fixture.go:44:2","source":"fixture.go:38:30","type":"string","variant":"map"}
+{"axis":"lookup","fixture":"lookup--map","flow":true,"func":"flow_int","id":"int--flow","implicit":false,"pair":"lookup--map--int","sink":"fixture.go:14:2","source":"fixture.go:8:27","type":"int","variant":"map"}
+{"axis":"lookup","fixture":"lookup--map","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"lookup--map--string","sink":"fixture.go:34:2","source":"fixture.go:28:30","type":"string","variant":"map"}

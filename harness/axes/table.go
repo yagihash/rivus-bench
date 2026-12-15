@@ -37,6 +37,7 @@ var Plan = []PlanAxis{
 	{Axis: "closure", Variants: []string{"local", "call"}},
 	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "combo", Variants: comboVariants(), Langs: []string{"go", "dart", "rust"}},
+	{Axis: "lookup", Variants: lookupVariants(), Langs: []string{"go", "dart", "rust"}},
 }
 
 // PlanAxis is one axis of Plan.
@@ -95,6 +96,14 @@ func comboVariants() []string {
 	return []string{"elem-field-key", "elem-field-val", "elem-field-mapkey", "elem-field-mapval", "elem-field-cap-field", "inst-field",
 		"alias-elem-index", "alias-elem-for", "alias-elem-pop", "alias-elem-into-iter", "alias-elem-iter-mut", "alias-elem-box",
 		"alias-key-direct", "alias-key-ref", "alias-key-values", "alias-key-iter"}
+}
+
+// lookupVariants are the variants of the lookup axis, a selection by a key comparison, each through one mechanism only: a loop over a
+// slice with an if on the key (scan); the same inside a function that returns the element (find); a map keyed by the compared key (map);
+// the false side, where the flow finds the element and the control takes the not-found fallback (miss); a FIFO that appends and reads at
+// buf[pos] with pos++ (fifo); and Set/Get with a constant key over a slice of slots (constkey).
+func lookupVariants() []string {
+	return []string{"scan", "find", "map", "miss", "fifo", "constkey"}
 }
 
 // Types are the types of the pairs of every fixture, in the order of the rows.

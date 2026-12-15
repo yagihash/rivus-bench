@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:35:4 lookup_string","fixture":"lookup--miss","implicit":false,"site":"fixture.rs:48:19"}
+{"callee":"fixture.rs:35:4 lookup_string","fixture":"lookup--miss","implicit":false,"site":"fixture.rs:58:19"}
+{"callee":"fixture.rs:5:4 lookup_int","fixture":"lookup--miss","implicit":false,"site":"fixture.rs:18:19"}
+{"callee":"fixture.rs:5:4 lookup_int","fixture":"lookup--miss","implicit":false,"site":"fixture.rs:28:19"}
