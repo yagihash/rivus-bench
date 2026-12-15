@@ -634,6 +634,64 @@
         "s.repo.db.rows[0].w = {K}",
         "{SINK}(s.repo.db.rows[0].w)"
       ]
+    },
+    {
+      "name": "rd-3",
+      "decls": [
+        "type file{N} struct{ id, other {T} }",
+        "",
+        "type fs{N} struct{ files []file{N} }"
+      ],
+      "flow": [
+        "v := {SRC}",
+        "f := fs{N}{files: []file{N}{{id: v, other: {K}}}}",
+        "{SINK}(f.files[0].id)"
+      ],
+      "ctrl": [
+        "v := {SRC}",
+        "f := fs{N}{files: []file{N}{{id: v, other: {K}}}}",
+        "{SINK}(f.files[0].other)"
+      ]
+    },
+    {
+      "name": "rd-4",
+      "decls": [
+        "type content{N} struct{ id, other {T} }",
+        "",
+        "type file{N} struct{ content content{N} }",
+        "",
+        "type fs{N} struct{ files []file{N} }"
+      ],
+      "flow": [
+        "v := {SRC}",
+        "f := fs{N}{files: []file{N}{{content: content{N}{id: v, other: {K}}}}}",
+        "{SINK}(f.files[0].content.id)"
+      ],
+      "ctrl": [
+        "v := {SRC}",
+        "f := fs{N}{files: []file{N}{{content: content{N}{id: v, other: {K}}}}}",
+        "{SINK}(f.files[0].content.other)"
+      ]
+    },
+    {
+      "name": "rd-5",
+      "decls": [
+        "type content{N} struct{ ids []{T} }",
+        "",
+        "type file{N} struct{ content content{N} }",
+        "",
+        "type fs{N} struct{ files []file{N} }"
+      ],
+      "flow": [
+        "v := {SRC}",
+        "f := fs{N}{files: []file{N}{{content: content{N}{ids: []{T}{v, {K}}}}}}",
+        "{SINK}(f.files[0].content.ids[0])"
+      ],
+      "ctrl": [
+        "v := {SRC}",
+        "f := fs{N}{files: []file{N}{{content: content{N}{ids: []{T}{v, {K}}}}}}",
+        "{SINK}(f.files[0].content.ids[1])"
+      ]
     }
   ]
 }
