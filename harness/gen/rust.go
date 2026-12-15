@@ -153,6 +153,13 @@ func rawRustStart(l string, i int) bool {
 	return j < 0 || !(l[j] == '_' || l[j] >= 'a' && l[j] <= 'z' || l[j] >= 'A' && l[j] <= 'Z' || l[j] >= '0' && l[j] <= '9')
 }
 
+// isArmBarRust tells whether the `|` that closureExprRe found on the line opens a pattern with a leading bar and no closure. A `=>` or an
+// `if` guard before the bar means the `|x|` is in an arm's guard or body, where it is a closure (`Some(v) if v.any(|x| x > 0) => 1`).
+func isArmBarRust(cl string) bool {
+	loc := armBarRustRe.FindStringIndex(cl)
+	return loc != nil && !strings.Contains(cl[:loc[0]], "=>") && !ifWordRustRe.MatchString(cl[:loc[0]])
+}
+
 // CodeRust is codeRust for the other packages.
 func CodeRust(l string) string { return codeRust(l) }
 
@@ -172,8 +179,10 @@ var (
 	// closureBlockRe is a closure with a block body, `|a, b| {` or `move || {`; closureExprRe one with an expression body, which has no statement for the probe. A closure with a return type always has a block body, so `-> T {` is not one.
 	closureBlockRe = regexp.MustCompile(`(?:^|[(,=]\s*|\bmove\s+)\|[^|]*\|\s*(?:->\s*[^{]+)?\{$`)
 	closureExprRe  = regexp.MustCompile(`(?:[(,=]\s*|\bmove\s+)\|[^|]*\|\s*[^\s{>-]`)
-	// armBarRustRe is a pattern with a leading `|` in brackets that a `=>` follows (`Some(| A | B) => x`): it is no closure.
-	armBarRustRe = regexp.MustCompile(`[(,]\s*\|[^|{};]*\|[^{};]*=>`)
+	// armBarRustRe is a pattern with a leading `|` in brackets that a `=>` follows (`Some(| A | B) => x`), with only pattern tokens between
+	// the bars and the `=>`. isArmBarRust adds that nothing before it on the line is a guard or an earlier arm.
+	armBarRustRe = regexp.MustCompile(`[(,]\s*\|[\w\s:|(),&]*=>`)
+	ifWordRustRe = regexp.MustCompile(`\bif\b`)
 	probeRustRe  = regexp.MustCompile(`^(\s*)@@PROBE ([^|]*)\|(.*)@@$`)
 	guardRe      = regexp.MustCompile(`\.guard\(\)`)
 	// patHeadRe is the pattern of an `if let` / `while let`, or of a `let` that a chain continues with (`&& let`): `Some(x)` there is no call.
@@ -212,7 +221,7 @@ func fillProbesRust(src []byte, program bool) ([]byte, []string) {
 			switch {
 			case strings.Contains(l, "@@PROBE"):
 				bad(i, "a probe must stand alone on its line")
-			case closureExprRe.MatchString(cl) && !armBarRustRe.MatchString(cl) && !strings.HasPrefix(cl, "fn ") && !program:
+			case closureExprRe.MatchString(cl) && !isArmBarRust(cl) && !strings.HasPrefix(cl, "fn ") && !program:
 				bad(i, "closure with an expression body: write a block so that it can have a probe: %q", cl)
 			case (fnRustRe.MatchString(cl) || fnEndRe.MatchString(cl) || closureBlockRe.MatchString(cl)) && strings.HasSuffix(cl, "{") && !strings.Contains(lineAt(lines, i+1), "@@PROBE") && !constFnRe.MatchString(cl):
 				bad(i, "function or closure without a probe on the next line: %q", cl)

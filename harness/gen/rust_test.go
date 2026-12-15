@@ -139,8 +139,15 @@ func TestFillProbesRustRawIdentAndLeadingBar(t *testing.T) {
 	if e := CheckRust([]byte("fn f() {\n    let r#type = 1;\n}\n")); len(e) != 0 {
 		t.Errorf("raw identifier: %v", e)
 	}
-	if _, errs := fillProbesRust([]byte("let a = g(|x| x + 1);\n"), false); len(errs) != 1 {
-		t.Errorf("a closure with an expression body must still be reported: %v", errs)
+	for _, bad := range []string{
+		"let a = g(|x| x + 1);\n",
+		"Some(v) if v.iter().any(|x| x > 0) => 1,\n",
+		"A => f(|x| x), B => 2,\n",
+		"Some(v) if v.any(|x| x) => 1,\n",
+	} {
+		if _, errs := fillProbesRust([]byte(bad), false); len(errs) != 1 {
+			t.Errorf("%q: a closure with an expression body must still be reported: %v", bad, errs)
+		}
 	}
 }
 
