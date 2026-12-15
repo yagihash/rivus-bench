@@ -1,0 +1,81 @@
+{
+  "axis": "alias",
+  "variants": [
+    {
+      "name": "local",
+      "flow": [
+        "a := {K}",
+        "b := {K2}",
+        "p := &a",
+        "*p = {SRC}",
+        "_ = b",
+        "{SINK}(a)"
+      ],
+      "ctrl": [
+        "a := {K}",
+        "b := {K2}",
+        "p := &a",
+        "*p = {SRC}",
+        "_ = b",
+        "{SINK}(b)"
+      ]
+    },
+    {
+      "name": "call",
+      "decls": [
+        "func set{N}(p *{T}, v {T}) {",
+        "\t*p = v",
+        "}"
+      ],
+      "flow": [
+        "a := {K}",
+        "b := {K2}",
+        "set{N}(&a, {SRC})",
+        "_ = b",
+        "{SINK}(a)"
+      ],
+      "ctrl": [
+        "a := {K}",
+        "b := {K2}",
+        "set{N}(&a, {SRC})",
+        "_ = b",
+        "{SINK}(b)"
+      ]
+    },
+    {
+      "name": "held",
+      "flow": [
+        "a := {K}",
+        "b := {K2}",
+        "ps := []*{T}{&a, &b}",
+        "*ps[0] = {SRC}",
+        "{SINK}(a)"
+      ],
+      "ctrl": [
+        "a := {K}",
+        "b := {K2}",
+        "ps := []*{T}{&a, &b}",
+        "*ps[0] = {SRC}",
+        "{SINK}(b)"
+      ]
+    },
+    {
+      "name": "field",
+      "decls": [
+        "type st{N} struct{ a, b {T} }"
+      ],
+      "flow": [
+        "s := st{N}{a: {K}, b: {K2}}",
+        "p := &s.a",
+        "*p = {SRC}",
+        "{SINK}(s.a)"
+      ],
+      "ctrl": [
+        "s := st{N}{a: {K}, b: {K2}}",
+        "p := &s.a",
+        "*p = {SRC}",
+        "{SINK}(s.b)"
+      ]
+    }
+  ]
+}

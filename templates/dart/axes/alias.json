@@ -1,0 +1,92 @@
+{
+  "axis": "alias",
+  "variants": [
+    {
+      "name": "local",
+      "n_a": "n/a: Dart has no pointer or reference to a value; an object variable is already its reference (object aliasing is alias--call, alias--held and alias--field)"
+    },
+    {
+      "name": "call",
+      "decls": [
+        "class Box{N} {",
+        "  {T} v;",
+        "",
+        "  Box{N}(this.v);",
+        "}",
+        "",
+        "void set{N}(Box{N} o, {T} v) {",
+        "  @@PROBE set{N}|set{N}@@",
+        "  o.v = v;",
+        "}"
+      ],
+      "flow": [
+        "final a = Box{N}({K});",
+        "final b = Box{N}({K2});",
+        "final p = a;",
+        "set{N}(p, {SRC});",
+        "{SINK}(a.v);"
+      ],
+      "ctrl": [
+        "final a = Box{N}({K});",
+        "final b = Box{N}({K2});",
+        "final p = a;",
+        "set{N}(p, {SRC});",
+        "{SINK}(b.v);"
+      ]
+    },
+    {
+      "name": "held",
+      "decls": [
+        "class Box{N} {",
+        "  {T} v;",
+        "",
+        "  Box{N}(this.v);",
+        "}"
+      ],
+      "flow": [
+        "final a = Box{N}({K});",
+        "final b = Box{N}({K2});",
+        "final bs = [a, b];",
+        "bs[0].v = {SRC};",
+        "{SINK}(a.v);"
+      ],
+      "ctrl": [
+        "final a = Box{N}({K});",
+        "final b = Box{N}({K2});",
+        "final bs = [a, b];",
+        "bs[0].v = {SRC};",
+        "{SINK}(b.v);"
+      ]
+    },
+    {
+      "name": "field",
+      "decls": [
+        "class Box{N} {",
+        "  {T} v;",
+        "",
+        "  Box{N}(this.v);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Box{N} inner;",
+        "",
+        "  Holder{N}(this.inner);",
+        "}"
+      ],
+      "flow": [
+        "final a = Box{N}({K});",
+        "final b = Box{N}({K2});",
+        "final h = Holder{N}(a);",
+        "h.inner.v = {SRC};",
+        "{SINK}(a.v);"
+      ],
+      "ctrl": [
+        "final a = Box{N}({K});",
+        "final b = Box{N}({K2});",
+        "final h = Holder{N}(a);",
+        "h.inner.v = {SRC};",
+        "{SINK}(b.v);"
+      ]
+    }
+  ]
+}
