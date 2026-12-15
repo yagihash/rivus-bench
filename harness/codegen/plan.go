@@ -29,7 +29,10 @@ type PlanShape struct {
 // fixtures and truth, so that no cell is todo): all of them but nested (which is Rust only).
 var goShapes = 9
 
-// PlanFor is the cells of lang: 30 for Rust, 18 for Dart, and for Go the 18 of the full plan as far as goShapes has them.
+// dartShapes is the same for Dart: passthru, call, accessor and copy so far.
+var dartShapes = 4
+
+// PlanFor is the cells of lang: 30 for Rust, and for Go and Dart the 18 of the full plan as far as goShapes and dartShapes have them.
 func PlanFor(lang string) []PlanShape {
 	eight := Shapes[:8] // every shape but table and nested
 	var out []PlanShape
@@ -49,8 +52,11 @@ func PlanFor(lang string) []PlanShape {
 			m = []string{"generate-func", "generate-method"}
 		}
 		n := 9
-		if lang == "go" {
+		switch lang {
+		case "go":
 			n = goShapes
+		case "dart":
+			n = dartShapes
 		}
 		for _, s := range Shapes[:n] {
 			out = append(out, PlanShape{s, m})
