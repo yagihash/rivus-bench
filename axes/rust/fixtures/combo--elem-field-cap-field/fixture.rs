@@ -20,23 +20,21 @@ pub(crate) fn flow_int() {
             c.a.clone()
         }),
     }];
-    for h in &hs {
-        sink((h.f)());
-    }
+    let h = &hs[0];
+    sink((h.f)());
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:28:15 ctrl_int");
+    let _a = p("fixture.rs:27:15 ctrl_int");
     let c = CvInt { a: source(), b: 20 };
     let hs = vec![HoldInt {
         f: Box::new(move || {
-            let _a = p("fixture.rs:32:26 closure");
+            let _a = p("fixture.rs:31:26 closure");
             c.b.clone()
         }),
     }];
-    for h in &hs {
-        sink((h.f)());
-    }
+    let h = &hs[0];
+    sink((h.f)());
 }
 
 struct CvString {
@@ -49,29 +47,27 @@ struct HoldString {
 }
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:51:15 flow_string");
+    let _a = p("fixture.rs:49:15 flow_string");
     let c = CvString { a: source_string(), b: "c20".to_string() };
     let hs = vec![HoldString {
         f: Box::new(move || {
-            let _a = p("fixture.rs:55:26 closure");
+            let _a = p("fixture.rs:53:26 closure");
             c.a.clone()
         }),
     }];
-    for h in &hs {
-        sink_string((h.f)());
-    }
+    let h = &hs[0];
+    sink_string((h.f)());
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:65:15 ctrl_string");
+    let _a = p("fixture.rs:62:15 ctrl_string");
     let c = CvString { a: source_string(), b: "c20".to_string() };
     let hs = vec![HoldString {
         f: Box::new(move || {
-            let _a = p("fixture.rs:69:26 closure");
+            let _a = p("fixture.rs:66:26 closure");
             c.b.clone()
         }),
     }];
-    for h in &hs {
-        sink_string((h.f)());
-    }
+    let h = &hs[0];
+    sink_string((h.f)());
 }

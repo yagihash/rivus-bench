@@ -5,23 +5,23 @@ use crate::rt::{p, sink, sink_string, source, source_string};
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:5:15 flow_int");
     let xs = vec![(source(), 20)];
-    sink(xs.iter().next().unwrap().0.clone());
+    sink(xs[0].0.clone());
 }
 
 pub(crate) fn ctrl_int() {
     let _a = p("fixture.rs:11:15 ctrl_int");
     let xs = vec![(source(), 20)];
-    sink(xs.iter().next().unwrap().1.clone());
+    sink(xs[0].1.clone());
 }
 
 pub(crate) fn flow_string() {
     let _a = p("fixture.rs:17:15 flow_string");
     let xs = vec![(source_string(), "c20".to_string())];
-    sink_string(xs.iter().next().unwrap().0.clone());
+    sink_string(xs[0].0.clone());
 }
 
 pub(crate) fn ctrl_string() {
     let _a = p("fixture.rs:23:15 ctrl_string");
     let xs = vec![(source_string(), "c20".to_string())];
-    sink_string(xs.iter().next().unwrap().1.clone());
+    sink_string(xs[0].1.clone());
 }

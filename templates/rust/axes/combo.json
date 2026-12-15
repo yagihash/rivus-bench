@@ -5,22 +5,22 @@
       "name": "elem-field-key",
       "flow": [
         "let xs = vec![({SRC}, {K})];",
-        "{SINK}(xs.iter().next().unwrap().0.clone());"
+        "{SINK}(xs[0].0.clone());"
       ],
       "ctrl": [
         "let xs = vec![({SRC}, {K})];",
-        "{SINK}(xs.iter().next().unwrap().1.clone());"
+        "{SINK}(xs[0].1.clone());"
       ]
     },
     {
       "name": "elem-field-val",
       "flow": [
         "let xs = vec![({K}, {SRC})];",
-        "{SINK}(xs.iter().next().unwrap().1.clone());"
+        "{SINK}(xs[0].1.clone());"
       ],
       "ctrl": [
         "let xs = vec![({K}, {SRC})];",
-        "{SINK}(xs.iter().next().unwrap().0.clone());"
+        "{SINK}(xs[0].0.clone());"
       ]
     },
     {
@@ -65,9 +65,8 @@
         "        c.a.clone()",
         "    }),",
         "}];",
-        "for h in &hs {",
-        "    {SINK}((h.f)());",
-        "}"
+        "let h = &hs[0];",
+        "{SINK}((h.f)());"
       ],
       "ctrl": [
         "let c = Cv{N} { a: {SRC}, b: {K} };",
@@ -77,9 +76,8 @@
         "        c.b.clone()",
         "    }),",
         "}];",
-        "for h in &hs {",
-        "    {SINK}((h.f)());",
-        "}"
+        "let h = &hs[0];",
+        "{SINK}((h.f)());"
       ]
     },
     {
