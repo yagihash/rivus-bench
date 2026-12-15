@@ -51,23 +51,41 @@ if [ "${1:-}" = combos ]; then
   exit 0
 fi
 
-# The `go` job: vet and the tests. Split from the takes (`truth`) to keep each job under 6 minutes (the user, 2026-12-10).
+# The `go` job: vet and the tests. Split from the takes (`truth`) to keep each job under 6 minutes (the user, 2026-12-10), and then into
+# <shards> shards (`go.sh <shard> <shards>`, CI-TIME 2026-12-15: one job took 6.4 min). Shard 1 runs the static checks and the script
+# tests, the last shard fetches the tags and runs the real-tag tests and the race detector; every shard tests every <shards>th package of
+# the sorted list, and each checks that the shards together hold each package exactly once (shard_packages).
 tests_mode() {
-  group "Vet"
-  go vet ./...
-
-  # No hand-written Go file is left unformatted (-l lists them; a list is a failure). The generated trees and the testdata of the
-  # harness (templates with {{ }}) are not gofmt-clean on purpose.
-  group "gofmt"
-  unformatted=$(git ls-files -z -- 'harness/*.go' 'grammar/*.go' ':!:**/testdata/**' | xargs -0 gofmt -l)
-  if [ -n "$unformatted" ]; then
-    echo "::error::these files are not gofmt-formatted (run gofmt -w):"
-    echo "$unformatted"
+  local shard=${1:-1} shards=${2:-1}
+  if [ "$shard" -lt 1 ] || [ "$shard" -gt "$shards" ]; then
+    echo "error: shard $shard is not in 1..$shards" >&2
     exit 1
   fi
 
-  group "Check that _meta.json agrees with the pins"
-  ./scripts/ci/check-meta-pins.sh go
+  if [ "$shard" = 1 ]; then
+    group "Vet"
+    go vet ./...
+
+    # No hand-written Go file is left unformatted (-l lists them; a list is a failure). The generated trees and the testdata of the
+    # harness (templates with {{ }}) are not gofmt-clean on purpose.
+    group "gofmt"
+    unformatted=$(git ls-files -z -- 'harness/*.go' 'grammar/*.go' ':!:**/testdata/**' | xargs -0 gofmt -l)
+    if [ -n "$unformatted" ]; then
+      echo "::error::these files are not gofmt-formatted (run gofmt -w):"
+      echo "$unformatted"
+      exit 1
+    fi
+
+    group "Check that _meta.json agrees with the pins"
+    ./scripts/ci/check-meta-pins.sh go
+
+    group "Test scripts/release-notes.sh and scripts/release-assets.sh"
+    ./scripts/ci/release-notes_test.sh
+    ./scripts/ci/release-assets_test.sh
+    ./scripts/ci/release-version_test.sh
+    ./scripts/ci/check-meta-pins_test.sh
+    ./scripts/ci/pr-size_test.sh
+  fi
 
   # harness/rt/rust is not tested here: it runs cargo (the rust job tests it). The job installs the pinned toolchain in a step before this
   # script, so that TestVerifyInputsExit (`rustc -vV`, in the shared inputs hash) finds it installed; the other Rust tests of harness/truth and
@@ -76,43 +94,59 @@ tests_mode() {
   # "Check the truth" below (a take and its equality with the committed files via git diff).
   # The real-tag tests of harness/truthdiff (the numbers between v0.2.0 ... v0.5.0) skip when a tag is absent; the checkout has no tags, so
   # they are fetched here (depth 1: only their trees are read; the PR-reason git log degrades to unknown). A fork without tags skips them.
-  group "Fetch the release tags of the truthdiff tests"
-  tags_ok=1
-  fetch_tags v0.2.0 v0.3.0 v0.3.1 v0.4.0 v0.5.0 || { tags_ok=0; echo "tags missing (a fork?): the real-tag tests skip"; }
   real_tag_tests='^(TestCallsRealV040ToV050|TestCfgReal|TestCoverageTags|TestV020ToWorktreePasses|TestRealBodilessV031ToV040|TestRealPerfV040ToV050)$'
+  tags_ok=1
+  if [ "$shard" = "$shards" ]; then
+    group "Fetch the release tags of the truthdiff tests"
+    fetch_tags v0.2.0 v0.3.0 v0.3.1 v0.4.0 v0.5.0 || { tags_ok=0; echo "tags missing (a fork?): the real-tag tests skip"; }
+  fi
 
-  group "Test"
+  group "Test (shard $shard of $shards)"
   # go list runs on its own: the status of a process substitution is not checked, and a failing list must not pass with fewer packages.
-  all=$(go list ./harness/...)
+  all=$(go list ./harness/... ./grammar/... ./codegen/go/gen/...)
   if [ -z "$all" ]; then
-    echo "error: go list ./harness/... printed no packages" >&2
+    echo "error: go list printed no packages" >&2
     exit 1
   fi
-  mapfile -t pkgs < <(grep -v '/harness/rt/rust$' <<<"$all" || true)
+  all=$(grep -v '/harness/rt/rust$' <<<"$all" | sort || true)
+  shard_packages_check "$all" "$shards"
+  mapfile -t pkgs < <(shard_packages "$all" "$shard" "$shards")
   if [ "${#pkgs[@]}" -eq 0 ]; then
-    echo "error: no packages to test under ./harness/..." >&2
+    echo "error: no packages to test in shard $shard of $shards" >&2
     exit 1
   fi
-  go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... ./codegen/go/gen/... -skip "^TestTakeTwiceMatchesCommitted\$|$real_tag_tests"
+  go test -gcflags=all=-l "${pkgs[@]}" -skip "^TestTakeTwiceMatchesCommitted\$|$real_tag_tests"
 
-  # The real-tag tests run on their own with -v, so that the log shows each PASS; with the tags they must not skip.
-  group "Test the real-tag truthdiff tests"
-  go test -count=1 -gcflags=all=-l -v -run "$real_tag_tests" ./harness/truthdiff | tee "$RUNNER_TEMP/real-tags.log"
-  if [ "$tags_ok" = 1 ] && grep -q -- '--- SKIP' "$RUNNER_TEMP/real-tags.log"; then
-    echo "::error::a real-tag test skipped although the tags were fetched"
+  if [ "$shard" = "$shards" ]; then
+    # The real-tag tests run on their own with -v, so that the log shows each PASS; with the tags they must not skip.
+    group "Test the real-tag truthdiff tests"
+    go test -count=1 -gcflags=all=-l -v -run "$real_tag_tests" ./harness/truthdiff | tee "$RUNNER_TEMP/real-tags.log"
+    if [ "$tags_ok" = 1 ] && grep -q -- '--- SKIP' "$RUNNER_TEMP/real-tags.log"; then
+      echo "::error::a real-tag test skipped although the tags were fetched"
+      exit 1
+    fi
+
+    # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
+    group "Test the Go runtime with -race"
+    go test -race -gcflags=all=-l ./harness/rt/go/...
+  fi
+}
+
+# `shard_packages <packages> <shard> <shards>` prints every <shards>th package of the sorted list, from the <shard>th (1-based).
+shard_packages() {
+  printf '%s\n' "$1" | awk -v s="$2" -v n="$3" 'NR % n == s % n'
+}
+
+# `shard_packages_check <packages> <shards>` fails unless the shards together list each package exactly once.
+shard_packages_check() {
+  local want got s
+  want=$(printf '%s\n' "$1" | sort)
+  got=$(for s in $(seq 1 "$2"); do shard_packages "$1" "$s" "$2"; done | sort)
+  if [ "$want" != "$got" ]; then
+    echo "::error::the $2 shards do not list every package exactly once"
+    diff <(printf '%s\n' "$want") <(printf '%s\n' "$got") || true
     exit 1
   fi
-
-  group "Test scripts/release-notes.sh and scripts/release-assets.sh"
-  ./scripts/ci/release-notes_test.sh
-  ./scripts/ci/release-assets_test.sh
-  ./scripts/ci/release-version_test.sh
-  ./scripts/ci/check-meta-pins_test.sh
-  ./scripts/ci/pr-size_test.sh
-
-  # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
-  group "Test the Go runtime with -race"
-  go test -race -gcflags=all=-l ./harness/rt/go/...
 }
 
 # The `truth-go` job: checks that what is committed (grammar, keys, fixtures, scale programs, truth) is what the harness makes.
@@ -179,5 +213,5 @@ truth_mode() {
 if [ "${1:-}" = truth ]; then
   truth_mode
 else
-  tests_mode
+  tests_mode "${1:-1}" "${2:-1}"
 fi
