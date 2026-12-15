@@ -65,6 +65,10 @@ func TestValidate(t *testing.T) {
 		{"two lines changed", Table{"passthru", []Variant{v(func(x *Variant) { x.Ctrl = []string{"let s = {K};", "{SINK}(id!({K}));"} }), {Name: "macro-item", NA: "r"}, {Name: "derive", NA: "r"}}}, "differs from flow in 2 lines"},
 		{"gen file outside", Table{"passthru", []Variant{v(func(x *Variant) { x.Gen = []GenFile{{Name: "../x"}} }), {Name: "macro-item", NA: "r"}, {Name: "derive", NA: "r"}}}, "not a path below the fixture"},
 		{"mark file not a gen file", Table{"passthru", []Variant{v(func(x *Variant) { x.MarkFile = "x.rs" }), {Name: "macro-item", NA: "r"}, {Name: "derive", NA: "r"}}}, "is not a gen file"},
+		{"gen file named as the hand-written file", Table{"passthru", []Variant{v(func(x *Variant) { x.Gen = []GenFile{{Name: "fixture.rs"}} }), {Name: "macro-item", NA: "r"}, {Name: "derive", NA: "r"}}}, "name of a file that the generator writes itself"},
+		{"gen file named as the driver", Table{"passthru", []Variant{v(func(x *Variant) { x.Gen = []GenFile{{Name: "./main.rs"}} }), {Name: "macro-item", NA: "r"}, {Name: "derive", NA: "r"}}}, "name of a file that the generator writes itself"},
+		{"gen file named Cargo.toml", Table{"passthru", []Variant{v(func(x *Variant) { x.Gen = []GenFile{{Name: "Cargo.toml"}} }), {Name: "macro-item", NA: "r"}, {Name: "derive", NA: "r"}}}, "name of a file that the generator writes itself"},
+		{"two gen files of one name", Table{"passthru", []Variant{v(func(x *Variant) { x.Gen = []GenFile{{Name: "g.rs"}, {Name: "g.rs"}} }), {Name: "macro-item", NA: "r"}, {Name: "derive", NA: "r"}}}, "two gen files are named"},
 		{"n/a with a body", Table{"passthru", []Variant{{Name: "macro-rules", NA: "r", Mark: "x"}, {Name: "macro-item", NA: "r"}, {Name: "derive", NA: "r"}}}, "n_a has nothing else"},
 	}
 	for _, c := range cases {

@@ -86,6 +86,8 @@ var langs = map[string]lang{"go": {
 
 var packageRE = regexp.MustCompile(`(?m)^package .*$`)
 
+// fill puts the slots of a unit into lines: {T} {N} {L} {SRC} {SINK} {K} {K2} (the type's slots of the axes set), {KEY} and {OKEY} (the key
+// of a keyed shape and the other one), and {I}, the first letter of the unit's type name, as a short name for a value of that type.
 func fill(lines []string, s axes.TypeSlots, u Unit) []string {
 	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2, "{KEY}", u.Key, "{OKEY}", u.Other(), "{I}", u.Type[:1])
 	out := make([]string, len(lines))

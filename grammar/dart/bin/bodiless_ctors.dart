@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:analyzer/dart/analysis/features.dart';
+import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
@@ -43,16 +44,53 @@ void main(List<String> argv) {
     final file = File('${root.path}/$id/fixture.dart');
     if (!file.existsSync()) continue;
     final first = out.length;
-    final source = file.readAsStringSync();
-    final parsed = parseString(
-      content: source,
-      featureSet: FeatureSet.latestLanguageVersion(),
-      throwIfDiagnostics: false,
-    );
+    // fixture.dart and the files it names in `part` directives (a generated `fixture.g.dart`): the types and the constructors are those
+    // of all of them, and a site names its file.
+    final srcs = <_Src>[_Src.read('fixture.dart', file)];
+    for (final d in srcs.first.parsed.unit.directives.whereType<PartDirective>()) {
+      final uri = d.uri.stringValue;
+      if (uri == null || uri.contains('/') || uri.contains('..')) continue;
+      final part = File('${root.path}/$id/$uri');
+      if (part.existsSync()) srcs.add(_Src.read(uri, part));
+    }
+    // The classes of the fixture ('' is the unnamed one), for the forwarding constructors of a mixin application: it has one for each
+    // generative constructor of its superclass.
+    final decls = <String, Declaration>{
+      for (final f in srcs)
+        for (final d in f.parsed.unit.declarations)
+          if (d is ClassDeclaration) d.namePart.typeName.lexeme: d
+          else if (d is ClassTypeAlias) d.name.lexeme: d,
+    };
+    List<String> generative(String type, [int depth = 0]) {
+      final d = decls[type];
+      if (d is ClassTypeAlias && depth < 32) {
+        return generative(d.superclass.name.lexeme, depth + 1);
+      }
+      if (d is! ClassDeclaration) return const [''];
+      final names = <String>[];
+      final part = d.namePart;
+      if (part is PrimaryConstructorDeclaration) {
+        final n = part.constructorName?.name.lexeme;
+        names.add(n == null || n == 'new' ? '' : n);
+      }
+      final body = d.body;
+      if (body is BlockClassBody) {
+        for (final m in body.members) {
+          if (m is! ConstructorDeclaration || m.factoryKeyword != null) continue;
+          final n = m.name?.lexeme;
+          names.add(n == null || n == 'new' ? '' : n);
+        }
+      }
+      return names.isEmpty ? const [''] : (names..sort());
+    }
+    for (final f in srcs) {
+    final source = f.source;
+    final parsed = f.parsed;
     final lines = parsed.lineInfo;
     void add(Token at, String type, String name, String kind) {
       final loc = lines.getLocation(at.offset);
       out.add({
+        if (f.name != 'fixture.dart') 'file': f.name,
         'col': loc.columnNumber,
         'fixture': id,
         'kind': kind,
@@ -96,36 +134,6 @@ void main(List<String> argv) {
       );
     }
 
-    // The names of the generative constructors of a class of this file ('' is the unnamed one), for the
-    // forwarding constructors of a mixin application: it has one for each generative constructor of its superclass.
-    final decls = <String, Declaration>{
-      for (final d in parsed.unit.declarations)
-        if (d is ClassDeclaration) d.namePart.typeName.lexeme: d
-        else if (d is ClassTypeAlias) d.name.lexeme: d,
-    };
-    List<String> generative(String type, [int depth = 0]) {
-      final d = decls[type];
-      if (d is ClassTypeAlias && depth < 32) {
-        return generative(d.superclass.name.lexeme, depth + 1);
-      }
-      if (d is! ClassDeclaration) return const [''];
-      final names = <String>[];
-      final part = d.namePart;
-      if (part is PrimaryConstructorDeclaration) {
-        final n = part.constructorName?.name.lexeme;
-        names.add(n == null || n == 'new' ? '' : n);
-      }
-      final body = d.body;
-      if (body is BlockClassBody) {
-        for (final m in body.members) {
-          if (m is! ConstructorDeclaration || m.factoryKeyword != null) continue;
-          final n = m.name?.lexeme;
-          names.add(n == null || n == 'new' ? '' : n);
-        }
-      }
-      return names.isEmpty ? const [''] : (names..sort());
-    }
-
     for (final d in parsed.unit.declarations) {
       if (d is ClassTypeAlias) {
         // `class C = B with M;`: its implicit forwarding constructors have no body.
@@ -166,8 +174,11 @@ void main(List<String> argv) {
         if (eb is BlockClassBody) members(type, eb.members);
       }
     }
+    }
     if (calls) {
-      derive(id, source, parsed.unit, lines, out.sublist(first), generative, derived);
+      for (final f in srcs) {
+        derive(id, f, srcs, out.sublist(first), generative, derived);
+      }
     }
   }
   if (calls) {
@@ -191,6 +202,21 @@ void main(List<String> argv) {
   stdout.write(const JsonEncoder.withIndent(null).convert(out).replaceAll('},{', '},\n{').replaceFirst('[', '[\n').replaceFirst(RegExp(r'\]$'), '\n]\n'));
 }
 
+/// A source file of a fixture: its name below the fixture's directory, its text and its syntax tree.
+class _Src {
+  _Src(this.name, this.source, this.parsed);
+  factory _Src.read(String name, File file) {
+    final source = file.readAsStringSync();
+    return _Src(
+      name,
+      source,
+      parseString(content: source, featureSet: FeatureSet.latestLanguageVersion(), throwIfDiagnostics: false),
+    );
+  }
+  final String name, source;
+  final ParseStringResult parsed;
+}
+
 // The part of a fixture after this line is the value-flow variants: functions the run never calls.
 const flowMarker = '// --- value-flow variants';
 
@@ -203,20 +229,22 @@ const flowMarker = '// --- value-flow variants';
 /// it is reported on stderr and gets no row.
 void derive(
   String id,
-  String source,
-  CompilationUnit unit,
-  LineInfo lines,
+  _Src file,
+  List<_Src> files,
   List<Map<String, Object>> ctors,
   List<String> Function(String, [int]) generative,
   List<Map<String, Object>> rows,
 ) {
+  final source = file.source;
+  final unit = file.parsed.unit;
+  final lines = file.parsed.lineInfo;
   String key(String type, String name) => '$type|${name == 'new' ? '' : name}';
   final target = <String, String>{
     for (final c in ctors)
       key(
         c['type'] as String,
         c['name'] == c['type'] ? '' : (c['name'] as String).substring((c['type'] as String).length + 1),
-      ): 'fixture.dart:${c['line']}:${c['col']} ${c['name']}',
+      ): '${c['file'] ?? 'fixture.dart'}:${c['line']}:${c['col']} ${c['name']}',
   };
   final types = {for (final c in ctors) c['type'] as String};
   final idx = source.indexOf(flowMarker);
@@ -224,7 +252,7 @@ void derive(
 
   // The redirecting factories: `factory Dot.big(int n) = Dot.named;`.
   final redirects = <String, (String, String)>{};
-  for (final d in unit.declarations) {
+  for (final d in files.expand((f) => f.parsed.unit.declarations)) {
     final body = d is ClassDeclaration ? d.body : null;
     if (d is! ClassDeclaration || body is! BlockClassBody) continue;
     for (final m in body.members) {
@@ -238,7 +266,7 @@ void derive(
     if (callee == null) return;
     final loc = lines.getLocation(at.offset);
     if (loc.lineNumber >= flowLine) return;
-    final site = 'fixture.dart:${loc.lineNumber}:${loc.columnNumber}';
+    final site = '${file.name}:${loc.lineNumber}:${loc.columnNumber}';
     rows.add({
       'callee': callee,
       'fixture': id,
