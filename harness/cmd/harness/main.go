@@ -75,13 +75,25 @@ func run(args []string, stdout, stderr *os.File) int {
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json or an <id>.inputs file disagrees with the files; builds nothing")
 	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction), \"combos-xmod\" on combos/<lang>/xmod (G17), \"combos-async\" on combos/<lang>/async (G18), \"combos-dyn\" on combos/<lang>/dyn (G22) instead of fixtures/<lang> and truth/<lang>; \"axes\" works on axes/<lang> (G24), \"codegen\" on codegen/<lang> (G29)")
 	jobs := fs.Int("j", 0, "take-truth: number of workers (default: $RIVUS_BENCH_JOBS, else the number of CPUs when $CI is set, else at most 4); each worker starts toolchain processes, so use a small number on a local machine")
-	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row, a combos, programs or axes cell is todo, or has flow truth no: todo")
+	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row, a combos, programs, axes or codegen cell is todo (with -set: the cells of that set; not for combos-xmod, stdlib), or has flow truth no: todo")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
 	truth.JobsFlag = *jobs
+	if *set != "" && *noTodo && args[0] == "check-grammar" {
+		// -no-todo with -set: the set's own cells must have no todo (coverage.CheckSetNoTodo); the set's usual check follows.
+		errs, ok := coverage.CheckSetNoTodo(*root, *lang, *set)
+		if ok && (*lang == "go" || *lang == "dart" || *lang == "rust") {
+			if len(errs) > 0 {
+				fmt.Fprintln(stderr, joinLines(errs))
+				fmt.Fprintf(stderr, "check-grammar %s -set %s -no-todo: %d problem(s)\n", *lang, *set, len(errs))
+				return 1
+			}
+			*noTodo = false
+		}
+	}
 	if *set == "programs" {
 		if args[0] == "take-truth" && (*lang == "go" || *lang == "dart" || *lang == "rust") && !*noTodo && *timings == "" && !*skip && !*archOnly && !*verify {
 			return runTakePrograms(*lang, *root, *only, *twice, stderr)

@@ -1,9 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/codegen"
 )
 
 const input = "package main\n\ntype Cell struct{ v, w int }\n\ntype Getter interface {\n\tAlpha() int\n\tBeta() int\n}\n\ntype Field int\n\nconst (\n\tVi Field = iota\n\tWi\n)\n"
@@ -144,5 +149,70 @@ func TestDeclsSkipUntypedConstantsAndBlankFields(t *testing.T) {
 	}
 	if len(fields["C"]) != 1 || fields["C"][0].Up != "Élan" {
 		t.Errorf("fields %v", fields["C"])
+	}
+}
+
+// goGenerateRE is the go:generate line of a fixture's hand-written file.
+var goGenerateRE = regexp.MustCompile(`(?m)^//go:generate go run \.\./\.\./gen (-\S+(?: -\S+)*)$`)
+
+// The generated text of a Go codegen variant is kept twice: as `gen.lines` in templates/go/codegen/*.json (what gen-codegen renders and
+// commits) and in the templates above (what `go generate` writes). For every variant, the file gen-codegen renders must equal, byte for byte, the file this
+// generator writes for the same hand-written file, shape, mechanism and types. A difference names the variant's id.
+func TestGeneratorEqualsTable(t *testing.T) {
+	root, err := filepath.Abs("../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, errs := codegen.Generate(root, "go")
+	if len(errs) > 0 {
+		t.Fatal(strings.Join(errs, "\n"))
+	}
+	tables, err := codegen.Load(codegen.TablesDir(root, "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixtures := codegen.Fixtures("go", tables)
+	if len(fixtures) == 0 {
+		t.Fatal("no Go codegen variant")
+	}
+	for _, f := range fixtures {
+		dir := filepath.Join("codegen", "go", "fixtures", f.ID)
+		hand, ok := files[filepath.Join(dir, "fixture.go")]
+		if !ok {
+			t.Errorf("%s: no rendered fixture.go", f.ID)
+			continue
+		}
+		want, ok := files[filepath.Join(dir, "fixture_gen.go")]
+		if !ok {
+			t.Errorf("%s: no rendered fixture_gen.go", f.ID)
+			continue
+		}
+		m := goGenerateRE.FindSubmatch(hand)
+		if m == nil {
+			t.Errorf("%s: no go:generate line in the rendered fixture.go", f.ID)
+			continue
+		}
+		shape, as, typ, err := parseFlags(strings.Fields(string(m[1])))
+		if err != nil {
+			t.Errorf("%s: %v", f.ID, err)
+			continue
+		}
+		tmp := t.TempDir()
+		if err := os.WriteFile(filepath.Join(tmp, "fixture.go"), hand, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Chdir(tmp)
+		t.Setenv("GOFILE", "fixture.go")
+		if err := run(shape, as, typ); err != nil {
+			t.Errorf("%s: the generator fails: %v", f.ID, err)
+			continue
+		}
+		got, err := os.ReadFile(filepath.Join(tmp, "fixture_gen.go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s: the generator and gen.lines of templates/go/codegen/%s.json differ\n--- gen-codegen\n%s\n--- generator\n%s", f.ID, f.Shape, want, got)
+		}
 	}
 }

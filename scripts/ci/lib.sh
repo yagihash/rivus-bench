@@ -223,7 +223,7 @@ combos_mode() {
   combos_take "$lang" combos "$(ls "combos/$lang/fixtures")"
   check_clean "combos/$lang"
   group "Check the combos grammar ($lang)"
-  "$HARNESS" check-grammar -lang "$lang" -set combos
+  "$HARNESS" check-grammar -lang "$lang" -set combos --no-todo
 }
 
 # `combos_ret_mode <lang>`: the return group of the combos job (CI choice A): the generated files of
@@ -242,7 +242,7 @@ combos_ret_mode() {
   combos_take "$lang" combos-ret "$(ls "combos/$lang/return/fixtures")"
   check_clean "combos/$lang/return"
   group "Check the return-direction combos grammar ($lang)"
-  "$HARNESS" check-grammar -lang "$lang" -set combos-ret
+  "$HARNESS" check-grammar -lang "$lang" -set combos-ret --no-todo
 }
 
 # `xmod_mode <lang>`: the `xmod` mode of scripts/ci/<lang>.sh (the `combos-xmod-<lang>` job, G17): the truth of combos/<lang>/xmod (the
@@ -306,7 +306,7 @@ tree_mode() {
     check_clean "combos/$lang/$tree"
   done
   group "Check the $tree combos grammar ($lang)"
-  "$HARNESS" check-grammar -lang "$lang" -set "combos-$tree"
+  "$HARNESS" check-grammar -lang "$lang" -set "combos-$tree" --no-todo
 }
 
 # `programs_mode <lang> [docsearch|rest]`: the `programs-<lang>` job (G15, G19): the generated programs are compared with the commit, then the truth of each
@@ -343,7 +343,7 @@ programs_mode() {
   check_clean "programs/$lang"
   [ "$part" = docsearch ] && return 0
   group "Check the programs grammar ($lang)"
-  "$HARNESS" check-grammar -lang "$lang" -set programs
+  "$HARNESS" check-grammar -lang "$lang" -set programs --no-todo
 }
 
 # `axes_mode <lang>`: the `axes-<lang>` job (G24): the generated fixtures of axes/<lang> are compared with the commit, then the truth is taken
@@ -370,7 +370,7 @@ axes_mode() {
     check_clean "axes/$lang"
   done
   group "Check the axes grammar ($lang)"
-  "$HARNESS" check-grammar -lang "$lang" -set axes
+  "$HARNESS" check-grammar -lang "$lang" -set axes --no-todo
 }
 
 # `codegen_mode <lang>`: the `codegen-<lang>` job (G29): the generated fixtures of codegen/<lang> are compared with the commit, then the truth is taken
@@ -397,7 +397,7 @@ codegen_mode() {
     check_clean "codegen/$lang"
   done
   group "Check the codegen grammar ($lang)"
-  "$HARNESS" check-grammar -lang "$lang" -set codegen
+  "$HARNESS" check-grammar -lang "$lang" -set codegen --no-todo
 }
 
 # `stdlib_mode <lang> [<shard> <shards>]`: the `stdlib-<lang>` job (G16, G20): the generated stdlib/<lang> files are compared with the commit and the
