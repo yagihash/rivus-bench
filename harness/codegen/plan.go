@@ -263,7 +263,7 @@ func reserved(lang string) []string {
 	}
 	r := []string{l.file, l.driverFile}
 	if lang == "rust" {
-		r = append(r, "Cargo.toml")
+		r = append(r, "Cargo.toml", "pm/Cargo.toml")
 	}
 	return r
 }

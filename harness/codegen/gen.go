@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"sort"
 	"strings"
 
@@ -82,7 +81,7 @@ var langs = map[string]lang{"go": {
 	driver: rustDriver,
 	extras: func(id string, v Variant) map[string][]byte {
 		m := map[string][]byte{"Cargo.toml": rustCargoToml(id, v)}
-		if hasPm(v) && !slices.ContainsFunc(v.Gen, func(g GenFile) bool { return g.Name == "pm/Cargo.toml" }) {
+		if hasPm(v) {
 			m["pm/Cargo.toml"] = []byte(pmCargoToml)
 		}
 		return m
