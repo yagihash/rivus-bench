@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -220,7 +221,7 @@ func Validate(lang string, tables map[string]Table) []string {
 			errs = append(errs, fmt.Sprintf("%s: the variants are %v, the plan's are %v", p.Shape, names, p.Mechanisms))
 		}
 		for _, v := range t.Variants {
-			errs = append(errs, validateVariant(p.Shape, v)...)
+			errs = append(errs, validateVariant(lang, p.Shape, v)...)
 		}
 	}
 	for s := range tables {
@@ -232,7 +233,21 @@ func Validate(lang string, tables map[string]Table) []string {
 	return errs
 }
 
-func validateVariant(shape string, v Variant) []string {
+// reserved are the names that a gen file may not take: the files the generator writes itself (the hand-written file, the driver, and
+// a Rust fixture's manifest), which a gen file of the same name would overwrite.
+func reserved(lang string) []string {
+	l, ok := langs[lang]
+	if !ok {
+		return nil
+	}
+	r := []string{l.file, l.driverFile}
+	if lang == "rust" {
+		r = append(r, "Cargo.toml")
+	}
+	return r
+}
+
+func validateVariant(lang, shape string, v Variant) []string {
 	id := ID(shape, v.Name)
 	var errs []string
 	bad := func(format string, a ...any) { errs = append(errs, id+": "+fmt.Sprintf(format, a...)) }
@@ -247,7 +262,15 @@ func validateVariant(shape string, v Variant) []string {
 	}
 	keyed := slices.Contains(Keyed, shape)
 	all := slices.Concat(v.Head, v.Decls, v.Flow, v.Ctrl, []string{v.Mark, v.MarkAfter})
+	seen := map[string]bool{}
 	for _, g := range v.Gen {
+		if n := path.Clean(g.Name); seen[n] {
+			bad("two gen files are named %q", g.Name)
+		} else if slices.Contains(reserved(lang), n) {
+			bad("the gen file %q has the name of a file that the generator writes itself", g.Name)
+		} else {
+			seen[n] = true
+		}
 		if g.Name == "" || strings.HasPrefix(g.Name, "/") || strings.Contains(g.Name, "..") {
 			bad("the gen file name %q is not a path below the fixture", g.Name)
 		}

@@ -1,3 +1,5 @@
+{"callee":"fixture.dart:11:3 CellInt","derived":"static","fixture":"decode--part-fn","implicit":false,"site":"fixture.g.dart:7:10"}
+{"callee":"fixture.dart:46:3 CellString","derived":"static","fixture":"decode--part-fn","implicit":false,"site":"fixture.g.dart:12:10"}
 {"callee":"fixture.g.dart:10:12 _CellStringFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:52:13"}
 {"callee":"fixture.g.dart:10:12 _CellStringFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:59:13"}
 {"callee":"fixture.g.dart:10:12 _CellStringFromJson","fixture":"decode--part-fn","implicit":false,"site":"fixture.dart:66:13"}

@@ -4,9 +4,12 @@
 //
 // The set is written in one table per shape, templates/<lang>/codegen/<shape>.json (Table), with a variant for each mechanism (Variant):
 //
-//	Go    generate-func, generate-method, table : a <name>_gen.go that `go generate` writes
-//	Dart  part-fn, part-mixin, table            : a `part 'fixture.g.dart';` file that a generator would write
+//	Go    generate-func, generate-method : a <name>_gen.go that `go generate` writes
+//	Dart  part-fn, part-mixin            : a `part 'fixture.g.dart';` file that a generator would write
 //	Rust  macro-rules, macro-item, macro-collapse, derive : macro_rules! in fixture.rs, or a derive of the pm/ crate of the fixture
+//
+// `table` is a shape (a generated const name table with an index) and not a mechanism: in Go and Dart it is generated through the same
+// mechanisms as the others, and in Rust through macro-item and derive.
 //
 // A fixture is codegen/<lang>/fixtures/<shape>--<mechanism>/: the hand-written file, the generated files and the generator input, all
 // committed, so that a change of a table shows in a diff. Generate renders them from the tables (gen.go); the truth is in

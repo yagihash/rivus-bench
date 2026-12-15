@@ -86,3 +86,63 @@ func TestErrors(t *testing.T) {
 		t.Errorf("a missing type: %v", err)
 	}
 }
+
+func TestParseFlags(t *testing.T) {
+	good := []string{"-shape=table", "-as=func", "-type=A,B"}
+	if shape, as, typ, err := parseFlags(good); err != nil || shape != "table" || as != "func" || strings.Join(typ, "+") != "A+B" {
+		t.Errorf("good flags: %q %q %q %v", shape, as, typ, err)
+	}
+	for want, args := range map[string][]string{
+		"unknown flag -shpe":  {"-shpe=table", "-as=func", "-type=A"},
+		"missing flag -as":    {"-shape=table", "-type=A"},
+		"missing flag -type":  {"-shape=table", "-as=func", "-type="},
+		"given twice":         {"-shape=table", "-shape=copy", "-as=func", "-type=A"},
+		"not a flag of the f": {"shape=table", "-as=func", "-type=A"},
+	} {
+		if _, _, _, err := parseFlags(args); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%v: want an error with %q, got %v", args, want, err)
+		}
+	}
+}
+
+func generateInput(t *testing.T, src, shape, typ string) error {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(dir+"/fixture.go", []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	t.Setenv("GOFILE", "fixture.go")
+	return run(shape, "func", []string{typ})
+}
+
+func TestTableRejectsWhatStringerWouldMisread(t *testing.T) {
+	long := strings.Repeat("N", 130)
+	for want, src := range map[string]string{
+		"is written out":      "package main\n\ntype F int\n\nconst (\n\tA F = iota\n\tB F = 5\n)\n",
+		"a constant is named": "package main\n\ntype F int\n\nconst (\n\tA F = iota\n\t_\n\tB\n)\n",
+		"255":                 "package main\n\ntype F int\n\nconst (\n\tA F = iota\n\t" + long + "\n\t" + long + "1\n)\n",
+	} {
+		if err := generateInput(t, src, "table", "F"); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("want an error with %q, got %v", want, err)
+		}
+	}
+	// the same constants are fine for a shape that does not read them
+	if err := generateInput(t, "package main\n\ntype F struct{ a int }\n\ntype G int\n\nconst X G = 7\n", "passthru", "F"); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestDeclsSkipUntypedConstantsAndBlankFields(t *testing.T) {
+	src := "package main\n\ntype C struct{ _ int; élan int }\n\ntype F int\n\nconst (\n\tU = 1\n\tA F = iota\n\tB\n)\n\nconst V = 2\n"
+	fields, consts, bad, err := declsOf("fixture.go", []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(consts[""]) != 0 || strings.Join(consts["F"], ",") != "A,B" || len(bad) != 0 {
+		t.Errorf("consts %v, not iota %v", consts, bad)
+	}
+	if len(fields["C"]) != 1 || fields["C"][0].Up != "Élan" {
+		t.Errorf("fields %v", fields["C"])
+	}
+}

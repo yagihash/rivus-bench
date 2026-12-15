@@ -28,6 +28,8 @@ import (
 	"os"
 	"strings"
 	"text/template"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 )
@@ -168,21 +170,42 @@ func (c {{$.Type}}) With{{.Up}}({{.Name}} {{.Type}}) {{$.Type}} {
 }
 
 func main() {
-	shape, as, typ := flagValue("shape"), flagValue("as"), flagValue("type")
-	if err := run(shape, as, strings.Split(typ, ",")); err != nil {
+	shape, as, typ, err := parseFlags(os.Args[1:])
+	if err == nil {
+		err = run(shape, as, typ)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "gen:", err)
 		os.Exit(1)
 	}
 }
 
-// flagValue is the value of -name=value (the line is short enough not to need package flag).
-func flagValue(name string) string {
-	for _, a := range os.Args[1:] {
-		if v, ok := strings.CutPrefix(a, "-"+name+"="); ok {
-			return v
+// parseFlags reads -shape=, -as= and -type= (the line is short enough not to need package flag). An unknown flag, a repeated one or a missing
+// one is an error, so that a typo in a go:generate line fails at once and says what it is. -as is not needed by the shapes that have no
+// func/method form, so it may be missing only when the shape has no such template; run tells that.
+func parseFlags(args []string) (shape, as string, types []string, err error) {
+	got := map[string]string{}
+	for _, a := range args {
+		name, v, ok := strings.Cut(strings.TrimPrefix(a, "-"), "=")
+		if !strings.HasPrefix(a, "-") || !ok {
+			return "", "", nil, fmt.Errorf("%q is not a flag of the form -name=value", a)
+		}
+		switch name {
+		case "shape", "as", "type":
+		default:
+			return "", "", nil, fmt.Errorf("unknown flag -%s (the flags are -shape, -as and -type)", name)
+		}
+		if _, dup := got[name]; dup {
+			return "", "", nil, fmt.Errorf("flag -%s is given twice", name)
+		}
+		got[name] = v
+	}
+	for _, name := range []string{"shape", "as", "type"} {
+		if got[name] == "" {
+			return "", "", nil, fmt.Errorf("missing flag -%s", name)
 		}
 	}
-	return ""
+	return got["shape"], got["as"], strings.Split(got["type"], ","), nil
 }
 
 func run(shape, as string, typeNames []string) error {
@@ -198,7 +221,7 @@ func run(shape, as string, typeNames []string) error {
 	if err != nil {
 		return err
 	}
-	structs, consts, err := declsOf(in, src)
+	structs, consts, notIota, err := declsOf(in, src)
 	if err != nil {
 		return err
 	}
@@ -214,6 +237,14 @@ func run(shape, as string, typeNames []string) error {
 		fs, cs := structs[n], consts[n]
 		if len(fs) == 0 && len(cs) == 0 {
 			return fmt.Errorf("%s: no struct or interface type %s with fields or methods, and no constants of type %s", in, n, n)
+		}
+		if shape == "table" {
+			if why := notIota[n]; why != "" {
+				return fmt.Errorf("%s: -shape=table needs the constants of %s to be iota from 0 with no gap, as stringer reads them: %s", in, n, why)
+			}
+			if total := len(strings.Join(cs, "")); total > 255 {
+				return fmt.Errorf("%s: -shape=table keeps the offsets of the names of %s in a [...]uint8, and its names are %d bytes long (at most 255)", in, n, total)
+			}
 		}
 		d := data{Type: n, Fields: fs, Names: strings.Join(cs, "")}
 		if len(fs) > 0 {
@@ -235,13 +266,15 @@ func run(shape, as string, typeNames []string) error {
 }
 
 // declsOf is what the file declares: the fields of each struct type (the methods of an interface type, which take nothing and return one
-// value, with their result as the type), and the constants of each type, in order.
-func declsOf(name string, src []byte) (map[string][]field, map[string][]string, error) {
+// value, with their result as the type, and the blank `_` fields of a struct left out), and the constants of each declared type, in order
+// (an untyped constant belongs to no type and is left out). notIota says, for a type whose constants are not `iota` from 0 with no gap
+// (an explicit value, a `_` name), why: the table shape reads them as stringer does and would give wrong names for such a type.
+func declsOf(name string, src []byte) (fields map[string][]field, consts map[string][]string, notIota map[string]string, err error) {
 	f, err := parser.ParseFile(token.NewFileSet(), name, src, 0)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	fields, consts := map[string][]field{}, map[string][]string{}
+	fields, consts, notIota = map[string][]field{}, map[string][]string{}, map[string]string{}
 	for _, d := range f.Decls {
 		g, ok := d.(*ast.GenDecl)
 		if !ok {
@@ -264,21 +297,43 @@ func declsOf(name string, src []byte) (map[string][]field, map[string][]string, 
 						typ = types.ExprString(ft.Results.List[0].Type)
 					}
 					for _, n := range fl.Names {
-						fields[s.Name.Name] = append(fields[s.Name.Name], field{n.Name, strings.ToUpper(n.Name[:1]) + n.Name[1:], typ})
+						if n.Name == "_" {
+							continue
+						}
+						fields[s.Name.Name] = append(fields[s.Name.Name], field{n.Name, upperFirst(n.Name), typ})
 					}
 				}
 			case *ast.ValueSpec:
 				if g.Tok != token.CONST {
 					continue
 				}
-				if s.Type != nil {
+				switch {
+				case s.Type != nil:
 					cur = types.ExprString(s.Type)
+				case len(s.Values) > 0:
+					cur = "" // an untyped constant (or one typed by its value, which is not read)
+				}
+				if cur == "" {
+					continue
+				}
+				first := len(consts[cur]) == 0
+				if len(s.Values) > 0 && !(first && len(s.Values) == 1 && types.ExprString(s.Values[0]) == "iota") {
+					notIota[cur] = "the value of " + s.Names[0].Name + " is written out"
 				}
 				for _, n := range s.Names {
+					if n.Name == "_" {
+						notIota[cur] = "a constant is named _"
+					}
 					consts[cur] = append(consts[cur], n.Name)
 				}
 			}
 		}
 	}
-	return fields, consts, nil
+	return fields, consts, notIota, nil
+}
+
+// upperFirst is name with its first rune in upper case (the name of a getter).
+func upperFirst(name string) string {
+	r, n := utf8.DecodeRuneInString(name)
+	return string(unicode.ToUpper(r)) + name[n:]
 }
