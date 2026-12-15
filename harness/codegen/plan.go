@@ -25,7 +25,11 @@ type PlanShape struct {
 	Mechanisms []string
 }
 
-// PlanFor is the cells of lang: 30 for Rust, 18 for Dart and 18 for Go.
+// goShapes is how many of the shapes the Go plan has so far (the cells of a shape are planned when the shape is delivered, with its templates,
+// fixtures and truth, so that no cell is todo): passthru, call, accessor, copy, format, encode and decode.
+var goShapes = 7
+
+// PlanFor is the cells of lang: 30 for Rust, 18 for Dart, and for Go the 18 of the full plan as far as goShapes has them.
 func PlanFor(lang string) []PlanShape {
 	eight := Shapes[:8] // every shape but table and nested
 	var out []PlanShape
@@ -44,7 +48,11 @@ func PlanFor(lang string) []PlanShape {
 		if lang == "go" {
 			m = []string{"generate-func", "generate-method"}
 		}
-		for _, s := range Shapes[:9] {
+		n := 9
+		if lang == "go" {
+			n = goShapes
+		}
+		for _, s := range Shapes[:n] {
 			out = append(out, PlanShape{s, m})
 		}
 	}
