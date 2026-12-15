@@ -61,7 +61,7 @@ func rustCargoToml(id string, v Variant) []byte {
 // hasPm says whether the variant is a derive: it has the source of a pm/ crate.
 func hasPm(v Variant) bool {
 	for _, g := range v.Gen {
-		if g.Name == "pm/src/lib.rs" || g.Name == "pm/Cargo.toml" {
+		if g.Name == "pm/src/lib.rs" {
 			return true
 		}
 	}
