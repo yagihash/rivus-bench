@@ -33,13 +33,9 @@ var goShapes = 9
 // dartShapes is the same for Dart: passthru, call, accessor, copy, format, encode, decode, dispatch and table: all of them.
 var dartShapes = 9
 
-// rustShapes are the shapes of the Rust plan that are delivered so far, and rustMechanisms the mechanisms (of the plan's five) that have
-// templates: a shape or a mechanism joins them with its tables, fixtures and truth, so that no cell is todo. The Rust plan has 30 cells
-// when all are delivered.
-var (
-	rustShapes     = []string{"passthru", "call", "accessor", "copy", "format", "encode", "decode", "dispatch", "nested"}
-	rustMechanisms = []string{"macro-rules", "macro-collapse"}
-)
+// rustMechanisms are the mechanisms (of the plan's five) that have templates: a mechanism joins them with its tables, fixtures and truth, so
+// that no cell is todo. Every shape is delivered. The Rust plan has 30 cells when all the mechanisms are.
+var rustMechanisms = []string{"macro-rules", "macro-item", "macro-collapse"}
 
 // PlanFor is the cells of lang: for Rust the delivered ones (30 of the full plan), and for Go and Dart the 18 of the full plan as far as goShapes and dartShapes have them.
 func PlanFor(lang string) []PlanShape {
@@ -63,7 +59,7 @@ func PlanFor(lang string) []PlanShape {
 					ms = append(ms, m)
 				}
 			}
-			if slices.Contains(rustShapes, p.Shape) && len(ms) > 0 {
+			if len(ms) > 0 {
 				kept = append(kept, PlanShape{p.Shape, ms})
 			}
 		}

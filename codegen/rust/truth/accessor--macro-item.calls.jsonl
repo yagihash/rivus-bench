@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:13:16 get_v","fixture":"accessor--macro-item","implicit":false,"site":"fixture.rs:31:12"}
+{"callee":"fixture.rs:18:16 get_w","fixture":"accessor--macro-item","implicit":false,"site":"fixture.rs:37:12"}
+{"callee":"fixture.rs:48:16 get_v","fixture":"accessor--macro-item","implicit":false,"site":"fixture.rs:66:19"}
+{"callee":"fixture.rs:53:16 get_w","fixture":"accessor--macro-item","implicit":false,"site":"fixture.rs:72:19"}

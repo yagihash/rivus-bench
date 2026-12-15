@@ -9,6 +9,13 @@
     "mark": "get_{L}!("
    },
    {
+    "name": "macro-item",
+    "decls": ["struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}", "", "fn alpha_{L}(c: Cell{N}) -> {T} {", "    @@PROBE alpha_{L}|alpha_{L}@@", "    c.alpha", "}", "", "fn beta_{L}(c: Cell{N}) -> {T} {", "    @@PROBE beta_{L}|beta_{L}@@", "    c.beta", "}", "", "macro_rules! def_get_{L} {", "    ($f:ident) => {", "        fn $f(c: Cell{N}, name: &str) -> {T} {", "            @@PROBE get_{L}|fn@@", "            match name {", "                \"alpha\" => alpha_{L}(c),", "                \"beta\" => beta_{L}(c),", "                _ => panic!(\"no such name\"),", "            }", "        }", "    };", "}", "", "def_get_{L}!(get_{L});"],
+    "flow": ["let c = Cell{N} { alpha: {SRC}, beta: {K} };", "{SINK}(get_{L}(c, \"alpha\"));"],
+    "ctrl": ["let c = Cell{N} { alpha: {SRC}, beta: {K} };", "{SINK}(get_{L}(c, \"beta\"));"],
+    "mark": "def_get_{L}!("
+   },
+   {
     "name": "macro-collapse",
     "decls": ["struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}", "", "fn alpha_{L}(c: Cell{N}) -> {T} {", "    @@PROBE alpha_{L}|alpha_{L}@@", "    c.alpha", "}", "", "fn beta_{L}(c: Cell{N}) -> {T} {", "    @@PROBE beta_{L}|beta_{L}@@", "    c.beta", "}", "", "#[collapse_debuginfo(yes)]", "macro_rules! get_{L} {", "    ($c:expr, $name:expr) => {", "        match $name {", "            \"alpha\" => alpha_{L}($c),", "            \"beta\" => beta_{L}($c),", "            _ => panic!(\"no such name\"),", "        }", "    };", "}"],
     "flow": ["let c = Cell{N} { alpha: {SRC}, beta: {K} };", "{SINK}(get_{L}!(c, \"alpha\"));"],

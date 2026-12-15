@@ -9,6 +9,13 @@
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(get_w!(c));"],
     "mark": "get_v!(",
     "mark_after": "fn flow_{L}()"
+   },
+   {
+    "name": "macro-item",
+    "decls": ["struct Cell{N} {", "    v: {T},", "    w: {T},", "}", "", "macro_rules! impl_get_{L} {", "    ($c:ident) => {", "        impl $c {", "            fn get_v(&self) -> {T} {", "                @@PROBE get_v|get_v@@", "                self.v.clone()", "            }", "", "            fn get_w(&self) -> {T} {", "                @@PROBE get_w|get_w@@", "                self.w.clone()", "            }", "        }", "    };", "}", "", "impl_get_{L}!(Cell{N});"],
+    "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_v());"],
+    "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_w());"],
+    "mark": "impl_get_{L}!(Cell{N}"
    }
   ]
 }
