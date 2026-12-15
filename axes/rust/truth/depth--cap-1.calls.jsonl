@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:20:13 closure","fixture":"depth--cap-1","implicit":false,"site":"fixture.rs:24:10"}
+{"callee":"fixture.rs:31:13 closure","fixture":"depth--cap-1","implicit":false,"site":"fixture.rs:35:17"}
+{"callee":"fixture.rs:42:13 closure","fixture":"depth--cap-1","implicit":false,"site":"fixture.rs:46:17"}
+{"callee":"fixture.rs:9:13 closure","fixture":"depth--cap-1","implicit":false,"site":"fixture.rs:13:10"}

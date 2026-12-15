@@ -1,0 +1,8 @@
+{"callee":"fixture.dart:13:13 func-lit","fixture":"depth--cap-2","implicit":false,"site":"fixture.dart:17:9"}
+{"callee":"fixture.dart:24:13 func-lit","fixture":"depth--cap-2","implicit":false,"site":"fixture.dart:30:13"}
+{"callee":"fixture.dart:28:13 func-lit","fixture":"depth--cap-2","implicit":false,"site":"fixture.dart:32:9"}
+{"callee":"fixture.dart:39:13 func-lit","fixture":"depth--cap-2","implicit":false,"site":"fixture.dart:45:13"}
+{"callee":"fixture.dart:43:13 func-lit","fixture":"depth--cap-2","implicit":false,"site":"fixture.dart:47:15"}
+{"callee":"fixture.dart:54:13 func-lit","fixture":"depth--cap-2","implicit":false,"site":"fixture.dart:60:13"}
+{"callee":"fixture.dart:58:13 func-lit","fixture":"depth--cap-2","implicit":false,"site":"fixture.dart:62:15"}
+{"callee":"fixture.dart:9:13 func-lit","fixture":"depth--cap-2","implicit":false,"site":"fixture.dart:15:13"}

@@ -121,6 +121,39 @@
     {
       "name": "ptr-4",
       "n_a": "n/a: Dart has no pointer or reference to a value; an object variable is already its reference"
+    },
+    {
+      "name": "cap-1",
+      "flow": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return v;", "};", "{SINK}(f());"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return k;", "};", "{SINK}(f());"]
+    },
+    {
+      "name": "cap-2",
+      "flow": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return v;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return f();", "};", "{SINK}(g());"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return k;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return f();", "};", "{SINK}(g());"]
+    },
+    {
+      "name": "cap-3",
+      "flow": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return v;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return f();", "};", "var n = 1;", "late {T} Function() h;", "h = () {", "  @@PROBE func-lit|()@@", "  if (n == 0) {", "    return g();", "  }", "  n--;", "  return h();", "};", "{SINK}(h());"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  return k;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return f();", "};", "var n = 1;", "late {T} Function() h;", "h = () {", "  @@PROBE func-lit|()@@", "  if (n == 0) {", "    return g();", "  }", "  n--;", "  return h();", "};", "{SINK}(h());"]
+    },
+    {
+      "name": "mix-5",
+      "decls": ["class Row{N} {", "  {T} v = {K};", "  {T} w = {K2};", "}", "", "class Db{N} {", "  final rows = [Row{N}(), Row{N}()];", "}", "", "class Repo{N} {", "  final db = Db{N}();", "}", "", "class St{N} {", "  final repo = Repo{N}();", "}"],
+      "flow": ["final s = St{N}();", "s.repo.db.rows[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].v);"],
+      "ctrl": ["final s = St{N}();", "s.repo.db.rows[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].w);"]
+    },
+    {
+      "name": "mix-6",
+      "decls": ["class Row{N} {", "  {T} v = {K};", "  {T} w = {K2};", "}", "", "class Db{N} {", "  final rows = [Row{N}(), Row{N}()];", "}", "", "class Repo{N} {", "  final db = Db{N}();", "}", "", "class App{N} {", "  final repo = Repo{N}();", "}", "", "class St{N} {", "  final app = App{N}();", "}"],
+      "flow": ["final s = St{N}();", "s.app.repo.db.rows[0].v = {SRC};", "{SINK}(s.app.repo.db.rows[0].v);"],
+      "ctrl": ["final s = St{N}();", "s.app.repo.db.rows[0].v = {SRC};", "{SINK}(s.app.repo.db.rows[0].w);"]
+    },
+    {
+      "name": "mix-7",
+      "decls": ["class Row{N} {", "  {T} v = {K};", "  {T} w = {K2};", "}", "", "class Cells{N} {", "  final cells = [Row{N}(), Row{N}()];", "}", "", "class Db{N} {", "  final rows = [Cells{N}(), Cells{N}()];", "}", "", "class Repo{N} {", "  final db = Db{N}();", "}", "", "class St{N} {", "  final repo = Repo{N}();", "}"],
+      "flow": ["final s = St{N}();", "s.repo.db.rows[0].cells[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].cells[0].v);"],
+      "ctrl": ["final s = St{N}();", "s.repo.db.rows[0].cells[0].v = {SRC};", "{SINK}(s.repo.db.rows[0].cells[0].w);"]
     }
   ]
 }
