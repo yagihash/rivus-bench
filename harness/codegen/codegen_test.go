@@ -288,3 +288,11 @@ func TestDartRegisterFilesNeedsAnchor(t *testing.T) {
 		t.Error("no anchor, no error")
 	}
 }
+
+// A type that the language has no slots for is an error of the generation, not an empty slot set.
+func TestRenderNoSlotsIsAnError(t *testing.T) {
+	_, errs := render(langs["go"], "nolang", Fixture{ID: "passthru--x", Shape: "passthru"})
+	if len(errs) == 0 || !strings.Contains(strings.Join(errs, "\n"), "no type slots") {
+		t.Errorf("errs: %v", errs)
+	}
+}

@@ -112,11 +112,10 @@ scale_smoke rust rust_smoke_build
 # (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac leaves those files as committed,
 # so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
 # Two modes (rust_take_mode in rust-mode.sh, from GITHUB_EVENT_NAME; docs/SPEC.md §6):
-#   pr:   the `arch` rows whose hash moved are taken first (below), then `-verify-inputs` (the hashes in truth/rust agree with the inputs),
-#         then `-skip-unchanged`: only the fixtures whose input
-#         hash differs from the index are built and run, the rest stay as committed. A change to the harness, rt.rs or the toolchain changes
-#         the shared hash of the index, so it retakes everything: that is intended.
-#         When the shared hash differs from the base's, the `arch` rows are taken again too (they are taken only here).
+#   pr:   the `arch` rows are taken first (below: only those whose hash moved, or all of them when the shared hash differs from the base's;
+#         they are taken only here), then `-verify-inputs` (the hashes in truth/rust agree with the inputs), then `-skip-unchanged`: only the
+#         fixtures whose input hash differs from the index are built and run, the rest stay as committed. A change to the harness, rt.rs or
+#         the toolchain changes the shared hash of the index, so it retakes everything: that is intended.
 #   full: every fixture (push to main, workflow_dispatch, schedule, a local run). Only this is the check of determinism, and of the hashes.
 group "Check the Rust truth"
 mode=$(rust_take_mode)
@@ -139,6 +138,9 @@ if [ "$mode" = pr ]; then
   if ! git diff --quiet -- truth/rust; then
     echo "The truth or the hashes of these arch rows changed; the patch is printed at the end of this job:"
     git diff --name-only -- truth/rust
+  fi
+  if git diff --name-only --diff-filter=D -- truth/rust | rust_inputs_removed; then
+    echo "The take of the arch rows removed the .inputs files of the fixtures it did not take: the committed shared hash in truth/rust/_inputs.json is stale, so -verify-inputs below fails with 'no hash file' for each of them. A full take is needed (take-truth -lang rust, no -arch-only); commit its result."
   fi
   "$HARNESS" take-truth -lang rust -verify-inputs
   # The audit: 24 fixtures that -skip-unchanged keeps are taken too (picked by sha256 of the head of the pull request + id). The job fails, naming the

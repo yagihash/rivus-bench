@@ -49,3 +49,11 @@ rust_hand_edited() {
 rust_arch_take_flags() {
   if [ "$1" = 1 ]; then echo; else echo -skip-unchanged; fi
 }
+
+# `rust_inputs_removed` reads the paths that the take of the `arch` rows deleted under truth/rust (one per line) on stdin and succeeds when one of
+# them is a `<id>.inputs` file. That happens when the committed `shared` hash is stale: the take rewrites `shared` and removes the hash files
+# of the fixtures it did not take (harness/truth/inputs.go), so `-verify-inputs` then reports each of them as having no hash file, and only a
+# full take (no -arch-only) brings them back.
+rust_inputs_removed() {
+  grep -q '\.inputs$'
+}

@@ -174,12 +174,17 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 		return fail("wrap: %v", err)
 	}
 	sf := srcFiles{map[string][]byte{l.File: src}, map[string][]byte{}, map[string]*wrap.Map{l.File: back}, map[string][]byte{}}
-	if ents, err := os.ReadDir(filepath.Join(dir, "pm", "src")); err == nil {
-		for _, en := range ents {
-			if b, err := os.ReadFile(filepath.Join(dir, "pm", "src", en.Name())); err == nil {
-				sf.crate["pm/src/"+en.Name()] = b
-			}
+	// Only the top level of pm/src is read: a crate of a fixture has its files there, not in a subdirectory.
+	ents, err := os.ReadDir(filepath.Join(dir, "pm", "src"))
+	if err != nil && !os.IsNotExist(err) {
+		return nil, nil, err
+	}
+	for _, en := range ents {
+		b, err := os.ReadFile(filepath.Join(dir, "pm", "src", en.Name()))
+		if err != nil {
+			return nil, nil, err
 		}
+		sf.crate["pm/src/"+en.Name()] = b
 	}
 	if tc.extras != nil {
 		names, err := tc.extras(dir)

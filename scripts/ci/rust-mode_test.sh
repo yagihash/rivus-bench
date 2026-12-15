@@ -45,6 +45,16 @@ flags() { # <shared changed> <want>
 flags 1 ''
 flags 0 '-skip-unchanged'
 
+# rust_inputs_removed: a deleted `<id>.inputs` among the deleted paths (the index _inputs.json and truth files are not hash files).
+removed() { # <want: removed|kept> <paths, newline-separated>
+  local got=kept
+  if printf '%s' "$2" | rust_inputs_removed; then got=removed; fi
+  if [ "$got" != "$1" ]; then echo "FAIL: rust_inputs_removed '$2': got $got, want $1"; fail=1; fi
+}
+removed removed $'truth/rust/a.inputs\ntruth/rust/b.flow.jsonl'
+removed kept 'truth/rust/_inputs.json'
+removed kept ''
+
 # rust_hand_edited: a truth file changed, and its fixture's hash file did not (a git repository: the refs are commits).
 repo="$tmp/repo"
 mkdir -p "$repo/truth/rust"
