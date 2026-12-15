@@ -15,6 +15,15 @@
     "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(thru_{L}(a));"],
     "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(thru_{L}(b));"],
     "mark": "def_thru_{L}!("
+   },
+   {
+    "name": "derive",
+    "head": ["use pm::*;"],
+    "decls": ["#[derive(Thru)] struct Wrap{N}({T});"],
+    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(Wrap{N}(a).thru());"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(Wrap{N}(b).thru());"],
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Thru)]", "pub fn thru(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl {n} {{ fn thru(self) -> {t} {{ {} self.0 }} }}\", probe(\"thru\")).parse().unwrap()", "}"]}],
+    "mark": "Thru)] struct Wrap{N}"
    }
   ]
 }

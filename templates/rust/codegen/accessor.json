@@ -16,6 +16,15 @@
     "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_v());"],
     "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_w());"],
     "mark": "impl_get_{L}!(Cell{N}"
+   },
+   {
+    "name": "derive",
+    "head": ["use pm::*;"],
+    "decls": ["#[derive(Get)] struct Cell{N} {", "    v: {T},", "    w: {T},", "}"],
+    "flow": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_v());"],
+    "ctrl": ["let c = Cell{N} { v: {SRC}, w: {K} };", "{SINK}(c.get_w());"],
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Get)]", "pub fn get(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl {n} {{ fn get_v(&self) -> {t} {{ {} self.v.clone() }} fn get_w(&self) -> {t} {{ {} self.w.clone() }} }}\", probe(\"get_v\"), probe(\"get_w\")).parse().unwrap()", "}"]}],
+    "mark": "Get)] struct Cell{N}"
    }
   ]
 }

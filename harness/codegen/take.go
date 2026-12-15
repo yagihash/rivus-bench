@@ -30,7 +30,8 @@ import (
 //     call it makes (Variant.ImplicitCalls): a listed kind that is not observed is allowed, and an implicit call that no listed kind
 //     claims fails the take.
 //
-// A callee that a Rust derive generates has no calls row: the derive's output is expanded in the proc-macro crate, where no probe stands.
+// A callee that a Rust derive generates has a calls row too: the derive writes its own probe into the code it emits (the position of the
+// derive's name in the hand-written file, from Span::call_site, see pmHelpers), so the function is a callee at the place the derive stands.
 // The files are codegen/<lang>/truth/<id>.flow.jsonl and <id>.calls.jsonl; the toolchain is recorded in codegen/<lang>/_meta.json.
 
 // toolchain is what the take needs of a language besides harness/truth's Lang: the build of a wrapped fixture, which source files it
@@ -266,6 +267,11 @@ func genPos(dir, mainFile string, mainSrc []byte, v Variant, s axes.TypeSlots, u
 		}
 		file, text = v.MarkFile, b
 	}
+	return markPos(file, text, v, s, u)
+}
+
+// markPos is the position (file:line:col) of the variant's Mark (and MarkAfter) for a unit in the text of file.
+func markPos(file string, text []byte, v Variant, s axes.TypeSlots, u Unit) (string, error) {
 	mark := fill([]string{v.Mark}, s, u)[0]
 	from := 0
 	if v.MarkAfter != "" {

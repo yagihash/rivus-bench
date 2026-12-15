@@ -80,7 +80,11 @@ var langs = map[string]lang{"go": {
 	probe:  func(file string, src, _ []byte) ([]byte, []string) { return gen.FillProbesRust(src) },
 	driver: rustDriver,
 	extras: func(id string, v Variant) map[string][]byte {
-		return map[string][]byte{"Cargo.toml": rustCargoToml(id, v)}
+		m := map[string][]byte{"Cargo.toml": rustCargoToml(id, v)}
+		if hasPm(v) {
+			m["pm/Cargo.toml"] = []byte(pmCargoToml)
+		}
+		return m
 	},
 }}
 
@@ -156,7 +160,8 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 		}
 		for i, g := range f.Variant.Gen {
 			if first {
-				gens[i].WriteString(strings.Join(fill(g.Lines, s, u), "\n") + "\n")
+				lines := fill(g.Lines, s, u)
+				gens[i].WriteString(strings.Join(lines, "\n") + "\n")
 			}
 		}
 	}
@@ -180,6 +185,9 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 			if src, perrs = l.probe(g.Name, src, main); len(perrs) > 0 {
 				errs = append(errs, f.ID+": "+strings.Join(perrs, "; "))
 			}
+		}
+		if strings.HasPrefix(g.Name, "pm/") {
+			src = bytes.ReplaceAll(src, []byte("@@PM_HELPERS@@"), []byte(pmHelpers))
 		}
 		files[g.Name] = src
 	}

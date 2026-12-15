@@ -22,6 +22,16 @@
     "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(call_{L}!(b));"],
     "mark": "call_{L}!(",
     "implicit_calls": ["macro-expansion"]
+   },
+   {
+    "name": "derive",
+    "head": ["use pm::*;"],
+    "decls": ["#[derive(Call)] struct Wrap{N}({T});", "", "impl Wrap{N} {", "    fn make(v: {T}) -> Wrap{N} {", "        @@PROBE make|make@@", "        Wrap{N}(v)", "    }", "}"],
+    "flow": ["let a = {SRC};", "let b = {K};", "let w = Wrap{N}::from(a);", "{SINK}(w.0);"],
+    "ctrl": ["let a = {SRC};", "let b = {K};", "let w = Wrap{N}::from(b);", "{SINK}(w.0);"],
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Call)]", "pub fn call(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl From<{t}> for {n} {{ fn from(v: {t}) -> {n} {{ {} {n}::make(v) }} }}\", probe(\"from\")).parse().unwrap()", "}"]}],
+    "mark": "Call)] struct Wrap{N}",
+    "implicit_calls": ["proc-macro-derive"]
    }
   ]
 }

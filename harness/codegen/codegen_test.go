@@ -10,8 +10,9 @@ import (
 // fullRustPlan makes the Rust plan the full one of 30 cells for a test (the real one grows as its shapes and mechanisms are delivered).
 func fullRustPlan(t *testing.T) {
 	t.Helper()
-	mechs := rustMechanisms
-	t.Cleanup(func() { rustMechanisms = mechs })
+	mechs, shapes := rustMechanisms, deriveShapes
+	t.Cleanup(func() { rustMechanisms, deriveShapes = mechs, shapes })
+	deriveShapes = Shapes
 	rustMechanisms = []string{"macro-rules", "macro-item", "macro-collapse", "derive"}
 }
 
@@ -141,7 +142,7 @@ const rustTable = `{"shape":"encode","variants":[
   "flow":["let s = {SRC};","{SINK}(enc!(s, \"{KEY}\"))"],"ctrl":["let s = {SRC};","{SINK}(enc!({K}, \"{KEY}\"))"],"mark":"enc!("},
  {"name":"macro-item","n_a":"r"},
  {"name":"derive","decls":["#[derive(Enc)] struct E{N}({T});"],"flow":["let s = {SRC};","{SINK}(s)"],"ctrl":["let s = {SRC};","{SINK}({K})"],
-  "gen":[{"name":"pm/Cargo.toml","head":["[package]","name = \"pm\""]},{"name":"pm/src/lib.rs","head":["// the derive"]}],"mark":"Enc"}]}`
+  "gen":[{"name":"pm/src/lib.rs","head":["@@PM_HELPERS@@"]}],"mark":"Enc"}]}`
 
 func TestGenerateRustKeyedAndPm(t *testing.T) {
 	fullRustPlan(t)
@@ -168,8 +169,11 @@ func TestGenerateRustKeyedAndPm(t *testing.T) {
 	if n := strings.Count(string(files[d+"fixture.rs"]), "struct EInt("); n != 1 {
 		t.Errorf("the type of a keyed shape is declared %d times, want once for its two keys", n)
 	}
-	if !strings.Contains(string(files[d+"Cargo.toml"]), "[dependencies]\npm = { path = \"pm\" }") || files[d+"pm/src/lib.rs"] == nil {
+	if !strings.Contains(string(files[d+"Cargo.toml"]), "[dependencies]\npm = { path = \"pm\" }") || files[d+"pm/src/lib.rs"] == nil || !strings.Contains(string(files[d+"pm/Cargo.toml"]), "proc-macro = true") {
 		t.Errorf("the derive fixture lacks its pm crate:\n%s", files[d+"Cargo.toml"])
+	}
+	if pm := string(files[d+"pm/src/lib.rs"]); !strings.Contains(pm, "fn name_of(input: TokenStream)") || !strings.Contains(pm, "fn probe(") || strings.Contains(pm, "@@PM_HELPERS@@") {
+		t.Errorf("the shared helpers are not in the pm crate:\n%s", pm)
 	}
 }
 
