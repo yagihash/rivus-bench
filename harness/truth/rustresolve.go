@@ -902,7 +902,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 		name, named := rustCalleeName(e.Callee)
 		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(all, e.Callee) && rustCallRe(name).MatchString(text)
 		value := e.Via == "" && (rustValueCallee(all, e.Callee) && rustValueCall(all, lines[:e.Line-1], pre, text, rustClosureIDRe.MatchString(e.Callee)) || rustClosureIIFE(file, pre, text, e))
-		if sym || e.Via != "" || !value && (!named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustMacroFnCall(macros, all, e, text) || rustUseAliasCall(lines[:e.Line-1], text, name))) {
+		if sym || e.Via != "" || !value && (!named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustMacroFnCall(macros, all, e, text) || rustMacroParamCall(macros, file, e, text) || rustUseAliasCall(lines[:e.Line-1], text, name))) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
@@ -1238,4 +1238,18 @@ func rustMacroFnCall(m rustMacroModel, files map[string][]string, e Edge, text s
 		}
 	}
 	return false
+}
+
+var rustMetaCallRe = regexp.MustCompile(`^\$(\w+)\s*\(`)
+
+// rustMacroParamCall tells whether the site (text) is `$a(` in a transcriber, a call through a metavariable, and the callee of e is the name that
+// an invocation of that macro binds to `$a` (the last segment of the bound path; only an `ident` binding is read).
+func rustMacroParamCall(m rustMacroModel, file string, e Edge, text string) bool {
+	mc := rustMetaCallRe.FindStringSubmatch(text)
+	d := m.at(file, e.Line)
+	if mc == nil || d == nil {
+		return false
+	}
+	name, ok := rustCalleeName(e.Callee)
+	return ok && slices.Contains(d.bound(mc[1]), name)
 }
