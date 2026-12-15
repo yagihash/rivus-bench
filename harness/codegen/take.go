@@ -31,7 +31,7 @@ import (
 //     claims fails the take.
 //
 // A callee that a Rust derive generates has a calls row too: the derive writes its own probe into the code it emits (the position of the
-// derive's name in the hand-written file, `@@GEN@@` in a pm/ line), so the function is a callee at the place the derive stands.
+// derive's name in the hand-written file, from Span::call_site, see pmHelpers), so the function is a callee at the place the derive stands.
 // The files are codegen/<lang>/truth/<id>.flow.jsonl and <id>.calls.jsonl; the toolchain is recorded in codegen/<lang>/_meta.json.
 
 // toolchain is what the take needs of a language besides harness/truth's Lang: the build of a wrapped fixture, which source files it

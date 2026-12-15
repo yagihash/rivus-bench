@@ -19,11 +19,11 @@
    {
     "name": "derive",
     "head": ["use pm::*;"],
-    "decls": ["#[derive(Dec{N})]", "struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}"],
+    "decls": ["#[derive(Dec)] struct Cell{N} {", "    alpha: {T},", "    beta: {T},", "}"],
     "flow": ["let mut m = std::collections::BTreeMap::new();", "m.insert(\"{KEY}\", {SRC});", "m.insert(\"{OKEY}\", {K});", "let c = Cell{N}::from_map(m);", "{SINK}(c.{KEY});"],
     "ctrl": ["let mut m = std::collections::BTreeMap::new();", "m.insert(\"{KEY}\", {SRC});", "m.insert(\"{OKEY}\", {K});", "let c = Cell{N}::from_map(m);", "{SINK}(c.{OKEY});"],
-    "gen": [{"name": "pm/src/lib.rs", "head": ["use proc_macro::{TokenStream, TokenTree};", "", "@@NAME_OF@@"], "lines": ["", "// from_map: the fields by name.", "#[proc_macro_derive(Dec{N})]", "pub fn dec_{L}(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl {n} {{ fn from_map(x: std::collections::BTreeMap<&'static str, {T}>) -> {n} {{ let _a = crate::rt::p(\\\"@@GEN@@ from_map\\\").guard(); {n} {{ alpha: x[\\\"alpha\\\"].clone(), beta: x[\\\"beta\\\"].clone() }} }} }}\").parse().unwrap()", "}"]}],
-    "mark": "Dec{N}"
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Dec)]", "pub fn dec(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl {n} {{ fn from_map(x: std::collections::BTreeMap<&'static str, {t}>) -> {n} {{ {} {n} {{ alpha: x[\\\"alpha\\\"].clone(), beta: x[\\\"beta\\\"].clone() }} }} }}\", probe(\"from_map\")).parse().unwrap()", "}"]}],
+    "mark": "Dec)] struct Cell{N}"
    }
   ]
 }

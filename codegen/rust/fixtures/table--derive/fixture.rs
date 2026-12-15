@@ -4,14 +4,13 @@ use pm::*;
 
 // table--derive: for each unit a flow function and its control, which differs from it in one line.
 
-#[derive(NamesInt)]
-enum FieldInt {
+#[derive(Names)] enum FieldInt {
     V,
     W,
 }
 
 pub(crate) fn flow_int() {
-    let _a = p("fixture.rs:13:15 flow_int");
+    let _a = p("fixture.rs:12:15 flow_int");
     let a = source();
     let b = 20;
     let mut m = std::collections::BTreeMap::<&str, i64>::new();
@@ -21,7 +20,7 @@ pub(crate) fn flow_int() {
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:23:15 ctrl_int");
+    let _a = p("fixture.rs:22:15 ctrl_int");
     let a = source();
     let b = 20;
     let mut m = std::collections::BTreeMap::<&str, i64>::new();
@@ -30,14 +29,13 @@ pub(crate) fn ctrl_int() {
     sink(m["w"].clone());
 }
 
-#[derive(NamesString)]
-enum FieldString {
+#[derive(Names)] enum FieldString {
     V,
     W,
 }
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:39:15 flow_string");
+    let _a = p("fixture.rs:37:15 flow_string");
     let a = source_string();
     let b = "c20".to_string();
     let mut m = std::collections::BTreeMap::<&str, String>::new();
@@ -47,7 +45,7 @@ pub(crate) fn flow_string() {
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:49:15 ctrl_string");
+    let _a = p("fixture.rs:47:15 ctrl_string");
     let a = source_string();
     let b = "c20".to_string();
     let mut m = std::collections::BTreeMap::<&str, String>::new();

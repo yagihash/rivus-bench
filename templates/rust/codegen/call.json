@@ -26,11 +26,11 @@
    {
     "name": "derive",
     "head": ["use pm::*;"],
-    "decls": ["fn new_{L}(v: {T}) -> Wrap{N} {", "    @@PROBE new_{L}|new_{L}@@", "    Wrap{N}(v)", "}", "", "#[derive(Call{N})]", "struct Wrap{N}({T});"],
+    "decls": ["#[derive(Call)] struct Wrap{N}({T});", "", "impl Wrap{N} {", "    fn make(v: {T}) -> Wrap{N} {", "        @@PROBE make|make@@", "        Wrap{N}(v)", "    }", "}"],
     "flow": ["let a = {SRC};", "let b = {K};", "let w = Wrap{N}::from(a);", "{SINK}(w.0);"],
     "ctrl": ["let a = {SRC};", "let b = {K};", "let w = Wrap{N}::from(b);", "{SINK}(w.0);"],
-    "gen": [{"name": "pm/src/lib.rs", "head": ["use proc_macro::{TokenStream, TokenTree};", "", "@@NAME_OF@@"], "lines": ["", "// From<{T}> for the struct, which calls the hand-written constructor.", "#[proc_macro_derive(Call{N})]", "pub fn call_{L}(input: TokenStream) -> TokenStream {", "    let n = name_of(input);", "    format!(\"impl From<{T}> for {n} {{ fn from(v: {T}) -> {n} {{ let _a = crate::rt::p(\\\"@@GEN@@ from\\\").guard(); new_{L}(v) }} }}\").parse().unwrap()", "}"]}],
-    "mark": "Call{N}",
+    "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Call)]", "pub fn call(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl From<{t}> for {n} {{ fn from(v: {t}) -> {n} {{ {} {n}::make(v) }} }}\", probe(\"from\")).parse().unwrap()", "}"]}],
+    "mark": "Call)] struct Wrap{N}",
     "implicit_calls": ["proc-macro-derive"]
    }
   ]

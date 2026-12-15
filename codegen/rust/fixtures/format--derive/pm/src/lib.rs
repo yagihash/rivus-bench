@@ -1,4 +1,4 @@
-use proc_macro::{TokenStream, TokenTree};
+use proc_macro::{Span, TokenStream, TokenTree};
 
 // The name of the struct or enum: the identifier after "struct" or "enum".
 fn name_of(input: TokenStream) -> String {
@@ -14,16 +14,31 @@ fn name_of(input: TokenStream) -> String {
     String::new()
 }
 
-// Display for the struct, which writes its field by calling the field's own Display::fmt.
-#[proc_macro_derive(ShowInt)]
-pub fn show_int(input: TokenStream) -> TokenStream {
-    let n = name_of(input);
-    format!("impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ let _a = crate::rt::p(\"fixture.rs:16:10 fmt\").guard(); f.write_str(\"v=\")?; std::fmt::Display::fmt(&self.v, f) }} }}").parse().unwrap()
+// The type of the first field: the one type of a tuple struct, or what follows the first colon of a struct with named fields.
+#[allow(dead_code)]
+fn ty_of(input: TokenStream) -> String {
+    for tt in input {
+        if let TokenTree::Group(g) = tt {
+            let s = g.stream().to_string();
+            return match s.split_once(':') {
+                Some((_, t)) => t.split(',').next().unwrap_or("").trim().to_string(),
+                None => s.trim().to_string(),
+            };
+        }
+    }
+    String::new()
 }
 
-// Display for the struct, which writes its field by calling the field's own Display::fmt.
-#[proc_macro_derive(ShowString)]
-pub fn show_string(input: TokenStream) -> TokenStream {
-    let n = name_of(input);
-    format!("impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ let _a = crate::rt::p(\"fixture.rs:50:10 fmt\").guard(); f.write_str(\"v=\")?; std::fmt::Display::fmt(&self.v, f) }} }}").parse().unwrap()
+// The probe of a function that the derive emits: its callee is the derive's name in the hand-written file.
+fn probe(name: &str) -> String {
+    let s = Span::call_site();
+    format!("let _a = crate::rt::p(\"fixture.rs:{}:{} {name}\").guard();", s.line(), s.column())
 }
+
+#[proc_macro_derive(Show)]
+pub fn show(input: TokenStream) -> TokenStream {
+    let n = name_of(input);
+    format!("impl std::fmt::Display for {n} {{ fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{ {} f.write_str(\"v=\")?; std::fmt::Display::fmt(&self.v, f) }} }}", probe("fmt")).parse().unwrap()
+}
+
+
