@@ -103,6 +103,26 @@ func TestScanRustEdits(t *testing.T) {
 	}
 }
 
+// A raw identifier is a word, and a match arm with a leading `|` is no closure; a closure next to an arm still is one.
+func TestScanRustRawIdentAndLeadingBar(t *testing.T) {
+	src := `fn main() {
+    let r#type = f(|r#fn| r#fn + 1);
+    match x {
+        | A | B => 1,
+        | C => g(|y| y),
+        r#match => 3,
+    }
+    let k = h(|z| z, 2);
+}
+`
+	bs, err := ScanRust([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ex, _ := parts(t, src, bs)
+	eq(t, ex, []string{"r#fn + 1", "y", "z"})
+}
+
 func TestScanRustErrors(t *testing.T) {
 	for name, src := range map[string]string{
 		"no end":          "fn f() { let a = |x| x\n",
