@@ -1,6 +1,7 @@
 package combos
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -567,12 +568,18 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 			return nil, fmt.Errorf("%s: %s", f, strings.Join(errs, "\n"))
 		}
 		// FillProbesRust names every file fixture.rs in the positions it writes; this file's own path is its callee id
-		out[f] = []byte(strings.ReplaceAll(string(pr), "fixture.rs:", f+":"))
+		out[f] = renameProbeFile(pr, f)
 	}
 	if d.xmod {
 		return xmodRustLayout(id, out)
 	}
 	return out, nil
+}
+
+// renameProbeFile names file in the probes of src: FillProbesRust writes `p("fixture.rs:<line>:<col> <name>")`, and only that string is
+// rewritten (a `fixture.rs:` elsewhere in the text, in a comment or a literal, stays).
+func renameProbeFile(src []byte, file string) []byte {
+	return bytes.ReplaceAll(src, []byte(`p("fixture.rs:`), []byte(`p("`+file+`:`))
 }
 
 var asyncRe = regexp.MustCompile(`\b(block_on|Yield)\b`)

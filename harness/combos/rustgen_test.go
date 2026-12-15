@@ -214,3 +214,11 @@ func TestSharedDeclType(t *testing.T) {
 		t.Error("no variant: want an error")
 	}
 }
+
+func TestRenameProbeFileOnlyTouchesProbes(t *testing.T) {
+	src := "// see fixture.rs:3 for it\nlet s = \"fixture.rs:9\";\nlet _a = p(\"fixture.rs:12:8 fmt\");\n"
+	want := "// see fixture.rs:3 for it\nlet s = \"fixture.rs:9\";\nlet _a = p(\"ext/src/lib.rs:12:8 fmt\");\n"
+	if got := string(renameProbeFile([]byte(src), "ext/src/lib.rs")); got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+}

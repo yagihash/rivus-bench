@@ -83,7 +83,7 @@ func GenerateRustXmod(root string) error {
 // template named it, the manifests, and combo.json at the root. The probes of fixture.rs name their file app/fixture.rs.
 func xmodRustLayout(id string, in map[string][]byte) (map[string][]byte, error) {
 	out := map[string][]byte{"Cargo.toml": []byte(xmodRootCargo), "app/Cargo.toml": []byte(xmodAppCargo(id)), "lib/Cargo.toml": []byte(xmodLibCargo), "combo.json": in["combo.json"]}
-	out["app/fixture.rs"] = []byte(strings.ReplaceAll(string(in["fixture.rs"]), "fixture.rs:", xmodApp+"fixture.rs:"))
+	out["app/fixture.rs"] = renameProbeFile(in["fixture.rs"], xmodApp+"fixture.rs")
 	// the driver stands one directory deeper than in the base set: the runtime is the crate, so its `mod rt;` is replaced by the take,
 	// but the path in the committed text is the one of the layout
 	out["app/main.rs"] = []byte(strings.Replace(string(in["main.rs"]), `"../../../harness/`, `"../../../../harness/`, 1))
@@ -114,12 +114,7 @@ resolver = "3"
 xmod_lib = { path = "lib" }
 rivus-bench-rt = { path = "../../../harness/rt/rust" }
 
-[profile.dev]
-opt-level = 0
-debug = 1
-incremental = false
-panic = "unwind"
-`
+` + gen.RustProfileDev
 
 func xmodAppCargo(id string) string {
 	return xmodManifestHead + `[package]
