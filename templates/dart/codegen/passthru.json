@@ -1,0 +1,85 @@
+{
+  "shape": "passthru",
+  "variants": [
+    {
+      "name": "part-fn",
+      "head": [
+        "part 'fixture.g.dart';"
+      ],
+      "decls": [
+        "class Cell{N} {}"
+      ],
+      "flow": [
+        "final a = {SRC};",
+        "final b = {K};",
+        "{SINK}(_Cell{N}Thru(a));"
+      ],
+      "ctrl": [
+        "final a = {SRC};",
+        "final b = {K};",
+        "{SINK}(_Cell{N}Thru(b));"
+      ],
+      "gen": [
+        {
+          "name": "fixture.g.dart",
+          "head": [
+            "// GENERATED CODE - DO NOT MODIFY BY HAND",
+            "",
+            "part of 'fixture.dart';"
+          ],
+          "lines": [
+            "",
+            "{T} _Cell{N}Thru({T} v) {",
+            "  @@PROBE _Cell{N}Thru|_Cell{N}Thru@@",
+            "  return v;",
+            "}"
+          ]
+        }
+      ],
+      "mark": "{T} _Cell{N}Thru(",
+      "mark_file": "fixture.g.dart"
+    },
+    {
+      "name": "part-mixin",
+      "head": [
+        "part 'fixture.g.dart';"
+      ],
+      "decls": [
+        "class Cell{N} with _Cell{N}Mixin {}"
+      ],
+      "flow": [
+        "final c = Cell{N}();",
+        "final a = {SRC};",
+        "final b = {K};",
+        "{SINK}(c.thru(a));"
+      ],
+      "ctrl": [
+        "final c = Cell{N}();",
+        "final a = {SRC};",
+        "final b = {K};",
+        "{SINK}(c.thru(b));"
+      ],
+      "gen": [
+        {
+          "name": "fixture.g.dart",
+          "head": [
+            "// GENERATED CODE - DO NOT MODIFY BY HAND",
+            "",
+            "part of 'fixture.dart';"
+          ],
+          "lines": [
+            "",
+            "mixin _Cell{N}Mixin {",
+            "  {T} thru({T} v) {",
+            "    @@PROBE _Cell{N}Mixin.thru|thru@@",
+            "    return v;",
+            "  }",
+            "}"
+          ]
+        }
+      ],
+      "mark": "{T} thru(",
+      "mark_file": "fixture.g.dart"
+    }
+  ]
+}

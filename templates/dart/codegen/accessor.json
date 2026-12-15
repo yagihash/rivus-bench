@@ -1,0 +1,105 @@
+{
+  "shape": "accessor",
+  "variants": [
+    {
+      "name": "part-fn",
+      "head": [
+        "part 'fixture.g.dart';"
+      ],
+      "decls": [
+        "class Cell{N} {",
+        "  final {T} v;",
+        "  final {T} w;",
+        "",
+        "  Cell{N}(this.v, this.w);",
+        "}"
+      ],
+      "flow": [
+        "final c = Cell{N}({SRC}, {K});",
+        "{SINK}(_Cell{N}GetV(c));"
+      ],
+      "ctrl": [
+        "final c = Cell{N}({SRC}, {K});",
+        "{SINK}(_Cell{N}GetW(c));"
+      ],
+      "gen": [
+        {
+          "name": "fixture.g.dart",
+          "head": [
+            "// GENERATED CODE - DO NOT MODIFY BY HAND",
+            "",
+            "part of 'fixture.dart';"
+          ],
+          "lines": [
+            "",
+            "{T} _Cell{N}GetV(Cell{N} c) {",
+            "  @@PROBE _Cell{N}GetV|_Cell{N}GetV@@",
+            "  return c.v;",
+            "}",
+            "",
+            "{T} _Cell{N}GetW(Cell{N} c) {",
+            "  @@PROBE _Cell{N}GetW|_Cell{N}GetW@@",
+            "  return c.w;",
+            "}"
+          ]
+        }
+      ],
+      "mark": "{T} _Cell{N}GetV(",
+      "mark_file": "fixture.g.dart"
+    },
+    {
+      "name": "part-mixin",
+      "head": [
+        "part 'fixture.g.dart';"
+      ],
+      "decls": [
+        "class Cell{N} with _Cell{N}Mixin {",
+        "  final {T} _v;",
+        "  final {T} _w;",
+        "",
+        "  Cell{N}(this._v, this._w);",
+        "}"
+      ],
+      "flow": [
+        "final c = Cell{N}({SRC}, {K});",
+        "{SINK}(c.v);"
+      ],
+      "ctrl": [
+        "final c = Cell{N}({SRC}, {K});",
+        "{SINK}(c.w);"
+      ],
+      "gen": [
+        {
+          "name": "fixture.g.dart",
+          "head": [
+            "// GENERATED CODE - DO NOT MODIFY BY HAND",
+            "",
+            "part of 'fixture.dart';"
+          ],
+          "lines": [
+            "",
+            "mixin _Cell{N}Mixin {",
+            "  {T} get _v;",
+            "  {T} get _w;",
+            "",
+            "  {T} get v {",
+            "    @@PROBE _Cell{N}Mixin.v|v@@",
+            "    return _v;",
+            "  }",
+            "",
+            "  {T} get w {",
+            "    @@PROBE _Cell{N}Mixin.w|w@@",
+            "    return _w;",
+            "  }",
+            "}"
+          ]
+        }
+      ],
+      "mark": "{T} get v {",
+      "mark_file": "fixture.g.dart",
+      "implicit_calls": [
+        "getter"
+      ]
+    }
+  ]
+}

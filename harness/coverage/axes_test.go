@@ -76,7 +76,7 @@ func TestAxesNoTodo(t *testing.T) {
 	}
 }
 
-// A cell of the codegen matrix is template with the count of its rows, n/a with the table's reason, or todo; the plan has 66 cells in all.
+// A cell of the codegen matrix is template with the count of its rows, n/a with the table's reason, or todo; the plan has 56 cells so far (Dart plans a shape's cells when it delivers the shape: 8 of its 18).
 func TestCodegenCells(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, root, "codegen/rust/_meta.json", "{}")
@@ -97,8 +97,8 @@ func TestCodegenCells(t *testing.T) {
 			n++
 		}
 	}
-	if n != 66 || len(by) != 66 {
-		t.Errorf("%d cells (%d ids), the plan has 66", n, len(by))
+	if n != 56 || len(by) != 56 {
+		t.Errorf("%d cells (%d ids), the plan has 56", n, len(by))
 	}
 	if r := by["rust-codegen-passthru--macro-rules"]; r.State != "template" || r.Rows != 4 || r.Shape != "passthru" || r.Mechanism != "macro-rules" {
 		t.Errorf("template: %+v", r)

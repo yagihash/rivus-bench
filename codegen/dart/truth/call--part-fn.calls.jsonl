@@ -1,0 +1,6 @@
+{"callee":"fixture.dart:30:8 onCellString","fixture":"call--part-fn","implicit":false,"site":"fixture.g.dart:12:10"}
+{"callee":"fixture.dart:9:5 onCellInt","fixture":"call--part-fn","implicit":false,"site":"fixture.g.dart:7:10"}
+{"callee":"fixture.g.dart:10:8 _CellStringCall","fixture":"call--part-fn","implicit":false,"site":"fixture.dart:39:14"}
+{"callee":"fixture.g.dart:10:8 _CellStringCall","fixture":"call--part-fn","implicit":false,"site":"fixture.dart:46:14"}
+{"callee":"fixture.g.dart:5:5 _CellIntCall","fixture":"call--part-fn","implicit":false,"site":"fixture.dart:18:8"}
+{"callee":"fixture.g.dart:5:5 _CellIntCall","fixture":"call--part-fn","implicit":false,"site":"fixture.dart:25:8"}

@@ -32,7 +32,7 @@ type lang struct {
 	driver           func(fns []string) []byte
 	genImport        string                                       // the import a probed generated file needs after its package clause (Go: the runtime)
 	extras           func(id string, v Variant) map[string][]byte // the manifest of Rust
-	registerFiles    func(names []string) string                  // what the driver adds to register the generated source files with the call probe (Go)
+	registerFiles    func(driver []byte, names []string) []byte   // the driver that registers the generated source files with the call probe
 }
 
 var langs = map[string]lang{"go": {
@@ -71,7 +71,7 @@ var langs = map[string]lang{"go": {
 		}
 		return gen.FillProbesFile(src, file)
 	},
-	driver: dartDriver,
+	driver: dartDriver, registerFiles: dartRegisterFiles,
 }, "rust": {
 	file: "fixture.rs", driverFile: "main.rs", indent: "    ", open: "pub(crate) fn {FN}() {", close: "}", probeLine: "@@PROBE {FN}|{FN}@@",
 	header: func(id string) string {
@@ -182,7 +182,7 @@ func render(l lang, name string, f Fixture) (map[string][]byte, []string) {
 		files[g.Name] = src
 	}
 	if l.registerFiles != nil && len(sources) > 0 {
-		files[l.driverFile] = append(files[l.driverFile], l.registerFiles(sources)...)
+		files[l.driverFile] = l.registerFiles(files[l.driverFile], sources)
 	}
 	if l.extras != nil {
 		for n, c := range l.extras(f.ID, f.Variant) {
