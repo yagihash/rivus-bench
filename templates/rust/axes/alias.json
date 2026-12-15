@@ -1,0 +1,85 @@
+{
+  "axis": "alias",
+  "variants": [
+    {
+      "name": "local",
+      "flow": [
+        "let mut a = {K};",
+        "let b = {K2};",
+        "let p = &mut a;",
+        "*p = {SRC};",
+        "let _ = &b;",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let b = {K2};",
+        "let p = &mut a;",
+        "*p = {SRC};",
+        "let _ = &b;",
+        "{SINK}(b.clone());"
+      ]
+    },
+    {
+      "name": "call",
+      "decls": [
+        "fn set_{L}(r: &mut {T}, v: {T}) {",
+        "    @@PROBE set_{L}|set_{L}@@",
+        "    *r = v;",
+        "}"
+      ],
+      "flow": [
+        "let mut a = {K};",
+        "let b = {K2};",
+        "set_{L}(&mut a, {SRC});",
+        "let _ = &b;",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let b = {K2};",
+        "set_{L}(&mut a, {SRC});",
+        "let _ = &b;",
+        "{SINK}(b.clone());"
+      ]
+    },
+    {
+      "name": "held",
+      "flow": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut ps = vec![&mut a, &mut b];",
+        "*ps[0] = {SRC};",
+        "{SINK}(a.clone());"
+      ],
+      "ctrl": [
+        "let mut a = {K};",
+        "let mut b = {K2};",
+        "let mut ps = vec![&mut a, &mut b];",
+        "*ps[0] = {SRC};",
+        "{SINK}(b.clone());"
+      ]
+    },
+    {
+      "name": "field",
+      "decls": [
+        "struct St{N} {",
+        "    a: {T},",
+        "    b: {T},",
+        "}"
+      ],
+      "flow": [
+        "let mut s = St{N} { a: {K}, b: {K2} };",
+        "let p = &mut s.a;",
+        "*p = {SRC};",
+        "{SINK}(s.a.clone());"
+      ],
+      "ctrl": [
+        "let mut s = St{N} { a: {K}, b: {K2} };",
+        "let p = &mut s.a;",
+        "*p = {SRC};",
+        "{SINK}(s.b.clone());"
+      ]
+    }
+  ]
+}

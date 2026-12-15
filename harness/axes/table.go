@@ -38,6 +38,7 @@ var Plan = []PlanAxis{
 	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "combo", Variants: comboVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "lookup", Variants: lookupVariants(), Langs: []string{"go", "dart", "rust"}},
+	{Axis: "alias", Variants: aliasVariants(), Langs: []string{"go", "dart", "rust"}},
 }
 
 // PlanAxis is one axis of Plan.
@@ -104,6 +105,14 @@ func comboVariants() []string {
 // buf[pos] with pos++ (fifo); and Set/Get with a constant key over a slice of slots (constkey).
 func lookupVariants() []string {
 	return []string{"scan", "find", "map", "miss", "fifo", "constkey"}
+}
+
+// aliasVariants are the variants of the alias axis, two names for one storage location, each through one mechanism only: a reference to a
+// local that is written through (local); the reference passed into a call (call); the reference kept in a container (held); and a
+// reference to a field (field). The control writes through the alias of one variable and reads the other. Dart has no reference to a value, so
+// its local is n/a and the others alias an object.
+func aliasVariants() []string {
+	return []string{"local", "call", "held", "field"}
 }
 
 // Types are the types of the pairs of every fixture, in the order of the rows.
