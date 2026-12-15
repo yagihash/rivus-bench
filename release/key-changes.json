@@ -25,6 +25,6 @@
   {"kind": "axis-calls", "lang": "go", "fixture": "combo--alias-elem-into-iter", "pr": 830, "reason": "the same program as combo--alias-elem-for; Go has no consuming iterator, so the cell is n/a (G28-CHECK)"},
   {"kind": "axis-flow", "lang": "go", "fixture": "combo--alias-key-iter", "pr": 830, "reason": "the same program as combo--alias-key-values; Go has no by-reference iterator over a map, so the cell is n/a (G28-CHECK)"},
   {"kind": "axis-calls", "lang": "go", "fixture": "combo--alias-key-iter", "pr": 830, "reason": "the same program as combo--alias-key-values; Go has no by-reference iterator over a map, so the cell is n/a (G28-CHECK)"},
-  {"kind": "axis-flow", "lang": "dart", "fixture": "depth--cap-3", "pr": 0, "reason": "the recursive closure h takes the depth n as a parameter (h(n - 1)), as the Go and Rust programs do, instead of counting down a captured mutable n"},
-  {"kind": "axis-calls", "lang": "dart", "fixture": "depth--cap-3", "pr": 0, "reason": "the recursive closure h takes the depth n as a parameter (h(n - 1)), as the Go and Rust programs do, instead of counting down a captured mutable n"}
+  {"kind": "axis-flow", "lang": "dart", "fixture": "depth--cap-3", "pr": 841, "reason": "the recursive closure h takes the depth n as a parameter (h(n - 1)), as the Go and Rust programs do, instead of counting down a captured mutable n"},
+  {"kind": "axis-calls", "lang": "dart", "fixture": "depth--cap-3", "pr": 841, "reason": "the recursive closure h takes the depth n as a parameter (h(n - 1)), as the Go and Rust programs do, instead of counting down a captured mutable n"}
 ]
