@@ -148,7 +148,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 | `drop` | `Drop::drop` of a fixture type | the end of whatever owned the value (`}`, `;`, the start of `place = new`, the end of a block's tail expression), or the `drop(x)` call | the site | none; `std` and `std::mem::drop` for `drop(x)` |
 | `alloc`, `dealloc` | `GlobalAlloc::alloc` / `dealloc` of a `#[global_allocator]`, called by std | the line that allocates or frees (`Box::new`, `drop(b)`) | same | `std` / `std::boxed::Box::new` or `std::mem::drop` / none |
 | `macro-expansion` | a call a `#[collapse_debuginfo(yes)]` macro's transcriber writes | the invocation | the site | none |
-| `proc-macro-derive` | a call the code of a derive macro (crate `pm/`) writes | the macro's name in `#[derive(..)]` | the site | none |
+| `proc-macro-derive` | a call the code of a derive macro (crate `pm/`) writes | the macro's name in `#[derive(..)]` | the site | none; for the `fmt` of a field that the derive's output writes with `write!`: `via: std`, `via_entry: std::write` |
 | `asm-call` | a function an `asm!` block calls through `sym f` | the start of `asm!(` | same | none |
 | `extern-symbol` | a `#[no_mangle]` definition called through an `extern "C"` declaration | the start of the call | same | none |
 
