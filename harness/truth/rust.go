@@ -380,6 +380,7 @@ var (
 
 // RustBuildOptimized is the BuildExtra of the programs (harness/programs/rusttake): rustBuildExtra with rustOptProfile, so that its
 // Cargo.toml says opt-level = 3, debug = 1, codegen-units = 1 (the runtime finds the caller's position in the debug info) and rustc is given those with the overflow checks and the debug assertions on.
+// Both it and rustBuildExtra pass the one constant rustComboFixtures as dir0, so the program's Cargo.toml and files are read from combos/rust/fixtures/<id>.
 // The build of every fixture of the sets stays as it was (rustDevProfile).
 func RustBuildOptimized(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
 	return rustBuildWith(rustOptProfile, rustComboFixtures, root, id, tmp, wrapped, extra)
@@ -536,7 +537,7 @@ func rustCheckManifest(toml []byte, id string, prof rustProfile) error {
 const rustDebuginfo = "1"
 
 // rustcArgs is the command line of rustc for a fixture with no dependency: what cargo passes for its Cargo.toml (edition 2024, a bin
-// crate named like the package with `_` for `-`, the opt-level and debuginfo of the profile, debug assertions and overflow checks on, panic=unwind) and the warnings of rustFlags.
+// crate named like the package with `_` for `-`, the opt-level and debuginfo of the profile, debug assertions and overflow checks on, panic=unwind, `-C codegen-units` when the profile sets it, `-C split-debuginfo=unpacked` on macOS) and the warnings of rustFlags.
 func rustcArgs(prof rustProfile, id, main, out string) []string {
 	args := []string{"--edition=2024", "--crate-type=bin", "--crate-name=" + strings.ReplaceAll(id, "-", "_"),
 		"-C", "opt-level=" + prof.optLevel, "-C", "debuginfo=" + prof.debuginfo, "-C", "debug-assertions=on", "-C", "overflow-checks=on",

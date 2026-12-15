@@ -21,7 +21,7 @@ const rustFile = "fixture.rs"
 //   - A Cargo package per fixture, not one workspace. The package has no dependency (std only; a template can bring path crates, see
 //     harness/truth/rust.go), edition 2024 (RustEdition) and the profile the call probe needs: opt-level = 0, debug = 1 (line tables are
 //     enough), panic = "unwind", incremental = false. Overflow checks: the profile does not set overflow-checks, so the dev default holds: on
-//     (see RustOverflowChecks and "_meta.json" in harness/truth/rust.go). Why not a workspace with a crate per fixture: take-truth builds a
+//     (see RustOverflowChecks below and "_meta.json" in harness/truth/rust.go). Why not a workspace with a crate per fixture: take-truth builds a
 //     copy with the wrapped fixture.rs, so a workspace would be copied and rebuilt as a whole for each fixture, or all the copies would be
 //     built by one `cargo build` that stops at the first failing fixture and puts every build behind one lock on the target directory. A
 //     package of its own is built in parallel with the others (one target directory each), its failure names its fixture, and a workspace
