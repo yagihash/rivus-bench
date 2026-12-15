@@ -112,7 +112,8 @@ scale_smoke rust rust_smoke_build
 # (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac leaves those files as committed,
 # so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
 # Two modes (rust_take_mode in rust-mode.sh, from GITHUB_EVENT_NAME; docs/SPEC.md §6):
-#   pr:   `-verify-inputs` (the hashes in truth/rust agree with the inputs), then `-skip-unchanged`: only the fixtures whose input
+#   pr:   the `arch` rows whose hash moved are taken first (below), then `-verify-inputs` (the hashes in truth/rust agree with the inputs),
+#         then `-skip-unchanged`: only the fixtures whose input
 #         hash differs from the index are built and run, the rest stay as committed. A change to the harness, rt.rs or the toolchain changes
 #         the shared hash of the index, so it retakes everything: that is intended.
 #         When the shared hash differs from the base's, the `arch` rows are taken again too (they are taken only here).
@@ -123,24 +124,28 @@ echo "Rust truth mode: $mode (GITHUB_EVENT_NAME=${GITHUB_EVENT_NAME:-})"
 timings="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/rust-timings.jsonl"
 rm -f "$timings"
 if [ "$mode" = pr ]; then
+  # The `arch` rows are taken only on linux/amd64 (never on a developer's Mac), so their truth and `.inputs` are taken here, before
+  # -verify-inputs: a change of a hashed file moves the hash of the fixtures that read it (the resolver, the flow files), and a Mac cannot
+  # refresh the `arch` ones. When the `shared` hash of the index differs from the base's (the harness, the runtime or the toolchain), all
+  # `arch` rows are taken again; otherwise only those whose own hash moved (-skip-unchanged; it costs nothing when none did). A difference
+  # is committed from the patch that check_clean prints below. The checkout of a pull request is the merge commit; its first parent is the base.
+  git show HEAD^1:truth/rust/_inputs.json > "$RUNNER_TEMP/base-inputs.json" 2>/dev/null || : > "$RUNNER_TEMP/base-inputs.json"
+  shared_changed=0
+  if rust_shared_changed "$RUNNER_TEMP/base-inputs.json" truth/rust/_inputs.json; then shared_changed=1; fi
+  group "Take the truth of the arch rows again"
+  # shellcheck disable=SC2046
+  "$HARNESS" take-truth -lang rust -twice=false -arch-only $(rust_arch_take_flags "$shared_changed")
+  git add -N truth/rust
+  if ! git diff --quiet -- truth/rust; then
+    echo "The truth or the hashes of these arch rows changed; the patch is printed at the end of this job:"
+    git diff --name-only -- truth/rust
+  fi
   "$HARNESS" take-truth -lang rust -verify-inputs
   # The audit: 24 fixtures that -skip-unchanged keeps are taken too (picked by sha256 of the head of the pull request + id). The job fails, naming the
   # fixture, when its truth differs from the committed one: an input that the hash does not cover (harness/truth/inputs.go).
   audit_seed=$(git rev-parse HEAD^2 2>/dev/null || git rev-parse HEAD)
   "$HARNESS" take-truth -lang rust -twice=false -skip-unchanged -audit-inputs 24 -audit-seed "$audit_seed" -timings "$timings"
-  # The `arch` rows are taken only on linux/amd64, and their index entries do not depend on the shared hash, so a change of the harness,
-  # the runtime or the toolchain (the `shared` hash of the index differs from the base's) is checked here: take their truth again.
-  # The checkout of a pull request is the merge commit; its first parent is the base.
-  git show HEAD^1:truth/rust/_inputs.json > "$RUNNER_TEMP/base-inputs.json" 2>/dev/null || : > "$RUNNER_TEMP/base-inputs.json"
-  if rust_shared_changed "$RUNNER_TEMP/base-inputs.json" truth/rust/_inputs.json; then
-    group "The shared inputs changed: take the truth of the arch rows again"
-    "$HARNESS" take-truth -lang rust -twice=false -arch-only
-    git add -N truth/rust
-    if ! git diff --quiet -- truth/rust; then
-      echo "The shared inputs (the harness, rt.rs or the toolchain) changed and the truth of these arch rows changed with them; these files:"
-      git diff --name-only -- truth/rust
-    fi
-  else
+  if [ "$shared_changed" = 0 ]; then
     # The truth of a fixture is a function of its inputs: a truth file that changed while its fixture's input hash did not was edited by hand
     # (or is stale), and -skip-unchanged would leave it as it is. With the shared hash changed every truth may change, so this is only here.
     edited=$(git diff --name-only HEAD^1 HEAD -- truth/rust | rust_hand_edited HEAD^1 HEAD)

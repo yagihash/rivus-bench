@@ -36,6 +36,15 @@ shared changed "$tmp/base" "$tmp/other-shared"
 shared changed "$tmp/schema1" "$tmp/base"
 shared changed "$tmp/missing" "$tmp/base"
 
+# rust_arch_take_flags: all arch rows when the shared hash moved, only those whose hash moved otherwise.
+flags() { # <shared changed> <want>
+  local got
+  got=$(rust_arch_take_flags "$1")
+  if [ "$got" != "$2" ]; then echo "FAIL: rust_arch_take_flags $1: got '$got', want '$2'"; fail=1; fi
+}
+flags 1 ''
+flags 0 '-skip-unchanged'
+
 # rust_hand_edited: a truth file changed, and its fixture's hash file did not (a git repository: the refs are commits).
 repo="$tmp/repo"
 mkdir -p "$repo/truth/rust"
