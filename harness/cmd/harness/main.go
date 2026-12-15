@@ -8,6 +8,7 @@
 //	harness check-scale -lang L [-only globs] | -dir dir
 //	harness truth-diff -old ref -new ref [-root .] [-format json] [-o file] [-kinds k,..] [-lang l,..]
 //	harness gen-axes -lang go|dart|rust [-root .]  ; the fixtures of the axes set (G24)
+//	harness gen-codegen -lang go|dart|rust [-root .]  ; the fixtures of the codegen set (G29)
 //	harness gen-programs -lang go|dart|rust [-root .]  ; check-grammar -set programs checks it
 //	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-j n] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
 package main
@@ -46,6 +47,9 @@ func run(args []string, stdout, stderr *os.File) int {
 	}
 	if len(args) > 0 && args[0] == "gen-axes" {
 		return runGenAxes(args[1:], stderr)
+	}
+	if len(args) > 0 && args[0] == "gen-codegen" {
+		return runGenCodegen(args[1:], stderr)
 	}
 	if len(args) > 0 && args[0] == "gen-combos" {
 		return runGenCombos(args[1:], stderr)

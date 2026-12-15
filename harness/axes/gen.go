@@ -17,13 +17,13 @@ func Dir(root, lang string) string { return filepath.Join(root, "axes", lang) }
 // TablesDir is where the tables of a language are.
 func TablesDir(root, lang string) string { return filepath.Join(root, "templates", lang, "axes") }
 
-// typeSlots are the slots of one type of a language.
-type typeSlots struct{ T, N, L, Src, Sink, K, K2 string }
+// TypeSlots are the slots of one type of a language.
+type TypeSlots struct{ T, N, L, Src, Sink, K, K2 string }
 
 // lang is what the generator knows of a language: its file, the types, and how a file is written. Go, Dart and Rust.
 type lang struct {
 	file       string
-	types      map[string]typeSlots
+	types      map[string]TypeSlots
 	render     func(id string, bodies []pairBody) ([]byte, error) // the fixture file, before the probes
 	probe      func(src []byte) ([]byte, []string)                // puts the entry probes of the language in it
 	driverFile string                                             // the other file of a fixture: main.go, main.dart
@@ -43,7 +43,7 @@ var langs = map[string]lang{"go": {
 	file:       "fixture.go",
 	probe:      gen.InsertProbes,
 	driverFile: "main.go",
-	types: map[string]typeSlots{
+	types: map[string]TypeSlots{
 		"int":    {"int", "Int", "int", "source()", "sink", "20", "30"},
 		"string": {"string", "String", "string", "sourceString()", "sinkString", `"c20"`, `"c30"`},
 	},
@@ -53,7 +53,7 @@ var langs = map[string]lang{"go": {
 	file:       "fixture.dart",
 	probe:      gen.FillProbes,
 	driverFile: "main.dart",
-	types: map[string]typeSlots{
+	types: map[string]TypeSlots{
 		"int":    {"int", "Int", "int", "source()", "sink", "20", "30"},
 		"string": {"String", "String", "string", "sourceString()", "sinkString", "'c20'", "'c30'"},
 	},
@@ -63,7 +63,7 @@ var langs = map[string]lang{"go": {
 	file:       "fixture.rs",
 	probe:      gen.FillProbesRust,
 	driverFile: "main.rs",
-	types: map[string]typeSlots{
+	types: map[string]TypeSlots{
 		"int":    {"i64", "Int", "int", "source()", "sink", "20", "30"},
 		"string": {"String", "String", "string", "source_string()", "sink_string", `"c20".to_string()`, `"c30".to_string()`},
 	},
@@ -72,7 +72,7 @@ var langs = map[string]lang{"go": {
 	extras: func(id string) map[string][]byte { return map[string][]byte{"Cargo.toml": rustCargoToml(id)} },
 }}
 
-func fill(lines []string, s typeSlots) []string {
+func fill(lines []string, s TypeSlots) []string {
 	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2)
 	out := make([]string, len(lines))
 	for i, l := range lines {
@@ -293,3 +293,23 @@ func main() {
 	fmt.Println(string(b))
 }
 `
+
+// SlotsOf is the slots of type typ ("int", "string") in lang, for a set that fills its templates the way this one does (G29).
+func SlotsOf(lang, typ string) (TypeSlots, bool) {
+	l, ok := langs[lang]
+	if !ok {
+		return TypeSlots{}, false
+	}
+	s, ok := l.types[typ]
+	return s, ok
+}
+
+// GoDriver, DartDriver and RustCargoToml are the driver of a Go or Dart fixture and the manifest of a Rust one, which the codegen set
+// (G29) uses as they are.
+const (
+	GoDriver   = goDriver
+	DartDriver = dartDriver
+)
+
+// RustCargoToml is the Cargo.toml of a Rust fixture of the id.
+func RustCargoToml(id string) []byte { return rustCargoToml(id) }
