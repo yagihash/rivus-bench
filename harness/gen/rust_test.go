@@ -129,6 +129,28 @@ func TestCodeRustRaw(t *testing.T) {
 	}
 }
 
+// A raw identifier is a word, and a pattern with a leading `|` in brackets (`Some(| A | B) => x`) is no closure; a real closure with an
+// expression body still is reported.
+func TestFillProbesRustRawIdentAndLeadingBar(t *testing.T) {
+	ok := "match x {\n    Some(| A | B) => 1,\n    | C | D => 2,\n}\nlet r#type = r#fn(1);\n"
+	if _, errs := fillProbesRust([]byte(ok), true); len(errs) != 0 {
+		t.Errorf("want no error: %v", errs)
+	}
+	if e := CheckRust([]byte("fn f() {\n    let r#type = 1;\n}\n")); len(e) != 0 {
+		t.Errorf("raw identifier: %v", e)
+	}
+	for _, bad := range []string{
+		"let a = g(|x| x + 1);\n",
+		"Some(v) if v.iter().any(|x| x > 0) => 1,\n",
+		"A => f(|x| x), B => 2,\n",
+		"Some(v) if v.any(|x| x) => 1,\n",
+	} {
+		if _, errs := fillProbesRust([]byte(bad), false); len(errs) != 1 {
+			t.Errorf("%q: a closure with an expression body must still be reported: %v", bad, errs)
+		}
+	}
+}
+
 // An attribute line is no call, and `all`, `any` and `not` of a cfg predicate are not either; two calls on one line still are.
 func TestCheckRustAttributeLines(t *testing.T) {
 	ok := "#[cfg(all(debug_assertions, not(any())))]\nfn f() {\n    #[cfg_attr(debug_assertions, derive(Clone))]\n    let x = g();\n    if cfg!(not(debug_assertions)) {\n    }\n}\n"

@@ -99,6 +99,9 @@ func (s *scanner) rustClosure(i int) (head, end int, ok bool) {
 			head = b
 		}
 	}
+	if (c[p] == '{' || c[p] == ',') && s.armAhead(i+1) {
+		return 0, 0, false
+	}
 	if c[i+1] == '|' {
 		return head, i + 2, true
 	}
@@ -185,7 +188,11 @@ func maskRust(src []byte) ([]byte, error) {
 				j++
 			}
 			w := string(src[i:j])
-			if (w == "r" || w == "br" || w == "cr") && j < len(src) && (src[j] == '"' || src[j] == '#') {
+			if w == "r" && j+1 < len(src) && src[j] == '#' && isIdent(src[j+1]) {
+				// a raw identifier (`r#type`): an ordinary word, kept as it is
+				for j++; j < len(src) && isIdent(src[j]); j++ {
+				}
+			} else if (w == "r" || w == "br" || w == "cr") && j < len(src) && (src[j] == '"' || src[j] == '#') {
 				h := j
 				for h < len(src) && src[h] == '#' {
 					h++
@@ -206,4 +213,30 @@ func maskRust(src []byte) ([]byte, error) {
 		}
 	}
 	return m, nil
+}
+
+// armAhead tells whether the text from i, after a `|` that follows `{` or `,`, is a match arm with a leading `|`
+// (`| A | B => e`) and no closure: a `=>` comes at depth 0 before a `,`, a `;` or the closer of the brackets. The
+// body of a closure is an expression or a block, so a `=>` of its own is always inside brackets.
+func (s *scanner) armAhead(i int) bool {
+	c := s.code
+	for d, j := 0, i; j < len(c); j++ {
+		switch c[j] {
+		case '(', '[', '{':
+			d++
+		case ')', ']', '}':
+			if d--; d < 0 {
+				return false
+			}
+		case ',', ';':
+			if d == 0 {
+				return false
+			}
+		case '>':
+			if d == 0 && c[j-1] == '=' {
+				return true
+			}
+		}
+	}
+	return false
 }
