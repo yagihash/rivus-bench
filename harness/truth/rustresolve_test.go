@@ -170,3 +170,41 @@ func TestRustResolveMetavariableCall(t *testing.T) {
 		t.Fatal("a site that is no call was taken as explicit")
 	}
 }
+
+func TestRustMatchCloseSkipsLiteralsAndComments(t *testing.T) {
+	for name, s := range map[string]string{
+		"string":        `{ "}" }`,
+		"char quote":    `{ '"' }`,
+		"char brace":    `{ '{' '}' }`,
+		"char escape":   `{ '\'' '}' }`,
+		"lifetime":      `{ fn f<'a>(x: &'a str) {} }`,
+		"block comment": `{ /* } " */ }`,
+		"nested block":  `{ /* a /* } */ } */ }`,
+		"line comment":  "{ // }\n }",
+	} {
+		if got := rustMatchClose(s, 0); got != len(s)-1 {
+			t.Errorf("%s: closes at %d, want %d", name, got, len(s)-1)
+		}
+	}
+	if rustMatchClose(`{ '}' `, 0) != -1 || rustMatchClose(`{ /* } `, 0) != -1 {
+		t.Error("an unclosed bracket was closed by a literal or a comment")
+	}
+}
+
+func TestRustSplitArgsArrow(t *testing.T) {
+	got := rustSplitArgs("a, fn(i64) -> i64, Vec<u8>")
+	if len(got) != 3 || got[1] != "fn(i64) -> i64" || got[2] != "Vec<u8>" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestRustMacroFnCallBadColumn(t *testing.T) {
+	srcs := map[string][]byte{"fixture.rs": []byte(rustSharedMacro)}
+	m := rustMacros(srcs)
+	files := map[string][]string{"fixture.rs": strings.Split(rustSharedMacro, "\n")}
+	for _, c := range []string{"fixture.rs:5:0 thru", "fixture.rs:0:9 thru"} {
+		if rustMacroFnCall(m, files, Edge{Callee: c}, "thru_int(a)") {
+			t.Errorf("%s was paired", c)
+		}
+	}
+}

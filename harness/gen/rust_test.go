@@ -303,3 +303,21 @@ func TestFillProbesRustProgramAllowsExprClosure(t *testing.T) {
 		t.Errorf("a program: %v", errs)
 	}
 }
+
+// TestIsArmBarRust pins which lines are an arm with a leading bar: only the line itself is read, so a guard on a line above does not
+// exempt it, and a guard or an earlier arm in front of the bar on the same line does.
+func TestIsArmBarRust(t *testing.T) {
+	for cl, want := range map[string]bool{
+		"Some(| A | B) => 1,":               true,
+		"(x, | A | B) => 1,":                true,
+		"Some(v) if v.any(|x| x > 0) => 1,": false,
+		"Some(v) if ok(| A | B) => 1,":      false, // a guard on the same line
+		"1 => 0, Some(| A | B) => 1,":       false, // an earlier arm on the same line
+		"let f = foo(|a| a + 1);":           false,
+		"ok(| A | B) => 1,":                 true, // the `if` of a guard on the line above is not seen
+	} {
+		if got := isArmBarRust(cl); got != want {
+			t.Errorf("isArmBarRust(%q) = %v, want %v", cl, got, want)
+		}
+	}
+}

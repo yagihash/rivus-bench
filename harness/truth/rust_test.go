@@ -1416,9 +1416,17 @@ func TestRustValueCallIndexedPath(t *testing.T) {
 		"(hs[0].n)()":   false, // a field that is not a closure
 		"(hs[0])()":     false, // no field: not this shape
 		"(hs[0].f.g)()": false,
+		"(hs[a.b].f)()": true, // a dot in the index is no field
+		"(hs[a.n].f)()": true, // the path is hs.f, not a.n
+		"(hs[a.b].n)()": false,
 	} {
 		if got := rustValueCall(files, nil, "", text, true); got != want {
 			t.Errorf("rustValueCall(%q) = %v, want %v", text, got, want)
 		}
+	}
+	// a nested field names the last segment: g is a closure field here
+	nested := map[string][]string{"fixture.rs": strings.Split("struct I {\n    g: fn(i32) -> i32,\n}\n", "\n")}
+	if !rustValueCall(nested, nil, "", "(hs[0].f.g)()", true) {
+		t.Error("(hs[0].f.g)() with a closure field g was not a value call")
 	}
 }

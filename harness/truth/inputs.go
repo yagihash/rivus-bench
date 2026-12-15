@@ -62,17 +62,16 @@ import (
 // not depend on it. A full take stays the check of determinism: -skip-unchanged trusts the recorded hash, so it is never the check that a hash is
 // complete.
 //
-// Rows with `arch` in a pull request. The truth of those rows is taken only on linux/amd64, so a change to the shared inputs is checked there
-// instead: scripts/ci/rust.sh compares the `shared` hash in truth/rust/_inputs.json with the one of the pull request's base (HEAD^1 of the merge
-// commit that CI checks out; rust_shared_changed in scripts/ci/rust-mode.sh, tested by rust-mode_test.sh) and, when it differs, takes the truth of
-// every `arch` row again (take-truth -lang rust -arch-only). If a truth file of them changes, the job fails, names the files and prints the patch in
-// the log (check_clean, scripts/ci/apply-patch-from-log.sh); commit it. If none changes there is no second commit and the index stays as it is. If
-// `shared` did not change, the only addition is the hand-edit check: a truth file of the pull request (against HEAD^1) whose fixture's hash file
-// is the same as the base's fails the job, naming the fixtures (rust_hand_edited in scripts/ci/rust-mode.sh); a truth is a function of its inputs,
-// so it was edited by hand or is stale, and -skip-unchanged would leave it. A change to an `arch` fixture itself (its files, its row, its meaning
-// table) changes its own entry, which only a linux/amd64 take can renew: -verify-inputs then fails on linux/amd64 with `<id>: its inputs changed
-// since the hash in truth/rust/_inputs.json was recorded (take its truth: take-truth -lang rust -only <id>)`, and the second commit is the result
-// of that take-truth -only <ids> there (the patch of the log).
+// Rows with `arch` in a pull request. The truth of those rows is taken only on linux/amd64, so scripts/ci/rust.sh takes them there before
+// -verify-inputs (docs/SPEC.md §6): when the `shared` hash in truth/rust/_inputs.json differs from the one of the pull request's base (HEAD^1 of
+// the merge commit that CI checks out; rust_shared_changed in scripts/ci/rust-mode.sh, tested by rust-mode_test.sh), every `arch` row is taken
+// again (take-truth -lang rust -arch-only); otherwise only those whose own hash moved (-skip-unchanged). A change to an `arch` fixture itself
+// (its files, its row, its meaning table) changes its own hash, which only a linux/amd64 take can renew, and this take does it. If a truth or
+// `.inputs` file of them changes, the job fails at the end (check_clean, scripts/ci/apply-patch-from-log.sh), names the files and prints the patch in
+// the log; commit it. If none changes there is no second commit. Then -verify-inputs runs, which now agrees, and the audit sample. If `shared` did
+// not change, the last addition is the hand-edit check: a truth file of the pull request (against HEAD^1) whose fixture's hash file is the same as
+// the base's fails the job, naming the fixtures (rust_hand_edited in scripts/ci/rust-mode.sh); a truth is a function of its inputs, so it was
+// edited by hand or is stale, and -skip-unchanged would leave it.
 
 // InputsFile is the name of the index, in truth/<lang>.
 const InputsFile = "_inputs.json"
