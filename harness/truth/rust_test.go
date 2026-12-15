@@ -1373,3 +1373,19 @@ func TestResolveRustFnPointerIfArmWithStatementIsMissed(t *testing.T) {
 		t.Errorf("an arm with a statement was read: %+v", res)
 	}
 }
+
+func TestRustValueCallIndexedPath(t *testing.T) {
+	files := map[string][]string{"fixture.rs": strings.Split("struct H {\n    f: Box<dyn Fn() -> i32>,\n    n: i32,\n}\n", "\n")}
+	for text, want := range map[string]bool{
+		"(h.f)()":       true,
+		"(hs[0].f)()":   true,
+		"(hs[i].f)(1)":  true,
+		"(hs[0].n)()":   false, // a field that is not a closure
+		"(hs[0])()":     false, // no field: not this shape
+		"(hs[0].f.g)()": false,
+	} {
+		if got := rustValueCall(files, nil, "", text, true); got != want {
+			t.Errorf("rustValueCall(%q) = %v, want %v", text, got, want)
+		}
+	}
+}
