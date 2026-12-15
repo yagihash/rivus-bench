@@ -81,9 +81,9 @@ func TestRustMacroModelBindsInvocations(t *testing.T) {
 
 func TestRustMacroModelSkipsWhatItDoesNotModel(t *testing.T) {
 	for name, src := range map[string]string{
-		"two arms":  "macro_rules! m {\n    ($f:ident) => {\n        fn $f() {}\n    };\n    () => {\n    };\n}\nm!(a);\n",
-		"expr kind": "macro_rules! m {\n    ($f:expr) => {\n        fn x() {}\n    };\n}\nm!(a);\n",
-		"repeat":    "macro_rules! m {\n    ($($f:ident),*) => {\n        fn x() {}\n    };\n}\nm!(a);\n",
+		"two arms":     "macro_rules! m {\n    ($f:ident) => {\n        fn $f() {}\n    };\n    () => {\n    };\n}\nm!(a);\n",
+		"expr kind":    "macro_rules! m {\n    ($f:expr) => {\n        fn x() {}\n    };\n}\nm!(a);\n",
+		"repeat first": "macro_rules! m {\n    ($($f:ident),*, $g:ident) => {\n        fn x() {}\n    };\n}\nm!(a, b);\n",
 	} {
 		if m := rustMacros(map[string][]byte{"fixture.rs": []byte(src)}); len(m) != 0 {
 			t.Errorf("%s: modeled", name)
@@ -206,5 +206,57 @@ func TestRustMacroFnCallBadColumn(t *testing.T) {
 		if rustMacroFnCall(m, files, Edge{Callee: c}, "thru_int(a)") {
 			t.Errorf("%s was paired", c)
 		}
+	}
+}
+
+const rustRepeatMacro = `macro_rules! def_names {
+    ($f:ident, $($n:literal),*) => {
+        fn $f() -> &'static [&'static str] {
+            let _a = p("fixture.rs:3:9 names");
+            &[$($n),*]
+        }
+    };
+}
+
+def_names!(names_a, "v", "w");
+def_names!(names_b, "x");
+`
+
+// A macro whose last matcher is a repetition `$($n:lit),*` is modeled: the plain `$f` is bound by every invocation, whatever the number of the repeated arguments.
+func TestRustMacroRepetition(t *testing.T) {
+	m := rustMacros(map[string][]byte{"fixture.rs": []byte(rustRepeatMacro)})
+	if len(m) != 1 {
+		t.Fatalf("modeled %d macros, want 1", len(m))
+	}
+	if got := m[0].bound("f"); len(got) != 2 || got[0] != "names_a" || got[1] != "names_b" {
+		t.Errorf("$f is bound to %q", got)
+	}
+	files := map[string][]string{"fixture.rs": strings.Split(rustRepeatMacro, "\n")}
+	probe := Edge{Callee: "fixture.rs:3:9 names"}
+	if !rustMacroFnCall(m, files, probe, "names_a()[0]") || rustMacroFnCall(m, files, probe, "other()") {
+		t.Error("the call of a bound name was not paired, or an unbound one was")
+	}
+}
+
+func TestRustMacroRepetitionNotModeled(t *testing.T) {
+	for name, src := range map[string]string{
+		"repeat first":  "macro_rules! m {\n    ($($n:literal),*, $f:ident) => {\n        fn $f() {}\n    };\n}\nm!(1, a);\n",
+		"repeat only":   "macro_rules! m {\n    ($($f:ident),*) => {\n        fn x() {}\n    };\n}\nm!(a);\n",
+		"no quantifier": "macro_rules! m {\n    ($f:ident, $($n:literal),) => {\n        fn $f() {}\n    };\n}\nm!(a);\n",
+	} {
+		m := rustMacros(map[string][]byte{"fixture.rs": []byte(src)})
+		if name != "repeat only" && len(m) != 0 {
+			t.Errorf("%s: modeled", name)
+		}
+		for _, d := range m { // a repetition alone is read, but binds nothing
+			if len(d.bound("f")) != 0 {
+				t.Errorf("%s: $f bound", name)
+			}
+		}
+	}
+	// too few arguments for the plain parameters: the invocation is not bound
+	short := "macro_rules! m {\n    ($f:ident, $($n:literal)+) => {\n        fn $f() {}\n    };\n}\nm!(a);\n"
+	if m := rustMacros(map[string][]byte{"fixture.rs": []byte(short)}); len(m) != 1 || len(m[0].bound("f")) != 0 {
+		t.Errorf("an invocation without the `+` repetition was bound")
 	}
 }
