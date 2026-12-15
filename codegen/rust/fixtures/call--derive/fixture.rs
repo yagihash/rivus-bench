@@ -17,16 +17,14 @@ impl WrapInt {
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:17:15 flow_int");
     let a = source();
-    let b = 20;
     let w = WrapInt::from(a);
     sink(w.0);
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:25:15 ctrl_int");
+    let _a = p("fixture.rs:24:15 ctrl_int");
     let a = source();
-    let b = 20;
-    let w = WrapInt::from(b);
+    let w = WrapInt::from(20);
     sink(w.0);
 }
 
@@ -35,23 +33,21 @@ struct WrapString(String);
 
 impl WrapString {
     fn make(v: String) -> WrapString {
-        let _a = p("fixture.rs:37:8 make");
+        let _a = p("fixture.rs:35:8 make");
         WrapString(v)
     }
 }
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:43:15 flow_string");
+    let _a = p("fixture.rs:41:15 flow_string");
     let a = source_string();
-    let b = "c20".to_string();
     let w = WrapString::from(a);
     sink_string(w.0);
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:51:15 ctrl_string");
+    let _a = p("fixture.rs:48:15 ctrl_string");
     let a = source_string();
-    let b = "c20".to_string();
-    let w = WrapString::from(b);
+    let w = WrapString::from("c20".to_string());
     sink_string(w.0);
 }

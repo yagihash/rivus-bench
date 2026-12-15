@@ -1,5 +1,7 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
+// encode--macro-rules: for each unit a flow function and its control, which differs from it in one line.
+
 macro_rules! to_map {
     ($c:expr) => {{
         let x = $c;
@@ -9,8 +11,6 @@ macro_rules! to_map {
         m
     }};
 }
-
-// encode--macro-rules: for each unit a flow function and its control, which differs from it in one line.
 
 struct CellInt {
     alpha: i64,

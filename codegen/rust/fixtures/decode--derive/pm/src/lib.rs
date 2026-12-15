@@ -40,7 +40,8 @@ fn probe(name: &str) -> String {
 pub fn dec(input: TokenStream) -> TokenStream {
     let n = name_of(input.clone());
     let t = ty_of(input);
-    format!("impl {n} {{ fn from_map(x: std::collections::BTreeMap<&'static str, {t}>) -> {n} {{ {} {n} {{ alpha: x[\"alpha\"].clone(), beta: x[\"beta\"].clone() }} }} }}", probe("from_map")).parse().unwrap()
+    let cl = if t == "String" { ".clone()" } else { "" };
+    format!("impl {n} {{ fn from_map(x: std::collections::BTreeMap<&'static str, {t}>) -> {n} {{ {} {n} {{ alpha: x[\"alpha\"]{cl}, beta: x[\"beta\"]{cl} }} }} }}", probe("from_map")).parse().unwrap()
 }
 
 

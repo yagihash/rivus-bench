@@ -1,22 +1,22 @@
 use crate::rt::{p, sink, sink_string, source, source_string};
 
+// accessor--macro-item: for each unit a flow function and its control, which differs from it in one line.
+
 macro_rules! impl_get {
     ($c:ident, $t:ty) => {
         impl $c {
             fn get_v(&self) -> $t {
-                let _a = p("fixture.rs:6:16 get_v");
+                let _a = p("fixture.rs:8:16 get_v");
                 self.v.clone()
             }
 
             fn get_w(&self) -> $t {
-                let _a = p("fixture.rs:11:16 get_w");
+                let _a = p("fixture.rs:13:16 get_w");
                 self.w.clone()
             }
         }
     };
 }
-
-// accessor--macro-item: for each unit a flow function and its control, which differs from it in one line.
 
 struct CellInt {
     v: i64,

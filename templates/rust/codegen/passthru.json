@@ -4,8 +4,8 @@
    {
     "name": "macro-rules",
     "head": ["macro_rules! thru {", "    ($v:expr) => {", "        $v", "    };", "}"],
-    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(thru!(a));"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(thru!(b));"],
+    "flow": ["let a = {SRC};", "{SINK}(thru!(a));"],
+    "ctrl": ["let a = {SRC};", "{SINK}(thru!({K}));"],
     "mark": "thru!(",
     "mark_after": "fn flow_{L}()"
    },
@@ -13,16 +13,16 @@
     "name": "macro-item",
     "head": ["macro_rules! def_thru {", "    ($f:ident, $t:ty) => {", "        fn $f(v: $t) -> $t {", "            @@PROBE thru|fn@@", "            v", "        }", "    };", "}"],
     "decls": ["def_thru!(thru_{L}, {T});"],
-    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(thru_{L}(a));"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(thru_{L}(b));"],
+    "flow": ["let a = {SRC};", "{SINK}(thru_{L}(a));"],
+    "ctrl": ["let a = {SRC};", "{SINK}(thru_{L}({K}));"],
     "mark": "def_thru!(thru_{L}"
    },
    {
     "name": "derive",
     "head": ["use pm::*;"],
     "decls": ["#[derive(Thru)]", "struct Wrap{N}({T});"],
-    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(Wrap{N}(a).thru());"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(Wrap{N}(b).thru());"],
+    "flow": ["let a = {SRC};", "{SINK}(Wrap{N}(a).thru());"],
+    "ctrl": ["let a = {SRC};", "{SINK}(Wrap{N}({K}).thru());"],
     "gen": [{"name": "pm/src/lib.rs", "head": ["@@PM_HELPERS@@", "", "#[proc_macro_derive(Thru)]", "pub fn thru(input: TokenStream) -> TokenStream {", "    let n = name_of(input.clone());", "    let t = ty_of(input);", "    format!(\"impl {n} {{ fn thru(self) -> {t} {{ {} self.0 }} }}\", probe(\"thru\")).parse().unwrap()", "}"]}],
     "mark": "struct Wrap{N}"
    }

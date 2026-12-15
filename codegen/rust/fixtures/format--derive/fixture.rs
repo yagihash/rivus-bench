@@ -21,7 +21,6 @@ struct CellInt {
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:21:15 flow_int");
     let a = source();
-    let b = 20;
     let c = CellInt { v: InnerInt(a) };
     let s = format!("{}", c);
     let out = s[2..].parse::<i64>().unwrap();
@@ -29,10 +28,9 @@ pub(crate) fn flow_int() {
 }
 
 pub(crate) fn ctrl_int() {
-    let _a = p("fixture.rs:31:15 ctrl_int");
+    let _a = p("fixture.rs:30:15 ctrl_int");
     let a = source();
-    let b = 20;
-    let c = CellInt { v: InnerInt(b) };
+    let c = CellInt { v: InnerInt(20) };
     let s = format!("{}", c);
     let out = s[2..].parse::<i64>().unwrap();
     sink(out);
@@ -42,7 +40,7 @@ struct InnerString(String);
 
 impl std::fmt::Display for InnerString {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        let _a = p("fixture.rs:44:8 fmt");
+        let _a = p("fixture.rs:42:8 fmt");
         write!(f, "{}", self.0)
     }
 }
@@ -53,9 +51,8 @@ struct CellString {
 }
 
 pub(crate) fn flow_string() {
-    let _a = p("fixture.rs:55:15 flow_string");
+    let _a = p("fixture.rs:53:15 flow_string");
     let a = source_string();
-    let b = "c20".to_string();
     let c = CellString { v: InnerString(a) };
     let s = format!("{}", c);
     let out = s[2..].parse::<String>().unwrap();
@@ -63,10 +60,9 @@ pub(crate) fn flow_string() {
 }
 
 pub(crate) fn ctrl_string() {
-    let _a = p("fixture.rs:65:15 ctrl_string");
+    let _a = p("fixture.rs:62:15 ctrl_string");
     let a = source_string();
-    let b = "c20".to_string();
-    let c = CellString { v: InnerString(b) };
+    let c = CellString { v: InnerString("c20".to_string()) };
     let s = format!("{}", c);
     let out = s[2..].parse::<String>().unwrap();
     sink_string(out);

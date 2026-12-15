@@ -4,15 +4,15 @@
    {
     "name": "macro-rules",
     "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "macro_rules! inner_{L} {", "    ($v:expr) => {", "        on_{L}($v)", "    };", "}", "", "macro_rules! outer_{L} {", "    ($v:expr) => {", "        inner_{L}!($v)", "    };", "}"],
-    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(outer_{L}!(a));"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(outer_{L}!(b));"],
+    "flow": ["let a = {SRC};", "{SINK}(outer_{L}!(a));"],
+    "ctrl": ["let a = {SRC};", "{SINK}(outer_{L}!({K}));"],
     "mark": "outer_{L}!("
    },
    {
     "name": "macro-collapse",
     "decls": ["fn on_{L}(v: {T}) -> {T} {", "    @@PROBE on_{L}|on_{L}@@", "    v", "}", "", "#[collapse_debuginfo(yes)]", "macro_rules! inner_{L} {", "    ($v:expr) => {", "        on_{L}($v)", "    };", "}", "", "#[collapse_debuginfo(yes)]", "macro_rules! outer_{L} {", "    ($v:expr) => {", "        inner_{L}!($v)", "    };", "}"],
-    "flow": ["let a = {SRC};", "let b = {K};", "{SINK}(outer_{L}!(a));"],
-    "ctrl": ["let a = {SRC};", "let b = {K};", "{SINK}(outer_{L}!(b));"],
+    "flow": ["let a = {SRC};", "{SINK}(outer_{L}!(a));"],
+    "ctrl": ["let a = {SRC};", "{SINK}(outer_{L}!({K}));"],
     "mark": "outer_{L}!(",
     "implicit_calls": ["macro-expansion"]
    }

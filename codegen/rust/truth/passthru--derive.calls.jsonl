@@ -1,4 +1,4 @@
-{"callee":"fixture.rs:24:10 thru","fixture":"passthru--derive","implicit":false,"site":"fixture.rs:31:31"}
-{"callee":"fixture.rs:24:10 thru","fixture":"passthru--derive","implicit":false,"site":"fixture.rs:38:31"}
-{"callee":"fixture.rs:7:10 thru","fixture":"passthru--derive","implicit":false,"site":"fixture.rs:14:21"}
-{"callee":"fixture.rs:7:10 thru","fixture":"passthru--derive","implicit":false,"site":"fixture.rs:21:21"}
+{"callee":"fixture.rs:22:10 thru","fixture":"passthru--derive","implicit":false,"site":"fixture.rs:28:31"}
+{"callee":"fixture.rs:22:10 thru","fixture":"passthru--derive","implicit":false,"site":"fixture.rs:34:47"}
+{"callee":"fixture.rs:7:10 thru","fixture":"passthru--derive","implicit":false,"site":"fixture.rs:13:21"}
+{"callee":"fixture.rs:7:10 thru","fixture":"passthru--derive","implicit":false,"site":"fixture.rs:19:22"}
