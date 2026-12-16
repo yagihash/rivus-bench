@@ -13,6 +13,14 @@ func (nopOut) Stat(line string) {
 }
 func (nopOut) Close(line string) {
 }
+func (nopOut) Du(line string) {
+}
+func (nopOut) Snap(line string) {
+}
+func (nopOut) Mounts(line string) {
+}
+func (nopOut) Journal(line string) {
+}
 
 // effects are the fake writes of the file system: the listing goes over the network, the export and the close line into files, and the
 // stat line into the database.
@@ -44,6 +52,26 @@ func (e *effects) Stat(line string) {
 func (e *effects) Close(line string) {
 	e.fs.Append("close", line)
 	{{sink "k-close"}}sinkString("k-close", line)
+}
+
+func (e *effects) Du(line string) {
+	e.db.Insert(fakes.Row{Name: line})
+	{{sink "k-du"}}sinkString("k-du", line)
+}
+
+func (e *effects) Snap(line string) {
+	e.fs.Append("snap", line)
+	{{sink "k-snap"}}sinkString("k-snap", line)
+}
+
+func (e *effects) Mounts(line string) {
+	e.conn.Write(fakes.Frame{Kind: 2, Text: line})
+	{{sink "k-mounts"}}sinkString("k-mounts", line)
+}
+
+func (e *effects) Journal(line string) {
+	e.fs.Append("journal", line)
+	{{sink "k-journal"}}sinkString("k-journal", line)
 }
 
 // scratch is the out of the scratch copy: it keeps its export, and nothing else.

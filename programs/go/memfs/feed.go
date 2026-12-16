@@ -16,10 +16,16 @@ func request() model.Req {
 		Mode:   sourceString("s-mode"),
 		Target: sourceString("s-target"),
 		Hint:   sourceString("s-hint"),
+		XKey:   sourceString("s-xkey"),
+		XVal:   sourceString("s-xval"),
+		User:   sourceString("s-user"),
+		Cwd:    sourceString("s-cwd"),
+		Attr:   "owner",
+		Attr2:  "colour",
 	}
 }
 
-// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, and 0
+// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, and 0
 // to end a request.
 func wire(rs ...model.Req) *fakes.Conn {
 	c := &fakes.Conn{}
@@ -32,6 +38,12 @@ func wire(rs ...model.Req) *fakes.Conn {
 		c.Push(fakes.Frame{Kind: 6, Text: r.Mode})
 		c.Push(fakes.Frame{Kind: 7, Text: r.Target})
 		c.Push(fakes.Frame{Kind: 8, Text: r.Hint})
+		c.Push(fakes.Frame{Kind: 9, Text: r.XKey})
+		c.Push(fakes.Frame{Kind: 10, Text: r.XVal})
+		c.Push(fakes.Frame{Kind: 11, Text: r.User})
+		c.Push(fakes.Frame{Kind: 12, Text: r.Cwd})
+		c.Push(fakes.Frame{Kind: 13, Text: r.Attr})
+		c.Push(fakes.Frame{Kind: 14, Text: r.Attr2})
 		c.Push(fakes.Frame{Kind: 0})
 	}
 	return c
@@ -60,6 +72,18 @@ func feed(c *fakes.Conn) []model.Req {
 			r.Target = f.Text
 		case 8:
 			r.Hint = f.Text
+		case 9:
+			r.XKey = f.Text
+		case 10:
+			r.XVal = f.Text
+		case 11:
+			r.User = f.Text
+		case 12:
+			r.Cwd = f.Text
+		case 13:
+			r.Attr = f.Text
+		case 14:
+			r.Attr2 = f.Text
 		default:
 			rs = append(rs, r)
 			r = model.Req{}
