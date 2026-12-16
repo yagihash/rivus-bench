@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.47.0](https://github.com/yagihash/rivus-bench/compare/v0.46.0...v0.47.0) - 2026-12-16
+
+### Features
+- feat: add the Go memfs holdout program, stack A by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/874
+- feat: add the snap, mount and journal layers to Go memfs, stack B by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/875
+- feat: add the report layer and finish the Go memfs rows, stack C by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/876
+### Other changes
+- ci: programs_mode has one part for each holdout program plus rest (G31-T2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/872
+
 ## [v0.46.0](https://github.com/yagihash/rivus-bench/compare/v0.45.0...v0.46.0) - 2026-12-16
 
 ### Bug Fixes
