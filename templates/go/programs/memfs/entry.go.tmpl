@@ -1,0 +1,88 @@
+package main
+
+import (
+	"github.com/yagihash/rivus-bench/programs/go/memfs/handle"
+	"github.com/yagihash/rivus-bench/programs/go/memfs/model"
+	"github.com/yagihash/rivus-bench/programs/go/memfs/node"
+	"github.com/yagihash/rivus-bench/programs/go/memfs/tree"
+)
+
+// fsCreate creates a file, a second one and a link in the root, lists the root, exports its first name and the text of the file, and
+// states the link and an attribute of a node that is set by the name of the attribute.
+func fsCreate() {
+	out := newEffects()
+	r := {{layer "fc"}}feed(wire(request()))[0]
+	root := tree.NewDir("/")
+	mine := &model.Meta{Owner: r.Owner, Group: r.Group, Mode: "0644"}
+	{{layer "cadd"}}root.Add(r.Name, {{layer "cnf"}}node.NewFile(r.Name, r.Body, mine))
+	root.Add(r.Other, node.NewFile(r.Other, "x", &model.Meta{Owner: "root", Group: "wheel", Mode: "0600"}))
+	{{layer "cadl"}}root.Add("lnk", {{layer "cnl"}}node.NewLink("lnk", r.Target))
+	{{layer "cls"}}tree.Ls(root, out)
+	{{layer "chd"}}tree.Head(root, out)
+	file := root.Open(r.Name)
+	{{layer "cex"}}out.Export({{layer "crd"}}file.Read())
+	lnk := root.Open("lnk")
+	{{layer "cst"}}out.Stat({{layer "clr"}}lnk.Read())
+	m := &model.Meta{}
+	{{layer "csg"}}m.SetGen("owner", r.Owner)
+	m.SetGen("mode", r.Mode)
+	{{layer "cst2"}}out.Stat({{layer "cgg"}}m.GetGen("owner"))
+}
+
+// fsWrite fills the two files of the root with a text, exports the second one, fills a scratch directory twice and exports its first
+// file to the scratch out, opens the first file to set its owner and group and closes it, and states an attribute that is set by name.
+func fsWrite() {
+	out, tmp := newEffects(), newScratch()
+	r := {{layer "fw"}}feed(wire(request()))[0]
+	root := tree.NewDir("/")
+	a := node.NewFile("a.txt", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"})
+	root.Add("a.txt", a)
+	root.Add("b.txt", node.NewFile("b.txt", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
+	{{layer "wfl"}}root.Fill(r.Body)
+	es := root.Entries()
+	{{layer "wex"}}out.Export({{layer "wrd"}}es[1].Node.Read())
+	cp := tree.NewDir("tmp")
+	cp.Add("d.txt", node.NewFile("d.txt", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
+	cp.Fill(r.Hint)
+	cp.Fill("clean")
+	cs := cp.Entries()
+	tmp.Export(cs[0].Node.Read())
+	h := handle.Open(a, handle.Options{})
+	{{layer "wso"}}h.SetOwner(r.Owner)
+	h.SetGroup(r.Group)
+	{{layer "wcl"}}h.Close(out)
+	m := &model.Meta{}
+	{{layer "wset"}}m.Set("owner", r.Owner)
+	m.Set("mode", r.Mode)
+	{{layer "wst"}}out.Stat({{layer "wget"}}m.Get("owner"))
+}
+
+// fsLink makes a hard link to a file and writes through it, opens the file and writes through the handle, and reads the file back through
+// its first name each time. A scratch copy of the same file is never written. The handle's trace switch is off.
+func fsLink() {
+	out, tmp := newEffects(), newScratch()
+	r := {{layer "fl"}}feed(wire(request()))[0]
+	root := tree.NewDir("/")
+	root.Add("a", node.NewFile("a", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
+	root.Link("b", "a")
+	b := root.Open("b")
+	{{layer "lbw"}}b.Write(r.Hint)
+	a := root.Open("a")
+	{{layer "lex1"}}out.Export({{layer "lrd1"}}a.Read())
+	h := handle.Open(a, handle.Options{})
+	{{layer "lhw"}}h.Write(r.Body)
+	{{layer "lex2"}}out.Export({{layer "lrd2"}}a.Read())
+	h.SetGroup(r.Group)
+	h.Close(out)
+	{{layer "lex3"}}out.Export({{layer "ljn"}}tree.Join("/", r.Name))
+	out.Stat(tree.Join("/", "etc"))
+	out.Stat(model.Redact(r.Mode))
+	meta := a.Meta()
+	meta.Mode = r.Other
+	meta.Mode = "0644"
+	out.Stat(meta.Mode)
+	cp := tree.NewDir("copy")
+	cp.Add("a", node.NewFile("a", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
+	c := cp.Open("a")
+	tmp.Export(c.Read())
+}
