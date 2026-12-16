@@ -14,6 +14,12 @@ pub fn request() -> Req {
         mode: source_string_at("s-mode"),
         target: source_string_at("s-target"),
         hint: source_string_at("s-hint"),
+        xkey: source_string_at("s-xkey"),
+        xval: source_string_at("s-xval"),
+        user: source_string_at("s-user"),
+        cwd: source_string_at("s-cwd"),
+        attr: "owner".to_string(),
+        attr2: "colour".to_string(),
     }
 }
 
@@ -22,7 +28,7 @@ fn frame(kind: i64, text: &str) -> Frame {
     Frame { kind, n: 0, text: text.to_string() }
 }
 
-/// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, and 0 to
+/// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, and 0 to
 /// end a request.
 pub fn wire(rs: &[Req]) -> Conn {
     
@@ -36,6 +42,12 @@ pub fn wire(rs: &[Req]) -> Conn {
         c.push(frame(6, &r.mode));
         c.push(frame(7, &r.target));
         c.push(frame(8, &r.hint));
+        c.push(frame(9, &r.xkey));
+        c.push(frame(10, &r.xval));
+        c.push(frame(11, &r.user));
+        c.push(frame(12, &r.cwd));
+        c.push(frame(13, &r.attr));
+        c.push(frame(14, &r.attr2));
         c.push(frame(0, ""));
     }
     c
@@ -56,6 +68,12 @@ pub fn feed(mut c: Conn) -> Vec<Req> {
             6 => r.mode = f.text,
             7 => r.target = f.text,
             8 => r.hint = f.text,
+            9 => r.xkey = f.text,
+            10 => r.xval = f.text,
+            11 => r.user = f.text,
+            12 => r.cwd = f.text,
+            13 => r.attr = f.text,
+            14 => r.attr2 = f.text,
             _ => {
                 rs.push(r);
                 r = Req::default();

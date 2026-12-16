@@ -126,7 +126,8 @@ pub fn redact(_s: &str) -> String {
 }
 
 /// Req is what a client sends: the name of a new file and the name of a second one, the text of the first, its owner, group and mode, the
-/// target of a link, and a hint that a scenario writes somewhere of its own.
+/// target of a link, a hint that a scenario writes somewhere of its own, the key and the value of an extended attribute, the user and the
+/// working directory of a session, and the names of two attributes that a client asks about.
 #[derive(Clone, Default)]
 pub struct Req {
     pub name: String,
@@ -137,10 +138,16 @@ pub struct Req {
     pub mode: String,
     pub target: String,
     pub hint: String,
+    pub xkey: String,
+    pub xval: String,
+    pub user: String,
+    pub cwd: String,
+    pub attr: String,
+    pub attr2: String,
 }
 
-/// Out is where the layers write to: the listing, the export, the stat line and the close line. An out keeps the lines it cares for: the
-/// others are no-ops.
+/// Out is where the layers write to: the listing, the export, the stat line, the close line, the usage line of a scan, the snapshot report,
+/// the line of a mount and the replayed journal. An out keeps the lines it cares for: the others are no-ops.
 pub trait Out {
     fn ls(&mut self, _page: &str) {
         {{probe}}
@@ -155,6 +162,22 @@ pub trait Out {
     }
 
     fn close(&mut self, _line: &str) {
+        {{probe}}
+    }
+
+    fn du(&mut self, _line: &str) {
+        {{probe}}
+    }
+
+    fn snap(&mut self, _line: &str) {
+        {{probe}}
+    }
+
+    fn mounts(&mut self, _line: &str) {
+        {{probe}}
+    }
+
+    fn journal(&mut self, _line: &str) {
         {{probe}}
     }
 }

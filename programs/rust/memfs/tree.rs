@@ -140,3 +140,14 @@ pub fn head(d: &Dir, out: &mut dyn Out) {
     let first = it.by_ref().next().unwrap();
     out.export(&first.name);
 }
+
+/// scan writes the text of the first entry that has the name to the usage line, and nothing when there is none.
+pub fn scan(d: &Dir, name: &str, out: &mut dyn Out) {
+    
+    for e in d.entries() {
+        if e.name == name {
+            out.du(&e.node.read());
+            return;
+        }
+    }
+}

@@ -48,6 +48,30 @@ impl Out for Effects {
         self.fs.append("close", line);
         {{sink "k-close"}}sink_string_at("k-close", line);
     }
+
+    fn du(&mut self, line: &str) {
+        {{probe}}
+        self.db.insert(row(line));
+        {{sink "k-du"}}sink_string_at("k-du", line);
+    }
+
+    fn snap(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("snap", line);
+        {{sink "k-snap"}}sink_string_at("k-snap", line);
+    }
+
+    fn mounts(&mut self, line: &str) {
+        {{probe}}
+        self.conn.write(Frame { kind: 2, n: 0, text: line.to_string() });
+        {{sink "k-mounts"}}sink_string_at("k-mounts", line);
+    }
+
+    fn journal(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("journal", line);
+        {{sink "k-journal"}}sink_string_at("k-journal", line);
+    }
 }
 
 /// Scratch is the out of the scratch copy: it keeps its export, and nothing else.
