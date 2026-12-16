@@ -53,12 +53,17 @@ type Entry struct {
 	// is the one-line claim why. The mark is designed, not observed: the take copies it into the flow truth as data_dependent.
 	DataDependent bool   `json:"data_dependent,omitempty"`
 	DataReason    string `json:"data_reason,omitempty"`
-	// AlsoAxes lists the axes a control needs besides its own axis (docs/SPEC.md §8); today only "lookup". Designed, not observed.
+	// AlsoAxes lists the axes a control needs besides its own axis (docs/SPEC.md §8); "lookup", "depth", "combo" or "alias". Designed, not observed.
 	AlsoAxes []string `json:"also_axes,omitempty"`
+	// AlsoReason is the one-line claim why a control carries depth, combo or alias, with its path; required for them, and only for them.
+	AlsoReason string `json:"also_reason,omitempty"`
 }
 
 // alsoAxisValues are the values also_axes may hold.
-var alsoAxisValues = []string{"lookup"}
+var alsoAxisValues = []string{"lookup", "depth", "combo", "alias"}
+
+// alsoReasonAxes are the also_axes values that need an also_reason ("lookup" keeps its one-value form).
+var alsoReasonAxes = []string{"depth", "combo", "alias"}
 
 // SplitVia splits a via entry "layer" or "layer=Callee": the callee's name, for a layer whose call site has several callees.
 func SplitVia(v string) (layer, callee string) {
@@ -213,6 +218,16 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 		}
 		if !validAlsoAxes(e.AlsoAxes) {
 			add("reach %s: also_axes %v is not a set of %v", key, e.AlsoAxes, alsoAxisValues)
+		}
+		needsReason := false
+		for _, a := range e.AlsoAxes {
+			needsReason = needsReason || slices.Contains(alsoReasonAxes, a)
+		}
+		if needsReason && e.AlsoReason == "" {
+			add("reach %s: also_axes %v needs an also_reason", key, e.AlsoAxes)
+		}
+		if !needsReason && e.AlsoReason != "" {
+			add("reach %s: also_reason without depth, combo or alias in also_axes", key)
 		}
 		if e.DataDependent && e.Reached {
 			add("reach %s: data_dependent is for a control, and this row is reached", key)

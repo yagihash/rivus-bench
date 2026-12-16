@@ -194,9 +194,9 @@ func TestCheckAlsoAxes(t *testing.T) {
 	}}
 	want := []string{
 		"reach s--a--b: also_axes is for a control, and this row is reached",
-		"reach s--a2--b: also_axes [index] is not a set of [lookup]",
-		"reach s--a3--b: also_axes [lookup lookup] is not a set of [lookup]",
-		"reach s--a4--b: also_axes [index] is not a set of [lookup]",
+		"reach s--a2--b: also_axes [index] is not a set of [lookup depth combo alias]",
+		"reach s--a3--b: also_axes [lookup lookup] is not a set of [lookup depth combo alias]",
+		"reach s--a4--b: also_axes [index] is not a set of [lookup depth combo alias]",
 		"reach s--a4--b: also_axes is for a control, and this row is reached",
 		"reach s--a4--b: reached, so no reason",
 	}
@@ -206,6 +206,25 @@ func TestCheckAlsoAxes(t *testing.T) {
 	ok := &Reach{Scenarios: []string{"s"}, Reach: []Entry{{Scenario: "s", From: "a", To: "b", Reason: "other-field", AlsoAxes: []string{"lookup"}}}}
 	if errs := ok.Check("go", ms); len(errs) != 0 {
 		t.Errorf("a marked control: %v", errs)
+	}
+}
+
+// depth, combo and alias need an also_reason; lookup does not take one; the mark stays a control's.
+func TestCheckAlsoReason(t *testing.T) {
+	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "source", ID: "a2"}, {Kind: "source", ID: "a3"}, {Kind: "source", ID: "a4"}, {Kind: "sink", ID: "b"}}
+	r := &Reach{Scenarios: []string{"s"}, Reach: []Entry{
+		{Scenario: "s", From: "a", To: "b", Reason: "other-field", AlsoAxes: []string{"lookup", "depth"}},
+		{Scenario: "s", From: "a2", To: "b", Reason: "other-field", AlsoAxes: []string{"lookup"}, AlsoReason: "x"},
+		{Scenario: "s", From: "a3", To: "b", Reason: "other-field", AlsoReason: "x"},
+		{Scenario: "s", From: "a4", To: "b", Reason: "other-field", AlsoAxes: []string{"combo", "alias"}, AlsoReason: "fld-4 through h.file.inode.meta.owner"},
+	}}
+	want := []string{
+		"reach s--a--b: also_axes [lookup depth] needs an also_reason",
+		"reach s--a2--b: also_reason without depth, combo or alias in also_axes",
+		"reach s--a3--b: also_reason without depth, combo or alias in also_axes",
+	}
+	if errs := r.Check("go", ms); !reflect.DeepEqual(errs, want) {
+		t.Errorf("errors:\n%s\nwant:\n%s", strings.Join(errs, "\n"), strings.Join(want, "\n"))
 	}
 }
 
