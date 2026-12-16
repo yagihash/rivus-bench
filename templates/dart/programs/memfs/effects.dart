@@ -25,6 +25,26 @@ class NopOut implements Out {
   void close(String line) {
     {{probe}}
   }
+
+  @override
+  void du(String line) {
+    {{probe}}
+  }
+
+  @override
+  void snap(String line) {
+    {{probe}}
+  }
+
+  @override
+  void mounts(String line) {
+    {{probe}}
+  }
+
+  @override
+  void journal(String line) {
+    {{probe}}
+  }
 }
 
 /// The fake writes of the file system: the listing goes over the network, the export and the close line into files, and the stat line into
@@ -60,6 +80,34 @@ class Effects implements Out {
     {{probe}}
     fs.append('close', line);
     {{sink "k-close"}}sinkString('k-close', line);
+  }
+
+  @override
+  void du(String line) {
+    {{probe}}
+    db.insert(Row(0, line, 0, ''));
+    {{sink "k-du"}}sinkString('k-du', line);
+  }
+
+  @override
+  void snap(String line) {
+    {{probe}}
+    fs.append('snap', line);
+    {{sink "k-snap"}}sinkString('k-snap', line);
+  }
+
+  @override
+  void mounts(String line) {
+    {{probe}}
+    conn.write(Frame(2, 0, line));
+    {{sink "k-mounts"}}sinkString('k-mounts', line);
+  }
+
+  @override
+  void journal(String line) {
+    {{probe}}
+    fs.append('journal', line);
+    {{sink "k-journal"}}sinkString('k-journal', line);
   }
 }
 

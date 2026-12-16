@@ -14,10 +14,16 @@ Req request() {
     mode: {{source "s-mode"}}sourceString('s-mode'),
     target: {{source "s-target"}}sourceString('s-target'),
     hint: {{source "s-hint"}}sourceString('s-hint'),
+    xkey: {{source "s-xkey"}}sourceString('s-xkey'),
+    xval: {{source "s-xval"}}sourceString('s-xval'),
+    user: {{source "s-user"}}sourceString('s-user'),
+    cwd: {{source "s-cwd"}}sourceString('s-cwd'),
+    attr: 'owner',
+    attr2: 'colour',
   );
 }
 
-/// Sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, and 0 to
+/// Sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, and 0 to
 /// end a request.
 Conn wire(List<Req> rs) {
   {{probe}}
@@ -31,6 +37,12 @@ Conn wire(List<Req> rs) {
     c.push(Frame(6, 0, r.mode));
     c.push(Frame(7, 0, r.target));
     c.push(Frame(8, 0, r.hint));
+    c.push(Frame(9, 0, r.xkey));
+    c.push(Frame(10, 0, r.xval));
+    c.push(Frame(11, 0, r.user));
+    c.push(Frame(12, 0, r.cwd));
+    c.push(Frame(13, 0, r.attr));
+    c.push(Frame(14, 0, r.attr2));
     c.push(Frame(0, 0, ''));
   }
   return c;
@@ -60,6 +72,18 @@ List<Req> feed(Conn c) {
         {{layer "ftg"}}r.target = f.text;
       case 8:
         {{layer "fhi"}}r.hint = f.text;
+      case 9:
+        {{layer "fxk"}}r.xkey = f.text;
+      case 10:
+        {{layer "fxv"}}r.xval = f.text;
+      case 11:
+        {{layer "fus"}}r.user = f.text;
+      case 12:
+        {{layer "fcw"}}r.cwd = f.text;
+      case 13:
+        r.attr = f.text;
+      case 14:
+        r.attr2 = f.text;
       default:
         rs.add(r);
         r = Req();
