@@ -49,9 +49,8 @@ class Table {
   /// The first mount with the prefix, and null when there is none.
   Mount? find(String prefix) {
     
-    final List<Mount> all = mounts;
-    final i = all.indexWhere((m) => m.prefix == prefix);
-    return i < 0 ? null : all[i];
+    final i = mounts.indexWhere((m) => m.prefix == prefix);
+    return i < 0 ? null : mounts[i];
   }
 
   /// Sets the extended attribute of the node called name in the file system mounted at the prefix.

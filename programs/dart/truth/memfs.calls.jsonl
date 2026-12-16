@@ -1,4 +1,4 @@
-{"callee":"effects.dart:100:8 Effects.mounts","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:68:9"}
+{"callee":"effects.dart:100:8 Effects.mounts","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:67:9"}
 {"callee":"effects.dart:107:8 Effects.journal","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-walk","site":"main.dart:141:7"}
 {"callee":"effects.dart:107:8 Effects.journal","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-write","site":"journal.dart:47:11"}
 {"callee":"effects.dart:119:8 Scratch.export","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-link","site":"main.dart:106:7"}
@@ -472,7 +472,7 @@
 {"callee":"model.dart:12:3 Meta.new","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-write","site":"main.dart:65:13"}
 {"callee":"model.dart:12:3 Meta.new","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-write","site":"tree.dart:26:22"}
 {"callee":"model.dart:17:8 Meta.copy","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-snap","site":"snap.dart:50:45"}
-{"callee":"model.dart:23:8 Meta.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:61:35"}
+{"callee":"model.dart:23:8 Meta.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:60:35"}
 {"callee":"model.dart:23:8 Meta.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-snap","site":"main.dart:155:5"}
 {"callee":"model.dart:23:8 Meta.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-stat","site":"main.dart:116:5"}
 {"callee":"model.dart:23:8 Meta.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-stat","site":"main.dart:117:5"}
@@ -496,12 +496,12 @@
 {"callee":"mount.dart:34:3 Mount.new","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:46:16"}
 {"callee":"mount.dart:44:8 Table.mount","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"main.dart:170:5"}
 {"callee":"mount.dart:44:8 Table.mount","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"main.dart:171:5"}
-{"callee":"mount.dart:50:10 Table.find","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:60:15"}
-{"callee":"mount.dart:50:10 Table.find","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:67:15"}
-{"callee":"mount.dart:53:30 func-lit","fixture":"memfs","implicit":true,"kind":"std-callback","prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:53:19","via":"std","via_entry":"List.indexWhere"}
-{"callee":"mount.dart:58:8 Table.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"main.dart:172:5"}
-{"callee":"mount.dart:58:8 Table.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"main.dart:173:5"}
-{"callee":"mount.dart:65:8 Table.report","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"main.dart:174:5"}
+{"callee":"mount.dart:50:10 Table.find","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:59:15"}
+{"callee":"mount.dart:50:10 Table.find","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:66:15"}
+{"callee":"mount.dart:52:33 func-lit","fixture":"memfs","implicit":true,"kind":"std-callback","prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:52:22","via":"std","via_entry":"List.indexWhere"}
+{"callee":"mount.dart:57:8 Table.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"main.dart:172:5"}
+{"callee":"mount.dart:57:8 Table.setX","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"main.dart:173:5"}
+{"callee":"mount.dart:64:8 Table.report","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"main.dart:174:5"}
 {"callee":"node.dart:19:3 File.new","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-create","site":"node.dart:51:10"}
 {"callee":"node.dart:19:3 File.new","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-link","site":"node.dart:51:10"}
 {"callee":"node.dart:19:3 File.new","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"node.dart:51:10"}
@@ -525,8 +525,8 @@
 {"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-create","site":"tree.dart:125:46"}
 {"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-link","site":"handle.dart:80:34"}
 {"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-link","site":"main.dart:99:18"}
-{"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:61:28"}
-{"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:68:55"}
+{"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:60:28"}
+{"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:67:55"}
 {"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-snap","site":"snap.dart:50:38"}
 {"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-stat","site":"handle.dart:80:34"}
 {"callee":"node.dart:42:8 File.meta","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-write","site":"handle.dart:80:34"}
@@ -603,8 +603,8 @@
 {"callee":"tree.dart:73:9 Dir.open","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-link","site":"main.dart:87:18"}
 {"callee":"tree.dart:73:9 Dir.open","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-link","site":"main.dart:89:18"}
 {"callee":"tree.dart:73:9 Dir.open","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-link","site":"tree.dart:68:15"}
-{"callee":"tree.dart:73:9 Dir.open","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:61:16"}
-{"callee":"tree.dart:73:9 Dir.open","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:68:43"}
+{"callee":"tree.dart:73:9 Dir.open","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:60:16"}
+{"callee":"tree.dart:73:9 Dir.open","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-mount","site":"mount.dart:67:43"}
 {"callee":"tree.dart:84:15 Dir.entries","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-create","site":"tree.dart:131:23"}
 {"callee":"tree.dart:84:15 Dir.entries","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-create","site":"tree.dart:138:19"}
 {"callee":"tree.dart:84:15 Dir.entries","fixture":"memfs","implicit":false,"prog":"dart-prog-memfs","scenario":"fs-walk","site":"tree.dart:145:21"}
