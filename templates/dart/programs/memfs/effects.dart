@@ -45,6 +45,31 @@ class NopOut implements Out {
   void journal(String line) {
     {{probe}}
   }
+
+  @override
+  void err(String text) {
+    {{probe}}
+  }
+
+  @override
+  void feed(String line) {
+    {{probe}}
+  }
+
+  @override
+  void audit(String line) {
+    {{probe}}
+  }
+
+  @override
+  void quota(String line) {
+    {{probe}}
+  }
+
+  @override
+  void manifest(String line) {
+    {{probe}}
+  }
 }
 
 /// The fake writes of the file system: the listing goes over the network, the export and the close line into files, and the stat line into
@@ -108,6 +133,41 @@ class Effects implements Out {
     {{probe}}
     fs.append('journal', line);
     {{sink "k-journal"}}sinkString('k-journal', line);
+  }
+
+  @override
+  void err(String text) {
+    {{probe}}
+    fs.append('errors', text);
+    {{sink "k-err"}}sinkString('k-err', text);
+  }
+
+  @override
+  void feed(String line) {
+    {{probe}}
+    conn.write(Frame(3, 0, line));
+    {{sink "k-feed"}}sinkString('k-feed', line);
+  }
+
+  @override
+  void audit(String line) {
+    {{probe}}
+    fs.append('audit', line);
+    {{sink "k-audit"}}sinkString('k-audit', line);
+  }
+
+  @override
+  void quota(String line) {
+    {{probe}}
+    db.insert(Row(0, line, 0, ''));
+    {{sink "k-quota"}}sinkString('k-quota', line);
+  }
+
+  @override
+  void manifest(String line) {
+    {{probe}}
+    fs.append('manifest', line);
+    {{sink "k-manifest"}}sinkString('k-manifest', line);
   }
 }
 

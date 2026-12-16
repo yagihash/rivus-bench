@@ -149,3 +149,33 @@ void scan(Dir d, String name, Out out) {
     }
   }
 }
+
+/// Gives the first entry that is called old the name to, and returns the line that says so, or '' when there is no such entry.
+String rename(Dir d, String old, String to) {
+  {{probe}}
+  for (final e in d.entries()) {
+    if (e.name == old) {
+      e.name = to;
+      return old + ' -> ' + to;
+    }
+  }
+  return '';
+}
+
+/// Finds a node by its name. A miss is written to the error text, with the name and the hint; a hit writes nothing.
+Node? lookup(Dir d, String name, String hint, Out out) {
+  {{probe}}
+  final n = d.open(name);
+  if (n == null) {
+    out.{{layer "ler"}}err('no such file: ' + name + ' (' + hint + ')');
+  }
+  return n;
+}
+
+/// Calls the visit for each entry in order.
+void walk(Dir d, void Function(Entry e) visit) {
+  {{probe}}
+  for (final e in d.entries()) {
+    visit{{layer "wv"}}(e);
+  }
+}
