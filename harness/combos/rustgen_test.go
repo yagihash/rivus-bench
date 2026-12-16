@@ -218,7 +218,18 @@ func TestSharedDeclType(t *testing.T) {
 func TestRenameProbeFileOnlyTouchesProbes(t *testing.T) {
 	src := "// see fixture.rs:3 for it\nlet s = \"fixture.rs:9\";\nlet _a = p(\"fixture.rs:12:8 fmt\");\n"
 	want := "// see fixture.rs:3 for it\nlet s = \"fixture.rs:9\";\nlet _a = p(\"ext/src/lib.rs:12:8 fmt\");\n"
-	if got := string(renameProbeFile([]byte(src), "ext/src/lib.rs")); got != want {
+	if got := string(RenameProbeFile([]byte(src), "ext/src/lib.rs")); got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestRustProfileDevStopsAtNextSection(t *testing.T) {
+	got := rustProfileDev()
+	if !strings.HasPrefix(got, "[profile.dev]") || strings.Contains(got[1:], "\n[") {
+		t.Errorf("profile.dev section: %q", got)
+	}
+	m := "[package]\nname = \"x\"\n\n[profile.dev]\nopt-level = 0\n\n[profile.release]\nlto = true\n"
+	if g := cutSection(m, "[profile.dev]"); g != "[profile.dev]\nopt-level = 0\n\n" {
+		t.Errorf("a section after profile.dev: %q", g)
 	}
 }

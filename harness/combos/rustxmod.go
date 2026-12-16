@@ -83,7 +83,7 @@ func GenerateRustXmod(root string) error {
 // template named it, the manifests, and combo.json at the root. The probes of fixture.rs name their file app/fixture.rs.
 func xmodRustLayout(id string, in map[string][]byte) (map[string][]byte, error) {
 	out := map[string][]byte{"Cargo.toml": []byte(xmodRootCargo), "app/Cargo.toml": []byte(xmodAppCargo(id)), "lib/Cargo.toml": []byte(xmodLibCargo), "combo.json": in["combo.json"]}
-	out["app/fixture.rs"] = renameProbeFile(in["fixture.rs"], xmodApp+"fixture.rs")
+	out["app/fixture.rs"] = RenameProbeFile(in["fixture.rs"], xmodApp+"fixture.rs")
 	// the driver stands one directory deeper than in the base set: the runtime is the crate, so its `mod rt;` is replaced by the take,
 	// but the path in the committed text is the one of the layout
 	out["app/main.rs"] = []byte(strings.Replace(string(in["main.rs"]), `"../../../harness/`, `"../../../../harness/`, 1))
@@ -119,12 +119,20 @@ rivus-bench-rt = { path = "../../../harness/rt/rust" }
 // rustProfileDev is the [profile.dev] section of harness/gen's manifest (the profile the call probe needs), cut from what gen.CargoToml writes,
 // so that the workspace of xmod has the one text.
 func rustProfileDev() string {
-	m := string(gen.CargoToml("generate", "x", nil))
-	i := strings.Index(m, "[profile.dev]")
+	return cutSection(string(gen.CargoToml("generate", "x", nil)), "[profile.dev]")
+}
+
+// cutSection is the section of manifest m that starts at header, up to the next `[` header (or the end).
+func cutSection(m, header string) string {
+	i := strings.Index(m, header)
 	if i < 0 {
-		panic("gen.CargoToml has no [profile.dev]")
+		panic("the manifest has no " + header)
 	}
-	return m[i:]
+	m = m[i:]
+	if j := strings.Index(m[1:], "\n["); j >= 0 {
+		m = m[:j+2]
+	}
+	return m
 }
 
 func xmodAppCargo(id string) string {

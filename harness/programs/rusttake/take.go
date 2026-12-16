@@ -28,6 +28,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yagihash/rivus-bench/harness/combos"
 	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/programs/ptake"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
@@ -174,7 +175,7 @@ func fillProbes(p *ptake.Program, f string) ([]byte, error) {
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("%s", strings.ReplaceAll(strings.Join(errs, "; "), "fixture.rs:", f+":"))
 	}
-	return []byte(strings.ReplaceAll(string(out), `"fixture.rs:`, `"`+f+`:`)), nil // the callee id names the program's file
+	return combos.RenameProbeFile(out, f), nil // the callee id names the program's file
 }
 
 // wrapExprs makes the expression of every closure of w (the program after wrap.Rust, with the imports in front of its first line) a block
