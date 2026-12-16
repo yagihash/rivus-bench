@@ -5,9 +5,12 @@
     "effects.rs",
     "feed.rs",
     "handle.rs",
+    "journal.rs",
     "main.rs",
     "model.rs",
+    "mount.rs",
     "node.rs",
+    "snap.rs",
     "tree.rs"
   ],
   "fakes": [
@@ -83,20 +86,72 @@
     {
       "kind": "probe",
       "file": "effects.rs",
-      "line": 60,
+      "line": 53,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-du",
+      "file": "effects.rs",
+      "line": 55,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "effects.rs",
+      "line": 59,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-snap",
+      "file": "effects.rs",
+      "line": 61,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 65,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-mounts",
+      "file": "effects.rs",
       "line": 67,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 71,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-journal",
+      "file": "effects.rs",
+      "line": 73,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 84,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 91,
       "col": 9
     },
     {
       "kind": "sink",
       "id": "k-scratch",
       "file": "effects.rs",
-      "line": 69,
+      "line": 93,
       "col": 9
     },
     {
@@ -162,78 +217,134 @@
       "col": 15
     },
     {
+      "kind": "source",
+      "id": "s-xkey",
+      "file": "feed.rs",
+      "line": 17,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "s-xval",
+      "file": "feed.rs",
+      "line": 18,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "s-user",
+      "file": "feed.rs",
+      "line": 19,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "s-cwd",
+      "file": "feed.rs",
+      "line": 20,
+      "col": 14
+    },
+    {
       "kind": "probe",
       "file": "feed.rs",
-      "line": 21,
+      "line": 27,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "feed.rs",
-      "line": 28,
+      "line": 34,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "feed.rs",
-      "line": 46,
+      "line": 58,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "fnm",
       "file": "feed.rs",
-      "line": 51,
+      "line": 63,
       "col": 18
     },
     {
       "kind": "layer",
       "id": "fot",
       "file": "feed.rs",
-      "line": 52,
+      "line": 64,
       "col": 18
     },
     {
       "kind": "layer",
       "id": "fbd",
       "file": "feed.rs",
-      "line": 53,
+      "line": 65,
       "col": 18
     },
     {
       "kind": "layer",
       "id": "fow",
       "file": "feed.rs",
-      "line": 54,
+      "line": 66,
       "col": 18
     },
     {
       "kind": "layer",
       "id": "fgr",
       "file": "feed.rs",
-      "line": 55,
+      "line": 67,
       "col": 18
     },
     {
       "kind": "layer",
       "id": "fmo",
       "file": "feed.rs",
-      "line": 56,
+      "line": 68,
       "col": 18
     },
     {
       "kind": "layer",
       "id": "ftg",
       "file": "feed.rs",
-      "line": 57,
+      "line": 69,
       "col": 18
     },
     {
       "kind": "layer",
       "id": "fhi",
       "file": "feed.rs",
-      "line": 58,
+      "line": 70,
       "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "fxk",
+      "file": "feed.rs",
+      "line": 71,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "fxv",
+      "file": "feed.rs",
+      "line": 72,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "fus",
+      "file": "feed.rs",
+      "line": 73,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "fcw",
+      "file": "feed.rs",
+      "line": 74,
+      "col": 19
     },
     {
       "kind": "probe",
@@ -308,244 +419,544 @@
     },
     {
       "kind": "probe",
+      "file": "handle.rs",
+      "line": 78,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "handle.rs",
+      "line": 85,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "journal.rs",
+      "line": 28,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "journal.rs",
+      "line": 34,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "journal.rs",
+      "line": 41,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "jrn",
+      "file": "journal.rs",
+      "line": 43,
+      "col": 26
+    },
+    {
+      "kind": "layer",
+      "id": "jrj",
+      "file": "journal.rs",
+      "line": 44,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "journal.rs",
+      "line": 51,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "journal.rs",
+      "line": 62,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "journal.rs",
+      "line": 67,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "journal.rs",
+      "line": 72,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "journal.rs",
+      "line": 82,
+      "col": 5
+    },
+    {
+      "kind": "probe",
       "file": "main.rs",
-      "line": 14,
+      "line": 17,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "fc",
       "file": "main.rs",
-      "line": 16,
+      "line": 19,
       "col": 13
     },
     {
       "kind": "layer",
       "id": "cadd",
       "file": "main.rs",
-      "line": 19,
+      "line": 22,
       "col": 10
     },
     {
       "kind": "layer",
       "id": "cnf",
       "file": "main.rs",
-      "line": 19,
+      "line": 22,
       "col": 23
     },
     {
       "kind": "layer",
       "id": "cadl",
       "file": "main.rs",
-      "line": 21,
+      "line": 24,
       "col": 10
     },
     {
       "kind": "layer",
       "id": "cnl",
       "file": "main.rs",
-      "line": 21,
+      "line": 24,
       "col": 21
     },
     {
       "kind": "layer",
       "id": "cls",
       "file": "main.rs",
-      "line": 22,
+      "line": 25,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "chd",
       "file": "main.rs",
-      "line": 23,
+      "line": 26,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "cex",
       "file": "main.rs",
-      "line": 25,
+      "line": 28,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "crd",
       "file": "main.rs",
-      "line": 25,
+      "line": 28,
       "col": 22
     },
     {
       "kind": "layer",
       "id": "cst",
       "file": "main.rs",
-      "line": 27,
+      "line": 30,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "clr",
       "file": "main.rs",
-      "line": 27,
+      "line": 30,
       "col": 19
     },
     {
       "kind": "layer",
       "id": "csg",
       "file": "main.rs",
-      "line": 29,
+      "line": 32,
       "col": 7
     },
     {
       "kind": "layer",
       "id": "cst2",
       "file": "main.rs",
-      "line": 31,
+      "line": 34,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "cgg",
       "file": "main.rs",
-      "line": 31,
+      "line": 34,
       "col": 17
     },
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 37,
+      "line": 41,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "fw",
       "file": "main.rs",
-      "line": 40,
+      "line": 44,
       "col": 13
     },
     {
       "kind": "layer",
       "id": "wfl",
       "file": "main.rs",
-      "line": 45,
+      "line": 49,
       "col": 10
     },
     {
       "kind": "layer",
       "id": "wex",
       "file": "main.rs",
-      "line": 47,
+      "line": 51,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "wrd",
       "file": "main.rs",
-      "line": 47,
+      "line": 51,
       "col": 28
     },
     {
       "kind": "layer",
       "id": "wso",
       "file": "main.rs",
-      "line": 55,
+      "line": 59,
       "col": 7
     },
     {
       "kind": "layer",
       "id": "wcl",
       "file": "main.rs",
-      "line": 57,
+      "line": 61,
       "col": 7
     },
     {
       "kind": "layer",
       "id": "wset",
       "file": "main.rs",
-      "line": 59,
+      "line": 63,
       "col": 7
     },
     {
       "kind": "layer",
       "id": "wst",
       "file": "main.rs",
-      "line": 61,
+      "line": 65,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "wget",
       "file": "main.rs",
-      "line": 61,
+      "line": 65,
       "col": 17
+    },
+    {
+      "kind": "layer",
+      "id": "wsg",
+      "file": "main.rs",
+      "line": 67,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "wex2",
+      "file": "main.rs",
+      "line": 69,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "wgg",
+      "file": "main.rs",
+      "line": 69,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "wja",
+      "file": "main.rs",
+      "line": 71,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "wjr",
+      "file": "main.rs",
+      "line": 72,
+      "col": 8
     },
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 67,
+      "line": 81,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "fl",
       "file": "main.rs",
-      "line": 70,
+      "line": 84,
       "col": 13
     },
     {
       "kind": "layer",
       "id": "lbw",
       "file": "main.rs",
-      "line": 75,
+      "line": 89,
       "col": 7
     },
     {
       "kind": "layer",
       "id": "lex1",
       "file": "main.rs",
-      "line": 77,
+      "line": 91,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "lrd1",
       "file": "main.rs",
-      "line": 77,
+      "line": 91,
       "col": 19
     },
     {
       "kind": "layer",
       "id": "lhw",
       "file": "main.rs",
-      "line": 79,
+      "line": 93,
       "col": 7
     },
     {
       "kind": "layer",
       "id": "lex2",
       "file": "main.rs",
-      "line": 80,
+      "line": 94,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "lrd2",
       "file": "main.rs",
-      "line": 80,
+      "line": 94,
       "col": 19
     },
     {
       "kind": "layer",
       "id": "lex3",
       "file": "main.rs",
-      "line": 83,
+      "line": 97,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "ljn",
       "file": "main.rs",
-      "line": 83,
+      "line": 97,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 113,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "fs",
+      "file": "main.rs",
+      "line": 115,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "sfx",
+      "file": "main.rs",
+      "line": 119,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "sst",
+      "file": "main.rs",
+      "line": 120,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "sxp",
+      "file": "main.rs",
+      "line": 120,
+      "col": 17
+    },
+    {
+      "kind": "layer",
+      "id": "sso",
+      "file": "main.rs",
+      "line": 124,
+      "col": 36
+    },
+    {
+      "kind": "layer",
+      "id": "ssc",
+      "file": "main.rs",
+      "line": 126,
+      "col": 36
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 131,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "fk",
+      "file": "main.rs",
+      "line": 133,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "wla",
+      "file": "main.rs",
+      "line": 135,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "wsc",
+      "file": "main.rs",
+      "line": 137,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "wj1",
+      "file": "main.rs",
+      "line": 139,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "wjn",
+      "file": "main.rs",
+      "line": 141,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "wjo",
+      "file": "main.rs",
+      "line": 142,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 148,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "fn",
+      "file": "main.rs",
+      "line": 150,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "snt",
+      "file": "main.rs",
+      "line": 155,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "sns",
+      "file": "main.rs",
+      "line": 159,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "snr",
+      "file": "main.rs",
+      "line": 160,
+      "col": 8
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 165,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "fm",
+      "file": "main.rs",
+      "line": 167,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "msx",
+      "file": "main.rs",
+      "line": 175,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "mrp",
+      "file": "main.rs",
+      "line": 177,
+      "col": 7
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 182,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "fx",
+      "file": "main.rs",
+      "line": 184,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "mse",
+      "file": "main.rs",
+      "line": 186,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "mst",
+      "file": "main.rs",
+      "line": 188,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "mge",
+      "file": "main.rs",
+      "line": 188,
       "col": 17
     },
     {
@@ -623,26 +1034,113 @@
     {
       "kind": "probe",
       "file": "model.rs",
-      "line": 146,
+      "line": 153,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "model.rs",
-      "line": 150,
+      "line": 157,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "model.rs",
-      "line": 154,
+      "line": 161,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "model.rs",
-      "line": 158,
+      "line": 165,
       "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "model.rs",
+      "line": 169,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "model.rs",
+      "line": 173,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "model.rs",
+      "line": 177,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "model.rs",
+      "line": 181,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mount.rs",
+      "line": 16,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mount.rs",
+      "line": 23,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mount.rs",
+      "line": 40,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mount.rs",
+      "line": 46,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mount.rs",
+      "line": 52,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mount.rs",
+      "line": 58,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "mfs",
+      "file": "mount.rs",
+      "line": 59,
+      "col": 22
+    },
+    {
+      "kind": "probe",
+      "file": "mount.rs",
+      "line": 65,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "mfr",
+      "file": "mount.rs",
+      "line": 66,
+      "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "mro",
+      "file": "mount.rs",
+      "line": 68,
+      "col": 13
     },
     {
       "kind": "probe",
@@ -715,6 +1213,52 @@
       "file": "node.rs",
       "line": 97,
       "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "snap.rs",
+      "line": 25,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "snap.rs",
+      "line": 31,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "snw",
+      "file": "snap.rs",
+      "line": 32,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "snx",
+      "file": "snap.rs",
+      "line": 33,
+      "col": 13
+    },
+    {
+      "kind": "probe",
+      "file": "snap.rs",
+      "line": 39,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "snb",
+      "file": "snap.rs",
+      "line": 40,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "snm",
+      "file": "snap.rs",
+      "line": 41,
+      "col": 18
     },
     {
       "kind": "probe",
@@ -847,6 +1391,26 @@
       "file": "tree.rs",
       "line": 141,
       "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "tree.rs",
+      "line": 146,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "scdu",
+      "file": "tree.rs",
+      "line": 149,
+      "col": 17
+    },
+    {
+      "kind": "layer",
+      "id": "scrd",
+      "file": "tree.rs",
+      "line": 149,
+      "col": 28
     }
   ],
   "uses": {

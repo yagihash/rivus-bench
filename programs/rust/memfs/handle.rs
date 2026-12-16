@@ -67,3 +67,22 @@ pub fn open(n: NodeRef, opts: Options) -> Handle {
     let meta = n.meta();
     Handle { file: OpenFile { inode: Inode { meta, node: n } }, opts }
 }
+
+/// Table is the descriptors of a process: two slots, each of which holds a handle or none.
+pub struct Table {
+    pub slots: [Option<Handle>; 2],
+}
+
+impl Table {
+    pub fn new() -> Table {
+        
+        Table { slots: [None, None] }
+    }
+
+    /// first is the owner of the node that the first slot holds: the table, the slot, the open file, the inode, the attributes and the owner,
+    /// five fields down.
+    pub fn first(&self) -> String {
+        
+        self.slots[0].as_ref().unwrap().file.inode.meta.borrow().owner.clone()
+    }
+}

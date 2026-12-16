@@ -140,3 +140,14 @@ pub fn head(d: &Dir, out: &mut dyn Out) {
     let first = it.by_ref().next().unwrap();
     out.{{layer "hdo"}}export(&first.name);
 }
+
+/// scan writes the text of the first entry that has the name to the usage line, and nothing when there is none.
+pub fn scan(d: &Dir, name: &str, out: &mut dyn Out) {
+    {{probe}}
+    for e in d.entries() {
+        if e.name == name {
+            out.{{layer "scdu"}}du(&e.node.{{layer "scrd"}}read());
+            return;
+        }
+    }
+}
