@@ -106,6 +106,9 @@ func checkDartKinds(root string, jobs []*kindsJob) (map[string][]string, error) 
 		var fs []string
 		for f, b := range j.text {
 			p := filepath.Join(d, f)
+			if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil { // a file in a subdirectory of the program (tool/gen.dart)
+				return nil, err
+			}
 			if err := os.WriteFile(p, b, 0o644); err != nil {
 				return nil, err
 			}
