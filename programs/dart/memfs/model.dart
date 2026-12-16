@@ -52,7 +52,7 @@ class Meta {
     return page;
   }
 
-  /// The attribute that is called name, and '-' for a name that is not one. The name is a string constant at the call sites.
+  /// The attribute that is called name, and '-' for a name that is not one. The name is a string constant at most call sites; fsMiss gives the client's.
   String get(String name) {
     
     switch (name) {
