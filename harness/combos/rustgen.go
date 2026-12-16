@@ -568,7 +568,7 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 			return nil, fmt.Errorf("%s: %s", f, strings.Join(errs, "\n"))
 		}
 		// FillProbesRust names every file fixture.rs in the positions it writes; this file's own path is its callee id
-		out[f] = renameProbeFile(pr, f)
+		out[f] = RenameProbeFile(pr, f)
 	}
 	if d.xmod {
 		return xmodRustLayout(id, out)
@@ -576,9 +576,9 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	return out, nil
 }
 
-// renameProbeFile names file in the probes of src: FillProbesRust writes `p("fixture.rs:<line>:<col> <name>")`, and only that string is
+// RenameProbeFile (shared with programs/rusttake) names file in the probes of src: FillProbesRust writes `p("fixture.rs:<line>:<col> <name>")`, and only that string is
 // rewritten (a `fixture.rs:` elsewhere in the text, in a comment or a literal, stays).
-func renameProbeFile(src []byte, file string) []byte {
+func RenameProbeFile(src []byte, file string) []byte {
 	return bytes.ReplaceAll(src, []byte(`p("fixture.rs:`), []byte(`p("`+file+`:`))
 }
 

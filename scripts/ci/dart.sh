@@ -5,8 +5,8 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; no argument is
-# the `dart` job.
+# `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; `dart.sh <shard> <shards>`
+# is a shard of the `dart` job (the default is `1 1`: the whole job, which is what no argument runs).
 if [ "${1:-}" = async ]; then # the `combos-async-dart` job (G18: the body runs in an async or concurrent callee)
   COMBOS_BATCH=20 async_mode dart "${2:-1}" "${3:-1}" # `async <shard> <shards>`
   exit 0
@@ -56,10 +56,7 @@ tests
 truth"
 shard=${1:-1}
 shards=${2:-1}
-if [ "$shard" -lt 1 ] || [ "$shard" -gt "$shards" ]; then
-  echo "error: shard $shard is not in 1..$shards" >&2
-  exit 1
-fi
+check_shard "$shard" "$shards"
 shard_packages_check "$dart_parts" "$shards"
 mine=" $(shard_packages "$dart_parts" "$shard" "$shards" | tr '\n' ' ')"
 if [ "$mine" = " " ]; then

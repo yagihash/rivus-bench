@@ -423,6 +423,16 @@ stdlib_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set stdlib
 }
 
+# `check_shard <shard> <shards>` fails unless both are positive integers and shard is in 1..shards, so that a mistyped mode is an error
+# and does not run as a shard.
+check_shard() {
+  case "$1$2" in *[!0-9]* | "") echo "error: shard '$1' and shards '$2' must be integers (a mistyped mode?)" >&2; exit 2 ;; esac
+  if [ "$1" -lt 1 ] || [ "$1" -gt "$2" ]; then
+    echo "error: shard $1 is not in 1..$2" >&2
+    exit 1
+  fi
+}
+
 # `shard_packages <packages> <shard> <shards>` prints every <shards>th package of the sorted list, from the <shard>th (1-based).
 shard_packages() {
   printf '%s\n' "$1" | awk -v s="$2" -v n="$3" 'NR % n == s % n'

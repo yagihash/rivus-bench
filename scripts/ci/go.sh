@@ -57,10 +57,7 @@ fi
 # the sorted list, and each checks that the shards together hold each package exactly once (shard_packages).
 tests_mode() {
   local shard=${1:-1} shards=${2:-1}
-  if [ "$shard" -lt 1 ] || [ "$shard" -gt "$shards" ]; then
-    echo "error: shard $shard is not in 1..$shards" >&2
-    exit 1
-  fi
+  check_shard "$shard" "$shards"
 
   if [ "$shard" = 1 ]; then
     group "Vet"

@@ -296,3 +296,21 @@ func TestRenderNoSlotsIsAnError(t *testing.T) {
 		t.Errorf("errs: %v", errs)
 	}
 }
+
+// Rust puts the Head lines after the leading `use` lines below the header comment (a shared macro must follow it); Go keeps all of Head above it.
+func TestRenderHeadAfterComment(t *testing.T) {
+	v := Variant{Name: "x", Head: []string{"use std::fmt;", "use std::io;", "macro_rules! m { () => {}; }"}}
+	fx := Fixture{ID: "passthru--x", Shape: "passthru", Variant: v}
+	pos := func(lang string) (use, comment, macro int) {
+		files, errs := render(langs[lang], lang, fx)
+		if len(errs) > 0 {
+			t.Fatalf("%s: %v", lang, errs)
+		}
+		s := string(files[langs[lang].file])
+		return strings.Index(s, "use std::io;"), strings.Index(s, "// passthru--x: for each unit"), strings.Index(s, "macro_rules!")
+	}
+	use, comment, macro := pos("rust")
+	if use < 0 || comment < 0 || macro < 0 || !(use < comment && comment < macro) {
+		t.Errorf("rust: use %d, comment %d, macro %d: want use < comment < macro", use, comment, macro)
+	}
+}
