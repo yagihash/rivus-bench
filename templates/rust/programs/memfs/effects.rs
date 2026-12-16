@@ -72,6 +72,36 @@ impl Out for Effects {
         self.fs.append("journal", line);
         {{sink "k-journal"}}sink_string_at("k-journal", line);
     }
+
+    fn err(&mut self, text: &str) {
+        {{probe}}
+        self.fs.append("errors", text);
+        {{sink "k-err"}}sink_string_at("k-err", text);
+    }
+
+    fn feed(&mut self, line: &str) {
+        {{probe}}
+        self.conn.write(Frame { kind: 3, n: 0, text: line.to_string() });
+        {{sink "k-feed"}}sink_string_at("k-feed", line);
+    }
+
+    fn audit(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("audit", line);
+        {{sink "k-audit"}}sink_string_at("k-audit", line);
+    }
+
+    fn quota(&mut self, line: &str) {
+        {{probe}}
+        self.db.insert(row(line));
+        {{sink "k-quota"}}sink_string_at("k-quota", line);
+    }
+
+    fn manifest(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("manifest", line);
+        {{sink "k-manifest"}}sink_string_at("k-manifest", line);
+    }
 }
 
 /// Scratch is the out of the scratch copy: it keeps its export, and nothing else.

@@ -4,6 +4,9 @@ use crate::model::{Meta, MetaRef, Out};
 use crate::node::{Node, NodeRef};
 use std::rc::Rc;
 
+/// Visit is what a walk calls for each entry.
+pub type Visit = Rc<dyn Fn(&Entry)>;
+
 /// MAX_FILL is the number of entries that a fill reaches.
 const MAX_FILL: usize = 64;
 
@@ -60,6 +63,12 @@ impl Dir {
     pub fn entries(&self) -> &[Entry] {
         {{probe}}
         &self.ents
+    }
+
+    /// entries_mut are the entries, which a rename may change.
+    pub fn entries_mut(&mut self) -> &mut [Entry] {
+        {{probe}}
+        &mut self.ents
     }
 
     /// fill writes the text into every node of the directory, through each entry (at most MAX_FILL of them).
@@ -149,5 +158,35 @@ pub fn scan(d: &Dir, name: &str, out: &mut dyn Out) {
             out.{{layer "scdu"}}du(&e.node.{{layer "scrd"}}read());
             return;
         }
+    }
+}
+
+/// rename gives the first entry that is called old the name to, and returns the line that says so, or "" when there is no such entry.
+pub fn rename(d: &mut Dir, old: &str, to: &str) -> String {
+    {{probe}}
+    for e in d.entries_mut() {
+        if e.name == old {
+            e.name = to.to_string();
+            return old.to_string() + " -> " + to;
+        }
+    }
+    String::new()
+}
+
+/// lookup finds a node by its name. A miss is written to the error text, with the name and the hint; a hit writes nothing.
+pub fn lookup(d: &Dir, name: &str, hint: &str, out: &mut dyn Out) -> Option<NodeRef> {
+    {{probe}}
+    let n = d.open(name);
+    if n.is_none() {
+        out.{{layer "ler"}}err(&("no such file: ".to_string() + name + " (" + hint + ")"));
+    }
+    n
+}
+
+/// walk calls the visit for each entry in order.
+pub fn walk(d: &Dir, visit: &Visit) {
+    {{probe}}
+    for e in d.entries() {
+        {{layer "wv"}}visit(e);
     }
 }

@@ -127,7 +127,8 @@ pub fn redact(_s: &str) -> String {
 
 /// Req is what a client sends: the name of a new file and the name of a second one, the text of the first, its owner, group and mode, the
 /// target of a link, a hint that a scenario writes somewhere of its own, the key and the value of an extended attribute, the user and the
-/// working directory of a session, and the names of two attributes that a client asks about.
+/// working directory of a session, the names of two attributes that a client asks about, the new name of a rename, the flags and the
+/// offset of an open, a mount point, the label of an audit, the limit of a quota and the label of a manifest.
 #[derive(Clone, Default)]
 pub struct Req {
     pub name: String,
@@ -144,10 +145,17 @@ pub struct Req {
     pub cwd: String,
     pub attr: String,
     pub attr2: String,
+    pub newname: String,
+    pub flags: i64,
+    pub off: i64,
+    pub mpoint: String,
+    pub label: String,
+    pub quota: String,
+    pub slabel: String,
 }
 
 /// Out is where the layers write to: the listing, the export, the stat line, the close line, the usage line of a scan, the snapshot report,
-/// the line of a mount and the replayed journal. An out keeps the lines it cares for: the others are no-ops.
+/// the line of a mount and the replayed journal, the error text, the feed's echo, and the audit, quota and manifest lines of a walk. An out keeps the lines it cares for: the others are no-ops.
 pub trait Out {
     fn ls(&mut self, _page: &str) {
         
@@ -178,6 +186,26 @@ pub trait Out {
     }
 
     fn journal(&mut self, _line: &str) {
+        
+    }
+
+    fn err(&mut self, _text: &str) {
+        
+    }
+
+    fn feed(&mut self, _line: &str) {
+        
+    }
+
+    fn audit(&mut self, _line: &str) {
+        
+    }
+
+    fn quota(&mut self, _line: &str) {
+        
+    }
+
+    fn manifest(&mut self, _line: &str) {
         
     }
 }

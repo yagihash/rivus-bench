@@ -20,6 +20,13 @@ pub fn request() -> Req {
         cwd: source_string_at("s-cwd"),
         attr: "owner".to_string(),
         attr2: "colour".to_string(),
+        newname: source_string_at("s-newname"),
+        flags: source_at("s-flags"),
+        off: source_at("s-off"),
+        mpoint: source_string_at("s-mpoint"),
+        label: source_string_at("s-label"),
+        quota: source_string_at("s-quota"),
+        slabel: source_string_at("s-slabel"),
     }
 }
 
@@ -28,8 +35,13 @@ fn frame(kind: i64, text: &str) -> Frame {
     Frame { kind, n: 0, text: text.to_string() }
 }
 
-/// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, and 0 to
-/// end a request.
+fn num(kind: i64, n: i64) -> Frame {
+    
+    Frame { kind, n, text: String::new() }
+}
+
+/// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, 15 the new name, 16 flags, 17 offset, 18 mount
+/// point, 19 label, 20 quota, 21 manifest label, and 0 to end a request.
 pub fn wire(rs: &[Req]) -> Conn {
     
     let mut c = Conn::new();
@@ -48,6 +60,13 @@ pub fn wire(rs: &[Req]) -> Conn {
         c.push(frame(12, &r.cwd));
         c.push(frame(13, &r.attr));
         c.push(frame(14, &r.attr2));
+        c.push(frame(15, &r.newname));
+        c.push(num(16, r.flags));
+        c.push(num(17, r.off));
+        c.push(frame(18, &r.mpoint));
+        c.push(frame(19, &r.label));
+        c.push(frame(20, &r.quota));
+        c.push(frame(21, &r.slabel));
         c.push(frame(0, ""));
     }
     c
@@ -74,6 +93,13 @@ pub fn feed(mut c: Conn) -> Vec<Req> {
             12 => r.cwd = f.text,
             13 => r.attr = f.text,
             14 => r.attr2 = f.text,
+            15 => r.newname = f.text,
+            16 => r.flags = f.n,
+            17 => r.off = f.n,
+            18 => r.mpoint = f.text,
+            19 => r.label = f.text,
+            20 => r.quota = f.text,
+            21 => r.slabel = f.text,
             _ => {
                 rs.push(r);
                 r = Req::default();
