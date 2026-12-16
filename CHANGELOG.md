@@ -1,5 +1,24 @@
 # Changelog
 
+## [v0.46.0](https://github.com/yagihash/rivus-bench/compare/v0.45.0...v0.46.0) - 2026-12-16
+
+### Bug Fixes
+- fix: accept raw identifiers and leading-bar match arms in the Rust guard by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/859
+- fix: un-bend Rust codegen shapes (unused b, int clone, head order) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/865
+### Other changes
+- fix: read indexed path calls (hs[0].f)( in the Rust resolver by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/857
+- feat: model a shared macro_rules! in the Rust resolver by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/860
+- feat: resolve a call through a metavariable in the Rust resolver by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/861
+- fix: write the Rust macro-item fixtures as one shared macro by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/862
+- fix: un-bend Rust format--derive to write! (G30-T6) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/863
+- refactor: limit the probe-file rename to probes and share the Rust dev profile by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/864
+- fix: harden the Rust resolver's macro and value-call readers by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/866
+- fix: read a repetition in the Rust macro model and restore it in def_names! by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/867
+- fix: rust.sh header and log, codegen boundary errors by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/868
+- ci: shard the dart job in 2 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/869
+- chore: xmod profile cut, shared probe rename, shard arg checks by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/870
+- feat: also_axes accepts depth, combo and alias (G31-T1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/871
+
 ## [v0.45.0](https://github.com/yagihash/rivus-bench/compare/v0.44.0...v0.45.0) - 2026-12-15
 
 ### Other changes
