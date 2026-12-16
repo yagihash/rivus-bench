@@ -589,6 +589,10 @@ jobs:
     if: needs.changes.outputs.programs-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [docsearch, memfs, rest] # one part for each holdout program (programs/<lang>/_meta.json) plus the rest
     permissions:
       contents: read
 
@@ -604,8 +608,8 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Go programs checks
-        run: ./scripts/ci/go.sh programs
+      - name: Run the Go programs checks (${{ matrix.part }})
+        run: ./scripts/ci/go.sh programs ${{ matrix.part }}
 
   axes-go:
     needs: changes
@@ -693,7 +697,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [docsearch, rest] # docsearch alone takes more than 4 minutes (its probe pass runs 9 values of 9 scenarios)
+        part: [docsearch, memfs, rest] # one part for each holdout program (programs/<lang>/_meta.json) plus the rest; docsearch alone takes more than 4 minutes
     permissions:
       contents: read
 
@@ -881,7 +885,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [docsearch, rest] # docsearch alone is most of the time of the job (its probe pass runs 4 values of 9 scenarios)
+        part: [docsearch, memfs, rest] # one part for each holdout program (programs/<lang>/_meta.json) plus the rest; docsearch alone is most of the job
     permissions:
       contents: read
 

@@ -37,7 +37,8 @@ if [ "${1:-}" = codegen ]; then # the `codegen-go` job (G29: generated code and 
   exit 0
 fi
 if [ "${1:-}" = programs ]; then # the `programs-go` job (G15, G19: the programs and their truth)
-  programs_mode go
+  # `programs [<holdout>|rest]`: the job is a matrix of parts, one for each holdout program plus `rest` (see programs_mode). No argument runs all.
+  programs_mode go "${2:-}"
   exit 0
 fi
 if [ "${1:-}" = stdlib ]; then # the `stdlib-go` job (G16, G20: the std functions; shard N of M takes every Mth kind)
@@ -82,6 +83,7 @@ tests_mode() {
     ./scripts/ci/release-version_test.sh
     ./scripts/ci/check-meta-pins_test.sh
     ./scripts/ci/pr-size_test.sh
+    ./scripts/ci/programs-mode_test.sh
   fi
 
   # harness/rt/rust is not tested here: it runs cargo (the rust job tests it). The job installs the pinned toolchain in a step before this

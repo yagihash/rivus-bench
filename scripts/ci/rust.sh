@@ -24,8 +24,7 @@ if [ "${1:-}" = xmod ]; then
   exit 0
 fi
 if [ "${1:-}" = programs ]; then # the `programs-rust` job (G15, G19: the programs and their truth)
-  # `programs [docsearch|rest]`: the job is a matrix of two parts, because the whole job took 7 minutes. No argument runs both.
-  case "${2:-}" in docsearch | rest | "") ;; *) echo "rust.sh programs: unknown part '$2' (want docsearch or rest)" >&2; exit 2 ;; esac
+  # `programs [<holdout>|rest]`: the job is a matrix of parts, one for each holdout program plus `rest` (see programs_mode). No argument runs all.
   programs_mode rust "${2:-}"
   exit 0
 fi
