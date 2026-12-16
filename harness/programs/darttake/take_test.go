@@ -1,6 +1,7 @@
 package darttake
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -100,6 +101,59 @@ func TestTake(t *testing.T) {
 	}
 	if only, err := Take(r, []string{"nope*"}); err != nil || only["truth/tiny.flow.jsonl"] != nil {
 		t.Errorf("-only that matches nothing takes nothing: %v", err)
+	}
+}
+
+// A part file (`part of`) gets no import of the runtime and is not imported by the driver, and a file under tool/ is not compiled: the
+// part's functions have probes and are observed, and the generator's main has none and does not stop the take.
+func TestTakePartAndTool(t *testing.T) {
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("dart is not on PATH")
+	}
+	r := t.TempDir()
+	put := func(name, text string) {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(r, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(r, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, f := range []string{"fixtures/dart/pubspec.yaml", "harness/rt/dart/lib/rt.dart", "harness/rt/dart/lib/prog.dart"} {
+		b, err := os.ReadFile(filepath.Join("..", "..", "..", f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		put(f, string(b))
+	}
+	base := "templates/dart/programs/parted/"
+	put(base+"main.dart", "// a program with a generated part\npart 'ext.g.dart';\n\nclass Box {\n  int v = 0;\n}\n\nvoid reqPart() {\n  {{probe}}\n  final b = Box();\n  b.v = {{source \"r-id\"}}source('r-id');\n  {{sink \"k-out\"}}sink('k-out', b.{{layer \"dbl\"}}double());\n}\n")
+	put(base+"ext.g.dart", "// generated\npart of 'main.dart';\n\nextension BoxGen on Box {\n  int double() {\n    {{probe}}\n    return v * 2;\n  }\n}\n")
+	put(base+"tool/gen.dart", "import 'dart:io';\n\nvoid main() {\n  stdout.writeln('gen');\n}\n")
+	put(base+"reach.json", `{"scenarios": ["req-part"], "uses": {"kinds": ["ClassDeclaration", "ReturnStatement"], "ctxs": ["call", "field", "return"]}, "layers": {"dbl": "dispatch"},
+  "reach": [{"scenario": "req-part", "from": "r-id", "to": "k-out", "reached": true, "via": ["dbl"], "ctxs": ["call", "field", "return"]}]}`)
+	// the generator needs the Dart lister of the grammar, which this repository has no copy of here: expand the templates by hand
+	meta := programs.Meta{Program: "parted", Lang: "dart", Files: []string{}, Fakes: []string{}, Uses: programs.Uses{Kinds: []string{"ClassDeclaration"}}, KindsFrom: "source"}
+	for _, f := range []string{"ext.g.dart", "main.dart", "tool/gen.dart"} {
+		b, err := os.ReadFile(filepath.Join(r, base, f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		text, ms := programs.Expand(f, b)
+		put("programs/dart/parted/"+f, string(text))
+		meta.Files, meta.Markers = append(meta.Files, f), append(meta.Markers, ms...)
+	}
+	mb, err := json.Marshal(meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	put("programs/dart/parted/program.json", string(mb))
+	got, err := Take(r, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls := string(got["truth/parted.calls.jsonl"]); !strings.Contains(calls, `"callee":"ext.g.dart:5:7 double"`) {
+		t.Errorf("the part's function is not in the calls:\n%s", calls)
 	}
 }
 

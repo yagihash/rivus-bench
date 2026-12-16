@@ -2,6 +2,12 @@
 // programs/dart, compiles it with a driver that runs the pass loop of harness/rt/dart/lib/prog.dart, and runs it. What no language changes
 // (the decision of which source reaches which sink, the check against reach.json, the rows) is in package ptake.
 //
+// A file that is a `part of` another file of the program (a generated part, such as memfs's meta.g.dart) is not a library: it gets no
+// import of the runtime (it shares the imports of its library) and the driver does not import it.
+//
+// A file under tool/ (the generator of a generated part) is not compiled with the program: it has no probes, and the driver does not
+// import it. The text it generates is a part of the program, with its own probe lines.
+//
 // A program file has a probe line (`{{probe}}` of the template) as the first line of every function body, as the Dart fixtures have: the
 // generator leaves it blank, and the take writes the probe on it from the declaration above, so that the program on disk holds no probe and
 // no line moves. A fake of the shared fakes (not expanded by the generator) has the literal line `{{probe}}`. A function written with `=>`
@@ -51,6 +57,8 @@ var (
 	closureRE = regexp.MustCompile(`(?:^|[=(,:]|\breturn)\s*(\([^()]*\))\s*(?:async\*?|sync\*)?\s*\{$`)
 	namedRE   = regexp.MustCompile(`\b(\w+)\.(\w+)\s*\(`)
 	funcRE    = regexp.MustCompile(`(\w+)\s*\(`)
+	// partOfRE matches the directive of a part file at the start of a line.
+	partOfRE = regexp.MustCompile(`(?m)^part of\s`)
 )
 
 // declName is the callee name and the search token of the probe of the declaration line code, in the class cls ("" outside one).
@@ -184,6 +192,9 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	var imports, files []string
 	maps := map[string]back{}
 	for _, f := range ptake.SortedKeys(p.Srcs) {
+		if strings.HasPrefix(f, "tool/") {
+			continue
+		}
 		filled, err := fillProbes(p, f)
 		if err != nil {
 			return prog.Obs{}, err
@@ -192,7 +203,11 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		if err != nil {
 			return prog.Obs{}, err
 		}
-		w, m, err := wrap.Dart([]byte(importProg + string(filled)))
+		prefix, isPart := importProg, partOfRE.Match(filled)
+		if isPart {
+			prefix = ""
+		}
+		w, m, err := wrap.Dart([]byte(prefix + string(filled)))
 		if err != nil {
 			return prog.Obs{}, fmt.Errorf("%s: wrap: %w", f, err)
 		}
@@ -204,7 +219,7 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 			return prog.Obs{}, err
 		}
 		files = append(files, f)
-		if !strings.HasPrefix(f, "fakes/") {
+		if !strings.HasPrefix(f, "fakes/") && !isPart {
 			imports = append(imports, fmt.Sprintf("import '%s';", f))
 		}
 	}
