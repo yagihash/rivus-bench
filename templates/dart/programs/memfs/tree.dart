@@ -138,3 +138,14 @@ void head(Dir d, Out out) {
   final first = d.entries().first;
   out.{{layer "hdo"}}export(first.name);
 }
+
+/// Writes the text of the first entry that has the name to the usage line, and nothing when there is none.
+void scan(Dir d, String name, Out out) {
+  {{probe}}
+  for (final e in d.entries()) {
+    if (e.name == name) {
+      out.{{layer "scdu"}}du(e.node.{{layer "scrd"}}read());
+      return;
+    }
+  }
+}

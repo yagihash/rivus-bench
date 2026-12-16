@@ -79,3 +79,15 @@ Handle open(Node n, Options opts) {
   
   return Handle(OpenFile(Inode(n.meta(), n)), opts);
 }
+
+/// The descriptors of a process: two slots, each of which holds a handle or null.
+class Table {
+  final List<Handle?> slots = [null, null];
+
+  /// The owner of the node that the first slot holds: the table, the slot, the open file, the inode, the attributes and the owner, five
+  /// fields down.
+  String first() {
+    
+    return slots[0]!.file.inode.meta.owner;
+  }
+}

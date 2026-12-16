@@ -7,9 +7,49 @@ class Meta {
   String owner;
   String group;
   String mode;
+  final Map<String, String> xattr;
 
-  Meta({this.owner = '', this.group = '', this.mode = ''}) {
+  Meta({this.owner = '', this.group = '', this.mode = '', Map<String, String>? xattr}) : xattr = xattr ?? {} {
     
+  }
+
+  /// A shallow copy: it holds the same map of extended attributes.
+  Meta copy() {
+    
+    return Meta(owner: owner, group: group, mode: mode, xattr: xattr);
+  }
+
+  /// Sets the extended attribute that is called key.
+  void setX(String key, String v) {
+    
+    xattr[key] = v;
+  }
+
+  /// The names of the extended attributes in sorted order.
+  List<String> keys() {
+    
+    final ks = xattr.keys.toList();
+    ks.sort();
+    return ks;
+  }
+
+  /// Writes a value over the value of every extended attribute.
+  void fillX(String v) {
+    
+    xattr.forEach((k, old) {
+      
+      xattr[k] = v;
+    });
+  }
+
+  /// The values of the extended attributes in the order of the keys, as one page; the keys are not in it.
+  String xPage() {
+    
+    var page = '';
+    for (final k in keys()) {
+      page += xattr[k]! + ';';
+    }
+    return page;
   }
 
   /// The attribute that is called name, and '-' for a name that is not one. The name is a string constant at the call sites.
@@ -47,7 +87,8 @@ String redact(String s) {
 }
 
 /// What a client sends: the name of a new file and the name of a second one, the text of the first, its owner, group and mode, the
-/// target of a link, and a hint that a scenario writes somewhere of its own.
+/// target of a link, a hint that a scenario writes somewhere of its own, the key and the value of an extended attribute, the user and the
+/// working directory of a session, and the names of two attributes that a client asks about.
 class Req {
   String name;
   String other;
@@ -57,16 +98,27 @@ class Req {
   String mode;
   String target;
   String hint;
+  String xkey;
+  String xval;
+  String user;
+  String cwd;
+  String attr;
+  String attr2;
 
-  Req({this.name = '', this.other = '', this.body = '', this.owner = '', this.group = '', this.mode = '', this.target = '', this.hint = ''}) {
+  Req({this.name = '', this.other = '', this.body = '', this.owner = '', this.group = '', this.mode = '', this.target = '', this.hint = '', this.xkey = '', this.xval = '', this.user = '', this.cwd = '', this.attr = '', this.attr2 = ''}) {
     
   }
 }
 
-/// Where the layers write to: the listing, the export, the stat line and the close line.
+/// Where the layers write to: the listing, the export, the stat line, the close line, the usage line of a scan, the snapshot report, the
+/// line of a mount and the replayed journal.
 abstract interface class Out {
   void ls(String page);
   void export(String line);
   void stat(String line);
   void close(String line);
+  void du(String line);
+  void snap(String line);
+  void mounts(String line);
+  void journal(String line);
 }
