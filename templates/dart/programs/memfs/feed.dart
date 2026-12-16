@@ -20,11 +20,18 @@ Req request() {
     cwd: {{source "s-cwd"}}sourceString('s-cwd'),
     attr: 'owner',
     attr2: 'colour',
+    newName: {{source "s-newname"}}sourceString('s-newname'),
+    flags: {{source "s-flags"}}source('s-flags'),
+    off: {{source "s-off"}}source('s-off'),
+    mpoint: {{source "s-mpoint"}}sourceString('s-mpoint'),
+    label: {{source "s-label"}}sourceString('s-label'),
+    quota: {{source "s-quota"}}sourceString('s-quota'),
+    slabel: {{source "s-slabel"}}sourceString('s-slabel'),
   );
 }
 
-/// Sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, and 0 to
-/// end a request.
+/// Sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, 15 the new name, 16 flags, 17 offset, 18 mount point,
+/// 19 label, 20 quota, 21 manifest label, and 0 to end a request.
 Conn wire(List<Req> rs) {
   {{probe}}
   final c = Conn();
@@ -43,6 +50,13 @@ Conn wire(List<Req> rs) {
     c.push(Frame(12, 0, r.cwd));
     c.push(Frame(13, 0, r.attr));
     c.push(Frame(14, 0, r.attr2));
+    c.push(Frame(15, 0, r.newName));
+    c.push(Frame(16, r.flags, ''));
+    c.push(Frame(17, r.off, ''));
+    c.push(Frame(18, 0, r.mpoint));
+    c.push(Frame(19, 0, r.label));
+    c.push(Frame(20, 0, r.quota));
+    c.push(Frame(21, 0, r.slabel));
     c.push(Frame(0, 0, ''));
   }
   return c;
@@ -84,6 +98,20 @@ List<Req> feed(Conn c) {
         r.attr = f.text;
       case 14:
         r.attr2 = f.text;
+      case 15:
+        {{layer "fnn"}}r.newName = f.text;
+      case 16:
+        {{layer "ffl"}}r.flags = f.n;
+      case 17:
+        {{layer "fof"}}r.off = f.n;
+      case 18:
+        {{layer "fmp"}}r.mpoint = f.text;
+      case 19:
+        {{layer "flb"}}r.label = f.text;
+      case 20:
+        {{layer "fqu"}}r.quota = f.text;
+      case 21:
+        {{layer "fsl"}}r.slabel = f.text;
       default:
         rs.add(r);
         r = Req();

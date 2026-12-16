@@ -88,7 +88,8 @@ String redact(String s) {
 
 /// What a client sends: the name of a new file and the name of a second one, the text of the first, its owner, group and mode, the
 /// target of a link, a hint that a scenario writes somewhere of its own, the key and the value of an extended attribute, the user and the
-/// working directory of a session, and the names of two attributes that a client asks about.
+/// working directory of a session, the names of two attributes that a client asks about, the new name of a rename, the flags and the
+/// offset of an open, a mount point, the label of an audit, the limit of a quota and the label of a manifest.
 class Req {
   String name;
   String other;
@@ -104,14 +105,21 @@ class Req {
   String cwd;
   String attr;
   String attr2;
+  String newName;
+  int flags;
+  int off;
+  String mpoint;
+  String label;
+  String quota;
+  String slabel;
 
-  Req({this.name = '', this.other = '', this.body = '', this.owner = '', this.group = '', this.mode = '', this.target = '', this.hint = '', this.xkey = '', this.xval = '', this.user = '', this.cwd = '', this.attr = '', this.attr2 = ''}) {
+  Req({this.name = '', this.other = '', this.body = '', this.owner = '', this.group = '', this.mode = '', this.target = '', this.hint = '', this.xkey = '', this.xval = '', this.user = '', this.cwd = '', this.attr = '', this.attr2 = '', this.newName = '', this.flags = 0, this.off = 0, this.mpoint = '', this.label = '', this.quota = '', this.slabel = ''}) {
     
   }
 }
 
 /// Where the layers write to: the listing, the export, the stat line, the close line, the usage line of a scan, the snapshot report, the
-/// line of a mount and the replayed journal.
+/// line of a mount and the replayed journal, the error text, the feed's echo, and the audit, quota and manifest lines of a walk.
 abstract interface class Out {
   void ls(String page);
   void export(String line);
@@ -121,4 +129,9 @@ abstract interface class Out {
   void snap(String line);
   void mounts(String line);
   void journal(String line);
+  void err(String text);
+  void feed(String line);
+  void audit(String line);
+  void quota(String line);
+  void manifest(String line);
 }

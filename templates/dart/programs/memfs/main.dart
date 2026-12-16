@@ -7,6 +7,7 @@ import 'journal.dart' as journal;
 import 'model.dart';
 import 'mount.dart' as mount;
 import 'node.dart' as node;
+import 'report.dart' as report;
 import 'snap.dart' as snap;
 import 'tree.dart' as tree;
 
@@ -123,9 +124,18 @@ void fsStat() {
   tbl.slots[0]!.{{layer "sso"}}setOwner(r.user);
   tbl.slots[1]!.setOwner(r.cwd);
   tbl.slots[0]!.{{layer "ssc"}}close(out);
+  final tmp = Scratch();
+  final m2 = Meta();
+  m2.setX('a', '1');
+  tmp.export(m2.xPage());
+  final tbl2 = handle.Table();
+  tbl2.slots[0] = handle.open(node.newFile('c', '', meta()), handle.Options());
+  tmp.export(tbl2.first());
 }
 
-/// fsWalk scans a directory of two files for the first, exports nothing else, and reads the first of two records of a journal.
+/// fsWalk scans a directory of three files for the first, reads the first of two records of a journal, and walks the directory through
+/// three pipelines of closures: four stacked, a list of stages of which one is picked, and a maker that returns closures five levels down.
+/// The second pipeline of four, the second stage and the second maker are built and never called.
 void fsWalk() {
   {{probe}}
   final out = Effects();
@@ -134,11 +144,35 @@ void fsWalk() {
   d.{{layer "wla"}}add('a.txt', node.newFile('a.txt', r.body, Meta(owner: 'root', group: 'wheel', mode: '0644')));
   d.add('b.txt', node.newFile('b.txt', r.hint, Meta(owner: 'root', group: 'wheel', mode: '0644')));
   tree.{{layer "wsc"}}scan(d, 'a.txt', out);
+  d.add('c.txt', node.newFile('c.txt', r.xval, meta()));
   final jr = journal.newDB();
   jr.{{layer "wj1"}}append(journal.Record('create', r.name));
   jr.append(journal.Record('create', r.other));
   final rec = jr.{{layer "wjn"}}next();
   out.{{layer "wjo"}}journal(rec.op + ' ' + rec.name);
+  out.journal(redact(r.xkey));
+  final n = report.Counter();
+  void base(tree.Entry e) {
+    {{probe}}
+  }
+
+  final v1 = report.{{layer "pb1"}}build(base, [report.filter(), report.count(n), report.gate('zz'), report.label(out, r.label)]);
+  final v2 = report.build(base, [report.filter(), report.count(n), report.gate('zz'), report.label(out, r.cwd)]);
+  tree.{{layer "pw1"}}walk(d, v1);
+  final sa = report.quotaStage(out, report.Quota(r.quota));
+  final sb = report.quotaStage(out, report.Quota(r.xkey));
+  final List<report.Stage> stages = [sa, sb];
+  final v3 = report.{{layer "pb3"}}build(base, [stages[0].apply]);
+  tree.{{layer "pw3"}}walk(d, v3);
+  final c1 = report.{{layer "pm"}}manifest(r.slabel);
+  final c2 = c1('a');
+  final c3 = c2('b');
+  final c4 = c3('c');
+  final c5 = c4('d');
+  c5{{layer "pmc"}}(out);
+  final other = report.manifest(r.other);
+  v2.toString();
+  other.toString();
 }
 
 /// fsSnap snapshots a file whose text is a hint, writes the file afterwards, replaces the attributes of the snapshot by a value that holds
@@ -157,7 +191,8 @@ void fsSnap() {
   sn.{{layer "snr"}}report(out, 'k');
 }
 
-/// fsMount mounts two file systems, sets the same extended attribute of a file in each, and reports the one at the root.
+/// fsMount mounts two file systems, sets the same extended attribute of a file in each, and reports the one at the root. A third is
+/// mounted at a point that the client sends, and a value that is replaced, and one that is written after its report, are reported too.
 void fsMount() {
   {{probe}}
   final out = Effects();
@@ -172,9 +207,23 @@ void fsMount() {
   t.{{layer "msx"}}setX('/', 'a.txt', 'tag', r.xval);
   t.setX('/scratch', 'a.txt', 'tag', r.hint);
   t.{{layer "mrp"}}report(out, '/', 'a.txt', 'tag');
+  final c = mount.newFS();
+  c.create('a.txt', meta());
+  t.mount(r.mpoint, c);
+  t.{{layer "mrp2"}}report(out, r.mpoint, 'a.txt', 'tag');
+  t.setX('/', 'a.txt', 'tmp', r.user);
+  if (t.find('/') != null) {
+    t.setX('/', 'a.txt', 'tmp', 'x');
+  }
+  t.report(out, '/', 'a.txt', 'tmp');
+  t.report(out, '/', 'a.txt', 'late');
+  if (t.find('/') != null) {
+    t.setX('/', 'a.txt', 'late', r.cwd);
+  }
 }
 
-/// fsMiss sets two attributes by the names that the client sends: the first is one of the attributes, the second is not, and reads both.
+/// fsMiss sets two attributes by the names that the client sends: the first is one of the attributes, the second is not, and reads both. A
+/// group is replaced before it is read, and note writes fields of the request to the sinks that no other scenario gives them.
 void fsMiss() {
   {{probe}}
   final out = Effects();
@@ -184,4 +233,122 @@ void fsMiss() {
   m.set(r.attr2, r.mode);
   out.{{layer "mst"}}stat(m.{{layer "mge"}}get(r.attr));
   out.stat(m.get(r.attr2));
+  if (m.xattr.isNotEmpty) {
+    out.stat(r.xkey);
+  }
+  m.set('group', r.group);
+  m.set('group', 'wheel');
+  out.stat(m.get('group'));
+  {{layer "nt"}}note(out, r);
+}
+
+Meta meta() {
+  {{probe}}
+  return Meta(owner: 'root', group: 'wheel', mode: '0644');
+}
+
+/// Adds the file of a request to a root of its own and exports its name, its text and its hint.
+void serve(Out out, Req q) {
+  {{probe}}
+  final root = tree.newDir('/');
+  root.add(q.name, node.newFile(q.name, q.body, meta()));
+  tree.{{layer "svh"}}head(root, out);
+  final f = root.open(q.name);
+  out.{{layer "svx"}}export(f!.{{layer "svr"}}read());
+  out.{{layer "svq"}}export(q.hint);
+}
+
+String Function() mk(String s) {
+  {{probe}}
+  return () {
+    {{probe}}
+    return s;
+  };
+}
+
+/// fsRename renames a file and writes the rename, states the flags that a client sends and an offset that the file's mode overwrites,
+/// looks a name up twice, joins paths, reads two nodes through the interface, serves two requests, opens two handles and calls the
+/// closures that a maker returns. A scratch copy of the root is never renamed.
+void fsRename() {
+  {{probe}}
+  final out = Effects();
+  final tmp = Scratch();
+  final r = {{layer "fr"}}feed(wire([request()]))[0];
+  final root = tree.newDir('/');
+  final a = node.newFile('a', '', meta());
+  root.add('a', a);
+  root.add('b', node.newFile('b', '', meta()));
+  final cp = tree.newDir('/');
+  cp.add('a', node.newFile('a', '', meta()));
+  final line = tree.{{layer "rrn"}}rename(root, 'a', r.newName);
+  out.{{layer "rfd"}}feed(line);
+  tree.{{layer "rhd"}}head(root, out);
+  out.feed(tree.rename(root, 'zz', r.hint));
+  tree.head(cp, tmp);
+  final m1 = Meta();
+  m1.{{layer "rms"}}set('mode', r.flags.toString());
+  out.{{layer "rst"}}stat(m1.{{layer "rmg"}}get('mode'));
+  final m2 = Meta();
+  m2.set('mode', r.off.toString());
+  if (root.entries().isNotEmpty) {
+    m2.set('mode', '0600');
+  }
+  out.stat(m2.get('mode'));
+  var s = r.off.toString();
+  if (root.open('b') != null) {
+    s = redact(s);
+  }
+  out.feed(s);
+  tree.{{layer "rlk"}}lookup(root, 'zz', r.cwd, out);
+  tree.lookup(root, 'b', r.target, out);
+  final p1 = tree.{{layer "rj1"}}join(r.cwd, 'x');
+  final p2 = tree.join('/', 'y');
+  out.{{layer "rf8"}}feed(p1);
+  out.du(p2);
+  final p3 = tree.{{layer "rj3"}}join(r.user, 'u');
+  final p4 = tree.join('/', 'v');
+  out.{{layer "rf14"}}feed(p3);
+  out.stat(p4);
+  final c = root.open('b');
+  final before = c!.read();
+  c.write(r.newName);
+  out.du(before);
+  final l = node.newLink('l', r.target);
+  final f = node.newFile('f', r.body, meta());
+  final List<node.Node> ns = [f, l];
+  out.{{layer "rf10"}}feed(ns[0].{{layer "rn0"}}read());
+  ns[1].write(r.xval);
+  out.{{layer "rdu"}}du(ns[1].{{layer "rn1"}}read());
+  {{layer "rsv"}}serve(out, r);
+  serve(tmp, Req(name: 'n2', body: 'b2', hint: 'h2'));
+  final ha = handle.open(a, handle.Options());
+  final cn = cp.open('a');
+  final hb = handle.open(cn!, handle.Options());
+  ha.{{layer "rho"}}setOwner(r.owner);
+  ha.{{layer "rhc"}}close(out);
+  tmp.export(hb.owner());
+  final k1 = mk(r.owner);
+  final k2 = mk(r.mode);
+  final k3 = mk(r.group);
+  final v = k1{{layer "rk1"}}();
+  out.{{layer "rdk"}}du(v);
+  k2.toString();
+  k3.toString();
+}
+
+/// Writes fields of a request to the lines of an out.
+void note(Out out, Req q) {
+  {{probe}}
+  out.{{layer "n1"}}feed(q.xkey);
+  out.{{layer "n2"}}feed(q.xval);
+  out.{{layer "n3"}}feed(q.label);
+  out.{{layer "n4"}}err(q.quota);
+  out.{{layer "n5"}}err(q.owner);
+  out.{{layer "n6"}}du(q.slabel);
+  out.{{layer "n7"}}du(q.name);
+  out.{{layer "n8"}}journal(q.body);
+  out.{{layer "n9"}}journal(q.mpoint);
+  out.{{layer "n10"}}snap(q.target);
+  out.{{layer "n11"}}mounts(q.name);
+  out.{{layer "n12"}}mounts(q.group);
 }
