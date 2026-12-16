@@ -1,0 +1,66 @@
+// feed: the requests of the scenarios and the feed that reads them back from a fake connection. The fields of a request are the sources.
+use crate::fakes_conn::{Conn, Frame};
+use crate::model::Req;
+
+/// request is what a client sends: its fields are the sources.
+pub fn request() -> Req {
+    
+    Req {
+        name: source_string_at("s-name"),
+        other: source_string_at("s-fname2"),
+        body: source_string_at("s-body"),
+        owner: source_string_at("s-owner"),
+        group: source_string_at("s-group"),
+        mode: source_string_at("s-mode"),
+        target: source_string_at("s-target"),
+        hint: source_string_at("s-hint"),
+    }
+}
+
+fn frame(kind: i64, text: &str) -> Frame {
+    
+    Frame { kind, n: 0, text: text.to_string() }
+}
+
+/// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, and 0 to
+/// end a request.
+pub fn wire(rs: &[Req]) -> Conn {
+    
+    let mut c = Conn::new();
+    for r in rs {
+        c.push(frame(1, &r.name));
+        c.push(frame(2, &r.other));
+        c.push(frame(3, &r.body));
+        c.push(frame(4, &r.owner));
+        c.push(frame(5, &r.group));
+        c.push(frame(6, &r.mode));
+        c.push(frame(7, &r.target));
+        c.push(frame(8, &r.hint));
+        c.push(frame(0, ""));
+    }
+    c
+}
+
+/// feed reads the requests back from the connection, in the order they were sent.
+pub fn feed(mut c: Conn) -> Vec<Req> {
+    
+    let mut rs = Vec::new();
+    let mut r = Req::default();
+    while let Some(f) = c.read() {
+        match f.kind {
+            1 => r.name = f.text,
+            2 => r.other = f.text,
+            3 => r.body = f.text,
+            4 => r.owner = f.text,
+            5 => r.group = f.text,
+            6 => r.mode = f.text,
+            7 => r.target = f.text,
+            8 => r.hint = f.text,
+            _ => {
+                rs.push(r);
+                r = Req::default();
+            }
+        }
+    }
+    rs
+}
