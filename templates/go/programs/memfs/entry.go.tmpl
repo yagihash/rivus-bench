@@ -1,11 +1,14 @@
 package main
 
 import (
+	"strconv"
+
 	"github.com/yagihash/rivus-bench/programs/go/memfs/handle"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/journal"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/model"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/mount"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/node"
+	"github.com/yagihash/rivus-bench/programs/go/memfs/report"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/snap"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/tree"
 )
@@ -117,9 +120,18 @@ func fsStat() {
 	{{layer "sso"}}tbl.Slots[0].SetOwner(r.User)
 	tbl.Slots[1].SetOwner(r.Cwd)
 	{{layer "ssc"}}tbl.Slots[0].Close(out)
+	tmp := newScratch()
+	m2 := &model.Meta{}
+	m2.SetX("a", "1")
+	tmp.Export(m2.XPage())
+	tbl2 := &handle.Table{}
+	tbl2.Slots[0] = handle.Open(node.NewFile("c", "", meta()), handle.Options{})
+	tmp.Export(tbl2.First())
 }
 
-// fsWalk scans a directory of two files for the first, exports nothing else, and reads the first of two records of a journal.
+// fsWalk scans a directory of three files for the first, reads the first of two records of a journal, and walks the directory through
+// three pipelines of closures: four stacked, a list of stages of which one is picked, and a maker that returns closures five levels down.
+// The second pipeline of four, the second stage and the second maker are built and never called.
 func fsWalk() {
 	out := newEffects()
 	r := {{layer "fk"}}feed(wire(request()))[0]
@@ -127,11 +139,32 @@ func fsWalk() {
 	{{layer "wla"}}d.Add("a.txt", node.NewFile("a.txt", r.Body, &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
 	d.Add("b.txt", node.NewFile("b.txt", r.Hint, &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
 	{{layer "wsc"}}tree.Scan(d, "a.txt", out)
+	d.Add("c.txt", node.NewFile("c.txt", r.XVal, meta()))
 	jr := journal.NewDB()
 	{{layer "wj1"}}jr.Append(journal.Record{Op: "create", Name: r.Name})
 	jr.Append(journal.Record{Op: "create", Name: r.Other})
 	rec := {{layer "wjn"}}jr.Next()
 	{{layer "wjo"}}out.Journal(rec.Op + " " + rec.Name)
+	out.Journal(model.Redact(r.XKey))
+	n := 0
+	base := func(e tree.Entry) {
+	}
+	v1 := {{layer "pb1"}}report.Build(base, []report.Decorator{report.Filter(), report.Count(&n), report.Gate("zz"), report.Label(out, r.Label)})
+	v2 := report.Build(base, []report.Decorator{report.Filter(), report.Count(&n), report.Gate("zz"), report.Label(out, r.Cwd)})
+	{{layer "pw1"}}tree.Walk(d, v1)
+	sa := report.QuotaStage(out, report.Quota{Limit: r.Quota})
+	sb := report.QuotaStage(out, report.Quota{Limit: r.XKey})
+	stages := []report.Stage{sa, sb}
+	v3 := {{layer "pb3"}}report.Build(base, []report.Decorator{stages[0].Apply})
+	{{layer "pw3"}}tree.Walk(d, v3)
+	c1 := {{layer "pm"}}report.Manifest(r.SLabel)
+	c2 := c1("a")
+	c3 := c2("b")
+	c4 := c3("c")
+	c5 := c4("d")
+	{{layer "pmc"}}c5(out)
+	other := report.Manifest(r.Other)
+	_, _ = v2, other
 }
 
 // fsSnap snapshots a file whose text is a hint, writes the file afterwards, replaces the attributes of the snapshot by a value that holds
@@ -149,7 +182,8 @@ func fsSnap() {
 	{{layer "snr"}}sn.Report(out, "k")
 }
 
-// fsMount mounts two file systems, sets the same extended attribute of a file in each, and reports the one at the root.
+// fsMount mounts two file systems, sets the same extended attribute of a file in each, and reports the one at the root. A third is
+// mounted at a point that the client sends, and a value that is replaced, and one that is written after its report, are reported too.
 func fsMount() {
 	out := newEffects()
 	r := {{layer "fm"}}feed(wire(request()))[0]
@@ -163,9 +197,23 @@ func fsMount() {
 	{{layer "msx"}}t.SetX("/", "a.txt", "tag", r.XVal)
 	t.SetX("/scratch", "a.txt", "tag", r.Hint)
 	{{layer "mrp"}}t.Report(out, "/", "a.txt", "tag")
+	c := mount.NewFS()
+	c.Create("a.txt", meta())
+	t.Mount(r.MPoint, c)
+	{{layer "mrp2"}}t.Report(out, r.MPoint, "a.txt", "tag")
+	t.SetX("/", "a.txt", "tmp", r.User)
+	if t.Find("/") != nil {
+		t.SetX("/", "a.txt", "tmp", "x")
+	}
+	t.Report(out, "/", "a.txt", "tmp")
+	t.Report(out, "/", "a.txt", "late")
+	if t.Find("/") != nil {
+		t.SetX("/", "a.txt", "late", r.Cwd)
+	}
 }
 
-// fsMiss sets two attributes by the names that the client sends: the first is one of the attributes, the second is not, and reads both.
+// fsMiss sets two attributes by the names that the client sends: the first is one of the attributes, the second is not, and reads both. A
+// group is replaced before it is read, and note writes fields of the request to the sinks that no other scenario gives them.
 func fsMiss() {
 	out := newEffects()
 	r := {{layer "fx"}}feed(wire(request()))[0]
@@ -174,4 +222,113 @@ func fsMiss() {
 	m.Set(r.Attr2, r.Mode)
 	{{layer "mst"}}out.Stat({{layer "mge"}}m.Get(r.Attr))
 	out.Stat(m.Get(r.Attr2))
+	if len(m.XAttr) > 0 {
+		out.Stat(r.XKey)
+	}
+	m.Set("group", r.Group)
+	m.Set("group", "wheel")
+	out.Stat(m.Get("group"))
+	{{layer "nt"}}note(out, r)
+}
+
+func meta() *model.Meta {
+	return &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}
+}
+
+// serve adds the file of a request to a root of its own and exports its name, its text and its hint.
+func serve(out model.Out, q model.Req) {
+	root := tree.NewDir("/")
+	root.Add(q.Name, node.NewFile(q.Name, q.Body, meta()))
+	{{layer "svh"}}tree.Head(root, out)
+	f := root.Open(q.Name)
+	{{layer "svx"}}out.Export({{layer "svr"}}f.Read())
+	{{layer "svq"}}out.Export(q.Hint)
+}
+
+// fsRename renames a file and writes the rename, states the flags that a client sends and an offset that the file's mode overwrites,
+// looks a name up twice, joins paths, reads two nodes through the interface, serves two requests, opens two handles and calls the
+// closures that a maker returns. A scratch copy of the root is never renamed.
+func fsRename() {
+	out, tmp := newEffects(), newScratch()
+	r := {{layer "fr"}}feed(wire(request()))[0]
+	root := tree.NewDir("/")
+	a := node.NewFile("a", "", meta())
+	root.Add("a", a)
+	root.Add("b", node.NewFile("b", "", meta()))
+	cp := tree.NewDir("/")
+	cp.Add("a", node.NewFile("a", "", meta()))
+	line := {{layer "rrn"}}tree.Rename(root, "a", r.NewName)
+	{{layer "rfd"}}out.Feed(line)
+	{{layer "rhd"}}tree.Head(root, out)
+	out.Feed(tree.Rename(root, "zz", r.Hint))
+	tree.Head(cp, tmp)
+	m1 := &model.Meta{}
+	{{layer "rms"}}m1.Set("mode", strconv.Itoa(r.Flags))
+	{{layer "rst"}}out.Stat({{layer "rmg"}}m1.Get("mode"))
+	m2 := &model.Meta{}
+	m2.Set("mode", strconv.Itoa(r.Off))
+	if len(root.Entries()) > 0 {
+		m2.Set("mode", "0600")
+	}
+	out.Stat(m2.Get("mode"))
+	s := strconv.Itoa(r.Off)
+	if root.Open("b") != nil {
+		s = model.Redact(s)
+	}
+	out.Feed(s)
+	{{layer "rlk"}}tree.Lookup(root, "zz", r.Cwd, out)
+	tree.Lookup(root, "b", r.Target, out)
+	p1 := {{layer "rj1"}}tree.Join(r.Cwd, "x")
+	p2 := tree.Join("/", "y")
+	{{layer "rf8"}}out.Feed(p1)
+	out.Du(p2)
+	p3 := {{layer "rj3"}}tree.Join(r.User, "u")
+	p4 := tree.Join("/", "v")
+	{{layer "rf14"}}out.Feed(p3)
+	out.Stat(p4)
+	c := root.Open("b")
+	before := c.Read()
+	c.Write(r.NewName)
+	out.Du(before)
+	l := node.NewLink("l", r.Target)
+	f := node.NewFile("f", r.Body, meta())
+	ns := []node.Node{f, l}
+	{{layer "rf10"}}out.Feed({{layer "rn0"}}ns[0].Read())
+	ns[1].Write(r.XVal)
+	{{layer "rdu"}}out.Du({{layer "rn1"}}ns[1].Read())
+	{{layer "rsv"}}serve(out, r)
+	serve(tmp, model.Req{Name: "n2", Body: "b2", Hint: "h2"})
+	ha := handle.Open(a, handle.Options{})
+	cn := cp.Open("a")
+	hb := handle.Open(cn, handle.Options{})
+	{{layer "rho"}}ha.SetOwner(r.Owner)
+	{{layer "rhc"}}ha.Close(out)
+	tmp.Export(hb.Owner())
+	mk := func(s string) func() string {
+		return func() string {
+			return s
+		}
+	}
+	k1 := mk(r.Owner)
+	k2 := mk(r.Mode)
+	k3 := mk(r.Group)
+	v := {{layer "rk1"}}k1()
+	{{layer "rdk"}}out.Du(v)
+	_, _ = k2, k3
+}
+
+// note writes fields of a request to the lines of an out.
+func note(out model.Out, q model.Req) {
+	{{layer "n1"}}out.Feed(q.XKey)
+	{{layer "n2"}}out.Feed(q.XVal)
+	{{layer "n3"}}out.Feed(q.Label)
+	{{layer "n4"}}out.Err(q.Quota)
+	{{layer "n5"}}out.Err(q.Owner)
+	{{layer "n6"}}out.Du(q.SLabel)
+	{{layer "n7"}}out.Du(q.Name)
+	{{layer "n8"}}out.Journal(q.Body)
+	{{layer "n9"}}out.Journal(q.MPoint)
+	{{layer "n10"}}out.Snap(q.Target)
+	{{layer "n11"}}out.Mounts(q.Name)
+	{{layer "n12"}}out.Mounts(q.Group)
 }

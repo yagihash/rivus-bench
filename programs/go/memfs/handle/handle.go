@@ -34,9 +34,20 @@ type Table struct {
 	Slots [2]*Handle
 }
 
+// First returns the owner of the node that the first slot holds: the table, the slot, the open file, the inode, the attributes and the
+// owner, five fields down.
+func (t *Table) First() string {
+	return t.Slots[0].file.inode.meta.Owner
+}
+
 // Open opens a node.
 func Open(n node.Node, opts Options) *Handle {
 	return &Handle{file: &OpenFile{inode: &Inode{meta: n.Meta(), node: n}}, opts: opts}
+}
+
+// Owner returns the owner of the node.
+func (h *Handle) Owner() string {
+	return h.file.inode.meta.Owner
 }
 
 // SetOwner sets the owner of the node.

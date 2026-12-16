@@ -8,24 +8,31 @@ import (
 // request is what a client sends: its fields are the sources.
 func request() model.Req {
 	return model.Req{
-		Name:   sourceString("s-name"),
-		Other:  sourceString("s-fname2"),
-		Body:   sourceString("s-body"),
-		Owner:  sourceString("s-owner"),
-		Group:  sourceString("s-group"),
-		Mode:   sourceString("s-mode"),
-		Target: sourceString("s-target"),
-		Hint:   sourceString("s-hint"),
-		XKey:   sourceString("s-xkey"),
-		XVal:   sourceString("s-xval"),
-		User:   sourceString("s-user"),
-		Cwd:    sourceString("s-cwd"),
-		Attr:   "owner",
-		Attr2:  "colour",
+		Name:    sourceString("s-name"),
+		Other:   sourceString("s-fname2"),
+		Body:    sourceString("s-body"),
+		Owner:   sourceString("s-owner"),
+		Group:   sourceString("s-group"),
+		Mode:    sourceString("s-mode"),
+		Target:  sourceString("s-target"),
+		Hint:    sourceString("s-hint"),
+		XKey:    sourceString("s-xkey"),
+		XVal:    sourceString("s-xval"),
+		User:    sourceString("s-user"),
+		Cwd:     sourceString("s-cwd"),
+		NewName: sourceString("s-newname"),
+		Flags:   source("s-flags"),
+		Off:     source("s-off"),
+		MPoint:  sourceString("s-mpoint"),
+		Label:   sourceString("s-label"),
+		Quota:   sourceString("s-quota"),
+		SLabel:  sourceString("s-slabel"),
+		Attr:    "owner",
+		Attr2:   "colour",
 	}
 }
 
-// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, and 0
+// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, 9 key, 10 value, 11 user, 12 cwd, 13 and 14 the attribute names, 15 the new name, 16 flags, 17 offset, 18 mount point, 19 label, 20 quota, 21 manifest label, and 0
 // to end a request.
 func wire(rs ...model.Req) *fakes.Conn {
 	c := &fakes.Conn{}
@@ -44,6 +51,13 @@ func wire(rs ...model.Req) *fakes.Conn {
 		c.Push(fakes.Frame{Kind: 12, Text: r.Cwd})
 		c.Push(fakes.Frame{Kind: 13, Text: r.Attr})
 		c.Push(fakes.Frame{Kind: 14, Text: r.Attr2})
+		c.Push(fakes.Frame{Kind: 15, Text: r.NewName})
+		c.Push(fakes.Frame{Kind: 16, N: r.Flags})
+		c.Push(fakes.Frame{Kind: 17, N: r.Off})
+		c.Push(fakes.Frame{Kind: 18, Text: r.MPoint})
+		c.Push(fakes.Frame{Kind: 19, Text: r.Label})
+		c.Push(fakes.Frame{Kind: 20, Text: r.Quota})
+		c.Push(fakes.Frame{Kind: 21, Text: r.SLabel})
 		c.Push(fakes.Frame{Kind: 0})
 	}
 	return c
@@ -84,6 +98,20 @@ func feed(c *fakes.Conn) []model.Req {
 			r.Attr = f.Text
 		case 14:
 			r.Attr2 = f.Text
+		case 15:
+			r.NewName = f.Text
+		case 16:
+			r.Flags = f.N
+		case 17:
+			r.Off = f.N
+		case 18:
+			r.MPoint = f.Text
+		case 19:
+			r.Label = f.Text
+		case 20:
+			r.Quota = f.Text
+		case 21:
+			r.SLabel = f.Text
 		default:
 			rs = append(rs, r)
 			r = model.Req{}

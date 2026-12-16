@@ -126,3 +126,30 @@ func Scan(d *Dir, name string, out model.Out) {
 		}
 	}
 }
+
+// Rename gives the first entry that is called old the name new, and returns the line that says so, or "" when there is no such entry.
+func Rename(d *Dir, old, new string) string {
+	for i := range d.ents {
+		if d.ents[i].Name == old {
+			d.ents[i].Name = new
+			return old + " -> " + new
+		}
+	}
+	return ""
+}
+
+// Lookup finds a node by its name. A miss is written to the error text, with the name and the hint; a hit writes nothing.
+func Lookup(d *Dir, name, hint string, out model.Out) node.Node {
+	n := d.Open(name)
+	if n == nil {
+		out.Err("no such file: " + name + " (" + hint + ")")
+	}
+	return n
+}
+
+// Walk calls the visit for each entry in order.
+func Walk(d *Dir, visit func(e Entry)) {
+	for _, e := range d.Entries() {
+		visit(e)
+	}
+}
