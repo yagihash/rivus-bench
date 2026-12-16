@@ -401,6 +401,9 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, value
 		if len(e.AlsoAxes) > 0 {
 			row["also_axes"] = e.AlsoAxes
 		}
+		if e.AlsoReason != "" {
+			row["also_reason"] = e.AlsoReason
+		}
 		return row, nil
 	}
 	hops := []hop{}
