@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.48.0](https://github.com/yagihash/rivus-bench/compare/v0.47.0...v0.48.0) - 2026-12-16
+
+### Features
+- feat: add the Dart memfs holdout program, stack A (G31-T4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/877
+- feat: add the snap, mount and journal layers to the Dart memfs program, stack B (G31-T4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/878
+- feat: add the report layer and finish the 100 rows of the Dart memfs program, stack C (G31-T4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/879
+- feat: add the Rust memfs holdout program, stack A (G31-T9) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/881
+- feat: add the snap, mount and journal layers to the Rust memfs program, stack B (G31-T10) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/882
+- feat: add the report layer and finish the 100 rows of the Rust memfs program, stack C (G31-T11) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/883
+### Other changes
+- test: check the programs parts against the _meta holdouts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/884
+
 ## [v0.47.0](https://github.com/yagihash/rivus-bench/compare/v0.46.0...v0.47.0) - 2026-12-16
 
 ### Features
