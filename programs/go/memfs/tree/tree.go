@@ -116,3 +116,13 @@ func Head(d *Dir, out model.Out) {
 	first := es[0]
 	out.Export(first.Name)
 }
+
+// Scan writes the text of the first entry that has the name to the usage line, and nothing when there is none.
+func Scan(d *Dir, name string, out model.Out) {
+	for _, e := range d.Entries() {
+		if e.Name == name {
+			out.Du(e.Node.Read())
+			return
+		}
+	}
+}

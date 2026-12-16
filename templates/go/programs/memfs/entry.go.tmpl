@@ -2,8 +2,11 @@ package main
 
 import (
 	"github.com/yagihash/rivus-bench/programs/go/memfs/handle"
+	"github.com/yagihash/rivus-bench/programs/go/memfs/journal"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/model"
+	"github.com/yagihash/rivus-bench/programs/go/memfs/mount"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/node"
+	"github.com/yagihash/rivus-bench/programs/go/memfs/snap"
 	"github.com/yagihash/rivus-bench/programs/go/memfs/tree"
 )
 
@@ -30,7 +33,8 @@ func fsCreate() {
 }
 
 // fsWrite fills the two files of the root with a text, exports the second one, fills a scratch directory twice and exports its first
-// file to the scratch out, opens the first file to set its owner and group and closes it, and states an attribute that is set by name.
+// file to the scratch out, opens the first file to set its owner and group and closes it, states an attribute that is set by name, exports
+// a group that is set by a generated dispatch, and replays a journal in a database and one in memory.
 func fsWrite() {
 	out, tmp := newEffects(), newScratch()
 	r := {{layer "fw"}}feed(wire(request()))[0]
@@ -55,6 +59,16 @@ func fsWrite() {
 	{{layer "wset"}}m.Set("owner", r.Owner)
 	m.Set("mode", r.Mode)
 	{{layer "wst"}}out.Stat({{layer "wget"}}m.Get("owner"))
+	g := &model.Meta{}
+	{{layer "wsg"}}g.SetGen("group", r.Group)
+	g.SetGen("grp2", r.XKey)
+	{{layer "wex2"}}out.Export({{layer "wgg"}}g.GetGen("group"))
+	jr := journal.NewDB()
+	{{layer "wja"}}jr.Append(journal.Record{Op: "create", Name: r.Name})
+	{{layer "wjr"}}jr.Replay(out)
+	mj := journal.NewMem()
+	mj.Append(journal.Record{Op: "tmp", Name: "scratch"})
+	mj.Replay(tmp)
 }
 
 // fsLink makes a hard link to a file and writes through it, opens the file and writes through the handle, and reads the file back through
@@ -85,4 +99,79 @@ func fsLink() {
 	cp.Add("a", node.NewFile("a", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
 	c := cp.Open("a")
 	tmp.Export(c.Read())
+}
+
+// fsStat writes a value over the extended attributes of a node and states them, and sets the owner of two handles in the slots of a
+// table, and closes the first.
+func fsStat() {
+	out := newEffects()
+	r := {{layer "fs"}}feed(wire(request()))[0]
+	m := &model.Meta{}
+	m.SetX(r.XKey, "a")
+	m.SetX("zz", "b")
+	{{layer "sfx"}}m.FillX(r.XVal)
+	{{layer "sst"}}out.Stat({{layer "sxp"}}m.XPage())
+	tbl := &handle.Table{}
+	tbl.Slots[0] = handle.Open(node.NewFile("a", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}), handle.Options{})
+	tbl.Slots[1] = handle.Open(node.NewFile("b", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}), handle.Options{})
+	{{layer "sso"}}tbl.Slots[0].SetOwner(r.User)
+	tbl.Slots[1].SetOwner(r.Cwd)
+	{{layer "ssc"}}tbl.Slots[0].Close(out)
+}
+
+// fsWalk scans a directory of two files for the first, exports nothing else, and reads the first of two records of a journal.
+func fsWalk() {
+	out := newEffects()
+	r := {{layer "fk"}}feed(wire(request()))[0]
+	d := tree.NewDir("/")
+	{{layer "wla"}}d.Add("a.txt", node.NewFile("a.txt", r.Body, &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
+	d.Add("b.txt", node.NewFile("b.txt", r.Hint, &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"}))
+	{{layer "wsc"}}tree.Scan(d, "a.txt", out)
+	jr := journal.NewDB()
+	{{layer "wj1"}}jr.Append(journal.Record{Op: "create", Name: r.Name})
+	jr.Append(journal.Record{Op: "create", Name: r.Other})
+	rec := {{layer "wjn"}}jr.Next()
+	{{layer "wjo"}}out.Journal(rec.Op + " " + rec.Name)
+}
+
+// fsSnap snapshots a file whose text is a hint, writes the file afterwards, replaces the attributes of the snapshot by a value that holds
+// an extended attribute and the group, and reports the snapshot.
+func fsSnap() {
+	out := newEffects()
+	r := {{layer "fn"}}feed(wire(request()))[0]
+	f := node.NewFile("a.txt", "", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644", XAttr: map[string]string{"k": "init"}})
+	f.Write(r.Hint)
+	sn := {{layer "snt"}}snap.Take(f)
+	f.Write(r.Body)
+	m := model.Meta{Group: r.Group}
+	m.SetX("k", r.XVal)
+	{{layer "sns"}}sn.Set(m)
+	{{layer "snr"}}sn.Report(out, "k")
+}
+
+// fsMount mounts two file systems, sets the same extended attribute of a file in each, and reports the one at the root.
+func fsMount() {
+	out := newEffects()
+	r := {{layer "fm"}}feed(wire(request()))[0]
+	t := &mount.Table{}
+	a := mount.NewFS()
+	b := mount.NewFS()
+	a.Create("a.txt", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"})
+	b.Create("a.txt", &model.Meta{Owner: "root", Group: "wheel", Mode: "0644"})
+	t.Mount("/", a)
+	t.Mount("/scratch", b)
+	{{layer "msx"}}t.SetX("/", "a.txt", "tag", r.XVal)
+	t.SetX("/scratch", "a.txt", "tag", r.Hint)
+	{{layer "mrp"}}t.Report(out, "/", "a.txt", "tag")
+}
+
+// fsMiss sets two attributes by the names that the client sends: the first is one of the attributes, the second is not, and reads both.
+func fsMiss() {
+	out := newEffects()
+	r := {{layer "fx"}}feed(wire(request()))[0]
+	m := &model.Meta{}
+	{{layer "mse"}}m.Set(r.Attr, r.Owner)
+	m.Set(r.Attr2, r.Mode)
+	{{layer "mst"}}out.Stat({{layer "mge"}}m.Get(r.Attr))
+	out.Stat(m.Get(r.Attr2))
 }

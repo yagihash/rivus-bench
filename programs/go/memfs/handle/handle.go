@@ -29,6 +29,11 @@ type Handle struct {
 	opts Options
 }
 
+// Table is the descriptors of a process: two slots, each of which holds a handle or nil.
+type Table struct {
+	Slots [2]*Handle
+}
+
 // Open opens a node.
 func Open(n node.Node, opts Options) *Handle {
 	return &Handle{file: &OpenFile{inode: &Inode{meta: n.Meta(), node: n}}, opts: opts}
