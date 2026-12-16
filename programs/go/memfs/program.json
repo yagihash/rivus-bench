@@ -1,0 +1,493 @@
+{
+  "program": "memfs",
+  "lang": "go",
+  "files": [
+    "effects.go",
+    "entry.go",
+    "feed.go",
+    "gen/gen.go",
+    "handle/handle.go",
+    "model/meta_gen.go",
+    "model/model.go",
+    "node/node.go",
+    "stubs.go",
+    "tree/tree.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "sink",
+      "id": "k-ls",
+      "file": "effects.go",
+      "line": 31,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-export",
+      "file": "effects.go",
+      "line": 36,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-stat",
+      "file": "effects.go",
+      "line": 41,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-close",
+      "file": "effects.go",
+      "line": 46,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-scratch",
+      "file": "effects.go",
+      "line": 61,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "fc",
+      "file": "entry.go",
+      "line": 14,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "cadd",
+      "file": "entry.go",
+      "line": 17,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cnf",
+      "file": "entry.go",
+      "line": 17,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "cadl",
+      "file": "entry.go",
+      "line": 19,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cnl",
+      "file": "entry.go",
+      "line": 19,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "cls",
+      "file": "entry.go",
+      "line": 20,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "chd",
+      "file": "entry.go",
+      "line": 21,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cex",
+      "file": "entry.go",
+      "line": 23,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "crd",
+      "file": "entry.go",
+      "line": 23,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "cst",
+      "file": "entry.go",
+      "line": 25,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "clr",
+      "file": "entry.go",
+      "line": 25,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "csg",
+      "file": "entry.go",
+      "line": 27,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cst2",
+      "file": "entry.go",
+      "line": 29,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cgg",
+      "file": "entry.go",
+      "line": 29,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "fw",
+      "file": "entry.go",
+      "line": 36,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "wfl",
+      "file": "entry.go",
+      "line": 41,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "wex",
+      "file": "entry.go",
+      "line": 43,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "wrd",
+      "file": "entry.go",
+      "line": 43,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "wso",
+      "file": "entry.go",
+      "line": 51,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "wcl",
+      "file": "entry.go",
+      "line": 53,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "wset",
+      "file": "entry.go",
+      "line": 55,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "wst",
+      "file": "entry.go",
+      "line": 57,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "wget",
+      "file": "entry.go",
+      "line": 57,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "fl",
+      "file": "entry.go",
+      "line": 64,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "lbw",
+      "file": "entry.go",
+      "line": 69,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lex1",
+      "file": "entry.go",
+      "line": 71,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lrd1",
+      "file": "entry.go",
+      "line": 71,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "lhw",
+      "file": "entry.go",
+      "line": 73,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lex2",
+      "file": "entry.go",
+      "line": 74,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lrd2",
+      "file": "entry.go",
+      "line": 74,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "lex3",
+      "file": "entry.go",
+      "line": 77,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "ljn",
+      "file": "entry.go",
+      "line": 77,
+      "col": 13
+    },
+    {
+      "kind": "source",
+      "id": "s-name",
+      "file": "feed.go",
+      "line": 11,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-fname2",
+      "file": "feed.go",
+      "line": 12,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-body",
+      "file": "feed.go",
+      "line": 13,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-owner",
+      "file": "feed.go",
+      "line": 14,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-group",
+      "file": "feed.go",
+      "line": 15,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-mode",
+      "file": "feed.go",
+      "line": 16,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-target",
+      "file": "feed.go",
+      "line": 17,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-hint",
+      "file": "feed.go",
+      "line": 18,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "fnm",
+      "file": "feed.go",
+      "line": 48,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "fot",
+      "file": "feed.go",
+      "line": 50,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "fbd",
+      "file": "feed.go",
+      "line": 52,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "fow",
+      "file": "feed.go",
+      "line": 54,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "fgr",
+      "file": "feed.go",
+      "line": 56,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "fmo",
+      "file": "feed.go",
+      "line": 58,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "ftg",
+      "file": "feed.go",
+      "line": 60,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "fhi",
+      "file": "feed.go",
+      "line": 62,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "hnm",
+      "file": "handle/handle.go",
+      "line": 34,
+      "col": 53
+    },
+    {
+      "kind": "layer",
+      "id": "hso",
+      "file": "handle/handle.go",
+      "line": 39,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "hwn",
+      "file": "handle/handle.go",
+      "line": 49,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "hco",
+      "file": "handle/handle.go",
+      "line": 54,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "hgo",
+      "file": "handle/handle.go",
+      "line": 54,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "tne",
+      "file": "tree/tree.go",
+      "line": 53,
+      "col": 26
+    },
+    {
+      "kind": "layer",
+      "id": "fwr",
+      "file": "tree/tree.go",
+      "line": 80,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "rwm",
+      "file": "tree/tree.go",
+      "line": 99,
+      "col": 45
+    },
+    {
+      "kind": "layer",
+      "id": "rws",
+      "file": "tree/tree.go",
+      "line": 107,
+      "col": 20
+    },
+    {
+      "kind": "layer",
+      "id": "lso",
+      "file": "tree/tree.go",
+      "line": 110,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "hdo",
+      "file": "tree/tree.go",
+      "line": 117,
+      "col": 2
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "CompositeLit",
+      "SelectorExpr",
+      "IndexExpr",
+      "RangeStmt",
+      "IfStmt",
+      "ReturnStmt",
+      "SwitchStmt",
+      "InterfaceType",
+      "CallExpr"
+    ],
+    "ctxs": [
+      "call",
+      "elem",
+      "field",
+      "iface",
+      "pkg",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}

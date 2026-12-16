@@ -1,0 +1,70 @@
+package main
+
+import (
+	"github.com/yagihash/rivus-bench/programs/go/memfs/fakes"
+	"github.com/yagihash/rivus-bench/programs/go/memfs/model"
+)
+
+// request is what a client sends: its fields are the sources.
+func request() model.Req {
+	return model.Req{
+		Name:   sourceString("s-name"),
+		Other:  sourceString("s-fname2"),
+		Body:   sourceString("s-body"),
+		Owner:  sourceString("s-owner"),
+		Group:  sourceString("s-group"),
+		Mode:   sourceString("s-mode"),
+		Target: sourceString("s-target"),
+		Hint:   sourceString("s-hint"),
+	}
+}
+
+// wire sends requests over a fake connection as frames: 1 name, 2 second name, 3 body, 4 owner, 5 group, 6 mode, 7 target, 8 hint, and 0
+// to end a request.
+func wire(rs ...model.Req) *fakes.Conn {
+	c := &fakes.Conn{}
+	for _, r := range rs {
+		c.Push(fakes.Frame{Kind: 1, Text: r.Name})
+		c.Push(fakes.Frame{Kind: 2, Text: r.Other})
+		c.Push(fakes.Frame{Kind: 3, Text: r.Body})
+		c.Push(fakes.Frame{Kind: 4, Text: r.Owner})
+		c.Push(fakes.Frame{Kind: 5, Text: r.Group})
+		c.Push(fakes.Frame{Kind: 6, Text: r.Mode})
+		c.Push(fakes.Frame{Kind: 7, Text: r.Target})
+		c.Push(fakes.Frame{Kind: 8, Text: r.Hint})
+		c.Push(fakes.Frame{Kind: 0})
+	}
+	return c
+}
+
+// feed reads the requests back from the connection, in the order they were sent.
+func feed(c *fakes.Conn) []model.Req {
+	var rs []model.Req
+	var r model.Req
+	f := c.Read()
+	for f.Kind >= 0 {
+		switch f.Kind {
+		case 1:
+			r.Name = f.Text
+		case 2:
+			r.Other = f.Text
+		case 3:
+			r.Body = f.Text
+		case 4:
+			r.Owner = f.Text
+		case 5:
+			r.Group = f.Text
+		case 6:
+			r.Mode = f.Text
+		case 7:
+			r.Target = f.Text
+		case 8:
+			r.Hint = f.Text
+		default:
+			rs = append(rs, r)
+			r = model.Req{}
+		}
+		f = c.Read()
+	}
+	return rs
+}
