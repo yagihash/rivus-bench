@@ -335,3 +335,14 @@ func TestIsArmBarRust(t *testing.T) {
 		}
 	}
 }
+
+// `Box::new(` and `AssertUnwindSafe(` are no call of the fixture: the natural catch_unwind and resume_unwind lines are one call each.
+func TestCheckRustStdWrappers(t *testing.T) {
+	ok := "fn f() {\n    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {\n        std::panic::resume_unwind(Box::new(0u8))\n    }));\n}\n"
+	if errs := CheckRust([]byte(ok)); len(errs) != 0 {
+		t.Errorf("std wrappers: %v", errs)
+	}
+	if errs := CheckRust([]byte("fn f() {\n    g(Box::new(h()));\n}\n")); len(errs) != 1 {
+		t.Errorf("g and h on one line: %v", errs)
+	}
+}

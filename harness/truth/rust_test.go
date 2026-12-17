@@ -1442,16 +1442,44 @@ func TestRustValueCallMethodChain(t *testing.T) {
 		"(s.n.take().unwrap())()":   false, // a field that is not a function type
 		"(s.g.take().unwrap())()":   false, // no such field
 		"(s.f.take().unwrap(1))()":  false, // a method with an argument is not read
+		"(s.f.get_mut())()":         false, // a method that is not take, unwrap, as_ref or clone is not read
 	} {
 		if got := rustValueCall(files, nil, "", text, true); got != want {
 			t.Errorf("rustValueCall(%q) = %v, want %v", text, got, want)
 		}
 	}
 	// a local that holds a closure
-	if !rustValueCall(files, []string{"let f = || 1;"}, "", "(f.clone())()", true) {
+	if !rustValueCall(files, []string{"let f = || 1;"}, "", "(f.clone())()", false) {
 		t.Error("(f.clone())() with a closure local was not a value call")
 	}
 	if rustValueCall(files, []string{"let f = 1;"}, "", "(f.clone())()", false) {
 		t.Error("(f.clone())() with a non-closure local was a value call")
+	}
+}
+
+// rustBoundToFnResult: the nearest binding above the site decides, and a `Some(f) =>` arm counts only where the site is inside it.
+func TestRustBoundToFnResult(t *testing.T) {
+	files := map[string][]string{"fixture.rs": strings.Split("fn mk() -> Option<fn(i32) -> i32> {\n    None\n}\n\nfn n() -> i32 {\n    1\n}\n\nstruct S;\n\nimpl S {\n    fn m(&self) -> i32 {\n        1\n    }\n}\n", "\n")}
+	for name, c := range map[string]struct {
+		before []string
+		want   bool
+	}{
+		"let":                             {[]string{"fn f() {", "    let f = mk().unwrap();"}, true},
+		"later let shadows":               {[]string{"fn f() {", "    let f = mk().unwrap();", "    let f = 1;"}, false},
+		"later fn let wins":               {[]string{"fn f() {", "    let f = 1;", "    let f = mk().unwrap();"}, true},
+		"inside the arm":                  {[]string{"fn f() {", "    match mk() {", "        Some(f) => {", "            let x = 1;"}, true},
+		"after the arm":                   {[]string{"fn f() {", "    match mk() {", "        Some(f) => {", "            let x = 1;", "        }", "        None => {"}, false},
+		"after the match":                 {[]string{"fn f() {", "    match mk() {", "        Some(f) => {", "            let x = 1;", "        }", "    }"}, false},
+		"arm of a match on a non-fn call": {[]string{"fn f() {", "    match n() {", "        Some(f) => {"}, false},
+		"free fn, not a method":           {[]string{"fn f() {", "    let f = s.m();"}, false},
+	} {
+		got := rustBoundToFnResult(files, c.before, "f")
+		if got != c.want {
+			t.Errorf("%s: rustBoundToFnResult = %v, want %v", name, got, c.want)
+		}
+	}
+	// a method of the same name as a function that returns a fn does not make a call through the path `x.mk(` one
+	if rustReturnsFn(files, "x.", "mk") || !rustReturnsFn(files, "", "mk") || !rustReturnsFn(files, "m::", "mk") {
+		t.Error("rustReturnsFn does not read the path of the call")
 	}
 }
