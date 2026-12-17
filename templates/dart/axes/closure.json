@@ -11,6 +11,35 @@
       "decls": ["{T} Function() make{N}({T} v) {", "  @@PROBE make{N}|make{N}@@", "  return () {", "    @@PROBE func-lit|()@@", "    return v;", "  };", "}"],
       "flow": ["final f = make{N}({SRC});", "final g = make{N}({K});", "{SINK}(f());"],
       "ctrl": ["final f = make{N}({SRC});", "final g = make{N}({K});", "{SINK}(g());"]
+    },
+    {
+      "name": "chain-2",
+      "decls": ["class Fin{N} {", "  {T} Function() f;", "  Fin{N}(this.f);", "}"],
+      "flow": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "final s = Fin{N}(() {", "  @@PROBE func-lit|()@@", "  return v;", "});", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "{SINK}(s.f());"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "final s = Fin{N}(() {", "  @@PROBE func-lit|()@@", "  return k;", "});", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "{SINK}(s.f());"]
+    },
+    {
+      "name": "chain-3",
+      "decls": ["class Fin{N} {", "  {T} Function() f;", "  Fin{N}(this.f);", "}"],
+      "flow": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "final s = Fin{N}(() {", "  @@PROBE func-lit|()@@", "  return v;", "});", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "final f2 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f2();", "};", "{SINK}(s.f());"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "final s = Fin{N}(() {", "  @@PROBE func-lit|()@@", "  return k;", "});", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "final f2 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f2();", "};", "{SINK}(s.f());"]
+    },
+    {
+      "name": "chain-5",
+      "decls": ["class Fin{N} {", "  {T} Function() f;", "  Fin{N}(this.f);", "}"],
+      "flow": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "final s = Fin{N}(() {", "  @@PROBE func-lit|()@@", "  return v;", "});", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "final f2 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f2();", "};", "final f3 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f3();", "};", "final f4 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f4();", "};", "{SINK}(s.f());"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "final s = Fin{N}(() {", "  @@PROBE func-lit|()@@", "  return k;", "});", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "final f2 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f2();", "};", "final f3 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f3();", "};", "final f4 = s.f;", "s.f = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f4();", "};", "{SINK}(s.f());"]
+    },
+    {
+      "name": "chain-fn-3",
+      "decls": ["class Fin{N} {", "  {T} Function() f;", "  Fin{N}(this.f);", "}", "", "void chain{N}(Fin{N} s, {T} Function() g) {", "  @@PROBE chain{N}|chain{N}@@", "  final f = s.f;", "  s.f = () {", "    @@PROBE func-lit|()@@", "    g();", "    return f();", "  };", "}"],
+      "flow": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "final s = Fin{N}(() {", "  @@PROBE func-lit|()@@", "  return v;", "});", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "chain{N}(s, g);", "chain{N}(s, g);", "{SINK}(s.f());"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "final s = Fin{N}(() {", "  @@PROBE func-lit|()@@", "  return k;", "});", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "chain{N}(s, g);", "chain{N}(s, g);", "{SINK}(s.f());"]
+    },
+    {
+      "name": "chain-local-3",
+      "flow": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "{T} Function() fin = () {", "  @@PROBE func-lit|()@@", "  return v;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = fin;", "fin = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "final f2 = fin;", "fin = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f2();", "};", "{SINK}(fin());"],
+      "ctrl": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "{T} Function() fin = () {", "  @@PROBE func-lit|()@@", "  return k;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = fin;", "fin = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "final f2 = fin;", "fin = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f2();", "};", "{SINK}(fin());"]
     }
   ]
 }

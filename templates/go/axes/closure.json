@@ -11,6 +11,35 @@
       "decls": ["func capture{N}(v {T}) func() {T} {", "\treturn func() {T} {", "\t\treturn v", "\t}", "}"],
       "flow": ["f := capture{N}({SRC})", "g := capture{N}({K})", "_, _ = f, g", "{SINK}(f())"],
       "ctrl": ["f := capture{N}({SRC})", "g := capture{N}({K})", "_, _ = f, g", "{SINK}(g())"]
+    },
+    {
+      "name": "chain-2",
+      "decls": ["type fin{N} struct{ f func() {T} }"],
+      "flow": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "s := &fin{N}{f: func() {T} {", "\treturn v", "}}", "g := func() {T} {", "\treturn u", "}", "f1 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f1()", "}", "{SINK}(s.f())"],
+      "ctrl": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "s := &fin{N}{f: func() {T} {", "\treturn k", "}}", "g := func() {T} {", "\treturn u", "}", "f1 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f1()", "}", "{SINK}(s.f())"]
+    },
+    {
+      "name": "chain-3",
+      "decls": ["type fin{N} struct{ f func() {T} }"],
+      "flow": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "s := &fin{N}{f: func() {T} {", "\treturn v", "}}", "g := func() {T} {", "\treturn u", "}", "f1 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f1()", "}", "f2 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f2()", "}", "{SINK}(s.f())"],
+      "ctrl": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "s := &fin{N}{f: func() {T} {", "\treturn k", "}}", "g := func() {T} {", "\treturn u", "}", "f1 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f1()", "}", "f2 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f2()", "}", "{SINK}(s.f())"]
+    },
+    {
+      "name": "chain-5",
+      "decls": ["type fin{N} struct{ f func() {T} }"],
+      "flow": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "s := &fin{N}{f: func() {T} {", "\treturn v", "}}", "g := func() {T} {", "\treturn u", "}", "f1 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f1()", "}", "f2 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f2()", "}", "f3 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f3()", "}", "f4 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f4()", "}", "{SINK}(s.f())"],
+      "ctrl": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "s := &fin{N}{f: func() {T} {", "\treturn k", "}}", "g := func() {T} {", "\treturn u", "}", "f1 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f1()", "}", "f2 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f2()", "}", "f3 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f3()", "}", "f4 := s.f", "s.f = func() {T} {", "\tg()", "\treturn f4()", "}", "{SINK}(s.f())"]
+    },
+    {
+      "name": "chain-fn-3",
+      "decls": ["type fin{N} struct{ f func() {T} }", "", "func chain{N}(s *fin{N}, g func() {T}) {", "\tf := s.f", "\ts.f = func() {T} {", "\t\tg()", "\t\treturn f()", "\t}", "}"],
+      "flow": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "s := &fin{N}{f: func() {T} {", "\treturn v", "}}", "g := func() {T} {", "\treturn u", "}", "chain{N}(s, g)", "chain{N}(s, g)", "{SINK}(s.f())"],
+      "ctrl": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "s := &fin{N}{f: func() {T} {", "\treturn k", "}}", "g := func() {T} {", "\treturn u", "}", "chain{N}(s, g)", "chain{N}(s, g)", "{SINK}(s.f())"]
+    },
+    {
+      "name": "chain-local-3",
+      "flow": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "fin := func() {T} {", "\treturn v", "}", "g := func() {T} {", "\treturn u", "}", "f1 := fin", "fin = func() {T} {", "\tg()", "\treturn f1()", "}", "f2 := fin", "fin = func() {T} {", "\tg()", "\treturn f2()", "}", "{SINK}(fin())"],
+      "ctrl": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "fin := func() {T} {", "\treturn k", "}", "g := func() {T} {", "\treturn u", "}", "f1 := fin", "fin = func() {T} {", "\tg()", "\treturn f1()", "}", "f2 := fin", "fin = func() {T} {", "\tg()", "\treturn f2()", "}", "{SINK}(fin())"]
     }
   ]
 }
