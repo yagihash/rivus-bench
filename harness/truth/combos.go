@@ -124,15 +124,19 @@ const (
 	setAsync  = "async"
 	setDyn    = "dyn"
 	setNest   = "nest"
+	setTry    = "try"
 )
 
 // twoDir tells whether the set holds both directions in one tree (<id> and <id>--ret): the async, the dyn and the nest ones.
-func twoDir(set string) bool { return set == setAsync || set == setDyn || set == setNest }
+func twoDir(set string) bool {
+	return set == setAsync || set == setDyn || set == setNest || set == setTry
+}
 
 // treeCtxs are the contexts of the trees that hold both directions, by set; the rows of a tree have one of its contexts.
 var treeCtxs = map[string]map[string]bool{
 	setAsync: asyncCtxs,
 	setNest:  nestCtxs,
+	setTry:   tryCtxs,
 	setDyn: {"reflect-call": true, "reflect-method": true, "reflect-index": true, "dynamic-call": true, "dynamic-fn": true, "fn-apply": true,
 		"any-downcast": true, "any-method": true},
 }
@@ -140,6 +144,9 @@ var treeCtxs = map[string]map[string]bool{
 // asyncCtxs are the contexts of the async tree (G18); harness/combos is not imported here, a test keeps the list equal to its own.
 var asyncCtxs = map[string]bool{"await": true, "then": true, "listen": true, "listen-async": true, "awaitfor": true, "go": true, "chan": true, "wg": true,
 	"thread": true, "mpsc": true, "scope": true}
+
+// tryCtxs are the contexts of the try tree (TRY-a); harness/combos is not imported here, a test keeps the list equal to its own (tryOwn).
+var tryCtxs = map[string]bool{"try-rethrow": true, "try-rethrow-q": true, "try-swallow": true, "try-return": true, "try-finally": true}
 
 // nestCtxs are the contexts of the nest tree (G23): the ordered pairs <outer>+<inner> of sync contexts, 12 of distinct contexts among
 // call, generic, iface and closure, 8 of field and ref stacked with closure and iface in both orders, and 3 of one context twice.
@@ -225,6 +232,9 @@ func ComboDynLang(l Lang) (Lang, error) { return comboTreeLang(l, setDyn) }
 // ComboNestLang is ComboLang for the fixtures of combos/<lang>/nest/fixtures (G23), built like the async ones.
 func ComboNestLang(l Lang) (Lang, error) { return comboTreeLang(l, setNest) }
 
+// ComboTryLang is ComboLang for the fixtures of combos/<lang>/try/fixtures (TRY-a), built like the async ones.
+func ComboTryLang(l Lang) (Lang, error) { return comboTreeLang(l, setTry) }
+
 func comboTreeLang(l Lang, tree string) (Lang, error) {
 	l, err := ComboLang(l)
 	if err != nil {
@@ -274,6 +284,11 @@ func TakeCombosNest(root string, l Lang, opt TakeOptions) (map[string][]byte, er
 	return takeCombosTree(root, l, opt, setNest)
 }
 
+// TakeCombosTry is TakeCombos for the fixtures of combos/<lang>/try/fixtures (TRY-a), in the argument direction.
+func TakeCombosTry(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	return takeCombosTree(root, l, opt, setTry)
+}
+
 func takeCombosTree(root string, l Lang, opt TakeOptions, set string) (map[string][]byte, error) {
 	if ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, set), "fixtures")); err != nil && !os.IsNotExist(err) {
 		return nil, err
@@ -298,6 +313,11 @@ func WriteCombosNest(root, lang string, files map[string][]byte) error {
 	return writeCombosTree(root, lang, setNest, files)
 }
 
+// WriteCombosTry writes the files of TakeCombosTry to combos/<lang>/try/truth; with no tree it writes nothing.
+func WriteCombosTry(root, lang string, files map[string][]byte) error {
+	return writeCombosTree(root, lang, setTry, files)
+}
+
 func writeCombosTree(root, lang, set string, files map[string][]byte) error {
 	if _, err := os.Stat(filepath.Join(root, comboBase(lang, set))); os.IsNotExist(err) {
 		return nil
@@ -314,6 +334,9 @@ func CheckComboDynFiles(root, lang string) []string { return checkComboTree(root
 
 // CheckComboNestFiles is CheckComboAsyncFiles for combos/<lang>/nest/truth: every row has a nest ctx (<outer>+<inner>).
 func CheckComboNestFiles(root, lang string) []string { return checkComboTree(root, lang, setNest) }
+
+// CheckComboTryFiles is CheckComboAsyncFiles for combos/<lang>/try/truth: every row has a try ctx.
+func CheckComboTryFiles(root, lang string) []string { return checkComboTree(root, lang, setTry) }
 
 func checkComboTree(root, lang, set string) []string {
 	if _, err := os.Stat(filepath.Join(root, comboBase(lang, set))); os.IsNotExist(err) {
@@ -652,6 +675,11 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 				declared[c] = []string{"go"}
 			}
 		}
+		if set == setTry { // TRY-a: the function a deferred call runs (the handler of the context) is an implicit defer the base row does not list
+			for c := range unwindCallees(rec.Variants) {
+				declared[c] = []string{"defer"}
+			}
+		}
 		if set == setDyn { // G22: the function that a reflect call reaches is called by reflect.Value.Call, an implicit std-callback the base row does not list
 			for c := range goReflectCallees(rec.Variants) {
 				declared[c] = []string{"std-callback"}
@@ -799,6 +827,21 @@ func goStarts(vs []ComboVariant) map[string]bool {
 	for _, v := range vs {
 		for _, h := range v.Hops {
 			if goStartHops[h.Edge] && h.Callee != "" {
+				out[h.Callee] = true
+			}
+		}
+	}
+	return out
+}
+
+// unwindCallees are the callees that the unwind hops of the variants name: the function a `defer` of the context runs when the body unwinds
+// (the handler that recovers, or the cleanup). Only an edge to one of them is claimed by the context's declared defer; any other implicit
+// call must still be claimed by the row's own kinds. An unwind hop is no call of the value's path, so it is not in hopsWithCall.
+func unwindCallees(vs []ComboVariant) map[string]bool {
+	out := map[string]bool{}
+	for _, v := range vs {
+		for _, h := range v.Hops {
+			if h.Edge == "unwind" && h.Callee != "" {
 				out[h.Callee] = true
 			}
 		}

@@ -1,0 +1,312 @@
+{
+ "variants": [
+  {
+   "func": "flow_assert_interface__try_rethrow",
+   "base": "assert-interface",
+   "ctx": "try-rethrow",
+   "sink": "fixture.go:36:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:45:2",
+     "callee": "fixture.go:21:6 ctxTryETryRethrow"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:22:8",
+     "callee": "fixture.go:22:8 func-lit"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:42:8",
+     "callee": "fixture.go:42:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_assert_interface__try_swallow",
+   "base": "assert-interface",
+   "ctx": "try-swallow",
+   "sink": "fixture.go:71:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:77:2",
+     "callee": "fixture.go:56:6 ctxTryETrySwallow"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:57:8",
+     "callee": "fixture.go:57:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_assert_interface__try_return",
+   "base": "assert-interface",
+   "ctx": "try-return",
+   "sink": "fixture.go:101:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:107:10",
+     "callee": "fixture.go:88:6 ctxTryETryReturn"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:89:8",
+     "callee": "fixture.go:89:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_assert_interface__try_finally",
+   "base": "assert-interface",
+   "ctx": "try-finally",
+   "sink": "fixture.go:133:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:139:10",
+     "callee": "fixture.go:120:6 ctxTryETryFinally"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:121:8",
+     "callee": "fixture.go:121:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__try_rethrow",
+   "base": "ctrl-1",
+   "ctx": "try-rethrow",
+   "sink": "fixture.go:167:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:176:2",
+     "callee": "fixture.go:152:6 ctxTryCTryRethrow"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:153:8",
+     "callee": "fixture.go:153:8 func-lit"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:173:8",
+     "callee": "fixture.go:173:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__try_swallow",
+   "base": "ctrl-1",
+   "ctx": "try-swallow",
+   "sink": "fixture.go:202:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:208:2",
+     "callee": "fixture.go:187:6 ctxTryCTrySwallow"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:188:8",
+     "callee": "fixture.go:188:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__try_return",
+   "base": "ctrl-1",
+   "ctx": "try-return",
+   "sink": "fixture.go:232:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:238:10",
+     "callee": "fixture.go:219:6 ctxTryCTryReturn"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:220:8",
+     "callee": "fixture.go:220:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__try_finally",
+   "base": "ctrl-1",
+   "ctx": "try-finally",
+   "sink": "fixture.go:264:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:270:10",
+     "callee": "fixture.go:251:6 ctxTryCTryFinally"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:252:8",
+     "callee": "fixture.go:252:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_assert_interface_string__try_rethrow",
+   "base": "assert-interface-string",
+   "ctx": "try-rethrow",
+   "sink": "fixture.go:298:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:307:2",
+     "callee": "fixture.go:283:6 ctxTrySETryRethrow"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:284:8",
+     "callee": "fixture.go:284:8 func-lit"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:304:8",
+     "callee": "fixture.go:304:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_assert_interface_string__try_swallow",
+   "base": "assert-interface-string",
+   "ctx": "try-swallow",
+   "sink": "fixture.go:333:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:339:2",
+     "callee": "fixture.go:318:6 ctxTrySETrySwallow"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:319:8",
+     "callee": "fixture.go:319:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_assert_interface_string__try_return",
+   "base": "assert-interface-string",
+   "ctx": "try-return",
+   "sink": "fixture.go:363:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:369:10",
+     "callee": "fixture.go:350:6 ctxTrySETryReturn"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:351:8",
+     "callee": "fixture.go:351:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_assert_interface_string__try_finally",
+   "base": "assert-interface-string",
+   "ctx": "try-finally",
+   "sink": "fixture.go:395:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:401:10",
+     "callee": "fixture.go:382:6 ctxTrySETryFinally"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:383:8",
+     "callee": "fixture.go:383:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__try_rethrow",
+   "base": "ctrl-2",
+   "ctx": "try-rethrow",
+   "sink": "fixture.go:429:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:438:2",
+     "callee": "fixture.go:414:6 ctxTrySCTryRethrow"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:415:8",
+     "callee": "fixture.go:415:8 func-lit"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:435:8",
+     "callee": "fixture.go:435:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__try_swallow",
+   "base": "ctrl-2",
+   "ctx": "try-swallow",
+   "sink": "fixture.go:464:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:470:2",
+     "callee": "fixture.go:449:6 ctxTrySCTrySwallow"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:450:8",
+     "callee": "fixture.go:450:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__try_return",
+   "base": "ctrl-2",
+   "ctx": "try-return",
+   "sink": "fixture.go:494:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:500:10",
+     "callee": "fixture.go:481:6 ctxTrySCTryReturn"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:482:8",
+     "callee": "fixture.go:482:8 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__try_finally",
+   "base": "ctrl-2",
+   "ctx": "try-finally",
+   "sink": "fixture.go:526:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:532:10",
+     "callee": "fixture.go:513:6 ctxTrySCTryFinally"
+    },
+    {
+     "edge": "unwind",
+     "site": "fixture.go:514:8",
+     "callee": "fixture.go:514:8 func-lit"
+    }
+   ]
+  }
+ ]
+}

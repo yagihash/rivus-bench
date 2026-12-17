@@ -158,10 +158,13 @@ func GenerateAsync(root, lang string) error { return GenerateTree(root, lang, Tr
 // GenerateTree is gen-combos -dir async or dyn (both directions, for the three languages).
 func GenerateTree(root, lang, tree string) error {
 	if lang == "rust" {
-		for _, ret := range []bool{false, true} {
+		for _, ret := range treeDirs(tree) {
 			d, err := treeRustDir(root, tree, ret)
 			if tree == TreeNest { // G23: its templates are the base ones, composed
 				d, err = nestRustDir(root, ret)
+			}
+			if tree == TreeTry { // TRY-a: the argument direction, a pick of fixtures
+				d, err = tryRustDir(root)
 			}
 			if err != nil {
 				return err
@@ -173,10 +176,13 @@ func GenerateTree(root, lang, tree string) error {
 		return nil
 	}
 	if lang == "go" {
-		for _, ret := range []bool{false, true} {
+		for _, ret := range treeDirs(tree) {
 			d, err := treeGoDir(root, tree, ret)
 			if tree == TreeNest { // G23: its templates are the base ones, composed
 				d, err = nestGoDir(root, ret)
+			}
+			if tree == TreeTry { // TRY-a: the argument direction, a pick of fixtures
+				d, err = tryGoDir(root)
 			}
 			if err != nil {
 				return err
@@ -190,10 +196,13 @@ func GenerateTree(root, lang, tree string) error {
 	if lang != "dart" {
 		return fmt.Errorf("gen-combos -dir async: no generator for %s", lang)
 	}
-	for _, ret := range []bool{false, true} {
+	for _, ret := range treeDirs(tree) {
 		d, err := treeDartDir(root, tree, ret)
 		if tree == TreeNest { // G23: its templates are the base ones, composed
 			d, err = nestDartDir(root, ret)
+		}
+		if tree == TreeTry { // TRY-a: the argument direction, a pick of fixtures
+			d, err = tryDartDir(root)
 		}
 		if err != nil {
 			return err
@@ -203,6 +212,14 @@ func GenerateTree(root, lang, tree string) error {
 		}
 	}
 	return nil
+}
+
+// treeDirs are the directions of a tree: the argument one, and the return one except in the try tree (TRY-a), which has no return direction.
+func treeDirs(tree string) []bool {
+	if tree == TreeTry {
+		return []bool{false}
+	}
+	return []bool{false, true}
 }
 
 func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }

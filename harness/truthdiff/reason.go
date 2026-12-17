@@ -237,6 +237,9 @@ func (c Change) paths() []string {
 	if k, ok := strings.CutPrefix(c.Kind, "combo-nest-"); ok {
 		return []string{"combos/" + c.Lang + "/nest/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
+	if k, ok := strings.CutPrefix(c.Kind, "combo-try-"); ok {
+		return []string{"combos/" + c.Lang + "/try/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
 	if k, ok := strings.CutPrefix(c.Kind, "combo-xmod-"); ok {
 		return []string{"combos/" + c.Lang + "/xmod/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
@@ -258,6 +261,9 @@ func (c Change) paths() []string {
 		}
 		if c.isNestCell() {
 			return []string{"combos/" + c.Lang + "/nest/truth/" + c.Fixture + ".*"}
+		}
+		if c.isTryCell() {
+			return []string{"combos/" + c.Lang + "/try/truth/" + c.Fixture + ".*"}
 		}
 		if c.isRetCell() {
 			return []string{"combos/" + c.Lang + "/return/truth/" + c.Fixture + ".*"}
@@ -295,7 +301,7 @@ func (c Change) fallbackPaths() []string {
 	for _, t := range []struct {
 		tree string
 		is   bool
-	}{{"xmod", c.isXmodCell()}, {"async", c.isAsyncCell()}, {"dyn", c.isDynCell()}, {"nest", c.isNestCell()}} { // G17, G18, G22, G23: the contexts are cells of the tree
+	}{{"xmod", c.isXmodCell()}, {"async", c.isAsyncCell()}, {"dyn", c.isDynCell()}, {"nest", c.isNestCell()}, {"try", c.isTryCell()}} { // G17, G18, G22, G23: the contexts are cells of the tree
 		if t.is {
 			return c.treeFallbackPaths(t.tree)
 		}
@@ -354,11 +360,17 @@ func (c Change) isNestCell() bool {
 	return ok && slices.Contains(combos.NestPairs(), ctx)
 }
 
+// isTryCell reports whether a coverage change is a cell of a try context (TRY-a): "<lang>-<fixture>@try-<form>".
+func (c Change) isTryCell() bool {
+	ctx, _, ok := comboCoverage(c.Key)
+	return ok && slices.Contains(combos.TryContexts(c.Lang), ctx)
+}
+
 // isXmodRow reports whether a change is a row or a cell of the xmod or xwork context (G17), of an async context (G18), a dyn one (G22) or a
 // nest one (G23): the contexts of the trees under combos/<lang>/ that add to fixtures that exist.
 func (c Change) isXmodRow() bool {
-	return strings.HasPrefix(c.Kind, "combo-xmod-") || strings.HasPrefix(c.Kind, "combo-async-") || strings.HasPrefix(c.Kind, "combo-dyn-") || strings.HasPrefix(c.Kind, "combo-nest-") ||
-		(c.Kind == "coverage" && (c.isXmodCell() || c.isAsyncCell() || c.isDynCell() || c.isNestCell()))
+	return strings.HasPrefix(c.Kind, "combo-xmod-") || strings.HasPrefix(c.Kind, "combo-async-") || strings.HasPrefix(c.Kind, "combo-dyn-") || strings.HasPrefix(c.Kind, "combo-nest-") || strings.HasPrefix(c.Kind, "combo-try-") ||
+		(c.Kind == "coverage" && (c.isXmodCell() || c.isAsyncCell() || c.isDynCell() || c.isNestCell() || c.isTryCell()))
 }
 
 // comboBaseFixtures lists "lang/fixture" of the base fixtures of a tree (combos/<lang>/fixtures/<fixture>/...).
@@ -704,6 +716,8 @@ func (c Change) treeKey() string {
 			tree = "dyn"
 		case c.isNestCell():
 			tree = "nest"
+		case c.isTryCell():
+			tree = "try"
 		case c.isRetCell():
 			tree = "ret"
 		case c.Ctx != "":
@@ -725,6 +739,8 @@ func (c Change) treeKey() string {
 		tree = "dyn"
 	case strings.HasPrefix(c.Kind, "combo-nest-"):
 		tree = "nest"
+	case strings.HasPrefix(c.Kind, "combo-try-"):
+		tree = "try"
 	case strings.HasPrefix(c.Kind, "combo-ret-"):
 		tree = "ret"
 	case strings.HasPrefix(c.Kind, "combo-"):

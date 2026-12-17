@@ -286,7 +286,10 @@ dyn_mode() { tree_mode dyn "$@"; }
 # `nest_mode <lang> [<shard> <shards>]`: the `combos-nest-<lang>` job (G23: a context inside a context), the same checks on combos/<lang>/nest.
 nest_mode() { tree_mode nest "$@"; }
 
-# `tree_mode <tree> <lang> <shard> <shards>`: the checks of a tree that holds both directions (async, dyn, nest).
+# `try_mode <lang> [<shard> <shards>]`: the `combos-try-<lang>` job (TRY-a: the body sits inside exception handling), the same checks on combos/<lang>/try.
+try_mode() { tree_mode try "$@"; }
+
+# `tree_mode <tree> <lang> <shard> <shards>`: the checks of a tree that holds both directions (async, dyn, nest, try).
 tree_mode() {
   local tree=$1 lang=$2 shard=${3:-1} shards=${4:-1} pass
   if [ ! -d "combos/$lang/$tree" ]; then

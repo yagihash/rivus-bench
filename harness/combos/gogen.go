@@ -821,7 +821,7 @@ func pkgImportsAt(prefix string, files []string) (string, error) {
 // nestK is the part of the helpers' names that tells the nest contexts apart: call+closure is CallClosure.
 func nestK(pair string) string {
 	var b strings.Builder
-	for _, c := range strings.Split(pair, "+") {
+	for _, c := range strings.FieldsFunc(pair, func(r rune) bool { return r == '+' || r == '-' }) { // a try context has hyphens: try-rethrow is TryRethrow
 		if c != "" { // a pair such as `call+` has no name to capitalise
 			b.WriteString(strings.ToUpper(c[:1]) + c[1:])
 		}

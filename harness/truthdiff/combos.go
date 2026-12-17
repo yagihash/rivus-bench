@@ -84,6 +84,21 @@ func init() {
 		PositionFields: []string{"site", "callee", "stmt"},
 		Optional:       true,
 	})
+	// TRY-a: the try tree (combos/<lang>/try/truth/), the same shape as the async one (the argument direction only).
+	Register(Kind{
+		Name:           "combo-try-flow",
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-try-flow", "combos/", 5, "try") },
+		PositionFields: hopFlowPos,
+		VerdictFields:  flowVerdictFields,
+		Optional:       true,
+	})
+	Register(Kind{
+		Name:           "combo-try-calls",
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-try-calls", "combos/", 5, "try") },
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
+		Optional:       true,
+	})
 	Register(Kind{
 		Name:           "combo-ret-calls",
 		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-ret-calls", "combos/", 5, "ret") },

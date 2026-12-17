@@ -352,7 +352,7 @@ func Render(root string) ([]byte, error) {
 		}
 		out += "\n" + s
 	}
-	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + combosAsyncSection(sum) + combosDynSection(sum) + combosNestSection(sum) + programsSection(sum) + axesSection(sum) + codegenSection(sum) + stdlibSection(sum)), nil
+	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + combosAsyncSection(sum) + combosDynSection(sum) + combosNestSection(sum) + combosTrySection(sum) + programsSection(sum) + axesSection(sum) + codegenSection(sum) + stdlibSection(sum)), nil
 }
 
 // Counts is the number of rows per state.
@@ -436,6 +436,7 @@ type Summary struct {
 	CombosXmod  map[string]*ComboLang   `json:"combos_xmod,omitempty"`  // only the languages that have a combos/<lang>/xmod tree (G17)
 	CombosAsync map[string]*ComboLang   `json:"combos_async,omitempty"` // only the languages that have a combos/<lang>/async tree (G18)
 	CombosNest  map[string]*ComboLang   `json:"combos_nest,omitempty"`  // only the languages that have a combos/<lang>/nest tree (G23)
+	CombosTry   map[string]*ComboLang   `json:"combos_try,omitempty"`   // only the languages that have a combos/<lang>/try tree (TRY-a)
 	CombosDyn   map[string]*ComboLang   `json:"combos_dyn,omitempty"`   // only the languages that have a combos/<lang>/dyn tree (G22)
 	Programs    map[string]*ProgLang    `json:"programs,omitempty"`     // only the languages that have a programs/<lang> tree
 	Codegen     map[string]*CodegenLang `json:"codegen,omitempty"`      // only the languages that have a codegen/<lang> tree (G29)
@@ -539,7 +540,15 @@ func BuildSummary(root string) (Summary, error) {
 			}
 			sum.CombosNest[l.Lang] = cn
 		}
-		for _, cl := range []*ComboLang{sum.Combos[l.Lang], sum.CombosRet[l.Lang], sum.CombosXmod[l.Lang], sum.CombosAsync[l.Lang], sum.CombosDyn[l.Lang], sum.CombosNest[l.Lang]} {
+		if ct, err := buildComboTry(root, l.Lang, names); err != nil {
+			return sum, err
+		} else if ct != nil {
+			if sum.CombosTry == nil {
+				sum.CombosTry = map[string]*ComboLang{}
+			}
+			sum.CombosTry[l.Lang] = ct
+		}
+		for _, cl := range []*ComboLang{sum.Combos[l.Lang], sum.CombosRet[l.Lang], sum.CombosXmod[l.Lang], sum.CombosAsync[l.Lang], sum.CombosDyn[l.Lang], sum.CombosNest[l.Lang], sum.CombosTry[l.Lang]} {
 			markComboArch(cl, arch)
 		}
 	}
@@ -622,7 +631,7 @@ func Write(root string) error {
 }
 
 // CheckSetNoTodo is the --no-todo check of one set of check-grammar -set <set> -no-todo: the cells of that set only (combos, combos-ret,
-// combos-async, combos-dyn, combos-nest, programs, axes, codegen). It is the same rule as the parts of CheckCombosNoTodo and the
+// combos-async, combos-dyn, combos-nest, combos-try, programs, axes, codegen). It is the same rule as the parts of CheckCombosNoTodo and the
 // per-language check, so a set's job tightens nothing the language job did not already require. ok is false for a set with no such check
 // (combos-xmod is excepted above; stdlib has none).
 func CheckSetNoTodo(root, lang, set string) (errs []string, ok bool) {
@@ -654,6 +663,8 @@ func checkComboSetNoTodo(sum *Summary, lang, set string) (errs []string, ok bool
 		return checkComboCells(sum.CombosDyn[lang]), true
 	case "combos-nest":
 		return checkComboCells(sum.CombosNest[lang]), true
+	case "combos-try":
+		return checkComboCells(sum.CombosTry[lang]), true
 	}
 	return nil, false
 }

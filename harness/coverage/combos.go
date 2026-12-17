@@ -291,6 +291,13 @@ func buildComboNest(root, lang string, names map[string][2]string) (*ComboLang, 
 	return buildComboTree(root, lang, names, "nest", combos.NestContexts(lang), true)
 }
 
+// buildComboTry is the matrix of the TRY-a contexts: the cells <lang>-<fixture>@<ctx> of the try contexts the language has (combos.TryContexts),
+// for the fixtures of templates/<lang>/combos/try/fixtures.json, from combos/<lang>/try, in the argument direction only. A cell that the
+// language cannot write is n/a in templates/<lang>/combos/try/na.json, with its reason.
+func buildComboTry(root, lang string, names map[string][2]string) (*ComboLang, error) {
+	return buildComboTree(root, lang, names, "try", combos.TryContexts(lang), false)
+}
+
 // buildComboTree is buildComboXmod and buildComboAsync: tree is the directory below combos/<lang>, ctxs the contexts of the matrix; with
 // both set the cells come in the two directions (the id of the return one ends in :ret), counted by the `dir` of the rows.
 func buildComboTree(root, lang string, names map[string][2]string, tree string, ctxs []string, both bool) (*ComboLang, error) {
@@ -318,8 +325,8 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 	if err != nil {
 		return nil, err
 	}
-	if tree == combos.TreeNest { // the nest fixtures are a pick of the representatives: the E one and its control
-		pick, err := combos.NestFixtures(root, lang)
+	if tree == combos.TreeNest || tree == combos.TreeTry { // the nest and try fixtures are a pick of the representatives: the E one and its control
+		pick, err := combos.PickedFixtures(root, lang, tree)
 		if err != nil {
 			return nil, err
 		}
@@ -467,6 +474,11 @@ func combosNestSection(sum Summary) string {
 	return matrixSection(sum.CombosNest, "Contexts, nested (G23)", "A context inside another (cells `<fixture>@<outer>+<inner>` and `<fixture>@<outer>+<inner>:ret`, from combos/<lang>/nest; the pairs of `call`, `generic`, `iface` and `closure`, `field` and `ref` with `closure` and `iface`, and `closure`, `iface` and `generic` with themselves).")
 }
 
+// combosTrySection renders the "Contexts, try (TRY-a)" section, in the same shape.
+func combosTrySection(sum Summary) string {
+	return matrixSection(sum.CombosTry, "Contexts, try (TRY-a)", "The body of the construct sits inside exception handling (cells `<fixture>@<ctx>`, from combos/<lang>/try, argument direction only; `try-rethrow`, `try-swallow`, `try-return`, `try-finally`, and Rust's `try-rethrow-q`).")
+}
+
 func matrixSection(m map[string]*ComboLang, title, intro string) string {
 	var b, nb strings.Builder
 	for _, l := range Langs {
@@ -515,7 +527,7 @@ func CheckCombosNoTodo(root, lang string) []string {
 	if err != nil {
 		return []string{err.Error()}
 	}
-	return append(append(append(append(checkComboCells(sum.Combos[lang]), checkComboCells(sum.CombosRet[lang])...), checkComboCells(sum.CombosAsync[lang])...), checkComboCells(sum.CombosDyn[lang])...), checkComboCells(sum.CombosNest[lang])...)
+	return append(append(append(append(append(checkComboCells(sum.Combos[lang]), checkComboCells(sum.CombosRet[lang])...), checkComboCells(sum.CombosAsync[lang])...), checkComboCells(sum.CombosDyn[lang])...), checkComboCells(sum.CombosNest[lang])...), checkComboCells(sum.CombosTry[lang])...)
 }
 
 func checkComboCells(cl *ComboLang) []string {

@@ -1,0 +1,70 @@
+package combos
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TRY-a: the try contexts of a language are its own, none is in another tree, and each has a template in the argument direction only.
+func TestTryContexts(t *testing.T) {
+	for lang, n := range map[string]int{"go": 4, "dart": 4, "rust": 5} {
+		if got := TryContexts(lang); len(got) != n {
+			t.Errorf("%s: %d try contexts, want %d", lang, len(got), n)
+		}
+		for _, c := range TryContexts(lang) {
+			if IsAsync(c) || IsDyn(c) || IsXmod(c) {
+				t.Errorf("%s is a try context and also another tree's", c)
+			}
+		}
+	}
+}
+
+// TRY-a: the Go try set has the picked fixtures only, a variant per context, in the argument direction only, with the handler of each
+// context as an unwind hop after the arg-param one; running the generator twice leaves the same tree.
+func TestGenerateTryGo(t *testing.T) {
+	root, _ := xmodRoot(t, "go")
+	var first []byte
+	for i := 0; i < 2; i++ {
+		if err := GenerateTree(root, "go", TreeTry); err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile(filepath.Join(root, "combos", "go", "try", "fixtures", "callexpr--method", "fixture.go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			first = b
+		} else if string(first) != string(b) {
+			t.Error("a second generation changed the fixture")
+		}
+	}
+	pick, err := TryFixtures(root, "go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ents, err := os.ReadDir(filepath.Join(root, "combos", "go", "try", "fixtures"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range ents {
+		if _, ok := pick[e.Name()]; !ok || strings.HasSuffix(e.Name(), asyncRetSuffix) {
+			t.Errorf("fixture %s is not a picked one, or is a return-direction one", e.Name())
+		}
+	}
+	if len(ents) != len(pick) {
+		t.Errorf("%d fixtures, %d picked", len(ents), len(pick))
+	}
+	src := string(first)
+	for _, c := range TryContexts("go") {
+		if !strings.Contains(src, "func flow_method_receiver__"+strings.ReplaceAll(c, "-", "_")+"()") {
+			t.Errorf("no variant of the context %s", c)
+		}
+	}
+	for _, want := range []string{"recover()", "panic(ctxE)", "panic(\"ctx\")", "return 1", "ctxR++"} {
+		if !strings.Contains(src, want) {
+			t.Errorf("the generated fixture has no %q", want)
+		}
+	}
+}

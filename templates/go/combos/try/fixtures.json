@@ -1,0 +1,13 @@
+{
+  "binaryexpr--plus": "operator +",
+  "callexpr--closure": "closure call",
+  "callexpr--func-value": "call of a function value",
+  "callexpr--interface-method": "method call on an interface receiver",
+  "callexpr--method": "method call",
+  "indexexpr--map": "operator [] on a map",
+  "indexexpr--slice": "operator [] on a slice",
+  "interfacetype--dynamic": "any receiver",
+  "selectorexpr--field": "field read and write",
+  "selectorexpr--method-value": "bound method value",
+  "typeassertexpr--interface": "assertion of an any receiver, then a method call"
+}

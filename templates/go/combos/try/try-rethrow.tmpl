@@ -1,0 +1,17 @@
+func <<def:c=ctxTry{K}>>ctxTry{K}({PARAM} {TYPE}) {
+	defer <<def:h=func-lit>><<hop:unwind=h>>func() {
+		if ctxE := recover(); ctxE != nil {
+			panic(ctxE)
+		}
+	}()
+	{BODY}
+	panic("ctx")
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	defer <<def:o=func-lit>><<hop:unwind=o>>func() {
+		recover()
+	}()
+	<<hop:arg-param=c>>ctxTry{K}(ctxS)
+}
