@@ -72,6 +72,13 @@
 {"callee":"repo.dart:148:6 Cached.get","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-orders","site":"main.dart:70:24"}
 {"callee":"repo.dart:14:8 Tx.track","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-orders","site":"repo.dart:60:8"}
 {"callee":"repo.dart:14:8 Tx.track","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-users","site":"repo.dart:60:8"}
+{"callee":"repo.dart:167:3 Book.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-ledger","site":"main.dart:97:21"}
+{"callee":"repo.dart:172:8 Book.add","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-ledger","site":"main.dart:98:6"}
+{"callee":"repo.dart:178:15 Book.entries","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-ledger","site":"main.dart:99:18"}
+{"callee":"repo.dart:187:3 Desk.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-desk","site":"main.dart:108:14"}
+{"callee":"repo.dart:191:8 Desk.stamp","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-desk","site":"main.dart:109:6"}
+{"callee":"repo.dart:196:10 Desk.markOf","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-desk","site":"main.dart:110:28"}
+{"callee":"repo.dart:201:10 Desk.restOf","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-desk","site":"main.dart:111:28"}
 {"callee":"repo.dart:25:8 Tx.commit","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-miss","site":"main.dart:32:10"}
 {"callee":"repo.dart:25:8 Tx.commit","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-orders","site":"main.dart:32:10"}
 {"callee":"repo.dart:25:8 Tx.commit","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-users","site":"main.dart:32:10"}
@@ -101,6 +108,9 @@
 {"callee":"repo.dart:9:3 Tx.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-miss","site":"main.dart:22:14"}
 {"callee":"repo.dart:9:3 Tx.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-orders","site":"main.dart:22:14"}
 {"callee":"repo.dart:9:3 Tx.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-users","site":"main.dart:22:14"}
+{"callee":"types.dart:110:3 Entry.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-ledger","site":"main.dart:98:10"}
+{"callee":"types.dart:126:3 Slot.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-desk","site":"types.dart:137:15"}
+{"callee":"types.dart:135:3 Shelf.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-desk","site":"repo.dart:185:23"}
 {"callee":"types.dart:16:3 UserID.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-orders","site":"main.dart:68:20"}
 {"callee":"types.dart:16:3 UserID.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-users","site":"main.dart:51:20"}
 {"callee":"types.dart:16:3 UserID.new","fixture":"repo","implicit":false,"prog":"dart-prog-repo","scenario":"repo-users","site":"main.dart:52:20"}

@@ -160,3 +160,46 @@ class Cached<V> {
     return v;
   }
 }
+
+class Book implements Ledger {
+  final List<Entry> items = [];
+
+  Book() {
+    
+  }
+
+  @override
+  void add(Entry e) {
+    
+    items.add(e);
+  }
+
+  @override
+  List<Entry> entries() {
+    
+    return List<Entry>.of(items);
+  }
+}
+
+class Desk {
+  final Shelf shelf = Shelf();
+
+  Desk() {
+    
+  }
+
+  void stamp(String v) {
+    
+    shelf.slots[0].mark = v;
+  }
+
+  String markOf() {
+    
+    return shelf.slots[0].mark;
+  }
+
+  String restOf() {
+    
+    return shelf.slots[0].rest;
+  }
+}

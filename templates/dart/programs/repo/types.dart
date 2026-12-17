@@ -101,3 +101,39 @@ class OrderCodec implements Codec<Order> {
     return Order(s.substring(0, i), int.parse(s.substring(i + 1)));
   }
 }
+
+/// A line of a Ledger: a note and the tag it is filed under.
+class Entry {
+  final String note;
+  final String tag;
+
+  Entry(this.note, this.tag) {
+    {{probe}}
+  }
+}
+
+/// A list of entries behind an interface: add appends one, entries hands the list back as a copy.
+abstract class Ledger {
+  void add(Entry e);
+  List<Entry> entries();
+}
+
+/// A Slot is one element of a Shelf: a mark and the rest.
+class Slot {
+  String mark = '';
+  String rest = '';
+
+  Slot() {
+    {{probe}}
+  }
+}
+
+/// A Shelf keeps its slots in a list, and a Desk keeps a Shelf: a mark is three fields deep (desk.shelf.slots[0].mark).
+class Shelf {
+  final List<Slot> slots = [];
+
+  Shelf() {
+    {{probe}}
+    slots.add(Slot());
+  }
+}

@@ -84,8 +84,15 @@
 {"callee":"repo.rs:165:12 Cached::get","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-miss","site":"main.rs:80:35"}
 {"callee":"repo.rs:165:12 Cached::get","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-orders","site":"main.rs:66:18"}
 {"callee":"repo.rs:165:12 Cached::get","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-orders","site":"main.rs:67:35"}
+{"callee":"repo.rs:186:8 new_book","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-ledger","site":"main.rs:89:18"}
+{"callee":"repo.rs:192:8 Book::add","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-ledger","site":"main.rs:90:8"}
+{"callee":"repo.rs:197:8 Book::entries","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-ledger","site":"main.rs:91:18"}
+{"callee":"repo.rs:208:12 Desk::new","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-desk","site":"main.rs:100:18"}
 {"callee":"repo.rs:20:8 Tx::track","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-orders","site":"repo.rs:90:30"}
 {"callee":"repo.rs:20:8 Tx::track","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-users","site":"repo.rs:90:30"}
+{"callee":"repo.rs:213:12 Desk::stamp","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-desk","site":"main.rs:101:8"}
+{"callee":"repo.rs:218:12 Desk::mark","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-desk","site":"main.rs:102:34"}
+{"callee":"repo.rs:223:12 Desk::rest","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-desk","site":"main.rs:103:34"}
 {"callee":"repo.rs:31:8 Tx::commit","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-miss","site":"repo.rs:55:26"}
 {"callee":"repo.rs:31:8 Tx::commit","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-orders","site":"repo.rs:55:26"}
 {"callee":"repo.rs:31:8 Tx::commit","fixture":"repo","implicit":false,"prog":"rust-prog-repo","scenario":"repo-users","site":"repo.rs:55:26"}

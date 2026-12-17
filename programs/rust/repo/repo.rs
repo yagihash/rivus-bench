@@ -1,6 +1,6 @@
 // repo: a generic repository layer: Repo<K, V> keeps values of any type V in a Store as text, through a Codec<V>, under keys of any Key type K.
 // Cached<V> remembers a lookup, and a Uow is a unit of work whose changes are published by its Drop, when the caller's scope ends.
-use crate::types::{Codec, Key, Loader, Order, OrderID, Pred, Rec, Rewrite, Shared, Store, User};
+use crate::types::{Codec, Entry, Key, Ledger, Loader, Order, OrderID, Pred, Rec, Rewrite, Shared, Shelf, Slot, Store, User};
 use std::cell::RefCell;
 use std::marker::PhantomData;
 use std::rc::Rc;
@@ -175,5 +175,53 @@ impl<V: Clone> Cached<V> {
             self.val = Some(x.clone());
         }
         v
+    }
+}
+
+/// Book is a Ledger over a vector.
+pub struct Book {
+    items: Vec<Entry>,
+}
+
+pub fn new_book() -> Box<dyn Ledger> {
+    
+    Box::new(Book { items: Vec::new() })
+}
+
+impl Ledger for Book {
+    fn add(&mut self, e: Entry) {
+        
+        self.items.push(e);
+    }
+
+    fn entries(&self) -> Vec<Entry> {
+        
+        self.items.to_vec()
+    }
+}
+
+pub struct Desk {
+    shelf: Shelf,
+}
+
+impl Desk {
+    pub fn new() -> Desk {
+        
+        Desk { shelf: Shelf { slots: vec![Slot { mark: String::new(), rest: String::new() }] } }
+    }
+
+    pub fn stamp(&mut self, v: String) {
+        
+        self.shelf.slots[0].mark = v;
+    }
+
+    pub fn mark(&self) -> String {
+        
+        self.shelf.slots[0].mark.clone()
+    }
+
+    pub fn rest(&self) -> String {
+        
+        self.shelf.slots[0].rest.clone()
     }
 }

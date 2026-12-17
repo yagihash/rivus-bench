@@ -134,3 +134,51 @@ func (c *Cached[V]) Get(scope, key string) (V, bool) {
 	}
 	return v, ok
 }
+
+// Entry is a line of a Ledger: a note and the tag it is filed under.
+type Entry struct{ Note, Tag string }
+
+// Ledger is a list of entries behind an interface: Add appends one, Entries hands the list back as a copy.
+type Ledger interface {
+	Add(e Entry)
+	Entries() []Entry
+}
+
+type book struct{ items []Entry }
+
+// NewBook returns an empty Ledger.
+func NewBook() Ledger {
+	return &book{}
+}
+
+func (b *book) Add(e Entry) {
+	{{layer "lput"}}b.items = append(b.items, e)
+}
+
+func (b *book) Entries() []Entry {
+	return {{layer "lcopy"}}append([]Entry(nil), b.items...)
+}
+
+// Slot is one element of a Shelf: a mark and the rest.
+type Slot struct{ Mark, Rest string }
+
+// Shelf keeps its slots in a list, and a Desk keeps a Shelf: a mark is three fields deep (desk.shelf.slots[0].Mark).
+type Shelf struct{ slots []Slot }
+
+type Desk struct{ shelf *Shelf }
+
+func NewDesk() *Desk {
+	return &Desk{shelf: &Shelf{slots: make([]Slot, 1)}}
+}
+
+func (d *Desk) Stamp(v string) {
+	{{layer "dset"}}d.shelf.slots[0].Mark = v
+}
+
+func (d *Desk) Mark() string {
+	return {{layer "dget"}}d.shelf.slots[0].Mark
+}
+
+func (d *Desk) Rest() string {
+	return d.shelf.slots[0].Rest
+}

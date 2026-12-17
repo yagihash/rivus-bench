@@ -100,6 +100,83 @@
     },
     {
       "kind": "layer",
+      "id": "ladd",
+      "file": "entry.go",
+      "line": 78,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "s-lnote",
+      "file": "entry.go",
+      "line": 78,
+      "col": 26
+    },
+    {
+      "kind": "source",
+      "id": "s-ltag",
+      "file": "entry.go",
+      "line": 78,
+      "col": 56
+    },
+    {
+      "kind": "layer",
+      "id": "lent",
+      "file": "entry.go",
+      "line": 79,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-lnote",
+      "file": "entry.go",
+      "line": 80,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lget",
+      "file": "entry.go",
+      "line": 80,
+      "col": 24
+    },
+    {
+      "kind": "sink",
+      "id": "k-ltag",
+      "file": "entry.go",
+      "line": 81,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lgett",
+      "file": "entry.go",
+      "line": 81,
+      "col": 23
+    },
+    {
+      "kind": "source",
+      "id": "s-dmark",
+      "file": "entry.go",
+      "line": 86,
+      "col": 11
+    },
+    {
+      "kind": "sink",
+      "id": "k-dmark",
+      "file": "entry.go",
+      "line": 87,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-drest",
+      "file": "entry.go",
+      "line": 88,
+      "col": 2
+    },
+    {
+      "kind": "layer",
       "id": "tover",
       "file": "repo/repo.go",
       "line": 36,
@@ -202,6 +279,34 @@
       "file": "repo/repo.go",
       "line": 133,
       "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "lput",
+      "file": "repo/repo.go",
+      "line": 155,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lcopy",
+      "file": "repo/repo.go",
+      "line": 159,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "dset",
+      "file": "repo/repo.go",
+      "line": 175,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "dget",
+      "file": "repo/repo.go",
+      "line": 179,
+      "col": 9
     }
   ],
   "uses": {

@@ -62,6 +62,13 @@
 {"callee":"repo/repo.go:124:21 Cached.Get","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-miss","site":"entry.go:70:15"}
 {"callee":"repo/repo.go:124:21 Cached.Get","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-orders","site":"entry.go:60:3"}
 {"callee":"repo/repo.go:124:21 Cached.Get","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-orders","site":"entry.go:61:15"}
+{"callee":"repo/repo.go:150:6 NewBook","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-ledger","site":"entry.go:77:8"}
+{"callee":"repo/repo.go:154:16 book.Add","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-ledger","site":"entry.go:78:2"}
+{"callee":"repo/repo.go:158:16 book.Entries","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-ledger","site":"entry.go:79:9"}
+{"callee":"repo/repo.go:170:6 NewDesk","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-desk","site":"entry.go:85:8"}
+{"callee":"repo/repo.go:174:16 Desk.Stamp","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-desk","site":"entry.go:86:2"}
+{"callee":"repo/repo.go:178:16 Desk.Mark","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-desk","site":"entry.go:87:24"}
+{"callee":"repo/repo.go:182:16 Desk.Rest","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-desk","site":"entry.go:88:24"}
 {"callee":"repo/repo.go:29:6 NewTx","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-miss","site":"entry.go:17:18"}
 {"callee":"repo/repo.go:29:6 NewTx","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-orders","site":"entry.go:17:18"}
 {"callee":"repo/repo.go:29:6 NewTx","fixture":"repo","implicit":false,"prog":"go-prog-repo","scenario":"repo-users","site":"entry.go:17:18"}

@@ -2,7 +2,9 @@
  "scenarios": [
   "repo-users",
   "repo-orders",
-  "repo-miss"
+  "repo-miss",
+  "repo-ledger",
+  "repo-desk"
  ],
  "uses": {
   "kinds": [
@@ -44,7 +46,14 @@
   "tover": "elem-store",
   "tget": "elem-load",
   "cset": "field-store",
-  "cget": "field-load"
+  "cget": "field-load",
+  "ladd": "dispatch",
+  "lput": "elem-store",
+  "lcopy": "elem-load",
+  "lent": "dispatch",
+  "lget": "elem-load",
+  "dset": "field-store",
+  "dget": "field-load"
  },
  "reach": [
   {
@@ -408,6 +417,78 @@
    "to": "k-ckey",
    "reached": false,
    "reason": "sanitised"
+  },
+  {
+   "scenario": "repo-ledger",
+   "from": "s-lnote",
+   "to": "k-lnote",
+   "reached": true,
+   "via": [
+    "ladd",
+    "lput",
+    "lcopy",
+    "lent",
+    "lget"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "iface"
+   ]
+  },
+  {
+   "scenario": "repo-ledger",
+   "from": "s-ltag",
+   "to": "k-ltag",
+   "reached": true,
+   "via": [
+    "ladd",
+    "lput",
+    "lcopy",
+    "lent",
+    "lget"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "iface"
+   ]
+  },
+  {
+   "scenario": "repo-ledger",
+   "from": "s-lnote",
+   "to": "k-ltag",
+   "reached": false,
+   "reason": "other-field"
+  },
+  {
+   "scenario": "repo-ledger",
+   "from": "s-ltag",
+   "to": "k-lnote",
+   "reached": false,
+   "reason": "other-field"
+  },
+  {
+   "scenario": "repo-desk",
+   "from": "s-dmark",
+   "to": "k-dmark",
+   "reached": true,
+   "via": [
+    "dset",
+    "dget"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field"
+   ]
+  },
+  {
+   "scenario": "repo-desk",
+   "from": "s-dmark",
+   "to": "k-drest",
+   "reached": false,
+   "reason": "other-field"
   }
  ],
  "implicit_calls": [
