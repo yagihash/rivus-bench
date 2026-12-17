@@ -1,0 +1,13 @@
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	<<hop:arg-param=c>>carrier.CtxXmodDeep{K}(ctxS)
+}
+
+//file: carrier/carrier.go
+func <<def:c=CtxXmodDeep{K}>>CtxXmodDeep{K}({PARAM} {TYPE}) {
+	<<hop:arg-param=d>>ctxXmodInner{K}({PARAM})
+}
+
+func <<def:d=ctxXmodInner{K}>>ctxXmodInner{K}({PARAM} {TYPE}) {
+	{BODY}
+}

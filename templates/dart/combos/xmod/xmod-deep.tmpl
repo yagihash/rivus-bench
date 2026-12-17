@@ -1,0 +1,15 @@
+{RET} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  {AWAIT}carrier.<<hop:arg-param=c>>ctxXmodDeep{K}(ctxS);
+}
+<<file:lib/lib/carrier.dart>>
+{RET} <<def:c=ctxXmodDeep{K}>>ctxXmodDeep{K}({TYPE} {PARAM}){ASYNC} {
+  @@PROBE ctxXmodDeep{K}|ctxXmodDeep{K}@@
+  {AWAIT}<<hop:arg-param=d>>ctxXmodInner{K}({PARAM});
+}
+
+{RET} <<def:d=ctxXmodInner{K}>>ctxXmodInner{K}({TYPE} {PARAM}){ASYNC} {
+  @@PROBE ctxXmodInner{K}|ctxXmodInner{K}@@
+  {BODY}
+}

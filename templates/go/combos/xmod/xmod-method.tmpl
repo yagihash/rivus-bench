@@ -1,0 +1,11 @@
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	<<hop:arg-param=c>>carrier.Client{K}{}.Open(ctxS)
+}
+
+//file: carrier/carrier.go
+type Client{K} struct{}
+
+func (Client{K}) <<def:c=Client{K}.Open>>Open({PARAM} {TYPE}) {
+	{BODY}
+}

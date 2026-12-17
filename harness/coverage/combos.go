@@ -267,7 +267,7 @@ func buildComboXmod(root, lang string, names map[string][2]string) (*ComboLang, 
 	if lang == "go" {
 		ctxs = append(ctxs, "xwork")
 	}
-	return buildComboTree(root, lang, names, "xmod", ctxs, false)
+	return buildComboTree(root, lang, names, "xmod", append(ctxs, combos.XmodPickedContexts(lang)...), false)
 }
 
 // buildComboAsync is the matrix of the G18 contexts: the cells <lang>-<fixture>@<ctx> and <lang>-<fixture>@<ctx>:ret of the contexts the
@@ -338,6 +338,12 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 			}
 		}
 	}
+	var xpick map[string]string // the fixtures that have the picked xmod contexts
+	if tree == "xmod" {
+		if xpick, err = combos.XmodFixtures(root, lang); err != nil {
+			return nil, err
+		}
+	}
 	out := &ComboLang{Contexts: ctxs, Rows: []ComboRow{}}
 	suffixes := []string{""}
 	if both {
@@ -374,6 +380,9 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 		pkgTodo := !pkgBuilt(filepath.Join(root, "combos", lang), id)
 		pkgRetTodo := !pkgBuilt(filepath.Join(root, "combos", lang, "return"), id)
 		for _, ctx := range out.Contexts {
+			if tree == "xmod" && combos.IsXmodPicked(ctx) && xpick[id] == "" {
+				continue // the picked contexts have cells for the picked fixtures only
+			}
 			for _, sfx := range suffixes {
 				if sfx == ":ret" && (tree == "async" || tree == "dyn") && !exists(combos.TreeTemplatePath(root, lang, tree, ctx, true)) {
 					if id == ids[0] { // no return template yet: the context has no return cells, as in the return direction of G14 (NotBuilt)

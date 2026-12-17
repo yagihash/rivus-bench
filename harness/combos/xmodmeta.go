@@ -2,10 +2,11 @@ package combos
 
 // XmodContexts are the contexts of combos/<lang>/xmod/_meta.json: xmod, and for Go xwork.
 func XmodContexts(lang string) []string {
+	out := []string{"xmod"}
 	if lang == "go" {
-		return []string{"xmod", "xwork"}
+		out = append(out, "xwork")
 	}
-	return []string{"xmod"}
+	return append(out, xmodPickedOwn[lang]...)
 }
 
 // XmodJoin is the join form of the two modules of combos/<lang>/xmod/_meta.json (SPEC §8): Go replace, Dart path-dep, Rust workspace.

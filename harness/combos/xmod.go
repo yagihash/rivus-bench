@@ -2,6 +2,7 @@ package combos
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -48,8 +49,23 @@ func xmodDartDir(root string) (dartDir, error) {
 			na[id+"@xmod"] = v
 		}
 	}
-	return dartDir{ctxs: []string{"xmod"}, na: na, todo: d.todo, out: filepath.Join("combos", "dart", "xmod", "fixtures"),
-		load: func(root, lang, _ string) (*Template, error) { return loadXmodTemplate(root, lang) }, xmod: true}, nil
+	ctxs := []string{"xmod"}
+	for _, c := range XmodPickedContexts("dart") {
+		if _, err := os.Stat(filepath.Join(root, "templates", "dart", "combos", "xmod", c+".tmpl")); err == nil {
+			ctxs = append(ctxs, c)
+		}
+	}
+	xpick, err := XmodFixtures(root, "dart")
+	if err != nil {
+		return d, err
+	}
+	return dartDir{ctxs: ctxs, na: na, todo: d.todo, out: filepath.Join("combos", "dart", "xmod", "fixtures"), xpick: xpick,
+		load: func(root, lang, c string) (*Template, error) {
+			if IsXmodPicked(c) {
+				return loadTemplate(filepath.Join(root, "templates", lang, "combos", "xmod", c+".tmpl"), c)
+			}
+			return loadXmodTemplate(root, lang)
+		}, xmod: true}, nil
 }
 
 // GenerateXmod is gen-combos -dir xmod: it writes combos/<lang>/xmod/fixtures from templates/<lang>/combos/xmod (Go, Dart and Rust).

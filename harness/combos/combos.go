@@ -33,7 +33,7 @@ type Context struct{ Name, NA string }
 // The names of the contexts, in the order of the plan. xmod and xwork (G17) are the contexts of the callee in another module with its own
 // manifest: xmod joins the two by the manifest (replace, path dependency, workspace), xwork (Go only) by a committed go.work. Their
 // fixtures are the tree combos/<lang>/xmod, not combos/<lang>/fixtures: see IsXmod.
-var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork",
+var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork", "xmod-deep", "xmod-method",
 	"await", "then", "listen", "listen-async", "awaitfor", "go", "chan", "wg", "thread", "mpsc", "scope",
 	"reflect-call", "reflect-method", "reflect-index", "dynamic-call", "dynamic-fn", "fn-apply", "any-downcast", "any-method",
 	"bound", "impl-arg", "impl-ret", "bound-dyn", "mixin"}
@@ -159,7 +159,30 @@ func IsAsync(ctx string) bool {
 func AsyncContexts(lang string) []string { return asyncOwn[lang] }
 
 // IsXmod tells whether the context is one of the G17 contexts, which have a tree of their own (combos/<lang>/xmod).
-func IsXmod(ctx string) bool { return ctx == "xmod" || ctx == "xwork" }
+func IsXmod(ctx string) bool {
+	return ctx == "xmod" || ctx == "xwork" || IsXmodPicked(ctx)
+}
+
+// xmodPickedOwn are the contexts of the xmod tree that only a pick of the fixtures has (ER-X, templates/<lang>/combos/xmod/fixtures.json: the E
+// representative of each listed fixture and its control, no I): `xmod-deep`, whose callee in the other module passes the argument on to a second
+// function of that module, which holds the body, and `xmod-method`, whose callee is a method of a type of that module. A language joins with the
+// task that writes its templates; until then it has no cell for them.
+var xmodPickedOwn = map[string][]string{"go": {"xmod-deep", "xmod-method"}, "dart": {"xmod-deep", "xmod-method"}}
+
+// IsXmodPicked tells whether the context is one of the xmod contexts of a pick of fixtures (xmodPickedOwn).
+func IsXmodPicked(ctx string) bool { return ctx == "xmod-deep" || ctx == "xmod-method" }
+
+// XmodPickedContexts are the xmod contexts of a language that only the picked fixtures have; XmodFixtures reads the pick.
+func XmodPickedContexts(lang string) []string { return xmodPickedOwn[lang] }
+
+// XmodFixtures reads templates/<lang>/combos/xmod/fixtures.json: the fixtures that have the picked xmod contexts, each with the shape it stands for.
+// It is nil, with no error, for a language with no such context.
+func XmodFixtures(root, lang string) (map[string]string, error) {
+	if len(xmodPickedOwn[lang]) == 0 {
+		return nil, nil
+	}
+	return PickedFixtures(root, lang, "xmod")
+}
 
 // BaseContexts are the contexts of the G13 and G14 matrices: Contexts without the xmod, async and dyn ones, which have trees of their own.
 func BaseContexts(lang string) []Context {
