@@ -1,0 +1,14 @@
+pub fn <<def:c=ctx_tryq_{k}>>ctx_tryq_{k}({PARAM}: {TYPE}) -> Result<(), u8> {
+    @@PROBE ctx_tryq_{k}|ctx_tryq_{k}@@
+    {BODY}
+    let ctx_x: Result<(), u8> = Err(0);
+    ctx_x?;
+    Ok(())
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_r = <<hop:arg-param=c>>ctx_tryq_{k}(ctx_s);
+    let _ = ctx_r.is_err();
+}

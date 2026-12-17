@@ -419,8 +419,14 @@ The new hop edges are `return-result` (the value comes back to the caller by awa
 | `try-swallow` | Dart | the `catch` returns a default value |
 | `try-return` | Dart | the body ends in `return` inside `try`; the caller uses the value afterwards |
 | `try-finally` | Dart | `try { body } finally { cleanup }` |
+| `try-rethrow` | Rust | the body is a closure run by `std::panic::catch_unwind`; it ends in `resume_unwind`, and the `Err` is thrown again with `resume_unwind`; the caller catches it with a second `catch_unwind` |
+| `try-rethrow-q` | Rust | the body, then `Err(..)?` in a function that returns `Result`: the error goes up with `?`; the caller reads the `Result` |
+| `try-swallow` | Rust | the closure ends in `resume_unwind`; `catch_unwind` returns `Err`, and the function returns a default |
+| `try-return` | Rust | the closure ends in `return 1`; the function returns the value of `catch_unwind` (or 0); the caller uses it afterwards |
 
 Dart's picked fixtures are the setter write (`assignmentexpression--setter`, `propertyaccess--setter`), getter read, `+`, `[]`, function-value call, `call()` object, method call, and the null-safe call and read (`?.`). The base fixtures have no `dynamic` receiver, so no try fixture has one (the dynamic calls are the dyn tree's).
+
+Rust's `try-finally` is `n/a` (Rust has no `finally`; a `Drop` guard is a different shape: an implicit `drop` call), with that reason in `templates/rust/combos/try/na.json`. A Rust closure that `catch_unwind` runs is named by a `capture` hop (two in `try-rethrow`), and the context declares the call that std makes as an implicit `std-callback` (`via_entry` `std::panic::catch_unwind`), which the base rows do not list; `resume_unwind` prints no panic message.
 
 The hops are `arg-param` (the call into the function) and, in Go, then one `unwind` hop for each function that the unwind runs (the deferred handler, and for `try-rethrow` the caller's one). `unwind` is not a step of the value and is not checked as a call of the value's path: its `callee` is the function that a `defer` runs, which the context declares as the implicit `defer` call that the base row does not list (any other implicit call must still be claimed by the row's own kinds).
 

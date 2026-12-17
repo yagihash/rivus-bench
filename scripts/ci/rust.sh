@@ -19,6 +19,10 @@ if [ "${1:-}" = nest ]; then # the `combos-nest-rust` job (G23: a context inside
   COMBOS_BATCH=30 nest_mode rust
   exit 0
 fi
+if [ "${1:-}" = try ]; then # the `combos-try-rust` job (TRY-a: the body sits inside exception handling)
+  COMBOS_BATCH=30 try_mode rust
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=30 xmod_mode rust
   exit 0

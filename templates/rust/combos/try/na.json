@@ -1,0 +1,1 @@
+{"try-finally": "n/a: Rust has no `finally` (a `Drop` guard runs at scope exit, but that is a different shape: an implicit `drop` call, not a handler that follows a try)"}

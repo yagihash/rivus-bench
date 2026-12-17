@@ -1,0 +1,13 @@
+{
+  "expressions-array-expr-indexexpression--index": "operator [] read",
+  "expressions-call-expr-callexpression--closure-parameter": "call of a closure parameter",
+  "expressions-call-expr-callexpression--fn": "call of a function",
+  "expressions-call-expr-callexpression--fn-pointer": "call of a function pointer",
+  "expressions-closure-expr-closureexpression--fn": "closure call",
+  "expressions-field-expr-fieldexpression--field": "field read",
+  "expressions-method-call-expr-methodcallexpression--inherent": "inherent method call",
+  "expressions-method-call-expr-methodcallexpression--trait": "trait method call",
+  "expressions-operator-expr-arithmeticorlogicalexpression--plus": "operator +",
+  "expressions-operator-expr-dereferenceexpression--deref": "overloaded deref",
+  "types-trait-object-traitobjecttypeonebound--box": "method call on a boxed dyn Trait receiver"
+}

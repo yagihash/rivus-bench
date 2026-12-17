@@ -691,6 +691,11 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 				declared[c] = []string{"thread-spawn", "thread-scope"}
 			}
 		}
+		if set == setTry { // TRY-a: the closure that `catch_unwind` runs is an implicit std-callback the base row does not list
+			for c := range rustStarts(rec.Variants) {
+				declared[c] = []string{"std-callback"}
+			}
+		}
 	} else if set == setDyn { // G22: Function.apply calls the function it is given, an implicit std-callback the base row does not list; a `dynamic` call is explicit and needs no declaration
 		for c := range dartApplyCallees(rec.Variants) {
 			declared[c] = []string{"std-callback"}
