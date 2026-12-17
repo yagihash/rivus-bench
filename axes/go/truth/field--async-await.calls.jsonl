@@ -1,0 +1,4 @@
+{"callee":"fixture.go:18:5 func-lit","fixture":"field--async-await","implicit":true,"kind":"go","site":"fixture.go:18:2"}
+{"callee":"fixture.go:29:5 func-lit","fixture":"field--async-await","implicit":true,"kind":"go","site":"fixture.go:29:2"}
+{"callee":"fixture.go:47:5 func-lit","fixture":"field--async-await","implicit":true,"kind":"go","site":"fixture.go:47:2"}
+{"callee":"fixture.go:58:5 func-lit","fixture":"field--async-await","implicit":true,"kind":"go","site":"fixture.go:58:2"}

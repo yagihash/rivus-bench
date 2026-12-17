@@ -30,8 +30,9 @@ import (
 //     called, so that it tests something). A pair that fails is an error of the table, not truth;
 //  3. reads the position of the source and of the sink of each function from the source text, and applies the position-pair rule (package
 //     pairs): a control must not name the (source, sink) of a flow row of its file;
-//  4. resolves the calls the runs saw. Every call of an axes fixture is explicit: an implicit call (a std function that calls back, a
-//     `go` or `defer` statement) fails the take, since the row of a fixture lists no kind for one.
+//  4. resolves the calls the runs saw. A call of an axes fixture is explicit unless the variant lists the kind of an implicit call
+//     (Variant.ImplicitCalls: Rust's async-poll): an implicit call that no listed kind claims (a std function that calls back, a `go` or
+//     `defer` statement) fails the take.
 //
 // The files are axes/<lang>/truth/<id>.flow.jsonl and <id>.calls.jsonl; the toolchain is recorded in axes/<lang>/_meta.json.
 
@@ -215,7 +216,7 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 		lines = append(lines, string(b))
 	}
 	sort.Strings(lines)
-	calls, err = takeCalls(l, f.ID, src, back, log)
+	calls, err = takeCalls(l, f.ID, f.Variant.ImplicitCalls, src, back, log)
 	if err != nil {
 		return fail("%v", err)
 	}
@@ -303,7 +304,7 @@ func goEnds(src []byte, fn string) (source, sink string, err error) {
 }
 
 // takeCalls resolves the calls the runs of the pair functions saw, over all of them: one line for each (site, callee).
-func takeCalls(l truth.Lang, id string, src []byte, back *wrap.Map, log map[string][]rt.Call) ([]byte, error) {
+func takeCalls(l truth.Lang, id string, kinds []string, src []byte, back *wrap.Map, log map[string][]rt.Call) ([]byte, error) {
 	var union []truth.Edge
 	seen := map[truth.Edge]bool{}
 	for _, fn := range sortedKeys(log) {
@@ -324,16 +325,17 @@ func takeCalls(l truth.Lang, id string, src []byte, back *wrap.Map, log map[stri
 			}
 		}
 	}
-	res, err := l.Resolve(src, nil, union)
+	res, err := l.Resolve(src, kinds, union)
 	if err != nil {
 		return nil, err
 	}
 	var lines []string
 	for _, r := range res {
-		if r.Implicit {
-			return nil, fmt.Errorf("the call of %s at line %d is implicit (%s): every call of an axes fixture is explicit", r.Callee, r.Line, r.Kind)
+		m := map[string]any{"callee": r.Callee, "fixture": id, "implicit": r.Implicit, "site": fmt.Sprintf("%s:%d:%d", l.File, r.Line, r.Col)}
+		if r.Implicit { // Resolve has checked that a listed kind claims it
+			m["kind"] = r.Kind
 		}
-		b, err := truth.Canon(map[string]any{"callee": r.Callee, "fixture": id, "implicit": false, "site": fmt.Sprintf("%s:%d:%d", l.File, r.Line, r.Col)})
+		b, err := truth.Canon(m)
 		if err != nil {
 			return nil, err
 		}

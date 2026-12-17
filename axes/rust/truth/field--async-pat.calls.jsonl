@@ -1,0 +1,8 @@
+{"callee":"fixture.rs:16:4 block_int","fixture":"field--async-pat","implicit":false,"site":"fixture.rs:35:5"}
+{"callee":"fixture.rs:16:4 block_int","fixture":"field--async-pat","implicit":false,"site":"fixture.rs:45:5"}
+{"callee":"fixture.rs:30:14 body","fixture":"field--async-pat","implicit":true,"kind":"async-poll","site":"fixture.rs:22:55"}
+{"callee":"fixture.rs:40:14 body","fixture":"field--async-pat","implicit":true,"kind":"async-poll","site":"fixture.rs:22:55"}
+{"callee":"fixture.rs:59:4 block_string","fixture":"field--async-pat","implicit":false,"site":"fixture.rs:78:5"}
+{"callee":"fixture.rs:59:4 block_string","fixture":"field--async-pat","implicit":false,"site":"fixture.rs:88:5"}
+{"callee":"fixture.rs:73:14 body","fixture":"field--async-pat","implicit":true,"kind":"async-poll","site":"fixture.rs:65:55"}
+{"callee":"fixture.rs:83:14 body","fixture":"field--async-pat","implicit":true,"kind":"async-poll","site":"fixture.rs:65:55"}
