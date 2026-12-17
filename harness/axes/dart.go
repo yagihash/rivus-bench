@@ -80,17 +80,35 @@ var (
 
 // dartEnds is ends for fixture.dart: the generator writes a function as `void <fn>() {` and its closing `}` at the start of a line.
 func dartEnds(src []byte, fn string) (source, sink string, err error) {
+	srcs, sinks, err := dartCalls(src, fn)
+	if err != nil {
+		return "", "", err
+	}
+	return one(fn, srcs, sinks)
+}
+
+// dartCalls is calls for fixture.dart.
+func dartCalls(src []byte, fn string) (srcs, sinks []string, err error) {
 	header := "void " + fn + "() {"
 	if strings.Contains(string(src), "\nFuture<void> "+fn+"() async {\n") {
 		header = "Future<void> " + fn + "() async {"
 	}
-	return lineEnds(src, "fixture.dart", header, fn, dartSourceRE, dartSinkRE)
+	return lineCalls(src, "fixture.dart", header, fn, dartSourceRE, dartSinkRE)
 }
 
 // lineEnds finds in the function that starts at the line header, and ends at the next line that is `}`, the one call of the source and
 // the one call of the sink (the two regular expressions), and gives the position of each as file:line:col, the column being the 1-based
 // byte column of the name (the bodies are ASCII).
 func lineEnds(src []byte, file, header, fn string, srcRE, sinkRE *regexp.Regexp) (source, sink string, err error) {
+	srcs, sinks, err := lineCalls(src, file, header, fn, srcRE, sinkRE)
+	if err != nil {
+		return "", "", err
+	}
+	return one(fn, srcs, sinks)
+}
+
+// lineCalls is lineEnds without the count: every call of the source and of the sink in the function.
+func lineCalls(src []byte, file, header, fn string, srcRE, sinkRE *regexp.Regexp) (srcs, sinks []string, err error) {
 	lines := strings.Split(string(src), "\n")
 	start, end := -1, -1
 	for i, l := range lines {
@@ -103,9 +121,8 @@ func lineEnds(src []byte, file, header, fn string, srcRE, sinkRE *regexp.Regexp)
 		}
 	}
 	if start < 0 || end < 0 {
-		return "", "", fmt.Errorf("no function %s", fn)
+		return nil, nil, fmt.Errorf("no function %s", fn)
 	}
-	var srcs, sinks []string
 	for i := start + 1; i < end; i++ {
 		at := func(re *regexp.Regexp) (out []string) {
 			for _, m := range re.FindAllStringIndex(lines[i], -1) {
@@ -115,10 +132,7 @@ func lineEnds(src []byte, file, header, fn string, srcRE, sinkRE *regexp.Regexp)
 		}
 		srcs, sinks = append(srcs, at(srcRE)...), append(sinks, at(sinkRE)...)
 	}
-	if len(srcs) != 1 || len(sinks) != 1 {
-		return "", "", fmt.Errorf("%s has %d source calls and %d sink calls, not one each", fn, len(srcs), len(sinks))
-	}
-	return srcs[0], sinks[0], nil
+	return srcs, sinks, nil
 }
 
 // dartBuild builds the wrapped fixture with truth.DartLang.Build, which reads the driver from <root>/fixtures/dart/<id> and links
