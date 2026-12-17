@@ -40,7 +40,8 @@ var markerRE = regexp.MustCompile(`<<(?:hop:([a-z-]+)(?:=([a-z0-9]+))?|def:([a-z
 var HopEdges = []string{"arg-param", "generic-bind", "capture", "closure-call", "dispatch",
 	"field-store", "field-load", "elem-store", "elem-load", "ref-store", "ref-load", "return-result",
 	"then-callback", "stream-add", "stream-event", "chan-send", "chan-recv", // the five before the last: G18 (SPEC §8)
-	"static-dispatch"} // G23: the call through a trait bound or `impl Trait`, which the compiler resolves (Rust)
+	"static-dispatch", // G23: the call through a trait bound or `impl Trait`, which the compiler resolves (Rust)
+	"unwind"}          // TRY-a: the function that the unwind of a try context runs (a deferred handler or cleanup in Go); not a step of the value
 
 // LoadTemplate reads templates/<lang>/combos/<ctx>.tmpl.
 func LoadTemplate(root, lang, ctx string) (*Template, error) {

@@ -81,7 +81,21 @@ const (
 	TreeAsync = "async"
 	TreeDyn   = "dyn"
 	TreeNest  = "nest"
+	TreeTry   = "try"
 )
+
+// The try contexts (TRY-a): the body, with its one sink call, sits inside exception handling. Each language has its own forms (tryOwn):
+// Go's `defer` with `recover`, Dart's `try`/`catch`/`finally`, Rust's `?` and `std::panic::catch_unwind`. Rust has no `finally` (its
+// cell is n/a in templates/rust/combos/try/na.json). Their fixtures are a pick of the representatives (templates/<lang>/combos/try/fixtures.json,
+// the argument direction only), in the tree combos/<lang>/try.
+var tryOwn = map[string][]string{
+	"go":   {"try-rethrow", "try-swallow", "try-return", "try-finally"},
+	"dart": {"try-rethrow", "try-swallow", "try-return", "try-finally"},
+	"rust": {"try-rethrow", "try-rethrow-q", "try-swallow", "try-return", "try-finally"},
+}
+
+// TryContexts are the try contexts of a language (TRY-a); the contexts of combos/<lang>/try/_meta.json.
+func TryContexts(lang string) []string { return tryOwn[lang] }
 
 // NestPairs are the contexts of the nest tree (G23): the ordered pairs <outer>+<inner> of sync contexts. Group A: every ordered pair of
 // distinct contexts among call, generic, iface and closure (12). Group B: field and ref stacked with closure and iface, in both orders (8).
@@ -124,6 +138,9 @@ func TreeContexts(tree, lang string) []string {
 	}
 	if tree == TreeDyn {
 		return dynOwn[lang]
+	}
+	if tree == TreeTry {
+		return tryOwn[lang]
 	}
 	return asyncOwn[lang]
 }
@@ -468,13 +485,23 @@ func NestContexts(lang string) []string { return NestPairs() }
 // NestFixtures reads templates/<lang>/combos/nest/fixtures.json: the fixtures of the nest tree, each with the syntax family it stands for.
 // A nest fixture is one E representative of reps.json (its control with it, and no I): nest does not widen the representatives.
 func NestFixtures(root, lang string) (map[string]string, error) {
-	data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", TreeNest, "fixtures.json"))
+	return PickedFixtures(root, lang, TreeNest)
+}
+
+// TryFixtures reads templates/<lang>/combos/try/fixtures.json: the fixtures of the try tree (TRY-a), each with the call shape it stands for.
+func TryFixtures(root, lang string) (map[string]string, error) {
+	return PickedFixtures(root, lang, TreeTry)
+}
+
+// PickedFixtures reads templates/<lang>/combos/<tree>/fixtures.json (the nest and try trees): one E representative of reps.json per entry.
+func PickedFixtures(root, lang, tree string) (map[string]string, error) {
+	data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", tree, "fixtures.json"))
 	if err != nil {
 		return nil, err
 	}
 	m := map[string]string{}
 	if err := json.Unmarshal(data, &m); err != nil {
-		return nil, fmt.Errorf("templates/%s/combos/nest/fixtures.json: %w", lang, err)
+		return nil, fmt.Errorf("templates/%s/combos/%s/fixtures.json: %w", lang, tree, err)
 	}
 	reps, err := Read(root, lang)
 	if err != nil {
@@ -483,10 +510,10 @@ func NestFixtures(root, lang string) (map[string]string, error) {
 	seen := map[string]string{}
 	for id, fam := range m {
 		if reps[id].E == "" {
-			return nil, fmt.Errorf("templates/%s/combos/nest/fixtures.json: %s has no E representative in reps.json", lang, id)
+			return nil, fmt.Errorf("templates/%s/combos/%s/fixtures.json: %s has no E representative in reps.json", lang, tree, id)
 		}
 		if prev, ok := seen[fam]; ok {
-			return nil, fmt.Errorf("templates/%s/combos/nest/fixtures.json: %s and %s are both of the family %q", lang, prev, id, fam)
+			return nil, fmt.Errorf("templates/%s/combos/%s/fixtures.json: %s and %s are both of the family %q", lang, tree, prev, id, fam)
 		}
 		seen[fam] = id
 	}

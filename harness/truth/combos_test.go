@@ -859,6 +859,42 @@ func TestCheckComboNestFiles(t *testing.T) {
 	}
 }
 
+// TRY-a: the try tree's rows have one of its contexts, in the argument direction; the list equals that of harness/combos (every language's).
+func TestCheckComboTryFiles(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "combos", "go", "try", "truth")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if errs := CheckComboTryFiles(t.TempDir(), "go"); errs != nil {
+		t.Errorf("a language with no try tree: %v", errs)
+	}
+	seen := map[string]bool{}
+	for _, lang := range []string{"go", "dart", "rust"} {
+		for _, c := range combos.TryContexts(lang) {
+			seen[c] = true
+			if !tryCtxs[c] {
+				t.Errorf("%s is not in tryCtxs", c)
+			}
+		}
+	}
+	if len(seen) != len(tryCtxs) {
+		t.Errorf("%d try contexts in harness/combos, %d here", len(seen), len(tryCtxs))
+	}
+	row := func(ctx string) string {
+		return `{"combo":"go-f@` + ctx + `","ctx":"` + ctx + `","fixture":"f","flow":true,"hops":[],"id":"x","type":"int"}` + "\n"
+	}
+	for ctx, bad := range map[string]bool{"try-swallow": false, "try-rethrow": false, "call": true, "go": true, "reflect-call": true} {
+		if err := os.WriteFile(filepath.Join(dir, "f.flow.jsonl"), []byte(row(ctx)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		errs := CheckComboTryFiles(root, "go")
+		if got := len(errs) > 0 && strings.Contains(strings.Join(errs, "\n"), "not one of its contexts"); got != bad {
+			t.Errorf("ctx %s: %v", ctx, errs)
+		}
+	}
+}
+
 // G23: the return hops of a nest context are the inner context's, then the outer's.
 func TestRetHopsOfNest(t *testing.T) {
 	got, ok := retHopsOf("iface+closure")

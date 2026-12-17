@@ -18,6 +18,10 @@ if [ "${1:-}" = nest ]; then # the `combos-nest-go` job (G23: a context inside a
   COMBOS_BATCH=40 nest_mode go
   exit 0
 fi
+if [ "${1:-}" = try ]; then # the `combos-try-go` job (TRY-a: the body sits inside exception handling)
+  COMBOS_BATCH=40 try_mode go
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=40 xmod_mode go
   exit 0
