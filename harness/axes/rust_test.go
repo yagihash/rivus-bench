@@ -10,7 +10,7 @@ const rustBoxTable = `{"axis":"field","variants":[
  {"name":"local","decls":["struct Box{N} {","    a: {T},","    b: {T},","}"],
   "flow":["let mut o = Box{N} { a: {K}, b: {K2} };","o.a = {SRC};","{SINK}(o.a);"],
   "ctrl":["let mut o = Box{N} { a: {K}, b: {K2} };","o.a = {SRC};","{SINK}(o.b);"]},
- {"name":"call","n_a":"r"},{"name":"nested","n_a":"r"}]}`
+ {"name":"call","n_a":"r"},{"name":"nested","n_a":"r"},{"name":"copy-spread","n_a":"r"},{"name":"copy-builtin","n_a":"r"},{"name":"copy-extend","n_a":"r"},{"name":"copy-collect","n_a":"r"},{"name":"copy-loop","n_a":"r"},{"name":"add-ret","n_a":"r"},{"name":"add-inplace","n_a":"r"}]}`
 
 func TestGenerateRust(t *testing.T) {
 	root := t.TempDir()

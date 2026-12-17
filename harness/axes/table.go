@@ -28,7 +28,7 @@ import (
 // then has no cell for it (so that no cell is todo meanwhile).
 var Plan = []PlanAxis{
 	{Axis: "ctx", Variants: []string{"local", "call"}},
-	{Axis: "field", Variants: []string{"local", "call", "nested"}},
+	{Axis: "field", Variants: fieldVariants()},
 	{Axis: "index", Variants: indexVariants()},
 	{Axis: "recv", Variants: []string{"static", "local", "call"}},
 	{Axis: "alloc", Variants: []string{"local", "call"}},
@@ -68,6 +68,23 @@ func indexVariants() []string {
 	out := []string{"local", "call", "map"}
 	for _, w := range []string{"for-fld-lit", "for-fld-vec", "first-fld", "get-fld", "next-fld", "for-elem", "first-elem", "get-elem", "next-elem"} {
 		out = append(out, "param-"+w)
+	}
+	// take-<way>: the struct elements of a local container, one taken out in the way the name says (const index, variable index, last,
+	// a loop that stops at the first, after skipping one); the control takes another element.
+	for _, w := range []string{"const", "var", "last", "for", "skip"} {
+		out = append(out, "take-"+w)
+	}
+	return out
+}
+
+// fieldVariants are the variants of the field axis: a field written and read in one function (local), through a call (call) and nested
+// (nested); then a container of structs that is copied by a function (copy-<way>: spread, builtin, extend, collect, loop) or that a function
+// adds an element to (add-ret returns the grown container, add-inplace grows the one it is given). Only field a of the element has the
+// source; the flow reads a and the control reads b.
+func fieldVariants() []string {
+	out := []string{"local", "call", "nested"}
+	for _, w := range []string{"copy-spread", "copy-builtin", "copy-extend", "copy-collect", "copy-loop", "add-ret", "add-inplace"} {
+		out = append(out, w)
 	}
 	return out
 }

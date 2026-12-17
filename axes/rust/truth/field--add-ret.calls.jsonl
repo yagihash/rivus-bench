@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:11:4 add_int","fixture":"field--add-ret","implicit":false,"site":"fixture.rs:19:14"}
+{"callee":"fixture.rs:11:4 add_int","fixture":"field--add-ret","implicit":false,"site":"fixture.rs:25:14"}
+{"callee":"fixture.rs:35:4 add_string","fixture":"field--add-ret","implicit":false,"site":"fixture.rs:43:14"}
+{"callee":"fixture.rs:35:4 add_string","fixture":"field--add-ret","implicit":false,"site":"fixture.rs:49:14"}

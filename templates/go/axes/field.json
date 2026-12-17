@@ -18,6 +18,13 @@
       "decls": ["type inner{N} struct{ v {T} }", "", "type outer{N} struct{ x, y inner{N} }"],
       "flow": ["var o outer{N}", "o.x.v = {SRC}", "o.y.v = {K}", "{SINK}(o.x.v)"],
       "ctrl": ["var o outer{N}", "o.x.v = {SRC}", "o.y.v = {K}", "{SINK}(o.y.v)"]
-    }
+    },
+    {"name": "copy-spread", "decls": ["type itm{N} struct{ a, b {T} }", "", "func dup{N}(es []itm{N}) []itm{N} {", "\treturn append([]itm{N}(nil), es...)", "}"], "flow": ["es := dup{N}([]itm{N}{{a: {SRC}, b: {K}}})", "{SINK}(es[0].a)"], "ctrl": ["es := dup{N}([]itm{N}{{a: {SRC}, b: {K}}})", "{SINK}(es[0].b)"]},
+    {"name": "copy-builtin", "decls": ["type itm{N} struct{ a, b {T} }", "", "func dup{N}(es []itm{N}) []itm{N} {", "\tout := make([]itm{N}, len(es))", "\tcopy(out, es)", "\treturn out", "}"], "flow": ["es := dup{N}([]itm{N}{{a: {SRC}, b: {K}}})", "{SINK}(es[0].a)"], "ctrl": ["es := dup{N}([]itm{N}{{a: {SRC}, b: {K}}})", "{SINK}(es[0].b)"]},
+    {"name": "copy-extend", "n_a": "Go has no extend method on a slice; append(out, es...) is field--copy-spread"},
+    {"name": "copy-collect", "n_a": "Go has no collect over an iterator; the loop that appends is field--copy-loop"},
+    {"name": "copy-loop", "decls": ["type itm{N} struct{ a, b {T} }", "", "func dup{N}(es []itm{N}) []itm{N} {", "\tvar out []itm{N}", "\tfor _, e := range es {", "\t\tout = append(out, e)", "\t}", "\treturn out", "}"], "flow": ["es := dup{N}([]itm{N}{{a: {SRC}, b: {K}}})", "{SINK}(es[0].a)"], "ctrl": ["es := dup{N}([]itm{N}{{a: {SRC}, b: {K}}})", "{SINK}(es[0].b)"]},
+    {"name": "add-ret", "decls": ["type itm{N} struct{ a, b {T} }", "", "func add{N}(es []itm{N}, e itm{N}) []itm{N} {", "\treturn append(es, e)", "}"], "flow": ["es := add{N}(nil, itm{N}{a: {SRC}, b: {K}})", "{SINK}(es[0].a)"], "ctrl": ["es := add{N}(nil, itm{N}{a: {SRC}, b: {K}})", "{SINK}(es[0].b)"]},
+    {"name": "add-inplace", "decls": ["type itm{N} struct{ a, b {T} }", "", "func push{N}(es *[]itm{N}, e itm{N}) {", "\t*es = append(*es, e)", "}"], "flow": ["var es []itm{N}", "push{N}(&es, itm{N}{a: {SRC}, b: {K}})", "{SINK}(es[0].a)"], "ctrl": ["var es []itm{N}", "push{N}(&es, itm{N}{a: {SRC}, b: {K}})", "{SINK}(es[0].b)"]}
   ]
 }

@@ -1,0 +1,4 @@
+{"callee":"fixture.go:25:6 addString","fixture":"field--add-ret","implicit":false,"site":"fixture.go:30:8"}
+{"callee":"fixture.go:25:6 addString","fixture":"field--add-ret","implicit":false,"site":"fixture.go:35:8"}
+{"callee":"fixture.go:9:6 addInt","fixture":"field--add-ret","implicit":false,"site":"fixture.go:14:8"}
+{"callee":"fixture.go:9:6 addInt","fixture":"field--add-ret","implicit":false,"site":"fixture.go:19:8"}

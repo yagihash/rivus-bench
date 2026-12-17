@@ -1,0 +1,4 @@
+{"callee":"fixture.go:27:6 dupString","fixture":"field--copy-builtin","implicit":false,"site":"fixture.go:34:8"}
+{"callee":"fixture.go:27:6 dupString","fixture":"field--copy-builtin","implicit":false,"site":"fixture.go:39:8"}
+{"callee":"fixture.go:9:6 dupInt","fixture":"field--copy-builtin","implicit":false,"site":"fixture.go:16:8"}
+{"callee":"fixture.go:9:6 dupInt","fixture":"field--copy-builtin","implicit":false,"site":"fixture.go:21:8"}
