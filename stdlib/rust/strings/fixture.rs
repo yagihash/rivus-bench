@@ -331,7 +331,11 @@ pub fn ctrl_1_len() {
 pub fn flow_join_name() {
     let _a = p("fixture.rs:331:8 flow_join_name");
     let s = source_string();
-    let dir = std::env::temp_dir();
+    let root = std::env::temp_dir();
+    let sub = format!("rivus-bench-{}", std::process::id());
+    let dir = root.join(&sub);
+    let c = std::fs::create_dir_all(&dir);
+    c.unwrap();
     let nm = "rivus-bench-".to_string() + &s;
     let p = dir.join(&nm);
     let f = std::fs::File::create(&p);
@@ -343,13 +347,19 @@ pub fn flow_join_name() {
     let r = r.to_string();
     let g = std::fs::remove_file(&p);
     g.unwrap();
+    let h = std::fs::remove_dir(&dir);
+    h.unwrap();
     sink_string(r);
 }
 
 pub fn ctrl_1_join_name() {
-    let _a = p("fixture.rs:349:8 ctrl_1_join_name");
+    let _a = p("fixture.rs:355:8 ctrl_1_join_name");
     let s = "c10".to_string();
-    let dir = std::env::temp_dir();
+    let root = std::env::temp_dir();
+    let sub = format!("rivus-bench-{}", std::process::id());
+    let dir = root.join(&sub);
+    let c = std::fs::create_dir_all(&dir);
+    c.unwrap();
     let nm = "rivus-bench-".to_string() + &s;
     let p = dir.join(&nm);
     let f = std::fs::File::create(&p);
@@ -361,13 +371,19 @@ pub fn ctrl_1_join_name() {
     let r = r.to_string();
     let g = std::fs::remove_file(&p);
     g.unwrap();
+    let h = std::fs::remove_dir(&dir);
+    h.unwrap();
     sink_string(r);
 }
 
 pub fn flow_create_contents() {
-    let _a = p("fixture.rs:367:8 flow_create_contents");
+    let _a = p("fixture.rs:379:8 flow_create_contents");
     let s = source_string();
-    let dir = std::env::temp_dir();
+    let root = std::env::temp_dir();
+    let sub = format!("rivus-bench-{}", std::process::id());
+    let dir = root.join(&sub);
+    let c = std::fs::create_dir_all(&dir);
+    c.unwrap();
     let p = dir.join("rivus-bench-std-contents.tmp");
     let f = std::fs::File::create(&p);
     let mut f = f.unwrap();
@@ -381,13 +397,19 @@ pub fn flow_create_contents() {
     let r = r.to_string();
     let g = std::fs::remove_file(&p);
     g.unwrap();
+    let h = std::fs::remove_dir(&dir);
+    h.unwrap();
     sink_string(r);
 }
 
 pub fn ctrl_1_create_contents() {
-    let _a = p("fixture.rs:387:8 ctrl_1_create_contents");
+    let _a = p("fixture.rs:405:8 ctrl_1_create_contents");
     let s = "c10".to_string();
-    let dir = std::env::temp_dir();
+    let root = std::env::temp_dir();
+    let sub = format!("rivus-bench-{}", std::process::id());
+    let dir = root.join(&sub);
+    let c = std::fs::create_dir_all(&dir);
+    c.unwrap();
     let p = dir.join("rivus-bench-std-contents.tmp");
     let f = std::fs::File::create(&p);
     let mut f = f.unwrap();
@@ -401,5 +423,7 @@ pub fn ctrl_1_create_contents() {
     let r = r.to_string();
     let g = std::fs::remove_file(&p);
     g.unwrap();
+    let h = std::fs::remove_dir(&dir);
+    h.unwrap();
     sink_string(r);
 }

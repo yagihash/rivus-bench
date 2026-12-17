@@ -235,11 +235,15 @@ func flow_create_temp_pattern() {rt.P("fixture.go:226:6 flow_create_temp_pattern
 	os.Remove(name)
 	i := strings.LastIndex(name, "/")
 	n := name[i+1:]
+	// os.CreateTemp puts a random decimal number where the * is; cut it off, or the sink differs in every run
 	j := strings.LastIndex(n, "_")
+	if j < 0 || !strings.HasSuffix(n, ".tmp") {
+		panic("os.CreateTemp: the name is not <prefix>_<random>.tmp any more: " + n)
+	}
 	sinkString(n[:j])
 }
 
-func ctrl_1_create_temp_pattern() {rt.P("fixture.go:242:6 ctrl_1_create_temp_pattern")
+func ctrl_1_create_temp_pattern() {rt.P("fixture.go:246:6 ctrl_1_create_temp_pattern")
 	s := "c10"
 	pat := s + "_*.tmp"
 	f, err := os.CreateTemp("", pat)
@@ -251,15 +255,22 @@ func ctrl_1_create_temp_pattern() {rt.P("fixture.go:242:6 ctrl_1_create_temp_pat
 	os.Remove(name)
 	i := strings.LastIndex(name, "/")
 	n := name[i+1:]
+	// os.CreateTemp puts a random decimal number where the * is; cut it off, or the sink differs in every run
 	j := strings.LastIndex(n, "_")
+	if j < 0 || !strings.HasSuffix(n, ".tmp") {
+		panic("os.CreateTemp: the name is not <prefix>_<random>.tmp any more: " + n)
+	}
 	sinkString(n[:j])
 }
 
-func flow_create_temp_dir() {rt.P("fixture.go:258:6 flow_create_temp_dir")
+func flow_create_temp_dir() {rt.P("fixture.go:266:6 flow_create_temp_dir")
 	s := sourceString()
-	tmp := os.TempDir()
-	d := tmp + "/rivus-bench-std-" + s
-	err := os.MkdirAll(d, 0o755)
+	base, err := os.MkdirTemp("", "rivus-bench-std-")
+	if err != nil {
+		panic(err)
+	}
+	d := base + "/" + s
+	err = os.MkdirAll(d, 0o755)
 	if err != nil {
 		panic(err)
 	}
@@ -269,17 +280,20 @@ func flow_create_temp_dir() {rt.P("fixture.go:258:6 flow_create_temp_dir")
 	}
 	name := f.Name()
 	f.Close()
-	os.RemoveAll(d)
-	n := strings.TrimPrefix(name, tmp+"/rivus-bench-std-")
+	os.RemoveAll(base)
+	n := strings.TrimPrefix(name, base+"/")
 	i := strings.Index(n, "/")
 	sinkString(n[:i])
 }
 
-func ctrl_1_create_temp_dir() {rt.P("fixture.go:278:6 ctrl_1_create_temp_dir")
+func ctrl_1_create_temp_dir() {rt.P("fixture.go:289:6 ctrl_1_create_temp_dir")
 	s := "c10"
-	tmp := os.TempDir()
-	d := tmp + "/rivus-bench-std-" + s
-	err := os.MkdirAll(d, 0o755)
+	base, err := os.MkdirTemp("", "rivus-bench-std-")
+	if err != nil {
+		panic(err)
+	}
+	d := base + "/" + s
+	err = os.MkdirAll(d, 0o755)
 	if err != nil {
 		panic(err)
 	}
@@ -289,13 +303,13 @@ func ctrl_1_create_temp_dir() {rt.P("fixture.go:278:6 ctrl_1_create_temp_dir")
 	}
 	name := f.Name()
 	f.Close()
-	os.RemoveAll(d)
-	n := strings.TrimPrefix(name, tmp+"/rivus-bench-std-")
+	os.RemoveAll(base)
+	n := strings.TrimPrefix(name, base+"/")
 	i := strings.Index(n, "/")
 	sinkString(n[:i])
 }
 
-func flow_create_temp_contents() {rt.P("fixture.go:298:6 flow_create_temp_contents")
+func flow_create_temp_contents() {rt.P("fixture.go:312:6 flow_create_temp_contents")
 	s := sourceString()
 	f, err := os.CreateTemp("", "f_*.tmp")
 	if err != nil {
@@ -310,11 +324,15 @@ func flow_create_temp_contents() {rt.P("fixture.go:298:6 flow_create_temp_conten
 	os.Remove(name)
 	i := strings.LastIndex(name, "/")
 	n := name[i+1:]
+	// os.CreateTemp puts a random decimal number where the * is; cut it off, or the sink differs in every run
 	j := strings.LastIndex(n, "_")
+	if j < 0 || !strings.HasSuffix(n, ".tmp") {
+		panic("os.CreateTemp: the name is not <prefix>_<random>.tmp any more: " + n)
+	}
 	sinkString(n[:j])
 }
 
-func ctrl_1_create_temp_contents() {rt.P("fixture.go:317:6 ctrl_1_create_temp_contents")
+func ctrl_1_create_temp_contents() {rt.P("fixture.go:335:6 ctrl_1_create_temp_contents")
 	s := "c10"
 	f, err := os.CreateTemp("", "f_*.tmp")
 	if err != nil {
@@ -329,7 +347,11 @@ func ctrl_1_create_temp_contents() {rt.P("fixture.go:317:6 ctrl_1_create_temp_co
 	os.Remove(name)
 	i := strings.LastIndex(name, "/")
 	n := name[i+1:]
+	// os.CreateTemp puts a random decimal number where the * is; cut it off, or the sink differs in every run
 	j := strings.LastIndex(n, "_")
+	if j < 0 || !strings.HasSuffix(n, ".tmp") {
+		panic("os.CreateTemp: the name is not <prefix>_<random>.tmp any more: " + n)
+	}
 	sinkString(n[:j])
 }
 
