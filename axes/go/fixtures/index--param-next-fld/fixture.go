@@ -16,8 +16,8 @@ type itmInt struct {
 
 func readNextInt(es []itmInt) int {rt.P("fixture.go:17:6 readNextInt")
 	next, stop := iter.Pull(slices.Values(es))
+	defer stop()
 	e, ok := next()
-	stop()
 	if ok {
 		return e.a
 	}
@@ -39,8 +39,8 @@ type itmString struct {
 
 func readNextString(es []itmString) string {rt.P("fixture.go:40:6 readNextString")
 	next, stop := iter.Pull(slices.Values(es))
+	defer stop()
 	e, ok := next()
-	stop()
 	if ok {
 		return e.a
 	}

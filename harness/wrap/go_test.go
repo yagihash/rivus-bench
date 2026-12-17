@@ -76,3 +76,18 @@ func TestGoSelectEmpty(t *testing.T) {
 		t.Errorf("only select {} gets the marker:\n%s", got)
 	}
 }
+
+func TestGoDeferPullStopHasNoMarker(t *testing.T) {
+	src := "package fixture\n\nfunc f() {rt.P(\"a\")\n\tnext, stop := iter.Pull(xs)\n\tdefer stop()\n\tdefer g()\n\t_ = next\n}\n"
+	out, _, err := Go([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(out)
+	if strings.Contains(got, "defer stop(); defer rt.S") {
+		t.Errorf("a marker follows the deferred stop:\n%s", got)
+	}
+	if !strings.Contains(got, "defer g(); defer rt.S(6)") {
+		t.Errorf("the marker of a fixture call is gone:\n%s", got)
+	}
+}
