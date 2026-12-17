@@ -1,0 +1,12 @@
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:27:13"}
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:28:13"}
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:35:13"}
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:36:13"}
+{"callee":"fixture.rs:19:4 dec_int","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:29:10"}
+{"callee":"fixture.rs:40:4 fetch_string","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:50:13"}
+{"callee":"fixture.rs:48:4 pass_string","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:62:13"}
+{"callee":"fixture.rs:48:4 pass_string","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:63:13"}
+{"callee":"fixture.rs:48:4 pass_string","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:70:13"}
+{"callee":"fixture.rs:48:4 pass_string","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:71:13"}
+{"callee":"fixture.rs:54:4 dec_string","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:64:17"}
+{"callee":"fixture.rs:5:4 fetch_int","fixture":"branch--fail-lib","implicit":false,"site":"fixture.rs:15:13"}

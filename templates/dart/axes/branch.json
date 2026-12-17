@@ -19,6 +19,166 @@
     },
     {"name": "table-scan", "decls": ["class Hold{N} {", "  {T} a;", "  {T} b;", "  Hold{N}(this.a, this.b);", "}", "", "class Hdl{N} {", "  final String name;", "  final void Function(Hold{N}, {T}) fn;", "  Hdl{N}(this.name, this.fn);", "}", "", "void set{N}(Hold{N} o, {T} v) {", "  @@PROBE set{N}|set{N}@@", "  o.a = v;", "}", "", "void clr{N}(Hold{N} o, {T} v) {", "  @@PROBE clr{N}|clr{N}@@", "  o.a = {K2};", "}"], "flow": ["final o = Hold{N}({K}, {K});", "final hs = [Hdl{N}('set', set{N}), Hdl{N}('clr', clr{N})];", "for (final h in hs) {", "  if (h.name == 'set') {", "    h.fn(o, {SRC});", "  }", "}", "{SINK}(o.a);"], "ctrl": ["final o = Hold{N}({K}, {K});", "final hs = [Hdl{N}('set', set{N}), Hdl{N}('clr', clr{N})];", "for (final h in hs) {", "  if (h.name == 'clr') {", "    h.fn(o, {SRC});", "  }", "}", "{SINK}(o.a);"]},
     {"name": "table-find", "decls": ["class Hold{N} {", "  {T} a;", "  {T} b;", "  Hold{N}(this.a, this.b);", "}", "", "class Hdl{N} {", "  final String name;", "  final void Function(Hold{N}, {T}) fn;", "  Hdl{N}(this.name, this.fn);", "}", "", "void set{N}(Hold{N} o, {T} v) {", "  @@PROBE set{N}|set{N}@@", "  o.a = v;", "}", "", "void clr{N}(Hold{N} o, {T} v) {", "  @@PROBE clr{N}|clr{N}@@", "  o.a = {K2};", "}", "", "void Function(Hold{N}, {T})? find{N}(List<Hdl{N}> hs, String name) {", "  @@PROBE find{N}|find{N}@@", "  for (final h in hs) {", "    if (h.name == name) {", "      return h.fn;", "    }", "  }", "  return null;", "}"], "flow": ["final o = Hold{N}({K}, {K});", "final hs = [Hdl{N}('set', set{N}), Hdl{N}('clr', clr{N})];", "find{N}(hs, 'set')!(o, {SRC});", "{SINK}(o.a);"], "ctrl": ["final o = Hold{N}({K}, {K});", "final hs = [Hdl{N}('set', set{N}), Hdl{N}('clr', clr{N})];", "find{N}(hs, 'clr')!(o, {SRC});", "{SINK}(o.a);"]},
-    {"name": "table-call", "decls": ["class Hold{N} {", "  {T} a;", "  {T} b;", "  Hold{N}(this.a, this.b);", "}", "", "class Hdl{N} {", "  final String name;", "  final void Function(Hold{N}, {T}) fn;", "  Hdl{N}(this.name, this.fn);", "}", "", "void set{N}(Hold{N} o, {T} v) {", "  @@PROBE set{N}|set{N}@@", "  o.a = v;", "}", "", "void clr{N}(Hold{N} o, {T} v) {", "  @@PROBE clr{N}|clr{N}@@", "  o.a = {K2};", "}", "", "void run{N}(List<Hdl{N}> hs, String name, Hold{N} o, {T} v) {", "  @@PROBE run{N}|run{N}@@", "  for (final h in hs) {", "    if (h.name == name) {", "      h.fn(o, v);", "    }", "  }", "}"], "flow": ["final o = Hold{N}({K}, {K});", "final hs = [Hdl{N}('set', set{N}), Hdl{N}('clr', clr{N})];", "run{N}(hs, 'set', o, {SRC});", "{SINK}(o.a);"], "ctrl": ["final o = Hold{N}({K}, {K});", "final hs = [Hdl{N}('set', set{N}), Hdl{N}('clr', clr{N})];", "run{N}(hs, 'clr', o, {SRC});", "{SINK}(o.a);"]}
+    {"name": "table-call", "decls": ["class Hold{N} {", "  {T} a;", "  {T} b;", "  Hold{N}(this.a, this.b);", "}", "", "class Hdl{N} {", "  final String name;", "  final void Function(Hold{N}, {T}) fn;", "  Hdl{N}(this.name, this.fn);", "}", "", "void set{N}(Hold{N} o, {T} v) {", "  @@PROBE set{N}|set{N}@@", "  o.a = v;", "}", "", "void clr{N}(Hold{N} o, {T} v) {", "  @@PROBE clr{N}|clr{N}@@", "  o.a = {K2};", "}", "", "void run{N}(List<Hdl{N}> hs, String name, Hold{N} o, {T} v) {", "  @@PROBE run{N}|run{N}@@", "  for (final h in hs) {", "    if (h.name == name) {", "      h.fn(o, v);", "    }", "  }", "}"], "flow": ["final o = Hold{N}({K}, {K});", "final hs = [Hdl{N}('set', set{N}), Hdl{N}('clr', clr{N})];", "run{N}(hs, 'set', o, {SRC});", "{SINK}(o.a);"], "ctrl": ["final o = Hold{N}({K}, {K});", "final hs = [Hdl{N}('set', set{N}), Hdl{N}('clr', clr{N})];", "run{N}(hs, 'clr', o, {SRC});", "{SINK}(o.a);"]},
+    {
+      "name": "fail-lib",
+      "imports": [
+        "dart:convert"
+      ],
+      "decls": [
+        "{T} fetch{N}({T} v, bool ok) {",
+        "  @@PROBE fetch{N}|fetch{N}@@",
+        "  if (ok) {",
+        "    return {K2};",
+        "  }",
+        "  throw Exception('bad: ${jsonEncode(v)}');",
+        "}",
+        "",
+        "{T} pass{N}({T} v, bool ok) {",
+        "  @@PROBE pass{N}|pass{N}@@",
+        "  final r = fetch{N}(v, ok);",
+        "  return r;",
+        "}",
+        "",
+        "{T} dec{N}(Object e) {",
+        "  @@PROBE dec{N}|dec{N}@@",
+        "  final s = e.toString();",
+        "  return jsonDecode(s.substring(s.indexOf('bad: ') + 5)) as {T};",
+        "}"
+      ],
+      "flow": [
+        "final v = {SRC};",
+        "Object? err;",
+        "try {",
+        "  pass{N}(v, false);",
+        "} catch (e) {",
+        "  err = e;",
+        "}",
+        "final r = pass{N}(v, true);",
+        "{SINK}(dec{N}(err!));"
+      ],
+      "ctrl": [
+        "final v = {SRC};",
+        "Object? err;",
+        "try {",
+        "  pass{N}(v, false);",
+        "} catch (e) {",
+        "  err = e;",
+        "}",
+        "final r = pass{N}(v, true);",
+        "{SINK}(r);"
+      ]
+    },
+    {
+      "name": "fail-new",
+      "imports": [
+        "dart:convert"
+      ],
+      "decls": [
+        "class Fail{N} implements Exception {",
+        "  final String m;",
+        "  Fail{N}(this.m);",
+        "",
+        "  @override",
+        "  String toString() {",
+        "    @@PROBE Fail{N}.toString|toString@@",
+        "    return m;",
+        "  }",
+        "}",
+        "",
+        "{T} fetch{N}({T} v, bool ok) {",
+        "  @@PROBE fetch{N}|fetch{N}@@",
+        "  if (ok) {",
+        "    return {K2};",
+        "  }",
+        "  throw Fail{N}('bad: ${jsonEncode(v)}');",
+        "}",
+        "",
+        "{T} pass{N}({T} v, bool ok) {",
+        "  @@PROBE pass{N}|pass{N}@@",
+        "  final r = fetch{N}(v, ok);",
+        "  return r;",
+        "}",
+        "",
+        "{T} dec{N}(Object e) {",
+        "  @@PROBE dec{N}|dec{N}@@",
+        "  final s = e.toString();",
+        "  return jsonDecode(s.substring(s.indexOf('bad: ') + 5)) as {T};",
+        "}"
+      ],
+      "flow": [
+        "final v = {SRC};",
+        "Object? err;",
+        "try {",
+        "  pass{N}(v, false);",
+        "} catch (e) {",
+        "  err = e;",
+        "}",
+        "final r = pass{N}(v, true);",
+        "{SINK}(dec{N}(err!));"
+      ],
+      "ctrl": [
+        "final v = {SRC};",
+        "Object? err;",
+        "try {",
+        "  pass{N}(v, false);",
+        "} catch (e) {",
+        "  err = e;",
+        "}",
+        "final r = pass{N}(v, true);",
+        "{SINK}(r);"
+      ]
+    },
+    {
+      "name": "fail-ok",
+      "imports": [
+        "dart:convert"
+      ],
+      "decls": [
+        "{T} fetch{N}({T} v, bool ok) {",
+        "  @@PROBE fetch{N}|fetch{N}@@",
+        "  if (ok) {",
+        "    return v;",
+        "  }",
+        "  throw Exception('bad: ${jsonEncode(v)}');",
+        "}",
+        "",
+        "{T} pass{N}({T} v, bool ok) {",
+        "  @@PROBE pass{N}|pass{N}@@",
+        "  final r = fetch{N}(v, ok);",
+        "  return r;",
+        "}",
+        "",
+        "{T} dec{N}(Object e) {",
+        "  @@PROBE dec{N}|dec{N}@@",
+        "  final s = e.toString();",
+        "  return jsonDecode(s.substring(s.indexOf('bad: ') + 5)) as {T};",
+        "}"
+      ],
+      "flow": [
+        "final v = {SRC};",
+        "final k = {K};",
+        "try {",
+        "  pass{N}(v, false);",
+        "} on Exception catch (_) {",
+        "  // the failure carries the source in its message; nothing reads it",
+        "}",
+        "final r1 = pass{N}(k, true);",
+        "final r2 = pass{N}(v, true);",
+        "{SINK}(r2);"
+      ],
+      "ctrl": [
+        "final v = {SRC};",
+        "final k = {K};",
+        "try {",
+        "  pass{N}(v, false);",
+        "} on Exception catch (_) {",
+        "  // the failure carries the source in its message; nothing reads it",
+        "}",
+        "final r1 = pass{N}(k, true);",
+        "final r2 = pass{N}(v, true);",
+        "{SINK}(r1);"
+      ]
+    }
   ]
 }

@@ -1,0 +1,14 @@
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:23:13"}
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:24:14"}
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:25:14"}
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:33:13"}
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:34:14"}
+{"callee":"fixture.rs:13:4 pass_int","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:35:14"}
+{"callee":"fixture.rs:39:4 fetch_string","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:49:13"}
+{"callee":"fixture.rs:47:4 pass_string","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:57:13"}
+{"callee":"fixture.rs:47:4 pass_string","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:58:14"}
+{"callee":"fixture.rs:47:4 pass_string","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:59:14"}
+{"callee":"fixture.rs:47:4 pass_string","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:67:13"}
+{"callee":"fixture.rs:47:4 pass_string","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:68:14"}
+{"callee":"fixture.rs:47:4 pass_string","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:69:14"}
+{"callee":"fixture.rs:5:4 fetch_int","fixture":"branch--fail-ok","implicit":false,"site":"fixture.rs:15:13"}

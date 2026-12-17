@@ -19,6 +19,110 @@
     },
     {"name": "table-scan", "decls": ["struct Hold{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Hdl{N} {", "    name: &'static str,", "    f: fn(&mut Hold{N}, {T}),", "}", "", "fn set_{L}(o: &mut Hold{N}, v: {T}) {", "    @@PROBE set_{L}|set_{L}@@", "    o.a = v;", "}", "", "fn clr_{L}(o: &mut Hold{N}, _v: {T}) {", "    @@PROBE clr_{L}|clr_{L}@@", "    o.a = {K2};", "}"], "flow": ["let mut o = Hold{N} { a: {K}, b: {K} };", "let hs = vec![Hdl{N} { name: \"set\", f: set_{L} }, Hdl{N} { name: \"clr\", f: clr_{L} }];", "for h in &hs {", "    if h.name == \"set\" {", "        (h.f)(&mut o, {SRC});", "    }", "}", "{SINK}(o.a.clone());"], "ctrl": ["let mut o = Hold{N} { a: {K}, b: {K} };", "let hs = vec![Hdl{N} { name: \"set\", f: set_{L} }, Hdl{N} { name: \"clr\", f: clr_{L} }];", "for h in &hs {", "    if h.name == \"clr\" {", "        (h.f)(&mut o, {SRC});", "    }", "}", "{SINK}(o.a.clone());"]},
     {"name": "table-find", "decls": ["struct Hold{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Hdl{N} {", "    name: &'static str,", "    f: fn(&mut Hold{N}, {T}),", "}", "", "fn set_{L}(o: &mut Hold{N}, v: {T}) {", "    @@PROBE set_{L}|set_{L}@@", "    o.a = v;", "}", "", "fn clr_{L}(o: &mut Hold{N}, _v: {T}) {", "    @@PROBE clr_{L}|clr_{L}@@", "    o.a = {K2};", "}", "", "fn find_{L}(hs: &Vec<Hdl{N}>, name: &str) -> Option<fn(&mut Hold{N}, {T})> {", "    @@PROBE find_{L}|find_{L}@@", "    for h in hs {", "        if h.name == name {", "            return Some(h.f);", "        }", "    }", "    None", "}"], "flow": ["let mut o = Hold{N} { a: {K}, b: {K} };", "let hs = vec![Hdl{N} { name: \"set\", f: set_{L} }, Hdl{N} { name: \"clr\", f: clr_{L} }];", "let f = find_{L}(&hs, \"set\").unwrap();", "f(&mut o, {SRC});", "{SINK}(o.a.clone());"], "ctrl": ["let mut o = Hold{N} { a: {K}, b: {K} };", "let hs = vec![Hdl{N} { name: \"set\", f: set_{L} }, Hdl{N} { name: \"clr\", f: clr_{L} }];", "let f = find_{L}(&hs, \"clr\").unwrap();", "f(&mut o, {SRC});", "{SINK}(o.a.clone());"]},
-    {"name": "table-call", "decls": ["struct Hold{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Hdl{N} {", "    name: &'static str,", "    f: fn(&mut Hold{N}, {T}),", "}", "", "fn set_{L}(o: &mut Hold{N}, v: {T}) {", "    @@PROBE set_{L}|set_{L}@@", "    o.a = v;", "}", "", "fn clr_{L}(o: &mut Hold{N}, _v: {T}) {", "    @@PROBE clr_{L}|clr_{L}@@", "    o.a = {K2};", "}", "", "fn run_{L}(hs: &Vec<Hdl{N}>, name: &str, o: &mut Hold{N}, v: {T}) {", "    @@PROBE run_{L}|run_{L}@@", "    for h in hs {", "        if h.name == name {", "            (h.f)(o, v);", "            return;", "        }", "    }", "}"], "flow": ["let mut o = Hold{N} { a: {K}, b: {K} };", "let hs = vec![Hdl{N} { name: \"set\", f: set_{L} }, Hdl{N} { name: \"clr\", f: clr_{L} }];", "run_{L}(&hs, \"set\", &mut o, {SRC});", "{SINK}(o.a.clone());"], "ctrl": ["let mut o = Hold{N} { a: {K}, b: {K} };", "let hs = vec![Hdl{N} { name: \"set\", f: set_{L} }, Hdl{N} { name: \"clr\", f: clr_{L} }];", "run_{L}(&hs, \"clr\", &mut o, {SRC});", "{SINK}(o.a.clone());"]}
+    {"name": "table-call", "decls": ["struct Hold{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Hdl{N} {", "    name: &'static str,", "    f: fn(&mut Hold{N}, {T}),", "}", "", "fn set_{L}(o: &mut Hold{N}, v: {T}) {", "    @@PROBE set_{L}|set_{L}@@", "    o.a = v;", "}", "", "fn clr_{L}(o: &mut Hold{N}, _v: {T}) {", "    @@PROBE clr_{L}|clr_{L}@@", "    o.a = {K2};", "}", "", "fn run_{L}(hs: &Vec<Hdl{N}>, name: &str, o: &mut Hold{N}, v: {T}) {", "    @@PROBE run_{L}|run_{L}@@", "    for h in hs {", "        if h.name == name {", "            (h.f)(o, v);", "            return;", "        }", "    }", "}"], "flow": ["let mut o = Hold{N} { a: {K}, b: {K} };", "let hs = vec![Hdl{N} { name: \"set\", f: set_{L} }, Hdl{N} { name: \"clr\", f: clr_{L} }];", "run_{L}(&hs, \"set\", &mut o, {SRC});", "{SINK}(o.a.clone());"], "ctrl": ["let mut o = Hold{N} { a: {K}, b: {K} };", "let hs = vec![Hdl{N} { name: \"set\", f: set_{L} }, Hdl{N} { name: \"clr\", f: clr_{L} }];", "run_{L}(&hs, \"clr\", &mut o, {SRC});", "{SINK}(o.a.clone());"]},
+    {
+      "name": "fail-lib",
+      "decls": [
+        "fn fetch_{L}(v: {T}, ok: bool) -> Result<{T}, std::io::Error> {",
+        "    @@PROBE fetch_{L}|fetch_{L}@@",
+        "    if ok {",
+        "        return Ok({K2});",
+        "    }",
+        "    Err(std::io::Error::new(std::io::ErrorKind::Other, format!(\"bad: {}\", v)))",
+        "}",
+        "",
+        "fn pass_{L}(v: {T}, ok: bool) -> Result<{T}, std::io::Error> {",
+        "    @@PROBE pass_{L}|pass_{L}@@",
+        "    let r = fetch_{L}(v, ok)?;",
+        "    Ok(r)",
+        "}",
+        "",
+        "fn dec_{L}(e: std::io::Error) -> {T} {",
+        "    @@PROBE dec_{L}|dec_{L}@@",
+        "    e.to_string().strip_prefix(\"bad: \").unwrap().parse::<{T}>().unwrap()",
+        "}"
+      ],
+      "flow": [
+        "let v = {SRC};",
+        "let a = pass_{L}(v.clone(), false);",
+        "let r = pass_{L}(v, true);",
+        "{SINK}(dec_{L}(a.unwrap_err()));"
+      ],
+      "ctrl": [
+        "let v = {SRC};",
+        "let a = pass_{L}(v.clone(), false);",
+        "let r = pass_{L}(v, true);",
+        "{SINK}(r.unwrap());"
+      ]
+    },
+    {
+      "name": "fail-new",
+      "decls": [
+        "fn fetch_{L}(v: {T}, ok: bool) -> Result<{T}, Box<dyn std::error::Error>> {",
+        "    @@PROBE fetch_{L}|fetch_{L}@@",
+        "    if ok {",
+        "        return Ok({K2});",
+        "    }",
+        "    Err(format!(\"bad: {}\", v).into())",
+        "}",
+        "",
+        "fn pass_{L}(v: {T}, ok: bool) -> Result<{T}, Box<dyn std::error::Error>> {",
+        "    @@PROBE pass_{L}|pass_{L}@@",
+        "    let r = fetch_{L}(v, ok)?;",
+        "    Ok(r)",
+        "}",
+        "",
+        "fn dec_{L}(e: Box<dyn std::error::Error>) -> {T} {",
+        "    @@PROBE dec_{L}|dec_{L}@@",
+        "    e.to_string().strip_prefix(\"bad: \").unwrap().parse::<{T}>().unwrap()",
+        "}"
+      ],
+      "flow": [
+        "let v = {SRC};",
+        "let a = pass_{L}(v.clone(), false);",
+        "let r = pass_{L}(v, true);",
+        "{SINK}(dec_{L}(a.unwrap_err()));"
+      ],
+      "ctrl": [
+        "let v = {SRC};",
+        "let a = pass_{L}(v.clone(), false);",
+        "let r = pass_{L}(v, true);",
+        "{SINK}(r.unwrap());"
+      ]
+    },
+    {
+      "name": "fail-ok",
+      "decls": [
+        "fn fetch_{L}(v: {T}, ok: bool) -> Result<{T}, String> {",
+        "    @@PROBE fetch_{L}|fetch_{L}@@",
+        "    if ok {",
+        "        return Ok(v);",
+        "    }",
+        "    Err(format!(\"bad: {}\", v))",
+        "}",
+        "",
+        "fn pass_{L}(v: {T}, ok: bool) -> Result<{T}, String> {",
+        "    @@PROBE pass_{L}|pass_{L}@@",
+        "    let r = fetch_{L}(v, ok)?;",
+        "    Ok(r)",
+        "}"
+      ],
+      "flow": [
+        "let v = {SRC};",
+        "let k = {K};",
+        "let a = pass_{L}(v.clone(), false);",
+        "let r1 = pass_{L}(k, true).unwrap();",
+        "let r2 = pass_{L}(v, true).unwrap();",
+        "{SINK}(r2);"
+      ],
+      "ctrl": [
+        "let v = {SRC};",
+        "let k = {K};",
+        "let a = pass_{L}(v.clone(), false);",
+        "let r1 = pass_{L}(k, true).unwrap();",
+        "let r2 = pass_{L}(v, true).unwrap();",
+        "{SINK}(r1);"
+      ]
+    }
   ]
 }
