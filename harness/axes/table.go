@@ -94,10 +94,10 @@ func indexVariants() []string {
 
 // branchVariants are the variants of the branch axis: a constant condition in the same function (local), through a call (call) and a switch
 // (switch); then a handler table, a list of (name, function value) elements where a constant name picks the function that is called
-// (table-<way>: scan is a loop with an if on the name, call a function that finds and calls it; a find that returns the function value waits for
-// the Rust resolver to read a call through a local bound to a call's result). The flow picks the handler that writes the source; the control picks the other, so the first is a dead branch decided by the constant.
+// (table-<way>: scan is a loop with an if on the name, find a function that returns the function value, call a function that finds and calls
+// it). The flow picks the handler that writes the source; the control picks the other, so the first is a dead branch decided by the constant.
 func branchVariants() []string {
-	return []string{"local", "call", "switch", "table-scan", "table-call"}
+	return []string{"local", "call", "switch", "table-scan", "table-find", "table-call"}
 }
 
 // fieldVariants are the variants of the field axis: a field written and read in one function (local), through a call (call) and nested
