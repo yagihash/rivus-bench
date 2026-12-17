@@ -220,7 +220,7 @@ type Table struct {
 //
 // The lines are the body of the functions flow_<type> and ctrl_<type>; Decls are the declarations the body uses (a type, a helper
 // function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {L} its lower-case name (int, string), {SRC} and {SINK} the source and the sink
-// of the type, {K} and {K2} two constants of the type. Each body has exactly one {SRC} and one {SINK}, and Ctrl differs from Flow in
+// of the type, {K} and {K2} two constants of the type. Each body has exactly one {SRC} and one {SINK} (a variant with SinkIn: the {SINK} is in Decls, see decls.go, and the bodies have none), and Ctrl differs from Flow in
 // exactly one line. ImplicitCalls lists the implicit-call kinds (docs/SPEC.md §3) that the variant's calls may have; the other variants have
 // none, and the take fails on an implicit call that no listed kind claims. Rust's async variants list async-poll: the executor's poll of an
 // async fn is an implicit call.
@@ -228,6 +228,7 @@ type Variant struct {
 	Name          string   `json:"name"`
 	NA            string   `json:"n_a,omitempty"`
 	ImplicitCalls []string `json:"implicit_calls,omitempty"`
+	SinkIn        string   `json:"sink_in,omitempty"` // "decls" (SinkInDecls): the sink is in a decl'd function that the flow function reaches, see decls.go
 	Imports       []string `json:"imports,omitempty"` // Go: packages the Decls and bodies use, merged into the fixture's import block
 	Decls         []string `json:"decls,omitempty"`
 	Flow          []string `json:"flow,omitempty"`
@@ -332,12 +333,23 @@ func validateVariant(axis string, v Variant) []string {
 			}
 		}
 	}
+	if v.SinkIn != "" && v.SinkIn != SinkInDecls {
+		bad("sink_in is %q, and the only value is %q", v.SinkIn, SinkInDecls)
+	}
+	sinks := 1 // {SINK}s of a body: one, or none when the sink is in the decls
+	if v.SinkIn == SinkInDecls {
+		sinks = 0
+		if !strings.Contains(strings.Join(v.Decls, "\n"), "{SINK}") {
+			bad("sink_in is decls, and the decls have no {SINK}")
+		}
+	}
 	for name, body := range map[string][]string{"flow": v.Flow, "ctrl": v.Ctrl} {
 		text := strings.Join(body, "\n")
-		for _, s := range []string{"{SRC}", "{SINK}"} {
-			if n := strings.Count(text, s); n != 1 {
-				bad("%s has %d of %s, not 1", name, n, s)
-			}
+		if n := strings.Count(text, "{SRC}"); n != 1 {
+			bad("%s has %d of {SRC}, not 1", name, n)
+		}
+		if n := strings.Count(text, "{SINK}"); n != sinks {
+			bad("%s has %d of {SINK}, not %d", name, n, sinks)
 		}
 	}
 	if len(v.Flow) != len(v.Ctrl) {

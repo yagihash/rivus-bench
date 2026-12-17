@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -42,12 +43,16 @@ type toolchain struct {
 	lang  truth.Lang
 	build func(root, id, tmp string, wrapped []byte) (string, error)
 	ends  func(src []byte, fn string) (source, sink string, err error)
+	// calls is ends without the count of sinks: every source call and every sink call of the function fn (a variant with sink_in: decls
+	// has none of the second in its pair functions).
+	calls  func(src []byte, fn string) (sources, sinks []string, err error)
+	sinkRE *regexp.Regexp // a sink call of the fixture file, for the sink of a decl'd function (declSink)
 }
 
 var toolchains = map[string]toolchain{
-	"go":   {truth.GoLang, goBuild, goEnds},
-	"dart": {truth.DartLang, dartBuild, dartEnds},
-	"rust": {truth.RustLang, rustBuild, rustEnds},
+	"go":   {truth.GoLang, goBuild, goEnds, goCalls, goSinkRE},
+	"dart": {truth.DartLang, dartBuild, dartEnds, dartCalls, dartSinkRE},
+	"rust": {truth.RustLang, rustBuild, rustEnds, rustCalls, rustSinkRE},
 }
 
 // Take takes the truth of the fixtures of axes/<lang>/fixtures that match one of the globs only (all when it is empty); the files of the
@@ -190,7 +195,7 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 			if msg := checkRun(fn, isFlow, typ, obs, strs); msg != "" {
 				return fail("%s", msg)
 			}
-			from, to, err := tc.ends(src, fn)
+			from, to, err := variantEnds(tc, f.Variant, src, fn, log[fn])
 			if err != nil {
 				return fail("%v", err)
 			}
@@ -263,10 +268,29 @@ func checkRun(fn string, flow bool, typ string, obs truth.FlowObs, strs truth.Fl
 
 // goEnds returns the positions ("fixture.go:line:col" of the name) of the one source call and the one sink call of the function fn.
 func goEnds(src []byte, fn string) (source, sink string, err error) {
+	srcs, sinks, err := goCalls(src, fn)
+	if err != nil {
+		return "", "", err
+	}
+	return one(fn, srcs, sinks)
+}
+
+var goSinkRE = regexp.MustCompile(`\b(?:sink|sinkString)\(`)
+
+// one is the one source call and the one sink call of fn, or the error that says how many there are.
+func one(fn string, srcs, sinks []string) (source, sink string, err error) {
+	if len(srcs) != 1 || len(sinks) != 1 {
+		return "", "", fmt.Errorf("%s has %d source calls and %d sink calls, not one each", fn, len(srcs), len(sinks))
+	}
+	return srcs[0], sinks[0], nil
+}
+
+// goCalls returns the positions of every source call and every sink call in the body of the function fn.
+func goCalls(src []byte, fn string) (srcs, sinks []string, err error) {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, "fixture.go", src, parser.SkipObjectResolution)
 	if err != nil {
-		return "", "", err
+		return nil, nil, err
 	}
 	var decl *ast.FuncDecl
 	for _, d := range f.Decls {
@@ -275,9 +299,8 @@ func goEnds(src []byte, fn string) (source, sink string, err error) {
 		}
 	}
 	if decl == nil {
-		return "", "", fmt.Errorf("no function %s", fn)
+		return nil, nil, fmt.Errorf("no function %s", fn)
 	}
-	var srcs, sinks []string
 	ast.Inspect(decl.Body, func(n ast.Node) bool {
 		c, ok := n.(*ast.CallExpr)
 		if !ok {
@@ -297,10 +320,7 @@ func goEnds(src []byte, fn string) (source, sink string, err error) {
 		}
 		return true
 	})
-	if len(srcs) != 1 || len(sinks) != 1 {
-		return "", "", fmt.Errorf("%s has %d source calls and %d sink calls, not one each", fn, len(srcs), len(sinks))
-	}
-	return srcs[0], sinks[0], nil
+	return srcs, sinks, nil
 }
 
 // takeCalls resolves the calls the runs of the pair functions saw, over all of them: one line for each (site, callee).

@@ -84,6 +84,11 @@ func rustEnds(src []byte, fn string) (source, sink string, err error) {
 	return lineEnds(src, "fixture.rs", "pub(crate) fn "+fn+"() {", fn, rustSourceRE, rustSinkRE)
 }
 
+// rustCalls is calls for fixture.rs.
+func rustCalls(src []byte, fn string) (srcs, sinks []string, err error) {
+	return lineCalls(src, "fixture.rs", "pub(crate) fn "+fn+"() {", fn, rustSourceRE, rustSinkRE)
+}
+
 // rustBuild builds the wrapped fixture with truth.RustLang.Build, which reads Cargo.toml and main.rs from <root>/fixtures/rust/<id>, links
 // <root>/harness for the runtime and runs the toolchain of <root>/rust-toolchain.toml: it gets a root of its own below tmp that has just these.
 func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
