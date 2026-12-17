@@ -7,7 +7,7 @@ use crate::out_push::Push;
 use crate::out_store::Store;
 use crate::pipe_ingest::ingest;
 use crate::pipe_stage::{chain, Stage};
-use crate::pipe_types::{fanout, Agg, Rec, Receiver, Tally};
+use crate::pipe_types::{fanout, mark_stage, Cell, Agg, Rec, Receiver, Tally};
 use std::fmt::Write;
 
 /// world is what every batch finds: a backlog with one row, and a file of tags when tags is set.
@@ -126,4 +126,13 @@ pub fn batch_seed() {
     let (backlog, mut fs) = world(true);
     let mut c = Conn::new();
     batch(&mut c, &backlog, &mut fs, 100, String::from("n"));
+}
+
+/// batch_cell runs a marking stage over a list of two cells and reads the mark of each cell back.
+pub fn batch_cell() {
+    
+    let mut cells = vec![Cell::default(), Cell::default()];
+    mark_stage(&mut cells, 0, source_string_at("p-cell"));
+    sink_string_at("k-cell0", &cells[0].mark);
+    sink_string_at("k-cell1", &cells[1].mark);
 }

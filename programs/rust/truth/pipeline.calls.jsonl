@@ -95,3 +95,4 @@
 {"callee":"pipe/types.rs:46:8 Tally::take","fixture":"pipeline","implicit":false,"prog":"rust-prog-pipeline","scenario":"batch-seed","site":"pipe/types.rs:22:11"}
 {"callee":"pipe/types.rs:55:8 Agg::fmt","fixture":"pipeline","implicit":true,"kind":"fmt","prog":"rust-prog-pipeline","scenario":"batch-ok","site":"main.rs:53:13","stmt":"main.rs:53:13","via":"std","via_entry":"std::write"}
 {"callee":"pipe/types.rs:55:8 Agg::fmt","fixture":"pipeline","implicit":true,"kind":"fmt","prog":"rust-prog-pipeline","scenario":"batch-seed","site":"main.rs:53:13","stmt":"main.rs:53:13","via":"std","via_entry":"std::write"}
+{"callee":"pipe/types.rs:69:8 mark_stage","fixture":"pipeline","implicit":false,"prog":"rust-prog-pipeline","scenario":"batch-cell","site":"main.rs:135:5"}

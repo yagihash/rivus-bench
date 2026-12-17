@@ -57,3 +57,17 @@ impl fmt::Display for Agg {
         write!(f, "agg {}", self.sum)
     }
 }
+
+/// Cell is an element of the list that a marking stage works on.
+#[derive(Clone, Default)]
+pub struct Cell {
+    pub mark: String,
+    pub rest: String,
+}
+
+/// mark_stage is a stage function: it takes the cell i out of the list and writes its mark.
+pub fn mark_stage(cells: &mut Vec<Cell>, i: usize, v: String) {
+    
+    let c = &mut cells[i];
+    c.mark = v;
+}

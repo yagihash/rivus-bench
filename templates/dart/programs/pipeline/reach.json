@@ -1,7 +1,8 @@
 {
   "scenarios": [
     "batch-ok",
-    "batch-bad"
+    "batch-bad",
+    "batch-cell"
   ],
   "uses": {
     "kinds": [
@@ -32,7 +33,11 @@
   "layers": {
     "ing": "arg-param",
     "stg": "closure-call",
-    "fan": "dispatch"
+    "fan": "dispatch",
+    "cmark": "arg-param",
+    "ctake": "elem-load",
+    "cwrite": "field-store",
+    "cread": "field-load"
   },
   "implicit_calls": [
     "call",
@@ -351,6 +356,32 @@
       "to": "k-row-qty",
       "reached": false,
       "reason": "other-request"
+    },
+    {
+      "scenario": "batch-cell",
+      "from": "p-cell",
+      "to": "k-cell0",
+      "reached": true,
+      "via": [
+        "cmark",
+        "ctake",
+        "cwrite",
+        "cread"
+      ],
+      "ctxs": [
+        "call",
+        "elem",
+        "field",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-cell",
+      "from": "p-cell",
+      "to": "k-cell1",
+      "reached": false,
+      "reason": "other-element"
     }
   ]
 }

@@ -161,6 +161,47 @@
     },
     {
       "kind": "probe",
+      "file": "main.dart",
+      "line": 69,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "cmark",
+      "file": "main.dart",
+      "line": 71,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "p-cell",
+      "file": "main.dart",
+      "line": 71,
+      "col": 30
+    },
+    {
+      "kind": "sink",
+      "id": "k-cell0",
+      "file": "main.dart",
+      "line": 72,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "cread",
+      "file": "main.dart",
+      "line": 72,
+      "col": 25
+    },
+    {
+      "kind": "sink",
+      "id": "k-cell1",
+      "file": "main.dart",
+      "line": 73,
+      "col": 3
+    },
+    {
+      "kind": "probe",
       "file": "push.dart",
       "line": 7,
       "col": 3
@@ -295,6 +336,32 @@
       "kind": "probe",
       "file": "stages.dart",
       "line": 7,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "stages.dart",
+      "line": 20,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "stages.dart",
+      "line": 26,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "ctake",
+      "file": "stages.dart",
+      "line": 27,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "cwrite",
+      "file": "stages.dart",
+      "line": 28,
       "col": 3
     },
     {

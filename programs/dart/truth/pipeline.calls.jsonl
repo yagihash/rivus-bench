@@ -103,6 +103,9 @@
 {"callee":"stage.dart:9:3 Stage.new","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-ok","site":"stage.dart:70:10"}
 {"callee":"stage.dart:9:3 Stage.new","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-ok","site":"stage.dart:81:10"}
 {"callee":"stage.dart:9:3 Stage.new","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-ok","site":"stage.dart:92:10"}
+{"callee":"stages.dart:19:3 Cell.new","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-cell","site":"main.dart:70:16"}
+{"callee":"stages.dart:19:3 Cell.new","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-cell","site":"main.dart:70:24"}
+{"callee":"stages.dart:25:12 markCell","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-cell","site":"main.dart:71:11"}
 {"callee":"stages.dart:6:11 makeStages","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-bad","site":"main.dart:42:18"}
 {"callee":"stages.dart:6:11 makeStages","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-ok","site":"main.dart:42:18"}
 {"callee":"store.dart:14:8 StoreRx.take","fixture":"pipeline","implicit":false,"prog":"dart-prog-pipeline","scenario":"batch-ok","site":"fanout.dart:14:10"}

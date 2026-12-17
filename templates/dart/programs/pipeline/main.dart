@@ -63,3 +63,12 @@ void batchBad() {
   final (db, fs) = world();
   run(batch(7, true), db, fs, Conn());
 }
+
+/// batchCell runs a marking stage over a list of two cells and reads the mark of each cell back.
+void batchCell() {
+  {{probe}}
+  var cells = [Cell(), Cell()];
+  cells = {{layer "cmark"}}markCell(cells, 0, {{source "p-cell"}}sourceString('p-cell'));
+  {{sink "k-cell0"}}sinkString('k-cell0', {{layer "cread"}}cells[0].mark);
+  {{sink "k-cell1"}}sinkString('k-cell1', cells[1].mark);
+}
