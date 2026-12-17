@@ -74,6 +74,11 @@ func indexVariants() []string {
 	for _, w := range []string{"const", "var", "last", "for", "skip"} {
 		out = append(out, "take-"+w)
 	}
+	// mapval-<shape>: a map whose values are lists (mapval-list reads, mapval-list-set writes then reads; the control reads the other element) or
+	// structs and lists under two keys (mapval-key-struct, -list, -call: the control reads the value of the other key).
+	for _, w := range []string{"list", "list-set", "key-struct", "key-list", "key-call"} {
+		out = append(out, "mapval-"+w)
+	}
 	return out
 }
 
@@ -91,6 +96,8 @@ func fieldVariants() []string {
 	for _, w := range []string{"struct-lit", "struct-set", "struct-for", "list-lit", "list-call", "lists-fld", "lists-top"} {
 		out = append(out, "nest-"+w)
 	}
+	// mapval-write (a field of a map value written in place) and mapval-get (a field of a value taken out by its key): the control reads the other field.
+	out = append(out, "mapval-write", "mapval-get")
 	return out
 }
 

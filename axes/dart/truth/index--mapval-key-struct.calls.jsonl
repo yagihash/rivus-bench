@@ -1,0 +1,8 @@
+{"callee":"fixture.dart:26:3 ItmString","derived":"static","fixture":"index--mapval-key-struct","implicit":false,"site":"fixture.dart:31:19"}
+{"callee":"fixture.dart:26:3 ItmString","derived":"static","fixture":"index--mapval-key-struct","implicit":false,"site":"fixture.dart:31:58"}
+{"callee":"fixture.dart:26:3 ItmString","derived":"static","fixture":"index--mapval-key-struct","implicit":false,"site":"fixture.dart:37:19"}
+{"callee":"fixture.dart:26:3 ItmString","derived":"static","fixture":"index--mapval-key-struct","implicit":false,"site":"fixture.dart:37:58"}
+{"callee":"fixture.dart:8:3 ItmInt","derived":"static","fixture":"index--mapval-key-struct","implicit":false,"site":"fixture.dart:13:19"}
+{"callee":"fixture.dart:8:3 ItmInt","derived":"static","fixture":"index--mapval-key-struct","implicit":false,"site":"fixture.dart:13:46"}
+{"callee":"fixture.dart:8:3 ItmInt","derived":"static","fixture":"index--mapval-key-struct","implicit":false,"site":"fixture.dart:19:19"}
+{"callee":"fixture.dart:8:3 ItmInt","derived":"static","fixture":"index--mapval-key-struct","implicit":false,"site":"fixture.dart:19:46"}
