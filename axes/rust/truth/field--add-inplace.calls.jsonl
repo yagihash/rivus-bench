@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:11:4 push_int","fixture":"field--add-inplace","implicit":false,"site":"fixture.rs:19:5"}
+{"callee":"fixture.rs:11:4 push_int","fixture":"field--add-inplace","implicit":false,"site":"fixture.rs:26:5"}
+{"callee":"fixture.rs:36:4 push_string","fixture":"field--add-inplace","implicit":false,"site":"fixture.rs:44:5"}
+{"callee":"fixture.rs:36:4 push_string","fixture":"field--add-inplace","implicit":false,"site":"fixture.rs:51:5"}

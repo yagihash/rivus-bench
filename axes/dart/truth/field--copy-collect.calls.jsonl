@@ -1,0 +1,8 @@
+{"callee":"fixture.dart:11:14 dupInt","fixture":"field--copy-collect","implicit":false,"site":"fixture.dart:18:14"}
+{"callee":"fixture.dart:11:14 dupInt","fixture":"field--copy-collect","implicit":false,"site":"fixture.dart:24:14"}
+{"callee":"fixture.dart:31:3 ItmString","derived":"static","fixture":"field--copy-collect","implicit":false,"site":"fixture.dart:41:25"}
+{"callee":"fixture.dart:31:3 ItmString","derived":"static","fixture":"field--copy-collect","implicit":false,"site":"fixture.dart:47:25"}
+{"callee":"fixture.dart:34:17 dupString","fixture":"field--copy-collect","implicit":false,"site":"fixture.dart:41:14"}
+{"callee":"fixture.dart:34:17 dupString","fixture":"field--copy-collect","implicit":false,"site":"fixture.dart:47:14"}
+{"callee":"fixture.dart:8:3 ItmInt","derived":"static","fixture":"field--copy-collect","implicit":false,"site":"fixture.dart:18:22"}
+{"callee":"fixture.dart:8:3 ItmInt","derived":"static","fixture":"field--copy-collect","implicit":false,"site":"fixture.dart:24:22"}

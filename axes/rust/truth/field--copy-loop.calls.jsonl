@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:11:4 dup_int","fixture":"field--copy-loop","implicit":false,"site":"fixture.rs:23:14"}
+{"callee":"fixture.rs:11:4 dup_int","fixture":"field--copy-loop","implicit":false,"site":"fixture.rs:30:14"}
+{"callee":"fixture.rs:40:4 dup_string","fixture":"field--copy-loop","implicit":false,"site":"fixture.rs:52:14"}
+{"callee":"fixture.rs:40:4 dup_string","fixture":"field--copy-loop","implicit":false,"site":"fixture.rs:59:14"}
