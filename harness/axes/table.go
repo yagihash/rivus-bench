@@ -80,11 +80,16 @@ func indexVariants() []string {
 // fieldVariants are the variants of the field axis: a field written and read in one function (local), through a call (call) and nested
 // (nested); then a container of structs that is copied by a function (copy-<way>: spread, builtin, extend, collect, loop) or that a function
 // adds an element to (add-ret returns the grown container, add-inplace grows the one it is given). Only field a of the element has the
-// source; the flow reads a and the control reads b.
+// source; the flow reads a and the control reads b. Then nest-<shape>: a container whose elements hold the source at another depth than the
+// control's field (nest-struct-lit/set/for: a struct inside the element; nest-list-lit/call: a list inside the element; nest-lists-fld/top: a
+// list of lists); the flow reads the field with the source, the control reads the other.
 func fieldVariants() []string {
 	out := []string{"local", "call", "nested"}
 	for _, w := range []string{"copy-spread", "copy-builtin", "copy-extend", "copy-collect", "copy-loop", "add-ret", "add-inplace"} {
 		out = append(out, w)
+	}
+	for _, w := range []string{"struct-lit", "struct-set", "struct-for", "list-lit", "list-call", "lists-fld", "lists-top"} {
+		out = append(out, "nest-"+w)
 	}
 	return out
 }

@@ -1,0 +1,6 @@
+{"callee":"fixture.dart:30:7 NInString","derived":"static","fixture":"field--nest-struct-for","implicit":false,"site":"fixture.dart:36:17"}
+{"callee":"fixture.dart:34:7 NOutString","derived":"static","fixture":"field--nest-struct-for","implicit":false,"site":"fixture.dart:41:15"}
+{"callee":"fixture.dart:34:7 NOutString","derived":"static","fixture":"field--nest-struct-for","implicit":false,"site":"fixture.dart:49:15"}
+{"callee":"fixture.dart:5:7 NInInt","derived":"static","fixture":"field--nest-struct-for","implicit":false,"site":"fixture.dart:11:17"}
+{"callee":"fixture.dart:9:7 NOutInt","derived":"static","fixture":"field--nest-struct-for","implicit":false,"site":"fixture.dart:16:15"}
+{"callee":"fixture.dart:9:7 NOutInt","derived":"static","fixture":"field--nest-struct-for","implicit":false,"site":"fixture.dart:24:15"}

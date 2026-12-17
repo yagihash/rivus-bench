@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:4 rd_int","fixture":"field--nest-list-call","implicit":false,"site":"fixture.rs:18:10"}
+{"callee":"fixture.rs:10:4 rd_int","fixture":"field--nest-list-call","implicit":false,"site":"fixture.rs:24:10"}
+{"callee":"fixture.rs:32:4 rd_string","fixture":"field--nest-list-call","implicit":false,"site":"fixture.rs:40:17"}
+{"callee":"fixture.rs:32:4 rd_string","fixture":"field--nest-list-call","implicit":false,"site":"fixture.rs:46:17"}

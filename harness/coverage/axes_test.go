@@ -25,8 +25,8 @@ func TestAxesCells(t *testing.T) {
 	for _, r := range sum.Axes["go"].Rows {
 		by[r.ID] = r
 	}
-	if len(by) != 99 {
-		t.Errorf("%d cells, the plan has 99", len(by))
+	if len(by) != 106 {
+		t.Errorf("%d cells, the plan has 106", len(by))
 	}
 	if r := by["go-axis-ctx--local"]; r.State != "template" || r.Rows != 4 || r.Axis != "ctx" || r.Variant != "local" {
 		t.Errorf("template: %+v", r)
