@@ -213,6 +213,7 @@ type Variant struct {
 	Name          string   `json:"name"`
 	NA            string   `json:"n_a,omitempty"`
 	ImplicitCalls []string `json:"implicit_calls,omitempty"`
+	Imports       []string `json:"imports,omitempty"` // Go: packages the Decls and bodies use, merged into the fixture's import block
 	Decls         []string `json:"decls,omitempty"`
 	Flow          []string `json:"flow,omitempty"`
 	Ctrl          []string `json:"ctrl,omitempty"`
@@ -304,8 +305,8 @@ func validateVariant(axis string, v Variant) []string {
 		bad("the variant name is not lower-case letters and digits in words joined by single hyphens")
 	}
 	if v.NA != "" {
-		if len(v.Flow)+len(v.Ctrl)+len(v.Decls) > 0 {
-			bad("n_a has no decls, flow or ctrl")
+		if len(v.Flow)+len(v.Ctrl)+len(v.Decls)+len(v.Imports) > 0 {
+			bad("n_a has no imports, decls, flow or ctrl")
 		}
 		return errs
 	}
