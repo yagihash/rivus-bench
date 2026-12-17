@@ -11,8 +11,8 @@ import (
 
 func readNextInt(es []int) int {rt.P("fixture.go:12:6 readNextInt")
 	next, stop := iter.Pull(slices.Values(es))
+	defer stop()
 	e, ok := next()
-	stop()
 	if ok {
 		return e
 	}
@@ -29,8 +29,8 @@ func ctrl_int() {rt.P("fixture.go:26:6 ctrl_int")
 
 func readNextString(es []string) string {rt.P("fixture.go:30:6 readNextString")
 	next, stop := iter.Pull(slices.Values(es))
+	defer stop()
 	e, ok := next()
-	stop()
 	if ok {
 		return e
 	}

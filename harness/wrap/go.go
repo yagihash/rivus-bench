@@ -25,9 +25,13 @@ func Go(src []byte) ([]byte, *Map, error) {
 		return nil, nil, err
 	}
 	var edits []Edit
+	pullStops := stopFuncs(f)
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch x := n.(type) {
 		case *ast.DeferStmt:
+			if id, ok := x.Call.Fun.(*ast.Ident); ok && pullStops[id.Name] {
+				break // a std function value (iter.Pull's stop) calls no fixture function: no marker
+			}
 			from, to := fset.Position(x.Pos()), fset.Position(x.End())
 			edits = append(edits, Edit{to.Line, to.Column - 1, 0, fmt.Sprintf("; defer rt.S(%d)", from.Line)})
 		case *ast.SelectStmt:
@@ -66,4 +70,34 @@ func Go(src []byte) ([]byte, *Map, error) {
 		return nil, nil, err
 	}
 	return Apply(src, edits)
+}
+
+// stopFuncs returns the names bound to the stop function of iter.Pull or iter.Pull2 in the file
+// (`next, stop := iter.Pull(..)`). A deferred call of such a name runs a std function value,
+// never a fixture function, so rt.S must not follow it (rt would report an unused defer). The
+// match is by name across the file, as the fixtures bind it once per function.
+func stopFuncs(f *ast.File) map[string]bool {
+	names := map[string]bool{}
+	ast.Inspect(f, func(n ast.Node) bool {
+		as, ok := n.(*ast.AssignStmt)
+		if !ok || len(as.Lhs) != 2 || len(as.Rhs) != 1 {
+			return true
+		}
+		c, ok := as.Rhs[0].(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		s, ok := c.Fun.(*ast.SelectorExpr)
+		if !ok || (s.Sel.Name != "Pull" && s.Sel.Name != "Pull2") {
+			return true
+		}
+		if p, ok := s.X.(*ast.Ident); !ok || p.Name != "iter" {
+			return true
+		}
+		if id, ok := as.Lhs[1].(*ast.Ident); ok {
+			names[id.Name] = true
+		}
+		return true
+	})
+	return names
 }
