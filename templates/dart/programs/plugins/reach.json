@@ -324,7 +324,9 @@
       "from": "s-addr",
       "to": "k-net",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "dead-branch",
+      "data_dependent": true,
+      "data_reason": "the registry is a table of (name, factory) entries and the scenario opens only file and db by name, so no net plugin is built"
     },
     {
       "scenario": "plug-file",
@@ -359,7 +361,9 @@
       "from": "s-n",
       "to": "k-db",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "dead-branch",
+      "data_dependent": true,
+      "data_reason": "the registry is a table of (name, factory) entries and the scenario opens only file and net by name, so no db plugin is built"
     },
     {
       "scenario": "plug-default",
