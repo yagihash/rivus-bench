@@ -1,0 +1,292 @@
+{
+ "variants": [
+  {
+   "func": "flow_arg_try_rethrow",
+   "base": "arg",
+   "ctx": "try-rethrow",
+   "sink": "fixture.rs:27:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:14:18",
+     "callee": "fixture.rs:14:18 closure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.rs:41:42",
+     "callee": "fixture.rs:41:42 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:43:9",
+     "callee": "fixture.rs:12:8 ctx_try_etryrethrow"
+    }
+   ]
+  },
+  {
+   "func": "flow_arg_try_rethrow_q",
+   "base": "arg",
+   "ctx": "try-rethrow-q",
+   "sink": "fixture.rs:61:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:70:17",
+     "callee": "fixture.rs:48:8 ctx_tryq_etryrethrowq"
+    }
+   ]
+  },
+  {
+   "func": "flow_arg_try_swallow",
+   "base": "arg",
+   "ctx": "try-swallow",
+   "sink": "fixture.rs:89:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:76:18",
+     "callee": "fixture.rs:76:18 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:104:5",
+     "callee": "fixture.rs:74:8 ctx_try_etryswallow"
+    }
+   ]
+  },
+  {
+   "func": "flow_arg_try_return",
+   "base": "arg",
+   "ctx": "try-return",
+   "sink": "fixture.rs:122:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:109:18",
+     "callee": "fixture.rs:109:18 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:133:17",
+     "callee": "fixture.rs:107:8 ctx_try_etryreturn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_try_rethrow",
+   "base": "ctrl-1",
+   "ctx": "try-rethrow",
+   "sink": "fixture.rs:153:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:140:18",
+     "callee": "fixture.rs:140:18 closure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.rs:167:42",
+     "callee": "fixture.rs:167:42 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:169:9",
+     "callee": "fixture.rs:138:8 ctx_try_ctryrethrow"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_try_rethrow_q",
+   "base": "ctrl-1",
+   "ctx": "try-rethrow-q",
+   "sink": "fixture.rs:187:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:196:17",
+     "callee": "fixture.rs:174:8 ctx_tryq_ctryrethrowq"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_try_swallow",
+   "base": "ctrl-1",
+   "ctx": "try-swallow",
+   "sink": "fixture.rs:215:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:202:18",
+     "callee": "fixture.rs:202:18 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:230:5",
+     "callee": "fixture.rs:200:8 ctx_try_ctryswallow"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_try_return",
+   "base": "ctrl-1",
+   "ctx": "try-return",
+   "sink": "fixture.rs:248:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:235:18",
+     "callee": "fixture.rs:235:18 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:259:17",
+     "callee": "fixture.rs:233:8 ctx_try_ctryreturn"
+    }
+   ]
+  },
+  {
+   "func": "flow_arg_string_try_rethrow",
+   "base": "arg-string",
+   "ctx": "try-rethrow",
+   "sink": "fixture.rs:279:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:266:18",
+     "callee": "fixture.rs:266:18 closure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.rs:293:42",
+     "callee": "fixture.rs:293:42 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:295:9",
+     "callee": "fixture.rs:264:8 ctx_try_setryrethrow"
+    }
+   ]
+  },
+  {
+   "func": "flow_arg_string_try_rethrow_q",
+   "base": "arg-string",
+   "ctx": "try-rethrow-q",
+   "sink": "fixture.rs:313:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:322:17",
+     "callee": "fixture.rs:300:8 ctx_tryq_setryrethrowq"
+    }
+   ]
+  },
+  {
+   "func": "flow_arg_string_try_swallow",
+   "base": "arg-string",
+   "ctx": "try-swallow",
+   "sink": "fixture.rs:341:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:328:18",
+     "callee": "fixture.rs:328:18 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:356:5",
+     "callee": "fixture.rs:326:8 ctx_try_setryswallow"
+    }
+   ]
+  },
+  {
+   "func": "flow_arg_string_try_return",
+   "base": "arg-string",
+   "ctx": "try-return",
+   "sink": "fixture.rs:374:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:361:18",
+     "callee": "fixture.rs:361:18 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:385:17",
+     "callee": "fixture.rs:359:8 ctx_try_setryreturn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_try_rethrow",
+   "base": "ctrl-2",
+   "ctx": "try-rethrow",
+   "sink": "fixture.rs:405:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:392:18",
+     "callee": "fixture.rs:392:18 closure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.rs:419:42",
+     "callee": "fixture.rs:419:42 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:421:9",
+     "callee": "fixture.rs:390:8 ctx_try_sctryrethrow"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_try_rethrow_q",
+   "base": "ctrl-2",
+   "ctx": "try-rethrow-q",
+   "sink": "fixture.rs:439:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:448:17",
+     "callee": "fixture.rs:426:8 ctx_tryq_sctryrethrowq"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_try_swallow",
+   "base": "ctrl-2",
+   "ctx": "try-swallow",
+   "sink": "fixture.rs:467:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:454:18",
+     "callee": "fixture.rs:454:18 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:482:5",
+     "callee": "fixture.rs:452:8 ctx_try_sctryswallow"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_try_return",
+   "base": "ctrl-2",
+   "ctx": "try-return",
+   "sink": "fixture.rs:500:9",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:487:18",
+     "callee": "fixture.rs:487:18 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:511:17",
+     "callee": "fixture.rs:485:8 ctx_try_sctryreturn"
+    }
+   ]
+  }
+ ]
+}

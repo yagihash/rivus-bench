@@ -1,0 +1,24 @@
+pub fn <<def:c=ctx_try_{k}>>ctx_try_{k}({PARAM}: {TYPE}) {
+    @@PROBE ctx_try_{k}|ctx_try_{k}@@
+    let ctx_cl = <<hop:capture=cl>><<def:cl=closure>>|| -> u8 {
+        @@PROBE closure||@@
+        {BODY}
+        let ctx_b: Box<dyn std::any::Any + Send> = Box::new(0u8);
+        std::panic::resume_unwind(ctx_b)
+    };
+    let ctx_u = std::panic::AssertUnwindSafe(ctx_cl);
+    let ctx_r = std::panic::catch_unwind(ctx_u);
+    if let Err(ctx_e) = ctx_r {
+        std::panic::resume_unwind(ctx_e);
+    }
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_o = std::panic::catch_unwind(<<hop:capture=ou>><<def:ou=closure>>|| {
+        @@PROBE closure||@@
+        <<hop:arg-param=c>>ctx_try_{k}(ctx_s);
+    });
+    let _ = ctx_o.is_err();
+}

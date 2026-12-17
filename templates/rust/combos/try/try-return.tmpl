@@ -1,0 +1,19 @@
+pub fn <<def:c=ctx_try_{k}>>ctx_try_{k}({PARAM}: {TYPE}) -> i32 {
+    @@PROBE ctx_try_{k}|ctx_try_{k}@@
+    let ctx_cl = <<hop:capture=cl>><<def:cl=closure>>|| {
+        @@PROBE closure||@@
+        {BODY}
+        return 1;
+    };
+    let ctx_u = std::panic::AssertUnwindSafe(ctx_cl);
+    let ctx_r = std::panic::catch_unwind(ctx_u);
+    ctx_r.unwrap_or(0)
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_v = <<hop:arg-param=c>>ctx_try_{k}(ctx_s);
+    let ctx_w = ctx_v + 1;
+    let _ = ctx_w;
+}

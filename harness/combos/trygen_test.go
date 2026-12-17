@@ -96,3 +96,35 @@ func TestGenerateTryDart(t *testing.T) {
 		}
 	}
 }
+
+// TRY-a: the Rust try set has the picked crates only, a variant per context that is not n/a (`try-finally` is), each with one call
+// expression per line (the generator checks that).
+func TestGenerateTryRust(t *testing.T) {
+	root, _ := xmodRoot(t, "rust")
+	if err := GenerateTree(root, "rust", TreeTry); err != nil {
+		t.Fatal(err)
+	}
+	pick, err := TryFixtures(root, "rust")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ents, err := os.ReadDir(filepath.Join(root, "combos", "rust", "try", "fixtures"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ents) != len(pick) {
+		t.Errorf("%d crates, %d picked", len(ents), len(pick))
+	}
+	b, err := os.ReadFile(filepath.Join(root, "combos", "rust", "try", "fixtures", "expressions-call-expr-callexpression--fn", "fixture.rs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"catch_unwind", "resume_unwind", "ctx_x?;", "return 1;"} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("the generated fixture has no %q", want)
+		}
+	}
+	if strings.Contains(string(b), "try_finally") {
+		t.Error("the n/a context try-finally has a variant")
+	}
+}
