@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:15:4 set_int","fixture":"branch--table-scan","implicit":false,"site":"fixture.rs:31:13"}
+{"callee":"fixture.rs:20:4 clr_int","fixture":"branch--table-scan","implicit":false,"site":"fixture.rs:43:13"}
+{"callee":"fixture.rs:59:4 set_string","fixture":"branch--table-scan","implicit":false,"site":"fixture.rs:75:13"}
+{"callee":"fixture.rs:64:4 clr_string","fixture":"branch--table-scan","implicit":false,"site":"fixture.rs:87:13"}

@@ -1,0 +1,4 @@
+{"callee":"fixture.go:14:6 setInt","fixture":"branch--table-scan","implicit":false,"site":"fixture.go:27:4"}
+{"callee":"fixture.go:18:6 clrInt","fixture":"branch--table-scan","implicit":false,"site":"fixture.go:38:4"}
+{"callee":"fixture.go:51:6 setString","fixture":"branch--table-scan","implicit":false,"site":"fixture.go:64:4"}
+{"callee":"fixture.go:55:6 clrString","fixture":"branch--table-scan","implicit":false,"site":"fixture.go:75:4"}

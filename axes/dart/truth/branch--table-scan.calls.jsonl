@@ -1,0 +1,16 @@
+{"callee":"fixture.dart:14:3 HdlInt","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:30:15"}
+{"callee":"fixture.dart:14:3 HdlInt","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:30:38"}
+{"callee":"fixture.dart:14:3 HdlInt","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:42:15"}
+{"callee":"fixture.dart:14:3 HdlInt","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:42:38"}
+{"callee":"fixture.dart:17:6 setInt","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:33:11"}
+{"callee":"fixture.dart:22:6 clrInt","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:45:11"}
+{"callee":"fixture.dart:54:3 HoldString","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:75:13"}
+{"callee":"fixture.dart:54:3 HoldString","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:87:13"}
+{"callee":"fixture.dart:60:3 HdlString","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:76:15"}
+{"callee":"fixture.dart:60:3 HdlString","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:76:44"}
+{"callee":"fixture.dart:60:3 HdlString","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:88:15"}
+{"callee":"fixture.dart:60:3 HdlString","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:88:44"}
+{"callee":"fixture.dart:63:6 setString","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:79:11"}
+{"callee":"fixture.dart:68:6 clrString","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:91:11"}
+{"callee":"fixture.dart:8:3 HoldInt","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:29:13"}
+{"callee":"fixture.dart:8:3 HoldInt","derived":"static","fixture":"branch--table-scan","implicit":false,"site":"fixture.dart:41:13"}
