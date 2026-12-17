@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:4 first_int","fixture":"index--param-first-fld","implicit":false,"site":"fixture.rs:21:10"}
+{"callee":"fixture.rs:10:4 first_int","fixture":"index--param-first-fld","implicit":false,"site":"fixture.rs:27:10"}
+{"callee":"fixture.rs:35:4 first_string","fixture":"index--param-first-fld","implicit":false,"site":"fixture.rs:46:17"}
+{"callee":"fixture.rs:35:4 first_string","fixture":"index--param-first-fld","implicit":false,"site":"fixture.rs:52:17"}

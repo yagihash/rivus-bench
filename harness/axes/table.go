@@ -29,7 +29,7 @@ import (
 var Plan = []PlanAxis{
 	{Axis: "ctx", Variants: []string{"local", "call"}},
 	{Axis: "field", Variants: []string{"local", "call", "nested"}},
-	{Axis: "index", Variants: []string{"local", "call", "map"}},
+	{Axis: "index", Variants: indexVariants()},
 	{Axis: "recv", Variants: []string{"static", "local", "call"}},
 	{Axis: "alloc", Variants: []string{"local", "call"}},
 	{Axis: "overwrite", Variants: []string{"local", "call", "ref"}},
@@ -55,6 +55,19 @@ func PlanFor(lang string) []PlanAxis {
 		if p.Langs == nil || slices.Contains(p.Langs, lang) {
 			out = append(out, p)
 		}
+	}
+	return out
+}
+
+// indexVariants are the variants of the index axis: a constant index in the same function (local), through a call (call) and a map (map);
+// then the elements of a slice or list taken as a parameter, each read in one way (param-<way>-<what>): for (a loop that returns the first
+// element), first (first() / .first), get (get(0) / elementAt(0)) and next (iter().next() / .iterator / a pull closure in Go); the element is
+// a struct read by a field (fld; lit is a caller that passes an array literal, vec one that builds a vector or list first) or the value itself
+// (elem). The control puts the value in the other field, or in the other element.
+func indexVariants() []string {
+	out := []string{"local", "call", "map"}
+	for _, w := range []string{"for-fld-lit", "for-fld-vec", "first-fld", "get-fld", "next-fld", "for-elem", "first-elem", "get-elem", "next-elem"} {
+		out = append(out, "param-"+w)
 	}
 	return out
 }

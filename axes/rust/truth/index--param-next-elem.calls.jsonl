@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:25:4 next_el_string","fixture":"index--param-next-elem","implicit":false,"site":"fixture.rs:36:17"}
+{"callee":"fixture.rs:25:4 next_el_string","fixture":"index--param-next-elem","implicit":false,"site":"fixture.rs:42:17"}
+{"callee":"fixture.rs:5:4 next_el_int","fixture":"index--param-next-elem","implicit":false,"site":"fixture.rs:16:10"}
+{"callee":"fixture.rs:5:4 next_el_int","fixture":"index--param-next-elem","implicit":false,"site":"fixture.rs:22:10"}
