@@ -8,7 +8,7 @@
     "cmark": "arg-param", "ctake": "elem-load", "cwrite": "field-store", "cread": "field-load"},
   "implicit_calls": ["fmt", "drop", "for-into-iter", "for-next"],
   "reach": [
-    {"scenario": "batch-cell", "from": "p-cell", "to": "k-cell0", "reached": true, "via": ["cmark", "ctake", "cwrite", "cread"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "batch-cell", "from": "p-cell", "to": "k-cell0", "reached": true, "via": ["cmark", "ctake", "cwrite", "cread"], "ctxs": ["call", "elem", "field", "pkg", "ref"]},
     {"scenario": "batch-ok", "from": "p-id", "to": "k-push", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Push::take", "zip"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
     {"scenario": "batch-ok", "from": "p-bias", "to": "k-push", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Push::take", "zip"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
     {"scenario": "batch-ok", "from": "p-name", "to": "k-name", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Store::take"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
