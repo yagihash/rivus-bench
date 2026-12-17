@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.49.0](https://github.com/yagihash/rivus-bench/compare/v0.48.0...v0.49.0) - 2026-12-17
+
+### Other changes
+- feat: mark the plugins dead-branch controls data_dependent; SPEC splits static and observed by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/885
+- feat: axes pairs reading a slice parameter via for/first/get/next by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/887
+
 ## [v0.48.0](https://github.com/yagihash/rivus-bench/compare/v0.47.0...v0.48.0) - 2026-12-16
 
 ### Features
