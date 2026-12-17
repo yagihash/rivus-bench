@@ -36,3 +36,25 @@ void rtLimit() {
   
   serve(true, source('s-n'), request('/health'));
 }
+
+/// rtTable builds a table of two handlers that each write a captured value, and calls the one named 'hot' through the middleware closure.
+void rtTable() {
+  
+  final hot = sourceString('s-hot');
+  final cold = sourceString('s-cold');
+  void hotRun(Box b) {
+    
+    b.out = hot;
+  }
+
+  void coldRun(Box b) {
+    
+    b.out = cold;
+  }
+
+  final tab = [Named('hot', hotRun), Named('cold', coldRun)];
+  final b = Box();
+  final run = pickRun(tab, 'hot');
+  run(b);
+  Effects().tab(b.out);
+}

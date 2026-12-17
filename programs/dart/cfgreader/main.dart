@@ -68,3 +68,17 @@ void cfgBad() {
   fs.writeFile('app.cfg', '$junk\n=\nport=x\n');
   reader(fs, net, ['app.cfg'], 'owner');
 }
+
+/// cfgItems puts two items into two tables, overlays one on the other and reads both back by key.
+void cfgItems() {
+  
+  final fs = FS();
+  final base = <String, Item>{};
+  base['a'] = Item(sourceString('c-ia'), 'n');
+  final top = <String, Item>{};
+  top['b'] = Item(sourceString('c-ib'), 'n');
+  final all = overlay(base, top);
+  final a = findItem(all, 'a');
+  final b = findItem(all, 'b');
+  emitItems(fs, Conn(), a, b);
+}

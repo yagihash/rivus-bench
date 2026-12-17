@@ -1,5 +1,6 @@
 // transform: rename a key, give a missing key its default, and merge an overlay over a base.
 use crate::parse_config::{Config, Entry, Val};
+use std::collections::BTreeMap;
 
 /// rename gives the entries called from the name to.
 pub fn rename(c: &mut Config, from: &str, to: &str) {
@@ -41,4 +42,30 @@ pub fn merge(base: &mut Config, over: Config) {
 pub fn legacy(c: &Config) -> bool {
     
     c.int("ver") < 0
+}
+
+/// Item is an entry of an item table: its value and the note beside it.
+#[derive(Clone)]
+pub struct Item {
+    pub val: String,
+    pub note: String,
+}
+
+/// overlay copies the items of base into a new table, and then extends it with those of top.
+pub fn overlay(base: &BTreeMap<String, Item>, top: &BTreeMap<String, Item>) -> BTreeMap<String, Item> {
+    
+    let mut out = base.clone();
+    out.extend(top.clone());
+    out
+}
+
+/// find_item searches the table for a key, one entry after the other; no such key gives an empty item.
+pub fn find_item(items: &BTreeMap<String, Item>, key: &str) -> Item {
+    
+    for (k, v) in items.iter() {
+        if k == key {
+            return v.clone();
+        }
+    }
+    Item { val: String::new(), note: String::new() }
 }

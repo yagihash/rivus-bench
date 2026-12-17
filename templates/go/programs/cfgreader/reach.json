@@ -1,10 +1,11 @@
 {
-  "scenarios": ["cfg-ok", "cfg-merge", "cfg-def", "cfg-bad"],
+  "scenarios": ["cfg-ok", "cfg-merge", "cfg-def", "cfg-bad", "cfg-items"],
   "uses": {
     "kinds": ["ForStmt", "SwitchStmt", "SliceExpr", "IndexExpr", "BranchStmt", "ReturnStmt", "KeyValueExpr", "CompositeLit", "SelectorExpr", "StarExpr"],
     "ctxs": ["call", "field", "elem", "file", "pkg", "ref", "return"]
   },
-  "layers": {"read": "arg-param", "lex": "arg-param", "parse": "arg-param", "apply": "arg-param", "merge": "arg-param", "emit": "arg-param", "report": "arg-param"},
+  "layers": {"read": "arg-param", "lex": "arg-param", "parse": "arg-param", "apply": "arg-param", "merge": "arg-param", "emit": "arg-param", "report": "arg-param",
+    "iput": "elem-store", "icopy": "elem-store", "icopyt": "elem-store", "imerge": "arg-param", "ifa": "arg-param", "ifb": "arg-param", "ifind": "elem-load", "iemit": "arg-param"},
   "reach": [
     {"scenario": "cfg-ok", "from": "c-name", "to": "k-name", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
     {"scenario": "cfg-ok", "from": "c-host", "to": "k-host", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
@@ -18,6 +19,8 @@
     {"scenario": "cfg-def", "from": "c-host", "to": "k-host", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
     {"scenario": "cfg-def", "from": "c-port", "to": "k-port", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
     {"scenario": "cfg-bad", "from": "c-bad", "to": "k-err", "reached": true, "via": ["read", "lex", "parse", "report"], "ctxs": ["call", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ia", "reached": true, "via": ["iput", "imerge", "icopy", "ifa", "ifind", "iemit"], "ctxs": ["call", "elem", "pkg", "return"]},
+    {"scenario": "cfg-items", "from": "c-ib", "to": "k-ib", "reached": true, "via": ["imerge", "icopyt", "ifb", "ifind", "iemit"], "ctxs": ["call", "elem", "pkg", "return"]},
     {"scenario": "cfg-ok", "from": "c-def", "to": "k-name", "reached": false, "reason": "overwritten"},
     {"scenario": "cfg-ok", "from": "c-mode", "to": "k-mode", "reached": false, "reason": "sanitised"},
     {"scenario": "cfg-ok", "from": "c-name", "to": "k-err", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the file reads and parses, so the error branch of the configuration is never taken"},
@@ -32,6 +35,9 @@
     {"scenario": "cfg-def", "from": "c-ttl", "to": "k-ttl", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-bad", "from": "c-host", "to": "k-host", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the file's port is not a number, so the parse fails and nothing is emitted"},
     {"scenario": "cfg-bad", "from": "c-def", "to": "k-name", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the file's port is not a number, so the parse fails and nothing is emitted"},
-    {"scenario": "cfg-bad", "from": "c-port", "to": "k-port", "reached": false, "reason": "other-request"}
+    {"scenario": "cfg-bad", "from": "c-port", "to": "k-port", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ib", "reached": false, "reason": "other-element", "also_axes": ["lookup"]},
+    {"scenario": "cfg-items", "from": "c-ib", "to": "k-ia", "reached": false, "reason": "other-element", "also_axes": ["lookup"]},
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ianote", "reached": false, "reason": "other-field"}
   ]
 }

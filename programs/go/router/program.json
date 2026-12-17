@@ -5,6 +5,7 @@
     "effects.go",
     "entry.go",
     "mw/mw.go",
+    "mw/table.go",
     "mw/ware.go",
     "stubs.go"
   ],
@@ -40,6 +41,13 @@
       "id": "k-resp",
       "file": "effects.go",
       "line": 41,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-tab",
+      "file": "effects.go",
+      "line": 47,
       "col": 2
     },
     {
@@ -92,6 +100,55 @@
       "col": 15
     },
     {
+      "kind": "source",
+      "id": "s-hot",
+      "file": "entry.go",
+      "line": 83,
+      "col": 9
+    },
+    {
+      "kind": "source",
+      "id": "s-cold",
+      "file": "entry.go",
+      "line": 84,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "tput",
+      "file": "entry.go",
+      "line": 86,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "tcap",
+      "file": "entry.go",
+      "line": 86,
+      "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "tout",
+      "file": "entry.go",
+      "line": 87,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "tsel",
+      "file": "entry.go",
+      "line": 95,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "tread",
+      "file": "entry.go",
+      "line": 96,
+      "col": 19
+    },
+    {
       "kind": "layer",
       "id": "bset",
       "file": "mw/mw.go",
@@ -118,6 +175,20 @@
       "file": "mw/mw.go",
       "line": 78,
       "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "tnext",
+      "file": "mw/table.go",
+      "line": 16,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "tget",
+      "file": "mw/table.go",
+      "line": 19,
+      "col": 20
     },
     {
       "kind": "layer",

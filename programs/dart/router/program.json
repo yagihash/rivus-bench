@@ -73,6 +73,19 @@
     },
     {
       "kind": "probe",
+      "file": "effects.dart",
+      "line": 46,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-tab",
+      "file": "effects.dart",
+      "line": 48,
+      "col": 5
+    },
+    {
+      "kind": "probe",
       "file": "main.dart",
       "line": 9,
       "col": 3
@@ -142,6 +155,73 @@
       "file": "main.dart",
       "line": 37,
       "col": 15
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 42,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-hot",
+      "file": "main.dart",
+      "line": 43,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "s-cold",
+      "file": "main.dart",
+      "line": 44,
+      "col": 16
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 46,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tout",
+      "file": "main.dart",
+      "line": 47,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 51,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tput",
+      "file": "main.dart",
+      "line": 55,
+      "col": 16
+    },
+    {
+      "kind": "layer",
+      "id": "tcap",
+      "file": "main.dart",
+      "line": 55,
+      "col": 29
+    },
+    {
+      "kind": "layer",
+      "id": "tsel",
+      "file": "main.dart",
+      "line": 58,
+      "col": 6
+    },
+    {
+      "kind": "layer",
+      "id": "tread",
+      "file": "main.dart",
+      "line": 59,
+      "col": 17
     },
     {
       "kind": "probe",
@@ -370,6 +450,56 @@
       "file": "mw.dart",
       "line": 175,
       "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "mw.dart",
+      "line": 187,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.dart",
+      "line": 197,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.dart",
+      "line": 203,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "mw.dart",
+      "line": 205,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.dart",
+      "line": 207,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "tnext",
+      "file": "mw.dart",
+      "line": 208,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "tget",
+      "file": "mw.dart",
+      "line": 215,
+      "col": 15
+    },
+    {
+      "kind": "probe",
+      "file": "mw.dart",
+      "line": 221,
+      "col": 5
     },
     {
       "kind": "probe",

@@ -40,4 +40,11 @@ class Effects implements Out {
     net_.write(Frame(r.status, 0, r.text));
     sinkString('k-resp', '${r.status} ${r.text}');
   }
+
+  /// Reports what a table handler wrote.
+  void tab(String text) {
+    
+    fs.append('table', text);
+    sinkString('k-tab', text);
+  }
 }

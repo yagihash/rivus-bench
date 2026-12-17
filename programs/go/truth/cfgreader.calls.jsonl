@@ -16,6 +16,7 @@
 {"callee":"emit.go:11:6 emit","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"entry.go:51:2"}
 {"callee":"emit.go:11:6 emit","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-ok","site":"entry.go:51:2"}
 {"callee":"emit.go:23:6 report","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-bad","site":"entry.go:48:3"}
+{"callee":"emit.go:29:6 emitItems","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-items","site":"entry.go:121:2"}
 {"callee":"entry.go:12:6 defaults","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-bad","site":"entry.go:30:9"}
 {"callee":"entry.go:12:6 defaults","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"entry.go:30:9"}
 {"callee":"entry.go:12:6 defaults","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"entry.go:30:9"}
@@ -44,6 +45,8 @@
 {"callee":"entry.go:76:6 file","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-ok","site":"entry.go:88:27"}
 {"callee":"fakes/conn.go:35:16 Conn.Write","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"emit.go:12:2"}
 {"callee":"fakes/conn.go:35:16 Conn.Write","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"emit.go:14:2"}
+{"callee":"fakes/conn.go:35:16 Conn.Write","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-items","site":"emit.go:30:2"}
+{"callee":"fakes/conn.go:35:16 Conn.Write","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-items","site":"emit.go:32:2"}
 {"callee":"fakes/conn.go:35:16 Conn.Write","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"emit.go:12:2"}
 {"callee":"fakes/conn.go:35:16 Conn.Write","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"emit.go:14:2"}
 {"callee":"fakes/conn.go:35:16 Conn.Write","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-ok","site":"emit.go:12:2"}
@@ -53,6 +56,7 @@
 {"callee":"fakes/fs.go:14:14 FS.find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"fakes/fs.go:25:9"}
 {"callee":"fakes/fs.go:14:14 FS.find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"fakes/fs.go:30:10"}
 {"callee":"fakes/fs.go:14:14 FS.find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"fakes/fs.go:38:10"}
+{"callee":"fakes/fs.go:14:14 FS.find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-items","site":"fakes/fs.go:38:10"}
 {"callee":"fakes/fs.go:14:14 FS.find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"fakes/fs.go:25:9"}
 {"callee":"fakes/fs.go:14:14 FS.find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"fakes/fs.go:30:10"}
 {"callee":"fakes/fs.go:14:14 FS.find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"fakes/fs.go:38:10"}
@@ -71,12 +75,16 @@
 {"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-bad","site":"fakes/fs.go:47:2"}
 {"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"emit.go:16:2"}
 {"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"entry.go:101:2"}
+{"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-items","site":"emit.go:34:2"}
 {"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"emit.go:16:2"}
 {"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"entry.go:94:2"}
 {"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"entry.go:95:2"}
 {"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-ok","site":"emit.go:16:2"}
 {"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-ok","site":"entry.go:88:2"}
 {"callee":"fakes/fs.go:46:14 FS.Append","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-bad","site":"emit.go:24:2"}
+{"callee":"xform/items.go:20:6 Find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-items","site":"entry.go:119:7"}
+{"callee":"xform/items.go:20:6 Find","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-items","site":"entry.go:120:7"}
+{"callee":"xform/items.go:8:6 Overlay","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-items","site":"entry.go:118:9"}
 {"callee":"xform/transform.go:22:6 Rename","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-def","site":"xform/transform.go:34:10"}
 {"callee":"xform/transform.go:22:6 Rename","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-merge","site":"xform/transform.go:34:10"}
 {"callee":"xform/transform.go:22:6 Rename","fixture":"cfgreader","implicit":false,"prog":"go-prog-cfgreader","scenario":"cfg-ok","site":"xform/transform.go:34:10"}

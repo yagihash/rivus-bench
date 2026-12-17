@@ -107,3 +107,16 @@ func cfgBad() {
 	fs.WriteFile("app.conf", file("host", "bad"))
 	run(fs)
 }
+
+// cfgItems puts two items into two tables, overlays one on the other and reads both back by key.
+func cfgItems() {
+	fs := &fakes.FS{}
+	base := xform.Items{}
+	base["a"] = xform.Item{Val: sourceString("c-ia"), Note: "n"}
+	top := xform.Items{}
+	top["b"] = xform.Item{Val: sourceString("c-ib"), Note: "n"}
+	all := xform.Overlay(base, top)
+	a := xform.Find(all, "a")
+	b := xform.Find(all, "b")
+	emitItems(fs, &fakes.Conn{}, a, b)
+}

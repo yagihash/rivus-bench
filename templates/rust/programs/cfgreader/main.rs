@@ -1,11 +1,12 @@
 // The entry of the config reader: load reads the files, read lexes and parses them, prepare renames, defaults and merges,
 // and emit writes the result.
-use crate::emit::{emit, report};
+use crate::emit::{emit, emit_items, report};
 use crate::fakes_conn::Conn;
 use crate::fakes_fs::Fs;
 use crate::parse_config::{Config, Val, ADDR};
+use std::collections::BTreeMap;
 use crate::parse_parser::{parse, ParseError};
-use crate::xform_transform::{default, merge, rename};
+use crate::xform_transform::{default, find_item, merge, overlay, rename, Item};
 
 /// world is the file system of a run: a base config and an overlay, and what the sources put in them. A short base has no [net] section, and
 /// a broken overlay ends with a character that no token starts with.
@@ -91,4 +92,18 @@ pub fn cfg_bad() {
     {{probe}}
     let mut fs = world(false, true);
     run(&mut fs, false);
+}
+
+/// cfg_items puts two items into two tables, overlays one on the other and reads both back by key.
+pub fn cfg_items() {
+    {{probe}}
+    let mut fs = Fs::new();
+    let mut base: BTreeMap<String, Item> = BTreeMap::new();
+    base.insert("a".to_string(), {{layer "iput"}}Item { val: {{source "c-ia"}}source_string_at("c-ia"), note: "n".to_string() });
+    let mut top: BTreeMap<String, Item> = BTreeMap::new();
+    top.insert("b".to_string(), Item { val: {{source "c-ib"}}source_string_at("c-ib"), note: "n".to_string() });
+    let all = {{layer "imerge"}}overlay(&base, &top);
+    let a = {{layer "ifa"}}find_item(&all, "a");
+    let b = {{layer "ifb"}}find_item(&all, "b");
+    {{layer "iemit"}}emit_items(&mut fs, &mut Conn::new(), &a, &b);
 }

@@ -178,3 +178,49 @@ Check pick(bool ok) {
   }
   return deny;
 }
+
+/// What a table handler writes.
+class Box {
+  String out = '';
+
+  Box() {
+    {{probe}}
+  }
+}
+
+/// An element of a handler table: a name and a function value.
+class Named {
+  final String name;
+  final void Function(Box b) run;
+
+  Named(this.name, this.run) {
+    {{probe}}
+  }
+}
+
+/// Wraps the table's handlers in a middleware closure and returns the one called [name]; no such name gives a handler that does nothing.
+void Function(Box) pickRun(List<Named> tab, String name) {
+  {{probe}}
+  void Function(Box) wrap(void Function(Box) next) {
+    {{probe}}
+    void inner(Box b) {
+      {{probe}}
+      next{{layer "tnext"}}(b);
+    }
+
+    return inner;
+  }
+
+  for (var i = 0; i < tab.length; i++) {
+    final e = {{layer "tget"}}tab[i];
+    if (e.name == name) {
+      return wrap(e.run);
+    }
+  }
+  void none(Box b) {
+    {{probe}}
+    b.out = '';
+  }
+
+  return none;
+}

@@ -73,6 +73,19 @@
     },
     {
       "kind": "probe",
+      "file": "effects.rs",
+      "line": 49,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-tab",
+      "file": "effects.rs",
+      "line": 51,
+      "col": 9
+    },
+    {
+      "kind": "probe",
       "file": "main.rs",
       "line": 11,
       "col": 5
@@ -136,6 +149,73 @@
       "file": "main.rs",
       "line": 39,
       "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 44,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-hot",
+      "file": "main.rs",
+      "line": 45,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "s-cold",
+      "file": "main.rs",
+      "line": 46,
+      "col": 16
+    },
+    {
+      "kind": "layer",
+      "id": "tput",
+      "file": "main.rs",
+      "line": 48,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "tcap",
+      "file": "main.rs",
+      "line": 50,
+      "col": 18
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 51,
+      "col": 17
+    },
+    {
+      "kind": "layer",
+      "id": "tout",
+      "file": "main.rs",
+      "line": 52,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 58,
+      "col": 17
+    },
+    {
+      "kind": "layer",
+      "id": "tsel",
+      "file": "main.rs",
+      "line": 65,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tread",
+      "file": "main.rs",
+      "line": 66,
+      "col": 24
     },
     {
       "kind": "probe",
@@ -351,6 +431,38 @@
       "file": "mw.rs",
       "line": 166,
       "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 172,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tget",
+      "file": "mw.rs",
+      "line": 173,
+      "col": 14
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 177,
+      "col": 17
+    },
+    {
+      "kind": "layer",
+      "id": "tnext",
+      "file": "mw.rs",
+      "line": 178,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 183,
+      "col": 9
     },
     {
       "kind": "probe",

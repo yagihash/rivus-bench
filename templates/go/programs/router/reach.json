@@ -1,7 +1,8 @@
 {
-  "scenarios": ["rt-ok", "rt-deny", "rt-limit"],
+  "scenarios": ["rt-ok", "rt-deny", "rt-limit", "rt-table"],
   "uses": {"kinds": ["FuncLit", "DeferStmt", "CompositeLit", "SelectorExpr", "IndexExpr", "RangeStmt", "IfStmt", "ReturnStmt", "CallExpr"], "ctxs": ["call", "closure", "elem", "field", "iface", "pkg", "return"]},
-  "layers": {"wrap": "closure-call", "route": "closure-call", "recn": "closure-call", "logn": "closure-call", "logr": "return-result", "authn": "closure-call", "limn": "closure-call", "limr": "return-result", "chk": "arg-param", "bset": "elem-store", "bget": "elem-load", "ulog": "return-result", "tlog": "return-result", "size": "field-load", "write": "arg-param"},
+  "layers": {"wrap": "closure-call", "route": "closure-call", "recn": "closure-call", "logn": "closure-call", "logr": "return-result", "authn": "closure-call", "limn": "closure-call", "limr": "return-result", "chk": "arg-param", "bset": "elem-store", "bget": "elem-load", "ulog": "return-result", "tlog": "return-result", "size": "field-load", "write": "arg-param",
+    "tcap": "capture", "tput": "elem-store", "tget": "elem-load", "tsel": "closure-call", "tnext": "closure-call", "tout": "field-store", "tread": "field-load"},
   "implicit_calls": ["defer", "tostring"],
   "reach": [
     {"scenario": "rt-ok", "from": "s-body", "to": "k-resp", "reached": true, "via": ["recn", "logn", "authn", "limn", "route", "limr", "logr", "write"], "ctxs": ["call", "closure", "elem", "return"]},
@@ -18,6 +19,7 @@
     {"scenario": "rt-limit", "from": "s-n", "to": "k-log", "reached": true, "implicit": true, "via": ["logr"], "ctxs": ["call", "closure", "return"]},
     {"scenario": "rt-limit", "from": "s-n", "to": "k-met", "reached": true, "implicit": true, "via": ["logr", "size"], "ctxs": ["call", "closure", "return"]},
     {"scenario": "rt-limit", "from": "s-n", "to": "k-resp", "reached": true, "via": ["logr", "write"], "ctxs": ["call", "closure", "return"]},
+    {"scenario": "rt-table", "from": "s-hot", "to": "k-tab", "reached": true, "via": ["tcap", "tput", "tget", "tsel", "tnext", "tout", "tread"], "ctxs": ["call", "closure", "elem", "field"]},
     {"scenario": "rt-ok", "from": "s-tok", "to": "k-log", "reached": false, "reason": "sanitised", "also_axes": ["lookup"]},
     {"scenario": "rt-ok", "from": "s-tok", "to": "k-resp", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
     {"scenario": "rt-ok", "from": "s-tok", "to": "k-err", "reached": false, "reason": "dead-branch"},
@@ -32,6 +34,7 @@
     {"scenario": "rt-deny", "from": "s-id", "to": "k-met", "reached": false, "reason": "other-request"},
     {"scenario": "rt-limit", "from": "s-hdr", "to": "k-log", "reached": false, "reason": "overwritten", "also_axes": ["lookup"]},
     {"scenario": "rt-limit", "from": "s-hdr", "to": "k-resp", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
-    {"scenario": "rt-limit", "from": "s-body", "to": "k-resp", "reached": false, "reason": "other-field", "also_axes": ["lookup"]}
+    {"scenario": "rt-limit", "from": "s-body", "to": "k-resp", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
+    {"scenario": "rt-table", "from": "s-cold", "to": "k-tab", "reached": false, "reason": "dead-branch"}
   ]
 }

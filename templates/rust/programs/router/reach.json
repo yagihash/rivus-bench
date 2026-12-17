@@ -2,7 +2,8 @@
  "scenarios": [
   "rt-ok",
   "rt-deny",
-  "rt-limit"
+  "rt-limit",
+  "rt-table"
  ],
  "uses": {
   "kinds": [
@@ -36,7 +37,14 @@
   "ulog": "return-result",
   "tlog": "return-result",
   "size": "field-load",
-  "write": "arg-param"
+  "write": "arg-param",
+  "tcap": "capture",
+  "tput": "elem-store",
+  "tget": "elem-load",
+  "tsel": "closure-call",
+  "tnext": "closure-call",
+  "tout": "field-store",
+  "tread": "field-load"
  },
  "implicit_calls": [
   "fmt",
@@ -462,6 +470,34 @@
    "to": "k-resp",
    "reached": false,
    "reason": "other-request"
+  },
+  {
+   "scenario": "rt-table",
+   "from": "s-hot",
+   "to": "k-tab",
+   "reached": true,
+   "via": [
+    "tcap",
+    "tput",
+    "tget",
+    "tsel",
+    "tnext",
+    "tout",
+    "tread"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field"
+   ]
+  },
+  {
+   "scenario": "rt-table",
+   "from": "s-cold",
+   "to": "k-tab",
+   "reached": false,
+   "reason": "dead-branch"
   }
  ]
 }

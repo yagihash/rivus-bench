@@ -84,6 +84,33 @@
     },
     {
       "kind": "probe",
+      "file": "emit.rs",
+      "line": 59,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-ia",
+      "file": "emit.rs",
+      "line": 61,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-ib",
+      "file": "emit.rs",
+      "line": 63,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-ianote",
+      "file": "emit.rs",
+      "line": 65,
+      "col": 5
+    },
+    {
+      "kind": "probe",
       "file": "lex/lexer.rs",
       "line": 5,
       "col": 5
@@ -103,120 +130,175 @@
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 13,
+      "line": 14,
       "col": 5
     },
     {
       "kind": "source",
       "id": "c-note",
       "file": "main.rs",
-      "line": 17,
+      "line": 18,
       "col": 9
     },
     {
       "kind": "source",
       "id": "c-ver",
       "file": "main.rs",
-      "line": 18,
+      "line": 19,
       "col": 9
     },
     {
       "kind": "source",
       "id": "c-name",
       "file": "main.rs",
-      "line": 19,
+      "line": 20,
       "col": 9
     },
     {
       "kind": "source",
       "id": "c-host",
       "file": "main.rs",
-      "line": 22,
+      "line": 23,
       "col": 59
     },
     {
       "kind": "source",
       "id": "c-port",
       "file": "main.rs",
-      "line": 22,
+      "line": 23,
       "col": 87
     },
     {
       "kind": "source",
       "id": "c-mode",
       "file": "main.rs",
-      "line": 28,
+      "line": 29,
       "col": 9
     },
     {
       "kind": "source",
       "id": "c-retry",
       "file": "main.rs",
-      "line": 29,
+      "line": 30,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 38,
+      "line": 39,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "parse",
       "file": "main.rs",
-      "line": 42,
+      "line": 43,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 47,
+      "line": 48,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "read",
       "file": "main.rs",
-      "line": 53,
+      "line": 54,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "merge",
       "file": "main.rs",
-      "line": 54,
+      "line": 55,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 65,
+      "line": 66,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "emit",
       "file": "main.rs",
-      "line": 69,
+      "line": 70,
       "col": 13
     },
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 79,
+      "line": 80,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 85,
+      "line": 86,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "main.rs",
-      "line": 91,
+      "line": 92,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 99,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "iput",
+      "file": "main.rs",
+      "line": 102,
+      "col": 34
+    },
+    {
+      "kind": "source",
+      "id": "c-ia",
+      "file": "main.rs",
+      "line": 102,
+      "col": 46
+    },
+    {
+      "kind": "source",
+      "id": "c-ib",
+      "file": "main.rs",
+      "line": 104,
+      "col": 45
+    },
+    {
+      "kind": "layer",
+      "id": "imerge",
+      "file": "main.rs",
+      "line": 105,
+      "col": 15
+    },
+    {
+      "kind": "layer",
+      "id": "ifa",
+      "file": "main.rs",
+      "line": 106,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "ifb",
+      "file": "main.rs",
+      "line": 107,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "iemit",
+      "file": "main.rs",
+      "line": 108,
       "col": 5
     },
     {
@@ -277,26 +359,59 @@
     {
       "kind": "probe",
       "file": "xform/transform.rs",
-      "line": 6,
+      "line": 7,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "xform/transform.rs",
-      "line": 16,
+      "line": 17,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "xform/transform.rs",
-      "line": 24,
+      "line": 25,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "xform/transform.rs",
-      "line": 42,
+      "line": 43,
       "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "xform/transform.rs",
+      "line": 56,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "icopy",
+      "file": "xform/transform.rs",
+      "line": 57,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "icopyt",
+      "file": "xform/transform.rs",
+      "line": 58,
+      "col": 16
+    },
+    {
+      "kind": "probe",
+      "file": "xform/transform.rs",
+      "line": 64,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "ifind",
+      "file": "xform/transform.rs",
+      "line": 67,
+      "col": 20
     }
   ],
   "uses": {

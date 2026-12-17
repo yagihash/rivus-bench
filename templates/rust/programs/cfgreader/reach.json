@@ -1,9 +1,12 @@
 {
-  "scenarios": ["cfg-main", "cfg-base", "cfg-bad"],
+  "scenarios": ["cfg-main", "cfg-base", "cfg-bad", "cfg-items"],
   "uses": {"kinds": ["PredicateLoopExpression", "MatchExpression", "IndexExpression", "IfExpression", "LetChain", "TryPropagationExpression", "Implementation", "Enumeration"], "ctxs": ["call", "field", "elem", "file", "pkg", "ref", "return"]},
-  "layers": {"lex": "arg-param", "parse": "arg-param", "read": "arg-param", "merge": "arg-param", "emit": "arg-param"},
+  "layers": {"lex": "arg-param", "parse": "arg-param", "read": "arg-param", "merge": "arg-param", "emit": "arg-param",
+    "iput": "elem-store", "icopy": "elem-store", "icopyt": "elem-store", "imerge": "arg-param", "ifa": "arg-param", "ifb": "arg-param", "ifind": "elem-load", "iemit": "arg-param"},
   "implicit_calls": ["fmt", "drop", "try-from", "op-index"],
   "reach": [
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ia", "reached": true, "via": ["iput", "imerge", "icopy", "ifa", "ifind", "iemit"], "ctxs": ["call", "elem", "pkg", "return"]},
+    {"scenario": "cfg-items", "from": "c-ib", "to": "k-ib", "reached": true, "via": ["imerge", "icopyt", "ifb", "ifind", "iemit"], "ctxs": ["call", "elem", "pkg", "return"]},
     {"scenario": "cfg-main", "from": "c-host", "to": "k-addr", "reached": true, "via": ["parse", "lex=lex", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
     {"scenario": "cfg-main", "from": "c-host", "to": "k-file", "reached": true, "via": ["parse", "lex=lex", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
     {"scenario": "cfg-main", "from": "c-host", "to": "k-log", "reached": true, "via": ["parse", "lex=lex", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
@@ -32,6 +35,9 @@
     {"scenario": "cfg-base", "from": "c-port", "to": "k-port", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-bad", "from": "c-name", "to": "k-log", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-bad", "from": "c-ver", "to": "k-mode", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the overlay has a character that is no token, so the merge fails and nothing is emitted"},
-    {"scenario": "cfg-bad", "from": "c-host", "to": "k-addr", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the overlay has a character that is no token, so the merge fails and nothing is emitted"}
+    {"scenario": "cfg-bad", "from": "c-host", "to": "k-addr", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the overlay has a character that is no token, so the merge fails and nothing is emitted"},
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ib", "reached": false, "reason": "other-element", "also_axes": ["lookup"]},
+    {"scenario": "cfg-items", "from": "c-ib", "to": "k-ia", "reached": false, "reason": "other-element", "also_axes": ["lookup"]},
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ianote", "reached": false, "reason": "other-field"}
   ]
 }

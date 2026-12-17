@@ -65,6 +65,33 @@
     },
     {
       "kind": "probe",
+      "file": "emit.dart",
+      "line": 37,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-ia",
+      "file": "emit.dart",
+      "line": 39,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-ib",
+      "file": "emit.dart",
+      "line": 41,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-ianote",
+      "file": "emit.dart",
+      "line": 43,
+      "col": 3
+    },
+    {
+      "kind": "probe",
       "file": "lex.dart",
       "line": 6,
       "col": 3
@@ -211,6 +238,61 @@
     },
     {
       "kind": "probe",
+      "file": "main.dart",
+      "line": 74,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "iput",
+      "file": "main.dart",
+      "line": 77,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "c-ia",
+      "file": "main.dart",
+      "line": 77,
+      "col": 20
+    },
+    {
+      "kind": "source",
+      "id": "c-ib",
+      "file": "main.dart",
+      "line": 79,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "imerge",
+      "file": "main.dart",
+      "line": 80,
+      "col": 15
+    },
+    {
+      "kind": "layer",
+      "id": "ifa",
+      "file": "main.dart",
+      "line": 81,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "ifb",
+      "file": "main.dart",
+      "line": 82,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "iemit",
+      "file": "main.dart",
+      "line": 83,
+      "col": 3
+    },
+    {
+      "kind": "probe",
       "file": "parse.dart",
       "line": 12,
       "col": 3
@@ -238,6 +320,45 @@
       "file": "transform.dart",
       "line": 46,
       "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "transform.dart",
+      "line": 57,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "transform.dart",
+      "line": 63,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "icopy",
+      "file": "transform.dart",
+      "line": 64,
+      "col": 14
+    },
+    {
+      "kind": "layer",
+      "id": "icopyt",
+      "file": "transform.dart",
+      "line": 64,
+      "col": 23
+    },
+    {
+      "kind": "probe",
+      "file": "transform.dart",
+      "line": 69,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "ifind",
+      "file": "transform.dart",
+      "line": 72,
+      "col": 14
     },
     {
       "kind": "probe",

@@ -40,3 +40,9 @@ func (e *effects) Respond(r mw.Resp) {
 	e.net.Write(fakes.Frame{Kind: r.Status, Text: r.Text})
 	sinkString("k-resp", strconv.Itoa(r.Status)+" "+r.Text)
 }
+
+// Tab reports what a table handler wrote.
+func (e *effects) Tab(text string) {
+	e.fs.Append("table", text)
+	sinkString("k-tab", text)
+}

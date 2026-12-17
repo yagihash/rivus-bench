@@ -31,3 +31,14 @@ void emit(FS fs, Conn net, Config cfg, int rev, List<Problem> ps) {
     {{sink "k-err"}}sinkString('k-err', line);
   }
 }
+
+/// Writes the value of two items to the network and the note of the first to a file.
+void emitItems(FS fs, Conn net, Item a, Item b) {
+  {{probe}}
+  net.write(Frame(5, 0, a.val));
+  {{sink "k-ia"}}sinkString('k-ia', a.val);
+  net.write(Frame(6, 0, b.val));
+  {{sink "k-ib"}}sinkString('k-ib', b.val);
+  fs.writeFile('items.cfg', a.note);
+  {{sink "k-ianote"}}sinkString('k-ianote', a.note);
+}
