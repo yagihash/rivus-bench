@@ -1,0 +1,16 @@
+{"callee":"fixture.dart:109:5 ctxTryCTrySwallow","combo":"dart-binaryexpression--plus@try-swallow","ctx":"try-swallow","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:124:3"}
+{"callee":"fixture.dart:10:6 ctxTryETryRethrow","combo":"dart-binaryexpression--plus@try-rethrow","ctx":"try-rethrow","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:26:5"}
+{"callee":"fixture.dart:127:5 ctxTryCTryReturn","combo":"dart-binaryexpression--plus@try-return","ctx":"try-return","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:142:16"}
+{"callee":"fixture.dart:147:5 ctxTryCTryFinally","combo":"dart-binaryexpression--plus@try-finally","ctx":"try-finally","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:163:16"}
+{"callee":"fixture.dart:168:6 ctxTrySETryRethrow","combo":"dart-binaryexpression--plus@try-rethrow","ctx":"try-rethrow","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:184:5"}
+{"callee":"fixture.dart:188:5 ctxTrySETrySwallow","combo":"dart-binaryexpression--plus@try-swallow","ctx":"try-swallow","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:203:3"}
+{"callee":"fixture.dart:206:5 ctxTrySETryReturn","combo":"dart-binaryexpression--plus@try-return","ctx":"try-return","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:221:16"}
+{"callee":"fixture.dart:226:5 ctxTrySETryFinally","combo":"dart-binaryexpression--plus@try-finally","ctx":"try-finally","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:242:16"}
+{"callee":"fixture.dart:247:6 ctxTrySCTryRethrow","combo":"dart-binaryexpression--plus@try-rethrow","ctx":"try-rethrow","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:263:5"}
+{"callee":"fixture.dart:267:5 ctxTrySCTrySwallow","combo":"dart-binaryexpression--plus@try-swallow","ctx":"try-swallow","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:282:3"}
+{"callee":"fixture.dart:285:5 ctxTrySCTryReturn","combo":"dart-binaryexpression--plus@try-return","ctx":"try-return","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:300:16"}
+{"callee":"fixture.dart:305:5 ctxTrySCTryFinally","combo":"dart-binaryexpression--plus@try-finally","ctx":"try-finally","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:321:16"}
+{"callee":"fixture.dart:30:5 ctxTryETrySwallow","combo":"dart-binaryexpression--plus@try-swallow","ctx":"try-swallow","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:45:3"}
+{"callee":"fixture.dart:48:5 ctxTryETryReturn","combo":"dart-binaryexpression--plus@try-return","ctx":"try-return","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:63:16"}
+{"callee":"fixture.dart:68:5 ctxTryETryFinally","combo":"dart-binaryexpression--plus@try-finally","ctx":"try-finally","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:84:16"}
+{"callee":"fixture.dart:89:6 ctxTryCTryRethrow","combo":"dart-binaryexpression--plus@try-rethrow","ctx":"try-rethrow","fixture":"binaryexpression--plus","implicit":false,"site":"fixture.dart:105:5"}

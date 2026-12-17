@@ -68,3 +68,31 @@ func TestGenerateTryGo(t *testing.T) {
 		}
 	}
 }
+
+// TRY-a: the Dart try set has the picked fixtures only, a variant per context, with the try, catch, rethrow and finally of each.
+func TestGenerateTryDart(t *testing.T) {
+	root, _ := xmodRoot(t, "dart")
+	if err := GenerateTree(root, "dart", TreeTry); err != nil {
+		t.Fatal(err)
+	}
+	pick, err := TryFixtures(root, "dart")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ents, err := os.ReadDir(filepath.Join(root, "combos", "dart", "try", "fixtures"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ents) != len(pick) {
+		t.Errorf("%d fixtures, %d picked", len(ents), len(pick))
+	}
+	b, err := os.ReadFile(filepath.Join(root, "combos", "dart", "try", "fixtures", "methodinvocation--method", "fixture.dart"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"rethrow;", "throw StateError('ctx');", "return 1;", "finally {", "ctxTryETryReturn(ctxS)"} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("the generated fixture has no %q", want)
+		}
+	}
+}

@@ -1,0 +1,15 @@
+int <<def:c=ctxTry{K}>>ctxTry{K}({TYPE} {PARAM}) {
+  @@PROBE ctxTry{K}|ctxTry{K}@@
+  try {
+    {BODY}
+    throw StateError('ctx');
+  } catch (ctxE) {
+    return 0;
+  }
+}
+
+void {FUNC}() {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  <<hop:arg-param=c>>ctxTry{K}(ctxS);
+}
