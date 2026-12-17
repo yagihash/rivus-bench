@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.50.0](https://github.com/yagihash/rivus-bench/compare/v0.49.0...v0.50.0) - 2026-12-17
+
+### Features
+- feat: axes pairs for container elements that nest structs and lists (field--nest-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/890
+- feat: axes pairs for map values that are structs or lists (field/index--mapval-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/891
+### Other changes
+- feat: axes pairs for struct containers copied or added to by a function, and for ways of taking an element (CE-a) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/888
+- fix: take-skip controls skip past the source (index--take-skip) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/892
+- feat: axes pairs for a write through a taken element and a read after reordering (index--write-*, index--move-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/893
+- feat: axes pairs for a handler table, a list of (name, function value) (branch--table-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/894
+- chore: renew the Rust input hashes after the resolver change by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/896
+- fix: read a Rust call through a local bound to a call result by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/895
+- feat: add branch--table-find in Go, Dart and Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/897
+
 ## [v0.49.0](https://github.com/yagihash/rivus-bench/compare/v0.48.0...v0.49.0) - 2026-12-17
 
 ### Other changes
