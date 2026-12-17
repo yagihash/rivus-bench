@@ -108,12 +108,12 @@ int ctxTryETryReturn(int ctxSrc) {
   }
 }
 
-void flow_null_aware_field__try_return() {
-  p('fixture.dart:111:6 flow_null_aware_field__try_return');
+int flow_null_aware_field__try_return() {
+  p('fixture.dart:111:5 flow_null_aware_field__try_return');
   final ctxS = source();
   final ctxV = ctxTryETryReturn(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 class Gxflow_null_aware_field__try_finally {
@@ -146,12 +146,12 @@ int ctxTryETryFinally(int ctxSrc) {
   return ctxR;
 }
 
-void flow_null_aware_field__try_finally() {
-  p('fixture.dart:149:6 flow_null_aware_field__try_finally');
+int flow_null_aware_field__try_finally() {
+  p('fixture.dart:149:5 flow_null_aware_field__try_finally');
   final ctxS = source();
   final ctxV = ctxTryETryFinally(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 class Gxctrl_1__try_rethrow {
@@ -255,12 +255,12 @@ int ctxTryCTryReturn(int ctxSrc) {
   }
 }
 
-void ctrl_1__try_return() {
-  p('fixture.dart:258:6 ctrl_1__try_return');
+int ctrl_1__try_return() {
+  p('fixture.dart:258:5 ctrl_1__try_return');
   final ctxS = source();
   final ctxV = ctxTryCTryReturn(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 class Gxctrl_1__try_finally {
@@ -293,12 +293,12 @@ int ctxTryCTryFinally(int ctxSrc) {
   return ctxR;
 }
 
-void ctrl_1__try_finally() {
-  p('fixture.dart:296:6 ctrl_1__try_finally');
+int ctrl_1__try_finally() {
+  p('fixture.dart:296:5 ctrl_1__try_finally');
   final ctxS = source();
   final ctxV = ctxTryCTryFinally(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 class Gxflow_null_aware_field_string__try_rethrow {
@@ -402,12 +402,12 @@ int ctxTrySETryReturn(String ctxSrc) {
   }
 }
 
-void flow_null_aware_field_string__try_return() {
-  p('fixture.dart:405:6 flow_null_aware_field_string__try_return');
+int flow_null_aware_field_string__try_return() {
+  p('fixture.dart:405:5 flow_null_aware_field_string__try_return');
   final ctxS = sourceString();
   final ctxV = ctxTrySETryReturn(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 class Gxflow_null_aware_field_string__try_finally {
@@ -440,12 +440,12 @@ int ctxTrySETryFinally(String ctxSrc) {
   return ctxR;
 }
 
-void flow_null_aware_field_string__try_finally() {
-  p('fixture.dart:443:6 flow_null_aware_field_string__try_finally');
+int flow_null_aware_field_string__try_finally() {
+  p('fixture.dart:443:5 flow_null_aware_field_string__try_finally');
   final ctxS = sourceString();
   final ctxV = ctxTrySETryFinally(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 class Gxctrl_2__try_rethrow {
@@ -549,12 +549,12 @@ int ctxTrySCTryReturn(String ctxSrc) {
   }
 }
 
-void ctrl_2__try_return() {
-  p('fixture.dart:552:6 ctrl_2__try_return');
+int ctrl_2__try_return() {
+  p('fixture.dart:552:5 ctrl_2__try_return');
   final ctxS = sourceString();
   final ctxV = ctxTrySCTryReturn(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 class Gxctrl_2__try_finally {
@@ -587,12 +587,12 @@ int ctxTrySCTryFinally(String ctxSrc) {
   return ctxR;
 }
 
-void ctrl_2__try_finally() {
-  p('fixture.dart:590:6 ctrl_2__try_finally');
+int ctrl_2__try_finally() {
+  p('fixture.dart:590:5 ctrl_2__try_finally');
   final ctxS = sourceString();
   final ctxV = ctxTrySCTryFinally(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_field__try_rethrow': flow_null_aware_field__try_rethrow, 'flow_null_aware_field__try_swallow': flow_null_aware_field__try_swallow, 'flow_null_aware_field__try_return': flow_null_aware_field__try_return, 'flow_null_aware_field__try_finally': flow_null_aware_field__try_finally, 'ctrl_1__try_rethrow': ctrl_1__try_rethrow, 'ctrl_1__try_swallow': ctrl_1__try_swallow, 'ctrl_1__try_return': ctrl_1__try_return, 'ctrl_1__try_finally': ctrl_1__try_finally, 'flow_null_aware_field_string__try_rethrow': flow_null_aware_field_string__try_rethrow, 'flow_null_aware_field_string__try_swallow': flow_null_aware_field_string__try_swallow, 'flow_null_aware_field_string__try_return': flow_null_aware_field_string__try_return, 'flow_null_aware_field_string__try_finally': flow_null_aware_field_string__try_finally, 'ctrl_2__try_rethrow': ctrl_2__try_rethrow, 'ctrl_2__try_swallow': ctrl_2__try_swallow, 'ctrl_2__try_return': ctrl_2__try_return, 'ctrl_2__try_finally': ctrl_2__try_finally};
