@@ -181,6 +181,9 @@ func XmodFixtures(root, lang string) (map[string]string, error) {
 	if len(xmodPickedOwn[lang]) == 0 {
 		return nil, nil
 	}
+	if _, err := os.Stat(filepath.Join(root, "templates", lang, "combos", "xmod", "fixtures.json")); os.IsNotExist(err) {
+		return nil, nil
+	}
 	return PickedFixtures(root, lang, "xmod")
 }
 
