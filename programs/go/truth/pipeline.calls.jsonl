@@ -55,6 +55,7 @@
 {"callee":"out/store.go:15:17 Store.Take","fixture":"pipeline","implicit":false,"prog":"go-prog-pipeline","scenario":"batch-seed","site":"pipe/fan.go:21:3"}
 {"callee":"out/store.go:21:6 kind","fixture":"pipeline","implicit":false,"prog":"go-prog-pipeline","scenario":"batch-ok","site":"out/store.go:16:22"}
 {"callee":"out/store.go:21:6 kind","fixture":"pipeline","implicit":false,"prog":"go-prog-pipeline","scenario":"batch-seed","site":"out/store.go:16:22"}
+{"callee":"pipe/cell.go:7:6 MarkStage","fixture":"pipeline","implicit":false,"prog":"go-prog-pipeline","scenario":"batch-cell","site":"entry.go:103:10"}
 {"callee":"pipe/fan.go:19:6 Fanout","fixture":"pipeline","implicit":false,"prog":"go-prog-pipeline","scenario":"batch-ok","site":"entry.go:61:3"}
 {"callee":"pipe/fan.go:19:6 Fanout","fixture":"pipeline","implicit":false,"prog":"go-prog-pipeline","scenario":"batch-seed","site":"entry.go:61:3"}
 {"callee":"pipe/fan.go:32:15 Agg.Take","fixture":"pipeline","implicit":false,"prog":"go-prog-pipeline","scenario":"batch-ok","site":"pipe/fan.go:21:3"}

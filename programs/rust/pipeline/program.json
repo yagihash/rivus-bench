@@ -223,6 +223,47 @@
     },
     {
       "kind": "probe",
+      "file": "main.rs",
+      "line": 133,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "cmark",
+      "file": "main.rs",
+      "line": 135,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "p-cell",
+      "file": "main.rs",
+      "line": 135,
+      "col": 31
+    },
+    {
+      "kind": "sink",
+      "id": "k-cell0",
+      "file": "main.rs",
+      "line": 136,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "cread",
+      "file": "main.rs",
+      "line": 136,
+      "col": 31
+    },
+    {
+      "kind": "sink",
+      "id": "k-cell1",
+      "file": "main.rs",
+      "line": 137,
+      "col": 5
+    },
+    {
+      "kind": "probe",
       "file": "out/push.rs",
       "line": 14,
       "col": 9
@@ -346,6 +387,26 @@
       "file": "pipe/types.rs",
       "line": 56,
       "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/types.rs",
+      "line": 70,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "ctake",
+      "file": "pipe/types.rs",
+      "line": 71,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "cwrite",
+      "file": "pipe/types.rs",
+      "line": 72,
+      "col": 5
     }
   ],
   "uses": {

@@ -5,6 +5,7 @@
     "entry.go",
     "out/push.go",
     "out/store.go",
+    "pipe/cell.go",
     "pipe/fan.go",
     "pipe/ingest.go",
     "pipe/stage.go",
@@ -158,6 +159,41 @@
     },
     {
       "kind": "layer",
+      "id": "cmark",
+      "file": "entry.go",
+      "line": 103,
+      "col": 10
+    },
+    {
+      "kind": "source",
+      "id": "p-cell",
+      "file": "entry.go",
+      "line": 103,
+      "col": 35
+    },
+    {
+      "kind": "sink",
+      "id": "k-cell0",
+      "file": "entry.go",
+      "line": 104,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cread",
+      "file": "entry.go",
+      "line": 104,
+      "col": 24
+    },
+    {
+      "kind": "sink",
+      "id": "k-cell1",
+      "file": "entry.go",
+      "line": 105,
+      "col": 2
+    },
+    {
+      "kind": "layer",
       "id": "pfx",
       "file": "out/push.go",
       "line": 18,
@@ -176,6 +212,20 @@
       "file": "out/store.go",
       "line": 16,
       "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "ctake",
+      "file": "pipe/cell.go",
+      "line": 8,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "cwrite",
+      "file": "pipe/cell.go",
+      "line": 9,
+      "col": 2
     },
     {
       "kind": "layer",

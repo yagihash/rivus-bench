@@ -96,3 +96,11 @@ func batchSeed() {
 	backlog, fs := world(true)
 	batch(&fakes.Conn{}, backlog, fs, 100, "n")
 }
+
+// batchCell runs a marking stage over a list of two cells and reads the Mark of each cell back.
+func batchCell() {
+	cells := make([]pipe.Cell, 2)
+	cells = {{layer "cmark"}}pipe.MarkStage(cells, 0, {{source "p-cell"}}sourceString("p-cell"))
+	{{sink "k-cell0"}}sinkString("k-cell0", {{layer "cread"}}cells[0].Mark)
+	{{sink "k-cell1"}}sinkString("k-cell1", cells[1].Mark)
+}
