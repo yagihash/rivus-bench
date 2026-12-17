@@ -9,10 +9,10 @@ int <<def:c=ctxTry{K}>>ctxTry{K}({TYPE} {PARAM}) {
   return ctxR;
 }
 
-void {FUNC}() {
+int {FUNC}() {
   @@PROBE {FUNC}|{FUNC}@@
   final ctxS = {SOURCE}();
   final ctxV = <<hop:arg-param=c>>ctxTry{K}(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }

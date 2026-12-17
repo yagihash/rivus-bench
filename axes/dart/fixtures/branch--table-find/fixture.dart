@@ -38,15 +38,17 @@ void flow_int() {
   p('fixture.dart:37:6 flow_int');
   final o = HoldInt(20, 20);
   final hs = [HdlInt('set', setInt), HdlInt('clr', clrInt)];
-  findInt(hs, 'set')!(o, source());
+  final f = findInt(hs, 'set')!;
+  f(o, source());
   sink(o.a);
 }
 
 void ctrl_int() {
-  p('fixture.dart:45:6 ctrl_int');
+  p('fixture.dart:46:6 ctrl_int');
   final o = HoldInt(20, 20);
   final hs = [HdlInt('set', setInt), HdlInt('clr', clrInt)];
-  findInt(hs, 'clr')!(o, source());
+  final f = findInt(hs, 'clr')!;
+  f(o, source());
   sink(o.a);
 }
 
@@ -63,17 +65,17 @@ class HdlString {
 }
 
 void setString(HoldString o, String v) {
-  p('fixture.dart:65:6 setString');
+  p('fixture.dart:67:6 setString');
   o.a = v;
 }
 
 void clrString(HoldString o, String v) {
-  p('fixture.dart:70:6 clrString');
+  p('fixture.dart:72:6 clrString');
   o.a = 'c30';
 }
 
 void Function(HoldString, String)? findString(List<HdlString> hs, String name) {
-  p('fixture.dart:75:36 findString');
+  p('fixture.dart:77:36 findString');
   for (final h in hs) {
     if (h.name == name) {
       return h.fn;
@@ -83,18 +85,20 @@ void Function(HoldString, String)? findString(List<HdlString> hs, String name) {
 }
 
 void flow_string() {
-  p('fixture.dart:85:6 flow_string');
+  p('fixture.dart:87:6 flow_string');
   final o = HoldString('c20', 'c20');
   final hs = [HdlString('set', setString), HdlString('clr', clrString)];
-  findString(hs, 'set')!(o, sourceString());
+  final f = findString(hs, 'set')!;
+  f(o, sourceString());
   sinkString(o.a);
 }
 
 void ctrl_string() {
-  p('fixture.dart:93:6 ctrl_string');
+  p('fixture.dart:96:6 ctrl_string');
   final o = HoldString('c20', 'c20');
   final hs = [HdlString('set', setString), HdlString('clr', clrString)];
-  findString(hs, 'clr')!(o, sourceString());
+  final f = findString(hs, 'clr')!;
+  f(o, sourceString());
   sinkString(o.a);
 }
 

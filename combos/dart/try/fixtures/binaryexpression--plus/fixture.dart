@@ -57,12 +57,12 @@ int ctxTryETryReturn(int ctxSrc) {
   }
 }
 
-void flow_left__try_return() {
-  p('fixture.dart:60:6 flow_left__try_return');
+int flow_left__try_return() {
+  p('fixture.dart:60:5 flow_left__try_return');
   final ctxS = source();
   final ctxV = ctxTryETryReturn(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 int ctxTryETryFinally(int ctxSrc) {
@@ -78,12 +78,12 @@ int ctxTryETryFinally(int ctxSrc) {
   return ctxR;
 }
 
-void flow_left__try_finally() {
-  p('fixture.dart:81:6 flow_left__try_finally');
+int flow_left__try_finally() {
+  p('fixture.dart:81:5 flow_left__try_finally');
   final ctxS = source();
   final ctxV = ctxTryETryFinally(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 void ctxTryCTryRethrow(int ctxSrc) {
@@ -136,12 +136,12 @@ int ctxTryCTryReturn(int ctxSrc) {
   }
 }
 
-void ctrl_1__try_return() {
-  p('fixture.dart:139:6 ctrl_1__try_return');
+int ctrl_1__try_return() {
+  p('fixture.dart:139:5 ctrl_1__try_return');
   final ctxS = source();
   final ctxV = ctxTryCTryReturn(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 int ctxTryCTryFinally(int ctxSrc) {
@@ -157,12 +157,12 @@ int ctxTryCTryFinally(int ctxSrc) {
   return ctxR;
 }
 
-void ctrl_1__try_finally() {
-  p('fixture.dart:160:6 ctrl_1__try_finally');
+int ctrl_1__try_finally() {
+  p('fixture.dart:160:5 ctrl_1__try_finally');
   final ctxS = source();
   final ctxV = ctxTryCTryFinally(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 void ctxTrySETryRethrow(String ctxSrc) {
@@ -215,12 +215,12 @@ int ctxTrySETryReturn(String ctxSrc) {
   }
 }
 
-void flow_left_string__try_return() {
-  p('fixture.dart:218:6 flow_left_string__try_return');
+int flow_left_string__try_return() {
+  p('fixture.dart:218:5 flow_left_string__try_return');
   final ctxS = sourceString();
   final ctxV = ctxTrySETryReturn(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 int ctxTrySETryFinally(String ctxSrc) {
@@ -236,12 +236,12 @@ int ctxTrySETryFinally(String ctxSrc) {
   return ctxR;
 }
 
-void flow_left_string__try_finally() {
-  p('fixture.dart:239:6 flow_left_string__try_finally');
+int flow_left_string__try_finally() {
+  p('fixture.dart:239:5 flow_left_string__try_finally');
   final ctxS = sourceString();
   final ctxV = ctxTrySETryFinally(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 void ctxTrySCTryRethrow(String ctxSrc) {
@@ -294,12 +294,12 @@ int ctxTrySCTryReturn(String ctxSrc) {
   }
 }
 
-void ctrl_2__try_return() {
-  p('fixture.dart:297:6 ctrl_2__try_return');
+int ctrl_2__try_return() {
+  p('fixture.dart:297:5 ctrl_2__try_return');
   final ctxS = sourceString();
   final ctxV = ctxTrySCTryReturn(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 int ctxTrySCTryFinally(String ctxSrc) {
@@ -315,12 +315,12 @@ int ctxTrySCTryFinally(String ctxSrc) {
   return ctxR;
 }
 
-void ctrl_2__try_finally() {
-  p('fixture.dart:318:6 ctrl_2__try_finally');
+int ctrl_2__try_finally() {
+  p('fixture.dart:318:5 ctrl_2__try_finally');
   final ctxS = sourceString();
   final ctxV = ctxTrySCTryFinally(ctxS);
   final ctxW = ctxV + 1;
-  ctxW.isEven;
+  return ctxW;
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_left__try_rethrow': flow_left__try_rethrow, 'flow_left__try_swallow': flow_left__try_swallow, 'flow_left__try_return': flow_left__try_return, 'flow_left__try_finally': flow_left__try_finally, 'ctrl_1__try_rethrow': ctrl_1__try_rethrow, 'ctrl_1__try_swallow': ctrl_1__try_swallow, 'ctrl_1__try_return': ctrl_1__try_return, 'ctrl_1__try_finally': ctrl_1__try_finally, 'flow_left_string__try_rethrow': flow_left_string__try_rethrow, 'flow_left_string__try_swallow': flow_left_string__try_swallow, 'flow_left_string__try_return': flow_left_string__try_return, 'flow_left_string__try_finally': flow_left_string__try_finally, 'ctrl_2__try_rethrow': ctrl_2__try_rethrow, 'ctrl_2__try_swallow': ctrl_2__try_swallow, 'ctrl_2__try_return': ctrl_2__try_return, 'ctrl_2__try_finally': ctrl_2__try_finally};
