@@ -233,24 +233,32 @@ void flow_create_temp_prefix() {
   d.deleteSync();
   var i = p.lastIndexOf('/');
   var b = p.substring(i + 1);
+  // Directory.createTempSync appends 6 random characters to the prefix; cut them off, or the sink differs in every run
+  if (b.length != s.length + 6) {
+    throw StateError('Directory.createTempSync: the name is not <prefix> + 6 characters any more: $b');
+  }
   var r = b.substring(0, b.length - 6);
   sinkString(r);
 }
 
 void ctrl_1_create_temp_prefix() {
-  p('fixture.dart:240:6 ctrl_1_create_temp_prefix');
+  p('fixture.dart:244:6 ctrl_1_create_temp_prefix');
   var s = "c10";
   var d = Directory.systemTemp.createTempSync(s);
   var p = d.path;
   d.deleteSync();
   var i = p.lastIndexOf('/');
   var b = p.substring(i + 1);
+  // Directory.createTempSync appends 6 random characters to the prefix; cut them off, or the sink differs in every run
+  if (b.length != s.length + 6) {
+    throw StateError('Directory.createTempSync: the name is not <prefix> + 6 characters any more: $b');
+  }
   var r = b.substring(0, b.length - 6);
   sinkString(r);
 }
 
 void flow_create_temp_contents() {
-  p('fixture.dart:252:6 flow_create_temp_contents');
+  p('fixture.dart:260:6 flow_create_temp_contents');
   var s = sourceString();
   var d = Directory.systemTemp.createTempSync('f');
   var f = File('${d.path}/a.txt');
@@ -259,12 +267,16 @@ void flow_create_temp_contents() {
   d.deleteSync(recursive: true);
   var i = p.lastIndexOf('/');
   var b = p.substring(i + 1);
+  // Directory.createTempSync appends 6 random characters to the prefix; cut them off, or the sink differs in every run
+  if (b.length != 7) {
+    throw StateError('Directory.createTempSync: the name is not f + 6 characters any more: $b');
+  }
   var r = b.substring(0, b.length - 6);
   sinkString(r);
 }
 
 void ctrl_1_create_temp_contents() {
-  p('fixture.dart:266:6 ctrl_1_create_temp_contents');
+  p('fixture.dart:278:6 ctrl_1_create_temp_contents');
   var s = "c10";
   var d = Directory.systemTemp.createTempSync('f');
   var f = File('${d.path}/a.txt');
@@ -273,12 +285,16 @@ void ctrl_1_create_temp_contents() {
   d.deleteSync(recursive: true);
   var i = p.lastIndexOf('/');
   var b = p.substring(i + 1);
+  // Directory.createTempSync appends 6 random characters to the prefix; cut them off, or the sink differs in every run
+  if (b.length != 7) {
+    throw StateError('Directory.createTempSync: the name is not f + 6 characters any more: $b');
+  }
   var r = b.substring(0, b.length - 6);
   sinkString(r);
 }
 
 void flow_file_path_name() {
-  p('fixture.dart:280:6 flow_file_path_name');
+  p('fixture.dart:296:6 flow_file_path_name');
   var s = sourceString();
   var d = Directory.systemTemp.createTempSync('f');
   var f = File('${d.path}/n_$s');
@@ -291,7 +307,7 @@ void flow_file_path_name() {
 }
 
 void ctrl_1_file_path_name() {
-  p('fixture.dart:293:6 ctrl_1_file_path_name');
+  p('fixture.dart:309:6 ctrl_1_file_path_name');
   var s = "c10";
   var d = Directory.systemTemp.createTempSync('f');
   var f = File('${d.path}/n_$s');
