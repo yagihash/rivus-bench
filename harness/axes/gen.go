@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -34,6 +35,7 @@ type lang struct {
 // pairBody is the text of the functions of one type, with the slots filled.
 type pairBody struct {
 	typ            string
+	imports        []string
 	decls          []string
 	flow, ctrl     []string
 	flowFn, ctrlFn string
@@ -83,7 +85,25 @@ func fill(lines []string, s TypeSlots) []string {
 
 func renderGo(id string, bodies []pairBody) ([]byte, error) {
 	var b strings.Builder
-	fmt.Fprintf(&b, "package main\n\nimport rt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n\n// %s: for each type a flow function and its control, which differs from it in one line.\n", id)
+	imps := []string{}
+	for _, p := range bodies {
+		for _, i := range p.imports {
+			if !slices.Contains(imps, i) {
+				imps = append(imps, i)
+			}
+		}
+	}
+	if len(imps) == 0 {
+		b.WriteString("package main\n\nimport rt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n")
+	} else {
+		slices.Sort(imps)
+		b.WriteString("package main\n\nimport (\n")
+		for _, i := range imps {
+			fmt.Fprintf(&b, "\t%q\n", i)
+		}
+		b.WriteString("\n\trt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n)\n")
+	}
+	fmt.Fprintf(&b, "\n// %s: for each type a flow function and its control, which differs from it in one line.\n", id)
 	var names []string
 	for _, p := range bodies {
 		if len(p.decls) > 0 {
@@ -157,6 +177,7 @@ func Generate(root, name string) (map[string][]byte, []string) {
 			s := l.types[typ]
 			p := pairBody{typ: typ, flow: fill(f.Variant.Flow, s), ctrl: fill(f.Variant.Ctrl, s), flowFn: FlowFunc(typ), ctrlFn: CtrlFunc(typ)}
 			p.decls = fill(f.Variant.Decls, s)
+			p.imports = f.Variant.Imports
 			bodies = append(bodies, p)
 		}
 		src, err := l.render(f.ID, bodies)

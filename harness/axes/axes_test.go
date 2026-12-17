@@ -38,7 +38,7 @@ func TestValidate(t *testing.T) {
 		{"two sources", Table{"ctx", []Variant{{Name: "local", Flow: []string{"{SRC} {SRC}", "{SINK}(x)"}, Ctrl: []string{"{SRC} {K}", "{SINK}(x)"}}, {Name: "call", NA: "r"}}}, "flow has 2 of {SRC}"},
 		{"two lines changed", Table{"ctx", []Variant{{Name: "local", Flow: []string{"a := {SRC}", "{SINK}(a)", "b"}, Ctrl: []string{"a := {K}", "{SINK}({K})", "b"}}, {Name: "call", NA: "r"}}}, "differs from flow in 2 lines"},
 		{"unknown slot", Table{"ctx", []Variant{{Name: "local", Flow: []string{"{SRC}{X}", "{SINK}"}, Ctrl: []string{"{SRC}{X}", "{SINK}()"}}, {Name: "call", NA: "r"}}}, "the slot {X}"},
-		{"n/a with a body", Table{"ctx", []Variant{{Name: "local", NA: "r", Flow: []string{"x"}}, {Name: "call", NA: "r"}}}, "n_a has no decls"},
+		{"n/a with a body", Table{"ctx", []Variant{{Name: "local", NA: "r", Flow: []string{"x"}}, {Name: "call", NA: "r"}}}, "n_a has no imports, decls"},
 	}
 	for _, c := range cases {
 		got := strings.Join(Validate("go", map[string]Table{c.t.Axis: c.t}), "\n")
