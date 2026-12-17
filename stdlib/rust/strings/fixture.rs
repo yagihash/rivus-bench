@@ -327,3 +327,79 @@ pub fn ctrl_1_len() {
     let n = s.len() as i64;
     sink(n);
 }
+
+pub fn flow_join_name() {
+    let _a = p("fixture.rs:331:8 flow_join_name");
+    let s = source_string();
+    let dir = std::env::temp_dir();
+    let nm = "rivus-bench-".to_string() + &s;
+    let p = dir.join(&nm);
+    let f = std::fs::File::create(&p);
+    let f = f.unwrap();
+    drop(f);
+    let n = p.file_name();
+    let n = n.unwrap();
+    let r = n.to_string_lossy();
+    let r = r.to_string();
+    let g = std::fs::remove_file(&p);
+    g.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_join_name() {
+    let _a = p("fixture.rs:349:8 ctrl_1_join_name");
+    let s = "c10".to_string();
+    let dir = std::env::temp_dir();
+    let nm = "rivus-bench-".to_string() + &s;
+    let p = dir.join(&nm);
+    let f = std::fs::File::create(&p);
+    let f = f.unwrap();
+    drop(f);
+    let n = p.file_name();
+    let n = n.unwrap();
+    let r = n.to_string_lossy();
+    let r = r.to_string();
+    let g = std::fs::remove_file(&p);
+    g.unwrap();
+    sink_string(r);
+}
+
+pub fn flow_create_contents() {
+    let _a = p("fixture.rs:367:8 flow_create_contents");
+    let s = source_string();
+    let dir = std::env::temp_dir();
+    let p = dir.join("rivus-bench-std-contents.tmp");
+    let f = std::fs::File::create(&p);
+    let mut f = f.unwrap();
+    let b = s.as_bytes();
+    let w = std::io::Write::write_all(&mut f, b);
+    w.unwrap();
+    drop(f);
+    let n = p.file_name();
+    let n = n.unwrap();
+    let r = n.to_string_lossy();
+    let r = r.to_string();
+    let g = std::fs::remove_file(&p);
+    g.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_create_contents() {
+    let _a = p("fixture.rs:387:8 ctrl_1_create_contents");
+    let s = "c10".to_string();
+    let dir = std::env::temp_dir();
+    let p = dir.join("rivus-bench-std-contents.tmp");
+    let f = std::fs::File::create(&p);
+    let mut f = f.unwrap();
+    let b = s.as_bytes();
+    let w = std::io::Write::write_all(&mut f, b);
+    w.unwrap();
+    drop(f);
+    let n = p.file_name();
+    let n = n.unwrap();
+    let r = n.to_string_lossy();
+    let r = r.to_string();
+    let g = std::fs::remove_file(&p);
+    g.unwrap();
+    sink_string(r);
+}
