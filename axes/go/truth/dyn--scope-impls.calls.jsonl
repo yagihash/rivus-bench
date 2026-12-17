@@ -1,0 +1,4 @@
+{"callee":"fixture.go:17:16 logHInt.Handle","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.go:30:2"}
+{"callee":"fixture.go:23:17 dropHInt.Handle","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.go:36:2"}
+{"callee":"fixture.go:45:19 logHString.Handle","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.go:58:2"}
+{"callee":"fixture.go:51:20 dropHString.Handle","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.go:64:2"}

@@ -1,0 +1,10 @@
+{"callee":"fixture.go:17:16 logHInt.Handle","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:27:2"}
+{"callee":"fixture.go:21:6 putInt","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:32:2"}
+{"callee":"fixture.go:21:6 putInt","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:40:2"}
+{"callee":"fixture.go:25:6 runInt","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:35:2"}
+{"callee":"fixture.go:25:6 runInt","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:43:2"}
+{"callee":"fixture.go:52:19 logHString.Handle","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:62:2"}
+{"callee":"fixture.go:56:6 putString","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:67:2"}
+{"callee":"fixture.go:56:6 putString","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:75:2"}
+{"callee":"fixture.go:60:6 runString","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:70:2"}
+{"callee":"fixture.go:60:6 runString","fixture":"dyn--store-split","implicit":false,"site":"fixture.go:78:2"}
