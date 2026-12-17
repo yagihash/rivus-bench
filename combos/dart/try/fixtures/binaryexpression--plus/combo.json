@@ -1,0 +1,212 @@
+{
+ "variants": [
+  {
+   "func": "flow_left__try_rethrow",
+   "base": "left",
+   "ctx": "try-rethrow",
+   "sink": "fixture.dart:15:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:26:5",
+     "callee": "fixture.dart:10:6 ctxTryETryRethrow"
+    }
+   ]
+  },
+  {
+   "func": "flow_left__try_swallow",
+   "base": "left",
+   "ctx": "try-swallow",
+   "sink": "fixture.dart:35:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:45:3",
+     "callee": "fixture.dart:30:5 ctxTryETrySwallow"
+    }
+   ]
+  },
+  {
+   "func": "flow_left__try_return",
+   "base": "left",
+   "ctx": "try-return",
+   "sink": "fixture.dart:53:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:63:16",
+     "callee": "fixture.dart:48:5 ctxTryETryReturn"
+    }
+   ]
+  },
+  {
+   "func": "flow_left__try_finally",
+   "base": "left",
+   "ctx": "try-finally",
+   "sink": "fixture.dart:74:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:84:16",
+     "callee": "fixture.dart:68:5 ctxTryETryFinally"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__try_rethrow",
+   "base": "ctrl-1",
+   "ctx": "try-rethrow",
+   "sink": "fixture.dart:94:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:105:5",
+     "callee": "fixture.dart:89:6 ctxTryCTryRethrow"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__try_swallow",
+   "base": "ctrl-1",
+   "ctx": "try-swallow",
+   "sink": "fixture.dart:114:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:124:3",
+     "callee": "fixture.dart:109:5 ctxTryCTrySwallow"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__try_return",
+   "base": "ctrl-1",
+   "ctx": "try-return",
+   "sink": "fixture.dart:132:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:142:16",
+     "callee": "fixture.dart:127:5 ctxTryCTryReturn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__try_finally",
+   "base": "ctrl-1",
+   "ctx": "try-finally",
+   "sink": "fixture.dart:153:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:163:16",
+     "callee": "fixture.dart:147:5 ctxTryCTryFinally"
+    }
+   ]
+  },
+  {
+   "func": "flow_left_string__try_rethrow",
+   "base": "left-string",
+   "ctx": "try-rethrow",
+   "sink": "fixture.dart:173:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:184:5",
+     "callee": "fixture.dart:168:6 ctxTrySETryRethrow"
+    }
+   ]
+  },
+  {
+   "func": "flow_left_string__try_swallow",
+   "base": "left-string",
+   "ctx": "try-swallow",
+   "sink": "fixture.dart:193:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:203:3",
+     "callee": "fixture.dart:188:5 ctxTrySETrySwallow"
+    }
+   ]
+  },
+  {
+   "func": "flow_left_string__try_return",
+   "base": "left-string",
+   "ctx": "try-return",
+   "sink": "fixture.dart:211:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:221:16",
+     "callee": "fixture.dart:206:5 ctxTrySETryReturn"
+    }
+   ]
+  },
+  {
+   "func": "flow_left_string__try_finally",
+   "base": "left-string",
+   "ctx": "try-finally",
+   "sink": "fixture.dart:232:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:242:16",
+     "callee": "fixture.dart:226:5 ctxTrySETryFinally"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__try_rethrow",
+   "base": "ctrl-2",
+   "ctx": "try-rethrow",
+   "sink": "fixture.dart:252:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:263:5",
+     "callee": "fixture.dart:247:6 ctxTrySCTryRethrow"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__try_swallow",
+   "base": "ctrl-2",
+   "ctx": "try-swallow",
+   "sink": "fixture.dart:272:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:282:3",
+     "callee": "fixture.dart:267:5 ctxTrySCTrySwallow"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__try_return",
+   "base": "ctrl-2",
+   "ctx": "try-return",
+   "sink": "fixture.dart:290:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:300:16",
+     "callee": "fixture.dart:285:5 ctxTrySCTryReturn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__try_finally",
+   "base": "ctrl-2",
+   "ctx": "try-finally",
+   "sink": "fixture.dart:311:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:321:16",
+     "callee": "fixture.dart:305:5 ctxTrySCTryFinally"
+    }
+   ]
+  }
+ ]
+}

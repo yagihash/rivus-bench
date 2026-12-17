@@ -19,6 +19,10 @@ if [ "${1:-}" = nest ]; then # the `combos-nest-dart` job (G23: a context inside
   COMBOS_BATCH=20 nest_mode dart
   exit 0
 fi
+if [ "${1:-}" = try ]; then # the `combos-try-dart` job (TRY-a: the body sits inside exception handling)
+  COMBOS_BATCH=20 try_mode dart
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=20 xmod_mode dart
   exit 0

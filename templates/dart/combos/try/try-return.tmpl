@@ -1,0 +1,17 @@
+int <<def:c=ctxTry{K}>>ctxTry{K}({TYPE} {PARAM}) {
+  @@PROBE ctxTry{K}|ctxTry{K}@@
+  try {
+    {BODY}
+    return 1;
+  } catch (ctxE) {
+    return 0;
+  }
+}
+
+void {FUNC}() {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxV = <<hop:arg-param=c>>ctxTry{K}(ctxS);
+  final ctxW = ctxV + 1;
+  ctxW.isEven;
+}

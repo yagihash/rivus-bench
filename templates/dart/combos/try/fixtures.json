@@ -1,0 +1,13 @@
+{
+  "assignmentexpression--setter": "setter write",
+  "binaryexpression--plus": "operator +",
+  "functionexpressioninvocation": "call of a function value",
+  "indexexpression": "operator [] read and write",
+  "methodinvocation--call-object": "call of an object with call()",
+  "methodinvocation--function": "call of a function",
+  "methodinvocation--method": "method call",
+  "methodinvocation--null-aware": "null-safe method call (?.)",
+  "propertyaccess--getter": "getter read",
+  "propertyaccess--null-aware": "null-safe property read (?.)",
+  "propertyaccess--setter": "setter write then getter read"
+}
