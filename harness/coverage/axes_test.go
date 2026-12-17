@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/yagihash/rivus-bench/harness/axes"
 	"github.com/yagihash/rivus-bench/harness/codegen"
 )
 
@@ -25,8 +26,12 @@ func TestAxesCells(t *testing.T) {
 	for _, r := range sum.Axes["go"].Rows {
 		by[r.ID] = r
 	}
-	if len(by) != 145 {
-		t.Errorf("%d cells, the plan has 145", len(by))
+	want := 0
+	for _, p := range axes.PlanFor("go") {
+		want += len(p.Variants)
+	}
+	if len(by) != want {
+		t.Errorf("%d cells, the plan has %d", len(by), want)
 	}
 	if r := by["go-axis-ctx--local"]; r.State != "template" || r.Rows != 4 || r.Axis != "ctx" || r.Variant != "local" {
 		t.Errorf("template: %+v", r)
