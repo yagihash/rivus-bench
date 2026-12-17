@@ -1,6 +1,7 @@
 package truth
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -258,5 +259,88 @@ func TestRustMacroRepetitionNotModeled(t *testing.T) {
 	short := "macro_rules! m {\n    ($f:ident, $($n:literal)+) => {\n        fn $f() {}\n    };\n}\nm!(a);\n"
 	if m := rustMacros(map[string][]byte{"fixture.rs": []byte(short)}); len(m) != 1 || len(m[0].bound("f")) != 0 {
 		t.Errorf("an invocation without the `+` repetition was bound")
+	}
+}
+
+const rustFindSrc = `fn find(hs: &Vec<Hdl>, name: &str) -> Option<fn(i32) -> i32> {
+    let _a = p("fixture.rs:1:4 find");
+    None
+}
+
+fn size(hs: &Vec<Hdl>) -> Option<i32> {
+    let _a = p("fixture.rs:6:4 size");
+    None
+}
+
+fn make() -> impl Fn(i32) -> i32 {
+    let _a = p("fixture.rs:11:4 make");
+    |x| x
+}
+
+fn inc(x: i32) -> i32 {
+    let _a = p("fixture.rs:16:4 inc");
+    x
+}
+
+fn %s {
+    let _a = p("fixture.rs:21:4 run");
+%s
+}
+`
+
+func rustFindResolve(body string) error {
+	src := fmt.Sprintf(rustFindSrc, "run()", body)
+	lines := strings.Split(src, "\n")
+	for i, l := range lines {
+		if c := strings.Index(l, "f(1);"); c >= 0 && i > 20 {
+			_, err := ResolveRust([]byte(src), nil, []Edge{{Callee: "fixture.rs:16:4 inc", Line: i + 1, Col: c + 1}})
+			return err
+		}
+	}
+	return fmt.Errorf("no site")
+}
+
+// A local bound to the result of a call whose function returns a function value, when called, is an explicit call of that value.
+func TestRustResolveCallThroughResultLocal(t *testing.T) {
+	for name, c := range map[string]struct {
+		body string
+		ok   bool
+	}{
+		"let unwrap": {"    let f = find(&hs, \"a\").unwrap();\n    f(1);", true},
+		"let mut":    {"    let mut f = find(&hs, \"a\").expect(\"x\");\n    f(1);", true},
+		"if let":     {"    if let Some(f) = find(&hs, \"a\") {\n        f(1);\n    }", true},
+		"match":      {"    match find(&hs, \"a\") {\n        Some(f) => {\n        f(1);\n        }\n        None => {}\n    }", true},
+		"impl Fn":    {"    let f = make();\n    f(1);", true},
+		"not a fn":   {"    let f = size(&hs).unwrap();\n    f(1);", false},
+		"no result":  {"    let f = 3;\n    f(1);", false},
+		"if let not": {"    if let Some(f) = size(&hs) {\n        f(1);\n    }", false},
+		"match not":  {"    match size(&hs) {\n        Some(f) => {\n        f(1);\n        }\n        None => {}\n    }", false},
+	} {
+		if err := rustFindResolve(c.body); (err == nil) != c.ok {
+			t.Errorf("%s: err = %v, want ok = %v", name, err, c.ok)
+		}
+	}
+}
+
+// An index that holds another is not read: the head does not match, so the site stays implicit and the take fails loudly.
+func TestRustValueCallNestedIndex(t *testing.T) {
+	files := map[string][]string{"fixture.rs": {"struct H {", "    f: fn(i32),", "}"}}
+	for text, want := range map[string]bool{"hs[0].f(x)": false, "(hs[0].f)(x)": true, "hs[v[0]].f(x)": false, "(hs[v[0]].f)(x)": false} {
+		got := rustValueCall(files, []string{"let hs = 1;"}, "", text, false)
+		if got != want {
+			t.Errorf("%q: got %v, want %v", text, got, want)
+		}
+	}
+}
+
+// A `?` repetition takes at most one more argument.
+func TestRustMacroOptionalRepetitionBound(t *testing.T) {
+	src := "macro_rules! m {\n    ($f:ident, $($n:literal)?) => {\n        fn $f() {}\n    };\n}\nm!(a);\nm!(b, 1);\nm!(c, 1, 2);\n"
+	m := rustMacros(map[string][]byte{"fixture.rs": []byte(src)})
+	if len(m) != 1 {
+		t.Fatalf("modeled %d macros", len(m))
+	}
+	if got := m[0].bound("f"); len(got) != 2 || got[0] != "a" || got[1] != "b" {
+		t.Errorf("$f is bound to %q, want [a b]", got)
 	}
 }

@@ -304,8 +304,8 @@ func TestFillProbesRustProgramAllowsExprClosure(t *testing.T) {
 	}
 }
 
-// TestIsArmBarRust pins which lines are an arm with a leading bar: only the line itself is read, so a guard on a line above does not
-// exempt it, and a guard or an earlier arm in front of the bar on the same line does.
+// TestIsArmBarRust pins which lines are an arm with a leading bar: the text in front of the bar is read back to the arm's start, so a guard
+// on a line above, or in front of the bar on the same line, or an earlier arm on the same line, is not a leading bar.
 func TestIsArmBarRust(t *testing.T) {
 	for cl, want := range map[string]bool{
 		"Some(| A | B) => 1,":               true,
@@ -314,10 +314,24 @@ func TestIsArmBarRust(t *testing.T) {
 		"Some(v) if ok(| A | B) => 1,":      false, // a guard on the same line
 		"1 => 0, Some(| A | B) => 1,":       false, // an earlier arm on the same line
 		"let f = foo(|a| a + 1);":           false,
-		"ok(| A | B) => 1,":                 true, // the `if` of a guard on the line above is not seen
+		"ok(| A | B) => 1,":                 true,
 	} {
-		if got := isArmBarRust(cl); got != want {
+		if got := isArmBarRust(nil, cl); got != want {
 			t.Errorf("isArmBarRust(%q) = %v, want %v", cl, got, want)
+		}
+	}
+	for name, c := range map[string]struct {
+		above []string
+		want  bool
+	}{
+		"a guard on the line above":   {[]string{"        Some(v) if v.any(x)"}, false},
+		"the previous arm ends above": {[]string{"        1 => 0,"}, true},
+		"an arm above with a guard":   {[]string{"        1 => 0,", "        Some(v) if ok(v)"}, false},
+		"a block ends above":          {[]string{"    match x {"}, true},
+		"the guard of an earlier arm": {[]string{"        Some(v) if ok(v) => 1,"}, true},
+	} {
+		if got := isArmBarRust(c.above, "ok(| A | B) => 1,"); got != c.want {
+			t.Errorf("%s: got %v, want %v", name, got, c.want)
 		}
 	}
 }
