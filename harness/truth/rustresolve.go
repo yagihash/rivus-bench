@@ -647,12 +647,14 @@ var rustFnLineRe = regexp.MustCompile(`\bfn\s+\w+`)
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
 
 // rustValueCallRes are the heads of a call through a value, at the start of the text of a site: `f(`, `a.b(`, `(a.b)(` and `(*a)(`
-// (group 1 is the path), `a[i](` and `(a[i].f)(` (the path ends in the field).
+// (group 1 is the path), `a[i](` and `(a[i].f)(` (the path ends in the field), and `(a.f.take().unwrap())(` (a chain of calls with no arguments on
+// the path: the path is still the value, the chain only takes it out of its `Option` or `Box`).
 var rustValueCallRes = []*regexp.Regexp{
 	regexp.MustCompile(`^(\w+(?:\.\w+)*)\s*\(`),
 	regexp.MustCompile(`^\(\s*\*?\s*(\w+(?:\.\w+)*)\s*\)\s*\(`),
 	regexp.MustCompile(`^(\w+(?:\.\w+)*)\s*\[[^\]]*\]\s*\(`),
 	regexp.MustCompile(`^\(\s*\*?\s*(\w+(?:\.\w+)*\s*\[[^\]]*\](?:\.\w+)+)\s*\)\s*\(`), // `(hs[0].f)(`: a field of an element
+	regexp.MustCompile(`^\(\s*(\w+(?:\.\w+)*)(?:\s*\.\s*\w+\s*\(\s*\))+\s*\)\s*\(`),    // `(s.f.take().unwrap())(`: a method chain without arguments on a value or field (`take`, `unwrap`, `as_ref`, `clone`)
 }
 
 // rustValueCall tells whether the text at a site is a call whose head is a value that the source binds: a variable that a `let` binds
