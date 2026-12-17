@@ -42,3 +42,12 @@ impl Out for Effects {
         sink_string_at("k-resp", format!("{} {}", r.status, r.text));
     }
 }
+
+impl Effects {
+    /// tab reports what a table handler wrote.
+    pub fn tab(&mut self, text: &str) {
+        
+        self.fs.append("table", text);
+        sink_string_at("k-tab", text);
+    }
+}

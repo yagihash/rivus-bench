@@ -2,7 +2,7 @@
 use crate::fakes_conn::{Conn, Frame};
 use crate::fakes_fs::Fs;
 use crate::parse_config::{Config, ADDR, MODE};
-use crate::xform_transform::legacy;
+use crate::xform_transform::{legacy, Item};
 
 /// Guard writes the closing line of the log when it goes out of scope.
 struct Guard<'a> {
@@ -52,4 +52,15 @@ pub fn report(fs: &mut Fs, line: &str) {
     let g = Guard { fs };
     g.fs.append("log", line);
     {{sink "k-log"}}sink_string_at("k-log", line);
+}
+
+/// emit_items writes the value of two items to the connection and the note of the first to a file.
+pub fn emit_items(fs: &mut Fs, net: &mut Conn, a: &Item, b: &Item) {
+    {{probe}}
+    net.write(Frame { kind: 5, n: 0, text: a.val.clone() });
+    {{sink "k-ia"}}sink_string_at("k-ia", &a.val);
+    net.write(Frame { kind: 6, n: 0, text: b.val.clone() });
+    {{sink "k-ib"}}sink_string_at("k-ib", &b.val);
+    fs.write_file("items.cfg", &a.note);
+    {{sink "k-ianote"}}sink_string_at("k-ianote", &a.note);
 }

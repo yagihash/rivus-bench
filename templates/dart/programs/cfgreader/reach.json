@@ -1,12 +1,15 @@
 {
-  "scenarios": ["cfg-ok", "cfg-merge", "cfg-bad"],
+  "scenarios": ["cfg-ok", "cfg-merge", "cfg-bad", "cfg-items"],
   "uses": {
     "kinds": ["ForStatement", "SwitchStatement", "SwitchExpression", "WhileStatement", "IndexExpression", "CascadeExpression", "ConditionalExpression", "EnumDeclaration", "ListLiteral", "StringInterpolation", "MethodDeclaration", "RecordLiteral"],
     "ctxs": ["call", "field", "elem", "file", "pkg", "return"]
   },
-  "layers": {"lex": "arg-param", "parse": "arg-param", "mrg": "arg-param", "ren": "arg-param", "dflt": "arg-param", "emit": "arg-param"},
+  "layers": {"lex": "arg-param", "parse": "arg-param", "mrg": "arg-param", "ren": "arg-param", "dflt": "arg-param", "emit": "arg-param",
+    "iput": "elem-store", "icopy": "elem-store", "icopyt": "elem-store", "imerge": "arg-param", "ifa": "arg-param", "ifb": "arg-param", "ifind": "elem-load", "iemit": "arg-param"},
   "implicit_calls": ["tostring", "getter", "lazy-init"],
   "reach": [
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ia", "reached": true, "via": ["iput", "imerge", "icopy", "ifa", "ifind", "iemit"], "ctxs": ["call", "elem", "pkg", "return"]},
+    {"scenario": "cfg-items", "from": "c-ib", "to": "k-ib", "reached": true, "via": ["imerge", "icopyt", "ifb", "ifind", "iemit"], "ctxs": ["call", "elem", "pkg", "return"]},
     {"scenario": "cfg-ok", "from": "c-name", "to": "k-file", "reached": true, "via": ["lex", "parse", "mrg", "ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
     {"scenario": "cfg-ok", "from": "c-user", "to": "k-file", "reached": true, "via": ["lex", "parse", "mrg", "ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
     {"scenario": "cfg-ok", "from": "c-port", "to": "k-file", "reached": true, "via": ["lex", "parse", "mrg", "ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
@@ -36,6 +39,9 @@
     {"scenario": "cfg-merge", "from": "c-name", "to": "k-file", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-bad", "from": "c-user", "to": "k-file", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-bad", "from": "c-rev", "to": "k-rev", "reached": false, "reason": "other-request"},
-    {"scenario": "cfg-ok", "from": "c-over", "to": "k-mode", "reached": false, "reason": "other-request"}
+    {"scenario": "cfg-ok", "from": "c-over", "to": "k-mode", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ib", "reached": false, "reason": "other-element", "also_axes": ["lookup"]},
+    {"scenario": "cfg-items", "from": "c-ib", "to": "k-ia", "reached": false, "reason": "other-element", "also_axes": ["lookup"]},
+    {"scenario": "cfg-items", "from": "c-ia", "to": "k-ianote", "reached": false, "reason": "other-field"}
   ]
 }

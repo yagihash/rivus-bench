@@ -7,6 +7,7 @@
     "emit.go",
     "entry.go",
     "stubs.go",
+    "xform/items.go",
     "xform/transform.go"
   ],
   "fakes": [
@@ -55,6 +56,27 @@
       "id": "k-err",
       "file": "emit.go",
       "line": 25,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-ia",
+      "file": "emit.go",
+      "line": 31,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-ib",
+      "file": "emit.go",
+      "line": 33,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-ianote",
+      "file": "emit.go",
+      "line": 35,
       "col": 2
     },
     {
@@ -161,6 +183,76 @@
       "file": "entry.go",
       "line": 70,
       "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "iput",
+      "file": "entry.go",
+      "line": 115,
+      "col": 14
+    },
+    {
+      "kind": "source",
+      "id": "c-ia",
+      "file": "entry.go",
+      "line": 115,
+      "col": 30
+    },
+    {
+      "kind": "source",
+      "id": "c-ib",
+      "file": "entry.go",
+      "line": 117,
+      "col": 29
+    },
+    {
+      "kind": "layer",
+      "id": "imerge",
+      "file": "entry.go",
+      "line": 118,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "ifa",
+      "file": "entry.go",
+      "line": 119,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "ifb",
+      "file": "entry.go",
+      "line": 120,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "iemit",
+      "file": "entry.go",
+      "line": 121,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "icopy",
+      "file": "xform/items.go",
+      "line": 11,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "icopyt",
+      "file": "xform/items.go",
+      "line": 14,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "ifind",
+      "file": "xform/items.go",
+      "line": 23,
+      "col": 11
     }
   ],
   "uses": {

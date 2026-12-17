@@ -47,3 +47,30 @@ int port(Config c) {
   final v = int.tryParse(c.find('port') ?? '');
   return v == null || v < 0 ? 80 : v;
 }
+
+/// An entry of an item table: its value and the note beside it.
+class Item {
+  final String val;
+  final String note;
+
+  Item(this.val, this.note) {
+    {{probe}}
+  }
+}
+
+/// A new table with the items of [base] and then those of [top] over them.
+Map<String, Item> overlay(Map<String, Item> base, Map<String, Item> top) {
+  {{probe}}
+  return {...{{layer "icopy"}}base, ...{{layer "icopyt"}}top};
+}
+
+/// Searches the table for a key, one entry after the other; no such key gives an empty item.
+Item findItem(Map<String, Item> items, String key) {
+  {{probe}}
+  for (final e in items.entries) {
+    if (e.key == key) {
+      return {{layer "ifind"}}e.value;
+    }
+  }
+  return Item('', '');
+}

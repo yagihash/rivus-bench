@@ -66,3 +66,14 @@ pub type Handler = Box<dyn Fn(&mut Ctx, &Req) -> Result<Resp, String>>;
 
 /// A middleware wraps the next handler: the chain builds the handler of a request from them.
 pub type Middleware = Box<dyn Fn(Handler) -> Handler>;
+
+/// Hold is what a table handler writes.
+pub struct Hold {
+    pub out: String,
+}
+
+/// Named is an element of a handler table: a name and a function value.
+pub struct Named {
+    pub name: &'static str,
+    pub run: Box<dyn Fn(&mut Hold)>,
+}

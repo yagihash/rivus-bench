@@ -36,3 +36,25 @@ void rtLimit() {
   {{probe}}
   serve(true, {{source "s-n"}}source('s-n'), request('/health'));
 }
+
+/// rtTable builds a table of two handlers that each write a captured value, and calls the one named 'hot' through the middleware closure.
+void rtTable() {
+  {{probe}}
+  final hot = {{source "s-hot"}}sourceString('s-hot');
+  final cold = {{source "s-cold"}}sourceString('s-cold');
+  void hotRun(Box b) {
+    {{probe}}
+    {{layer "tout"}}b.out = hot;
+  }
+
+  void coldRun(Box b) {
+    {{probe}}
+    b.out = cold;
+  }
+
+  final tab = [{{layer "tput"}}Named('hot', {{layer "tcap"}}hotRun), Named('cold', coldRun)];
+  final b = Box();
+  final run = pickRun(tab, 'hot');
+  run{{layer "tsel"}}(b);
+  Effects().tab({{layer "tread"}}b.out);
+}

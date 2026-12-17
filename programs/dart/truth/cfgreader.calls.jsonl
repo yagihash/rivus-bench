@@ -1,8 +1,10 @@
+{"callee":"emit.dart:36:6 emitItems","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"main.dart:83:3"}
 {"callee":"emit.dart:8:6 emit","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"main.dart:39:3"}
 {"callee":"emit.dart:8:6 emit","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"main.dart:39:3"}
 {"callee":"emit.dart:8:6 emit","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-ok","site":"main.dart:39:3"}
 {"callee":"fakes/fs.dart:17:7 FS._find","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"fakes/fs.dart:36:15"}
 {"callee":"fakes/fs.dart:17:7 FS._find","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"fakes/fs.dart:43:15"}
+{"callee":"fakes/fs.dart:17:7 FS._find","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"fakes/fs.dart:43:15"}
 {"callee":"fakes/fs.dart:17:7 FS._find","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"fakes/fs.dart:36:15"}
 {"callee":"fakes/fs.dart:17:7 FS._find","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"fakes/fs.dart:43:15"}
 {"callee":"fakes/fs.dart:17:7 FS._find","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-ok","site":"fakes/fs.dart:36:15"}
@@ -15,6 +17,7 @@
 {"callee":"fakes/fs.dart:41:8 FS.writeFile","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"fakes/fs.dart:54:5"}
 {"callee":"fakes/fs.dart:41:8 FS.writeFile","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"main.dart:14:20"}
 {"callee":"fakes/fs.dart:41:8 FS.writeFile","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"main.dart:68:6"}
+{"callee":"fakes/fs.dart:41:8 FS.writeFile","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"emit.dart:42:6"}
 {"callee":"fakes/fs.dart:41:8 FS.writeFile","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"emit.dart:15:6"}
 {"callee":"fakes/fs.dart:41:8 FS.writeFile","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"main.dart:14:20"}
 {"callee":"fakes/fs.dart:41:8 FS.writeFile","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"main.dart:58:6"}
@@ -24,6 +27,7 @@
 {"callee":"fakes/fs.dart:41:8 FS.writeFile","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-ok","site":"main.dart:50:6"}
 {"callee":"fakes/fs.dart:52:8 FS.append","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"emit.dart:30:8"}
 {"callee":"fakes/fs.dart:8:3 FileEntry.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"fakes/fs.dart:48:16"}
+{"callee":"fakes/fs.dart:8:3 FileEntry.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"fakes/fs.dart:48:16"}
 {"callee":"fakes/fs.dart:8:3 FileEntry.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"fakes/fs.dart:48:16"}
 {"callee":"fakes/fs.dart:8:3 FileEntry.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-ok","site":"fakes/fs.dart:48:16"}
 {"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"emit.dart:18:13"}
@@ -31,6 +35,8 @@
 {"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"emit.dart:24:13"}
 {"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"emit.dart:26:13"}
 {"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"fakes/net.dart:31:14"}
+{"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"emit.dart:38:13"}
+{"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"emit.dart:40:13"}
 {"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"emit.dart:18:13"}
 {"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"emit.dart:21:13"}
 {"callee":"fakes/net.dart:10:3 Frame.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"emit.dart:24:13"}
@@ -49,6 +55,8 @@
 {"callee":"fakes/net.dart:37:8 Conn.write","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"emit.dart:21:7"}
 {"callee":"fakes/net.dart:37:8 Conn.write","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"emit.dart:24:7"}
 {"callee":"fakes/net.dart:37:8 Conn.write","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"emit.dart:26:7"}
+{"callee":"fakes/net.dart:37:8 Conn.write","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"emit.dart:38:7"}
+{"callee":"fakes/net.dart:37:8 Conn.write","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"emit.dart:40:7"}
 {"callee":"fakes/net.dart:37:8 Conn.write","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"emit.dart:18:7"}
 {"callee":"fakes/net.dart:37:8 Conn.write","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"emit.dart:21:7"}
 {"callee":"fakes/net.dart:37:8 Conn.write","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"emit.dart:24:7"}
@@ -93,9 +101,14 @@
 {"callee":"transform.dart:45:5 port","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"emit.dart:17:13"}
 {"callee":"transform.dart:45:5 port","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"emit.dart:17:13"}
 {"callee":"transform.dart:45:5 port","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-ok","site":"emit.dart:17:13"}
+{"callee":"transform.dart:56:3 Item.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"main.dart:77:15"}
+{"callee":"transform.dart:56:3 Item.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"main.dart:79:14"}
 {"callee":"transform.dart:5:13 rename","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"main.dart:37:8"}
 {"callee":"transform.dart:5:13 rename","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-merge","site":"main.dart:37:8"}
 {"callee":"transform.dart:5:13 rename","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-ok","site":"main.dart:37:8"}
+{"callee":"transform.dart:62:19 overlay","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"main.dart:80:15"}
+{"callee":"transform.dart:68:6 findItem","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"main.dart:81:13"}
+{"callee":"transform.dart:68:6 findItem","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-items","site":"main.dart:82:13"}
 {"callee":"types.dart:11:3 Token.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"lex.dart:14:17"}
 {"callee":"types.dart:11:3 Token.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"lex.dart:17:17"}
 {"callee":"types.dart:11:3 Token.new","fixture":"cfgreader","implicit":false,"prog":"dart-prog-cfgreader","scenario":"cfg-bad","site":"lex.dart:30:13"}

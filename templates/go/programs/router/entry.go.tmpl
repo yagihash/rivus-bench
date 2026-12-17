@@ -77,3 +77,21 @@ func rtDeny() {
 func rtLimit() {
 	serve(allow, {{source "s-n"}}source("s-n"), request("/health"))
 }
+
+// rtTable builds a table of two handlers that each write a captured value, and calls the one named "hot" through the middleware closure.
+func rtTable() {
+	hot := {{source "s-hot"}}sourceString("s-hot")
+	cold := {{source "s-cold"}}sourceString("s-cold")
+	tab := []mw.Named{
+		{{layer "tput"}}{Name: "hot", Run: {{layer "tcap"}}func(b *mw.Box) {
+			{{layer "tout"}}b.Out = hot
+		}},
+		{Name: "cold", Run: func(b *mw.Box) {
+			b.Out = cold
+		}},
+	}
+	var b mw.Box
+	run := mw.Pick(tab, "hot")
+	{{layer "tsel"}}run(&b)
+	newEffects().Tab({{layer "tread"}}b.Out)
+}

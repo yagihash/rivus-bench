@@ -24,3 +24,13 @@ func report(fs *fakes.FS, err error) {
 	fs.Append("error.log", err.Error())
 	sinkString("k-err", err.Error())
 }
+
+// emitItems writes the value of two items to the connection and the note of the first to a file.
+func emitItems(fs *fakes.FS, out *fakes.Conn, a, b xform.Item) {
+	out.Write(fakes.Frame{Kind: 3, Text: a.Val})
+	sinkString("k-ia", a.Val)
+	out.Write(fakes.Frame{Kind: 4, Text: b.Val})
+	sinkString("k-ib", b.Val)
+	fs.WriteFile("items.conf", a.Note)
+	sinkString("k-ianote", a.Note)
+}

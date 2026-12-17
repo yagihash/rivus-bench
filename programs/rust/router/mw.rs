@@ -1,5 +1,5 @@
 // mw: the router, the middleware and the handlers.
-use crate::types::{Ctx, Handler, Middleware, Req, Resp, Shared};
+use crate::types::{Ctx, Handler, Hold, Named, Middleware, Req, Resp, Shared};
 
 /// chain wraps h in the middleware, the first of which is the outermost.
 pub fn chain(mut h: Handler, ms: Vec<Middleware>) -> Handler {
@@ -165,4 +165,22 @@ fn health(c: &mut Ctx, _r: &Req) -> Result<Resp, String> {
 pub fn routes() -> Router {
     
     Router { routes: vec![("/health".to_string(), Box::new(health)), ("/users/:id".to_string(), Box::new(user))] }
+}
+
+/// pick_run wraps the table's handlers in a middleware closure and returns the one called name; no such name gives a handler that does nothing.
+pub fn pick_run(tab: Vec<Named>, name: &str) -> Box<dyn Fn(&mut Hold)> {
+    
+    for e in tab {
+        if e.name == name {
+            let next = e.run;
+            return Box::new(move |h: &mut Hold| {
+                
+                next(h);
+            });
+        }
+    }
+    Box::new(|h: &mut Hold| {
+        
+        h.out = String::new();
+    })
 }
