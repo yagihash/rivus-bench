@@ -39,7 +39,7 @@ var Plan = []PlanAxis{
 	{Axis: "combo", Variants: comboVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "lookup", Variants: lookupVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "alias", Variants: aliasVariants(), Langs: []string{"go", "dart", "rust"}},
-	{Axis: "dyn", Variants: dynVariants(), Langs: []string{"go"}},
+	{Axis: "dyn", Variants: dynVariants(), Langs: []string{"go", "dart"}},
 }
 
 // PlanAxis is one axis of Plan.
