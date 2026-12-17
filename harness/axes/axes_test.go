@@ -32,7 +32,7 @@ func TestValidate(t *testing.T) {
 		t    Table
 		want string
 	}{
-		{"fine", Table{"branch", []Variant{{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {SRC}", "{SINK}({K})"}}, {Name: "call", NA: "r"}, {Name: "switch", NA: "r"}, {Name: "table-scan", NA: "r"}, {Name: "table-find", NA: "r"}, {Name: "table-call", NA: "r"}}}, ""},
+		{"fine", Table{"branch", []Variant{{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {SRC}", "{SINK}({K})"}}, {Name: "call", NA: "r"}, {Name: "switch", NA: "r"}, {Name: "table-scan", NA: "r"}, {Name: "table-find", NA: "r"}, {Name: "table-call", NA: "r"}, {Name: "fail-lib", NA: "r"}, {Name: "fail-new", NA: "r"}, {Name: "fail-ok", NA: "r"}}}, ""},
 		{"unknown axis", Table{"nope", nil}, "nope: no such axis"},
 		{"missing variant", Table{"ctx", []Variant{ok}}, "the variants are [local]"},
 		{"two sources", Table{"ctx", []Variant{{Name: "local", Flow: []string{"{SRC} {SRC}", "{SINK}(x)"}, Ctrl: []string{"{SRC} {K}", "{SINK}(x)"}}, {Name: "call", NA: "r"}}}, "flow has 2 of {SRC}"},

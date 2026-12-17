@@ -97,7 +97,13 @@ func indexVariants() []string {
 // (table-<way>: scan is a loop with an if on the name, find a function that returns the function value, call a function that finds and calls
 // it). The flow picks the handler that writes the source; the control picks the other, so the first is a dead branch decided by the constant.
 func branchVariants() []string {
-	return []string{"local", "call", "switch", "table-scan", "table-find", "table-call"}
+	out := []string{"local", "call", "switch", "table-scan", "table-find", "table-call"}
+	// fail-<way>: a function that returns a failure value (Go an error, Rust an Err, Dart a thrown exception) or a success value, and a caller
+	// that passes the failure up (Go if err != nil, Rust ?, Dart a throw that is not caught). Only the failure carries the source, in its
+	// message (fail-lib: a library wraps the message, fmt.Errorf, io::Error::new, Exception; fail-new: errors.New, a Box<dyn Error> made from a
+	// String, a class of our own); the flow sinks the message and the control sinks the success value. fail-ok is the other pair: the success
+	// value carries the source (the flow sinks it, the control sinks the success value of a call that got a constant).
+	return append(out, "fail-lib", "fail-new", "fail-ok")
 }
 
 // fieldVariants are the variants of the field axis: a field written and read in one function (local), through a call (call) and nested

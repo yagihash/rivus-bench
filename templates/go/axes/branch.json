@@ -19,6 +19,135 @@
     },
     {"name": "table-scan", "decls": ["type hold{N} struct{ a, b {T} }", "", "type hdl{N} struct {", "\tname string", "\tfn   func(*hold{N}, {T})", "}", "", "func set{N}(o *hold{N}, v {T}) {", "\to.a = v", "}", "", "func clr{N}(o *hold{N}, v {T}) {", "\to.a = {K2}", "}"], "flow": ["o := &hold{N}{a: {K}, b: {K}}", "hs := []hdl{N}{{\"set\", set{N}}, {\"clr\", clr{N}}}", "for _, h := range hs {", "\tif h.name == \"set\" {", "\t\th.fn(o, {SRC})", "\t}", "}", "{SINK}(o.a)"], "ctrl": ["o := &hold{N}{a: {K}, b: {K}}", "hs := []hdl{N}{{\"set\", set{N}}, {\"clr\", clr{N}}}", "for _, h := range hs {", "\tif h.name == \"clr\" {", "\t\th.fn(o, {SRC})", "\t}", "}", "{SINK}(o.a)"]},
     {"name": "table-find", "decls": ["type hold{N} struct{ a, b {T} }", "", "type hdl{N} struct {", "\tname string", "\tfn   func(*hold{N}, {T})", "}", "", "func set{N}(o *hold{N}, v {T}) {", "\to.a = v", "}", "", "func clr{N}(o *hold{N}, v {T}) {", "\to.a = {K2}", "}", "", "func find{N}(hs []hdl{N}, name string) func(*hold{N}, {T}) {", "\tfor _, h := range hs {", "\t\tif h.name == name {", "\t\t\treturn h.fn", "\t\t}", "\t}", "\treturn nil", "}"], "flow": ["o := &hold{N}{a: {K}, b: {K}}", "hs := []hdl{N}{{\"set\", set{N}}, {\"clr\", clr{N}}}", "f := find{N}(hs, \"set\")", "f(o, {SRC})", "{SINK}(o.a)"], "ctrl": ["o := &hold{N}{a: {K}, b: {K}}", "hs := []hdl{N}{{\"set\", set{N}}, {\"clr\", clr{N}}}", "f := find{N}(hs, \"clr\")", "f(o, {SRC})", "{SINK}(o.a)"]},
-    {"name": "table-call", "decls": ["type hold{N} struct{ a, b {T} }", "", "type hdl{N} struct {", "\tname string", "\tfn   func(*hold{N}, {T})", "}", "", "func set{N}(o *hold{N}, v {T}) {", "\to.a = v", "}", "", "func clr{N}(o *hold{N}, v {T}) {", "\to.a = {K2}", "}", "", "func run{N}(hs []hdl{N}, name string, o *hold{N}, v {T}) {", "\tfor _, h := range hs {", "\t\tif h.name == name {", "\t\t\th.fn(o, v)", "\t\t}", "\t}", "}"], "flow": ["o := &hold{N}{a: {K}, b: {K}}", "hs := []hdl{N}{{\"set\", set{N}}, {\"clr\", clr{N}}}", "run{N}(hs, \"set\", o, {SRC})", "{SINK}(o.a)"], "ctrl": ["o := &hold{N}{a: {K}, b: {K}}", "hs := []hdl{N}{{\"set\", set{N}}, {\"clr\", clr{N}}}", "run{N}(hs, \"clr\", o, {SRC})", "{SINK}(o.a)"]}
+    {"name": "table-call", "decls": ["type hold{N} struct{ a, b {T} }", "", "type hdl{N} struct {", "\tname string", "\tfn   func(*hold{N}, {T})", "}", "", "func set{N}(o *hold{N}, v {T}) {", "\to.a = v", "}", "", "func clr{N}(o *hold{N}, v {T}) {", "\to.a = {K2}", "}", "", "func run{N}(hs []hdl{N}, name string, o *hold{N}, v {T}) {", "\tfor _, h := range hs {", "\t\tif h.name == name {", "\t\t\th.fn(o, v)", "\t\t}", "\t}", "}"], "flow": ["o := &hold{N}{a: {K}, b: {K}}", "hs := []hdl{N}{{\"set\", set{N}}, {\"clr\", clr{N}}}", "run{N}(hs, \"set\", o, {SRC})", "{SINK}(o.a)"], "ctrl": ["o := &hold{N}{a: {K}, b: {K}}", "hs := []hdl{N}{{\"set\", set{N}}, {\"clr\", clr{N}}}", "run{N}(hs, \"clr\", o, {SRC})", "{SINK}(o.a)"]},
+    {
+      "name": "fail-lib",
+      "imports": [
+        "fmt"
+      ],
+      "decls": [
+        "func fetch{N}(v {T}, ok bool) ({T}, error) {",
+        "\tif ok {",
+        "\t\treturn {K2}, nil",
+        "\t}",
+        "\treturn {K}, fmt.Errorf(\"bad: %v\", v)",
+        "}",
+        "",
+        "func pass{N}(v {T}, ok bool) ({T}, error) {",
+        "\tr, err := fetch{N}(v, ok)",
+        "\tif err != nil {",
+        "\t\treturn r, err",
+        "\t}",
+        "\treturn r, nil",
+        "}",
+        "",
+        "func dec{N}(err error) {T} {",
+        "\tvar out {T}",
+        "\tfmt.Sscanf(err.Error(), \"bad: %v\", &out)",
+        "\treturn out",
+        "}"
+      ],
+      "flow": [
+        "v := {SRC}",
+        "_, err := pass{N}(v, false)",
+        "r, _ := pass{N}(v, true)",
+        "_, _ = r, err",
+        "{SINK}(dec{N}(err))"
+      ],
+      "ctrl": [
+        "v := {SRC}",
+        "_, err := pass{N}(v, false)",
+        "r, _ := pass{N}(v, true)",
+        "_, _ = r, err",
+        "{SINK}(r)"
+      ]
+    },
+    {
+      "name": "fail-new",
+      "imports": [
+        "errors",
+        "fmt"
+      ],
+      "decls": [
+        "func fetch{N}(v {T}, ok bool) ({T}, error) {",
+        "\tif ok {",
+        "\t\treturn {K2}, nil",
+        "\t}",
+        "\treturn {K}, errors.New(\"bad: \" + fmt.Sprint(v))",
+        "}",
+        "",
+        "func pass{N}(v {T}, ok bool) ({T}, error) {",
+        "\tr, err := fetch{N}(v, ok)",
+        "\tif err != nil {",
+        "\t\treturn r, err",
+        "\t}",
+        "\treturn r, nil",
+        "}",
+        "",
+        "func dec{N}(err error) {T} {",
+        "\tvar out {T}",
+        "\tfmt.Sscanf(err.Error(), \"bad: %v\", &out)",
+        "\treturn out",
+        "}"
+      ],
+      "flow": [
+        "v := {SRC}",
+        "_, err := pass{N}(v, false)",
+        "r, _ := pass{N}(v, true)",
+        "_, _ = r, err",
+        "{SINK}(dec{N}(err))"
+      ],
+      "ctrl": [
+        "v := {SRC}",
+        "_, err := pass{N}(v, false)",
+        "r, _ := pass{N}(v, true)",
+        "_, _ = r, err",
+        "{SINK}(r)"
+      ]
+    },
+    {
+      "name": "fail-ok",
+      "imports": [
+        "fmt"
+      ],
+      "decls": [
+        "func fetch{N}(v {T}, ok bool) ({T}, error) {",
+        "\tif ok {",
+        "\t\treturn v, nil",
+        "\t}",
+        "\treturn {K}, fmt.Errorf(\"bad: %v\", v)",
+        "}",
+        "",
+        "func pass{N}(v {T}, ok bool) ({T}, error) {",
+        "\tr, err := fetch{N}(v, ok)",
+        "\tif err != nil {",
+        "\t\treturn r, err",
+        "\t}",
+        "\treturn r, nil",
+        "}",
+        "",
+        "func dec{N}(err error) {T} {",
+        "\tvar out {T}",
+        "\tfmt.Sscanf(err.Error(), \"bad: %v\", &out)",
+        "\treturn out",
+        "}"
+      ],
+      "flow": [
+        "v, k := {SRC}, {K}",
+        "_, err := pass{N}(v, false)",
+        "r1, _ := pass{N}(k, true)",
+        "r2, _ := pass{N}(v, true)",
+        "_, _, _ = r1, r2, err",
+        "{SINK}(r2)"
+      ],
+      "ctrl": [
+        "v, k := {SRC}, {K}",
+        "_, err := pass{N}(v, false)",
+        "r1, _ := pass{N}(k, true)",
+        "r2, _ := pass{N}(v, true)",
+        "_, _, _ = r1, r2, err",
+        "{SINK}(r1)"
+      ]
+    }
   ]
 }

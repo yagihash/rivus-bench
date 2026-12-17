@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -19,6 +20,18 @@ import (
 
 func renderDart(id string, bodies []pairBody) ([]byte, error) {
 	var b strings.Builder
+	var imps []string
+	for _, p := range bodies {
+		for _, i := range p.imports {
+			if !slices.Contains(imps, i) {
+				imps = append(imps, i)
+			}
+		}
+	}
+	slices.Sort(imps)
+	for _, i := range imps {
+		fmt.Fprintf(&b, "import '%s';\n", i)
+	}
 	fmt.Fprintf(&b, "import 'package:rivus_bench_rt/rt.dart';\n\n// %s: for each type a flow function and its control, which differs from it in one line.\n", id)
 	var names []string
 	for _, p := range bodies {
