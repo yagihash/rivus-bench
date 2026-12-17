@@ -1,0 +1,4 @@
+{"axis":"field","fixture":"field--async-await","flow":false,"func":"ctrl_int","id":"int--ctrl","implicit":false,"pair":"field--async-await--int","sink":"fixture.go:30:3","source":"fixture.go:26:7","type":"int","variant":"async-await"}
+{"axis":"field","fixture":"field--async-await","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"field--async-await--string","sink":"fixture.go:59:3","source":"fixture.go:55:7","type":"string","variant":"async-await"}
+{"axis":"field","fixture":"field--async-await","flow":true,"func":"flow_int","id":"int--flow","implicit":false,"pair":"field--async-await--int","sink":"fixture.go:19:3","source":"fixture.go:15:7","type":"int","variant":"async-await"}
+{"axis":"field","fixture":"field--async-await","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"field--async-await--string","sink":"fixture.go:48:3","source":"fixture.go:44:7","type":"string","variant":"async-await"}

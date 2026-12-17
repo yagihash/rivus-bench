@@ -121,6 +121,14 @@ func fieldVariants() []string {
 	for _, w := range []string{"option", "option-call", "option-unwrap", "result", "future"} {
 		out = append(out, "wrap-"+w)
 	}
+	// async-<way>: an async body (Go: a goroutine's closure or a returned function value; Dart: an async function; Rust: an async fn) takes two
+	// arguments, a that holds the source and a struct b that does not, and passes one field to the sink. The flow reads a (or a field of it), the
+	// control a field of b, two or three levels down. await: awaited at once; later: the future (the function value) is kept and awaited later;
+	// pat: b is taken apart by a pattern (Rust: in the parameter; Dart: an object pattern in the body); macro: a macro_rules! wraps the async fn
+	// (Rust only).
+	for _, w := range []string{"await", "later", "pat", "macro"} {
+		out = append(out, "async-"+w)
+	}
 	return out
 }
 
@@ -198,13 +206,16 @@ type Table struct {
 // The lines are the body of the functions flow_<type> and ctrl_<type>; Decls are the declarations the body uses (a type, a helper
 // function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {L} its lower-case name (int, string), {SRC} and {SINK} the source and the sink
 // of the type, {K} and {K2} two constants of the type. Each body has exactly one {SRC} and one {SINK}, and Ctrl differs from Flow in
-// exactly one line.
+// exactly one line. ImplicitCalls lists the implicit-call kinds (docs/SPEC.md §3) that the variant's calls may have; the other variants have
+// none, and the take fails on an implicit call that no listed kind claims. Rust's async variants list async-poll: the executor's poll of an
+// async fn is an implicit call.
 type Variant struct {
-	Name  string   `json:"name"`
-	NA    string   `json:"n_a,omitempty"`
-	Decls []string `json:"decls,omitempty"`
-	Flow  []string `json:"flow,omitempty"`
-	Ctrl  []string `json:"ctrl,omitempty"`
+	Name          string   `json:"name"`
+	NA            string   `json:"n_a,omitempty"`
+	ImplicitCalls []string `json:"implicit_calls,omitempty"`
+	Decls         []string `json:"decls,omitempty"`
+	Flow          []string `json:"flow,omitempty"`
+	Ctrl          []string `json:"ctrl,omitempty"`
 }
 
 // ID is the id of the fixture of variant v of axis a.
