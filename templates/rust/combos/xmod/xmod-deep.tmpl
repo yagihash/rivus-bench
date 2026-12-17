@@ -1,0 +1,15 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    <<hop:arg-param=c>>xmod_lib::ctx_xmod_deep_{k}(ctx_s);
+}
+<<file:lib/src/lib.rs>>
+pub fn <<def:c=ctx_xmod_deep_{k}>>ctx_xmod_deep_{k}({PARAM}: {TYPE}) {
+    @@PROBE ctx_xmod_deep_{k}|ctx_xmod_deep_{k}@@
+    <<hop:arg-param=d>>ctx_xmod_inner_{k}({PARAM});
+}
+
+fn <<def:d=ctx_xmod_inner_{k}>>ctx_xmod_inner_{k}({PARAM}: {TYPE}) {
+    @@PROBE ctx_xmod_inner_{k}|ctx_xmod_inner_{k}@@
+    {BODY}
+}

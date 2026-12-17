@@ -1,0 +1,4 @@
+{
+  "expressions-call-expr-callexpression--fn": "call of a function",
+  "expressions-method-call-expr-methodcallexpression--inherent": "call of a method"
+}

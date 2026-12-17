@@ -167,7 +167,7 @@ func IsXmod(ctx string) bool {
 // representative of each listed fixture and its control, no I): `xmod-deep`, whose callee in the other module passes the argument on to a second
 // function of that module, which holds the body, and `xmod-method`, whose callee is a method of a type of that module. A language joins with the
 // task that writes its templates; until then it has no cell for them.
-var xmodPickedOwn = map[string][]string{"go": {"xmod-deep", "xmod-method"}, "dart": {"xmod-deep", "xmod-method"}}
+var xmodPickedOwn = map[string][]string{"go": {"xmod-deep", "xmod-method"}, "dart": {"xmod-deep", "xmod-method"}, "rust": {"xmod-deep", "xmod-method"}}
 
 // IsXmodPicked tells whether the context is one of the xmod contexts of a pick of fixtures (xmodPickedOwn).
 func IsXmodPicked(ctx string) bool { return ctx == "xmod-deep" || ctx == "xmod-method" }
