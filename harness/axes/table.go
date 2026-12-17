@@ -79,6 +79,16 @@ func indexVariants() []string {
 	for _, w := range []string{"list", "list-set", "key-struct", "key-list", "key-call"} {
 		out = append(out, "mapval-"+w)
 	}
+	// write-<way>: an element of a struct container taken out and its field written inside a function (by a reference or pointer to the
+	// element, through a variable, to the last element, or by a method); the flow reads that element, the control another one.
+	for _, w := range []string{"index", "local", "last", "method"} {
+		out = append(out, "write-"+w)
+	}
+	// move-<way>: a read after the elements are reordered (swap, reverse), grown (insert at the front) or shrunk (remove the first); where the
+	// element ends up decides what the flow reads and what the control reads. No sort: its comparator is an implicit call, which the set has none.
+	for _, w := range []string{"swap", "reverse", "insert", "remove"} {
+		out = append(out, "move-"+w)
+	}
 	return out
 }
 

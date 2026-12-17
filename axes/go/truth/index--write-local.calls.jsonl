@@ -1,0 +1,4 @@
+{"callee":"fixture.go:29:6 putString","fixture":"index--write-local","implicit":false,"site":"fixture.go:36:2"}
+{"callee":"fixture.go:29:6 putString","fixture":"index--write-local","implicit":false,"site":"fixture.go:43:2"}
+{"callee":"fixture.go:9:6 putInt","fixture":"index--write-local","implicit":false,"site":"fixture.go:16:2"}
+{"callee":"fixture.go:9:6 putInt","fixture":"index--write-local","implicit":false,"site":"fixture.go:23:2"}

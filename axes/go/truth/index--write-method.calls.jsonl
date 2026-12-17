@@ -1,0 +1,4 @@
+{"callee":"fixture.go:27:21 itmString.set","fixture":"index--write-method","implicit":false,"site":"fixture.go:33:2"}
+{"callee":"fixture.go:27:21 itmString.set","fixture":"index--write-method","implicit":false,"site":"fixture.go:39:2"}
+{"callee":"fixture.go:9:18 itmInt.set","fixture":"index--write-method","implicit":false,"site":"fixture.go:15:2"}
+{"callee":"fixture.go:9:18 itmInt.set","fixture":"index--write-method","implicit":false,"site":"fixture.go:21:2"}
