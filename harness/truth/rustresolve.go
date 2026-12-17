@@ -638,6 +638,8 @@ func rustUseAliasCall(before []string, text, name string) bool {
 	return false
 }
 
+// rustIndexRe is one index `[..]` in the head of a value call. An index that holds another (`hs[v[0]].f(`) is not read: the head
+// regexps of rustValueCallRes stop at the first `]`, do not match, and the site stays implicit, so the take fails loudly (TestRustValueCallNestedIndex).
 var rustIndexRe = regexp.MustCompile(`\s*\[[^\]]*\]`)
 
 var rustFnLineRe = regexp.MustCompile(`\bfn\s+\w+`)
@@ -669,7 +671,8 @@ func rustValueCall(files map[string][]string, before []string, pre, text string,
 		if len(path) > 1 {                                                 // a field: its declaration, in any file of the fixture
 			return rustFieldIsFn(files, path[len(path)-1])
 		}
-		return rustVarIsValue(append(before[:len(before):len(before)], pre), path[0], closure)
+		ctx := append(before[:len(before):len(before)], pre)
+		return rustVarIsValue(ctx, path[0], closure) || rustBoundToFnResult(files, ctx, path[0])
 	}
 	return false
 }
@@ -798,6 +801,58 @@ func rustVarIsValue(before []string, name string, closure bool) bool {
 		}
 	}
 	return rustParamOf(before, name)
+}
+
+// rustCallHead is the head of a call in a binding, `g(`, `m::g::<T>(` or `x.g(`; group 1 is the called name.
+const rustCallHead = `(?:\w+(?:::|\.))*(\w+)\s*(?:::<[^;{}]*?>)?\s*\(`
+
+// rustBoundToFnResult tells whether the variable name is bound, in the function that encloses the site, to the result of a call whose
+// function returns a function value (an `fn(..)` pointer, an `impl Fn`, a `Box<dyn Fn..>`, alone or inside an `Option` or a `Result`): by
+// `let f = g(..)` (with `.unwrap()` or the like after it), `if let Some(f) = g(..)` (or `Ok(f)`, `while let`), or by a `Some(f) =>` arm of a
+// `match g(..)` up to 12 lines above. `f(x)` is written as a call, so it is explicit whatever function the value holds (SPEC §3); the
+// callee is the function that `g` returned from its table, which this site alone does not show, as for a parameter (see rustFnPointerCall).
+// A variable bound to a call whose function returns no function value is not read.
+func rustBoundToFnResult(files map[string][]string, before []string, name string) bool {
+	before = rustEnclosingFn(before)
+	qn := regexp.QuoteMeta(name)
+	let := rustRe(`\blet\s+(?:(?:Some|Ok)\(\s*)?(?:mut\s+)?` + qn + `\b[^=;]*=\s*` + rustCallHead)
+	match := rustRe(`\bmatch\s+` + rustCallHead)
+	arm := rustRe(`\b(?:Some|Ok)\(\s*(?:mut\s+)?` + qn + `\s*\)\s*=>`)
+	for i, l := range before {
+		if m := let.FindStringSubmatch(l); m != nil && rustReturnsFn(files, m[1]) {
+			return true
+		}
+		if m := match.FindStringSubmatch(l); m != nil && rustReturnsFn(files, m[1]) {
+			for k := i; k < len(before) && k <= i+12; k++ {
+				if arm.MatchString(before[k]) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// rustReturnsFn tells whether a function of the fixture called name declares a return type that has a function type (`fn(`, `Fn`).
+func rustReturnsFn(files map[string][]string, name string) bool {
+	head := rustRe(`\bfn\s+` + regexp.QuoteMeta(name) + `\b[^(]*\(`)
+	for _, lines := range files {
+		src := strings.Join(lines, "\n")
+		for _, m := range head.FindAllStringIndex(src, -1) {
+			end := rustMatchClose(src, m[1]-1)
+			if end < 0 {
+				continue
+			}
+			rest := strings.TrimLeft(src[end+1:], " \t\r\n")
+			if !strings.HasPrefix(rest, "->") {
+				continue
+			}
+			if i := strings.IndexAny(rest, "{;"); i >= 0 && rustFnTypeRe.MatchString(rest[:i]) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // rustRes caches the regexps that are built from a name of the source: the same few names are looked up for every edge of a fixture.
@@ -1098,6 +1153,8 @@ type rustMacroDef struct {
 	// parameters, down to repMin more. The repeated bindings are not read; only the plain parameters are bound.
 	repeat bool
 	repMin int
+	// repMax is the most arguments beyond the plain parameters that the repetition takes: 1 for `?`, unbounded (-1) for `*` and `+`.
+	repMax int
 	invs   []map[string]string
 }
 
@@ -1250,7 +1307,7 @@ func rustReadMacros(srcs map[string][]byte) rustMacroModel {
 				continue
 			}
 			var ps []string
-			ok, repeat, repMin := true, false, 0
+			ok, repeat, repMin, repMax := true, false, 0, 0
 			pieces := rustSplitArgs(body[arm[2]:arm[3]])
 			for i := 0; i < len(pieces) && ok; i++ {
 				if rm := rustMacroRepRe.FindStringSubmatch(pieces[i]); rm != nil { // a repetition: only as the last matcher
@@ -1264,6 +1321,11 @@ func rustReadMacros(srcs map[string][]byte) rustMacroModel {
 					if q == "+" {
 						repMin = 1
 					}
+					if q != "?" {
+						repMax = -1
+					} else {
+						repMax = 1
+					}
 					continue
 				}
 				pm := rustMacroParamRe.FindStringSubmatch(pieces[i])
@@ -1276,7 +1338,7 @@ func rustReadMacros(srcs map[string][]byte) rustMacroModel {
 			if !ok {
 				continue
 			}
-			d := &rustMacroDef{file: f, from: lineOf(s, open+1+tOpen), to: lineOf(s, open+1+tEnd), repeat: repeat, repMin: repMin}
+			d := &rustMacroDef{file: f, from: lineOf(s, open+1+tOpen), to: lineOf(s, open+1+tEnd), repeat: repeat, repMin: repMin, repMax: repMax}
 			params[d], names[d] = ps, s[m[2]:m[3]]
 			model = append(model, d)
 		}
@@ -1291,7 +1353,7 @@ func rustReadMacros(srcs map[string][]byte) rustMacroModel {
 					continue
 				}
 				args := rustSplitArgs(s[m[1]:end])
-				if n := len(params[d]); len(args) < n+d.repMin || len(args) > n && !d.repeat {
+				if n := len(params[d]); len(args) < n+d.repMin || len(args) > n && !d.repeat || d.repMax > 0 && len(args) > n+d.repMax {
 					continue
 				}
 				b := map[string]string{}
@@ -1352,7 +1414,7 @@ func rustMacroParamCall(m rustMacroModel, file string, e Edge, text string) bool
 		return false
 	}
 	for _, n := range d.bound(mc[1]) {
-		if rustIdentRe.MatchString(n) && n == name {
+		if n == name {
 			return true
 		}
 	}

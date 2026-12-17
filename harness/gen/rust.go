@@ -155,10 +155,26 @@ func rawRustStart(l string, i int) bool {
 
 // isArmBarRust tells whether the `|` that closureExprRe found on the line opens a pattern with a leading bar and no closure. A `=>` or an
 // `if` guard before the bar means the `|x|` is in an arm's guard or body, where it is a closure (`Some(v) if v.any(|x| x > 0) => 1`).
-// Only the line itself is read: a guard or an earlier arm on a line above is not seen (TestIsArmBarRust pins this), so the line is judged by its own text.
-func isArmBarRust(cl string) bool {
+// The text in front of the bar is read back to the arm's start: the lines above (above, nearest last) up to the one that holds the previous
+// arm's `=>` (the text after it counts), or that ends a block (`{`, `}`, `},`), so that a guard on a line above is seen (TestIsArmBarRust pins this).
+func isArmBarRust(above []string, cl string) bool {
 	loc := armBarRustRe.FindStringIndex(cl)
-	return loc != nil && !strings.Contains(cl[:loc[0]], "=>") && !ifWordRustRe.MatchString(cl[:loc[0]])
+	if loc == nil {
+		return false
+	}
+	pre := cl[:loc[0]]
+	for i := len(above) - 1; i >= 0; i-- {
+		a := strings.TrimSpace(codeRust(above[i]))
+		if k := strings.LastIndex(a, "=>"); k >= 0 {
+			pre = a[k+2:] + " " + pre
+			break
+		}
+		if strings.HasSuffix(a, "{") || strings.HasSuffix(a, "}") || strings.HasSuffix(a, "},") || a == "" {
+			break
+		}
+		pre = a + " " + pre
+	}
+	return !strings.Contains(pre, "=>") && !ifWordRustRe.MatchString(pre)
 }
 
 // CodeRust is codeRust for the other packages.
@@ -222,7 +238,7 @@ func fillProbesRust(src []byte, program bool) ([]byte, []string) {
 			switch {
 			case strings.Contains(l, "@@PROBE"):
 				bad(i, "a probe must stand alone on its line")
-			case closureExprRe.MatchString(cl) && !isArmBarRust(cl) && !strings.HasPrefix(cl, "fn ") && !program:
+			case closureExprRe.MatchString(cl) && !isArmBarRust(lines[:i], cl) && !strings.HasPrefix(cl, "fn ") && !program:
 				bad(i, "closure with an expression body: write a block so that it can have a probe: %q", cl)
 			case (fnRustRe.MatchString(cl) || fnEndRe.MatchString(cl) || closureBlockRe.MatchString(cl)) && strings.HasSuffix(cl, "{") && !strings.Contains(lineAt(lines, i+1), "@@PROBE") && !constFnRe.MatchString(cl):
 				bad(i, "function or closure without a probe on the next line: %q", cl)
