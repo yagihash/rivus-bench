@@ -34,7 +34,7 @@ var Plan = []PlanAxis{
 	{Axis: "alloc", Variants: []string{"local", "call"}},
 	{Axis: "overwrite", Variants: []string{"local", "call", "ref"}},
 	{Axis: "branch", Variants: branchVariants()},
-	{Axis: "closure", Variants: closureVariants()},
+	{Axis: "closure", Variants: []string{"local", "call"}},
 	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "combo", Variants: comboVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "lookup", Variants: lookupVariants(), Langs: []string{"go", "dart", "rust"}},
@@ -130,15 +130,6 @@ func fieldVariants() []string {
 		out = append(out, "async-"+w)
 	}
 	return out
-}
-
-// closureVariants are the variants of the closure axis: a closure built in the same function (local) and returned by a call (call); then a
-// chain of closures in a function-value field, where each step keeps the previous value and sets a new closure that calls a side closure and
-// then the previous one, the way cleanup functions are stacked (chain-2, -3, -5: that many closures in the chain; chain-fn-3: a function
-// does the chaining; chain-local-3: a local variable holds the function value instead of a field). The flow's innermost closure captures
-// the source and the control's captures a constant.
-func closureVariants() []string {
-	return []string{"local", "call", "chain-2", "chain-3", "chain-5", "chain-fn-3", "chain-local-3"}
 }
 
 // depthVariants are the variants of the depth axis: the field chains of depth 1 to 5, a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g

@@ -1430,3 +1430,28 @@ func TestRustValueCallIndexedPath(t *testing.T) {
 		t.Error("(hs[0].f.g)() with a closure field g was not a value call")
 	}
 }
+
+// A call through a parenthesised chain of argument-less methods on a closure field or variable is written in the source as a call.
+func TestRustValueCallMethodChain(t *testing.T) {
+	files := map[string][]string{"fixture.rs": strings.Split("struct S {\n    f: Option<Box<dyn FnOnce() -> i32>>,\n    n: Option<i32>,\n}\n", "\n")}
+	for text, want := range map[string]bool{
+		"(s.f.take().unwrap())()":   true,
+		"(s.f.take().unwrap())(1)":  true,
+		"(s.f.as_ref().unwrap())()": true,
+		"(s.f.clone())()":           true,
+		"(s.n.take().unwrap())()":   false, // a field that is not a function type
+		"(s.g.take().unwrap())()":   false, // no such field
+		"(s.f.take().unwrap(1))()":  false, // a method with an argument is not read
+	} {
+		if got := rustValueCall(files, nil, "", text, true); got != want {
+			t.Errorf("rustValueCall(%q) = %v, want %v", text, got, want)
+		}
+	}
+	// a local that holds a closure
+	if !rustValueCall(files, []string{"let f = || 1;"}, "", "(f.clone())()", true) {
+		t.Error("(f.clone())() with a closure local was not a value call")
+	}
+	if rustValueCall(files, []string{"let f = 1;"}, "", "(f.clone())()", false) {
+		t.Error("(f.clone())() with a non-closure local was a value call")
+	}
+}
