@@ -1,0 +1,4 @@
+{"callee":"fixture.go:29:6 atString","fixture":"combo--elem-alias-call","implicit":false,"site":"fixture.go:35:7"}
+{"callee":"fixture.go:29:6 atString","fixture":"combo--elem-alias-call","implicit":false,"site":"fixture.go:42:7"}
+{"callee":"fixture.go:9:6 atInt","fixture":"combo--elem-alias-call","implicit":false,"site":"fixture.go:15:7"}
+{"callee":"fixture.go:9:6 atInt","fixture":"combo--elem-alias-call","implicit":false,"site":"fixture.go:22:7"}

@@ -152,11 +152,14 @@ func depthVariants() []string {
 // field (elem-field-cap-field, rivus's most frequent cut-off shape); the same field of two values of one type (inst-field); and a write
 // through a reference that a container holds: an element (alias-elem-index, -for, -pop, -into-iter, -iter-mut, -box: the reference is
 // held in a list and written after it is read out in the way the name says) or the value of a map entry (alias-key-direct, -ref, -values,
-// -iter), with a control that reads another variable or another key.
+// -iter), with a control that reads another variable or another key. Then the reverse: an element written, then read through another
+// reference to the same element (elem-alias-ref: the reference is taken first; -late: after the write; -two: written through one reference,
+// read through another; -call: a function returns the reference); the control reads the other field or the reference to another element.
 func comboVariants() []string {
 	return []string{"elem-field-key", "elem-field-val", "elem-field-mapkey", "elem-field-mapval", "elem-field-cap-field", "inst-field",
 		"alias-elem-index", "alias-elem-for", "alias-elem-pop", "alias-elem-into-iter", "alias-elem-iter-mut", "alias-elem-box",
-		"alias-key-direct", "alias-key-ref", "alias-key-values", "alias-key-iter"}
+		"alias-key-direct", "alias-key-ref", "alias-key-values", "alias-key-iter",
+		"elem-alias-ref", "elem-alias-late", "elem-alias-two", "elem-alias-call"}
 }
 
 // lookupVariants are the variants of the lookup axis, a selection by a key comparison, each through one mechanism only: a loop over a

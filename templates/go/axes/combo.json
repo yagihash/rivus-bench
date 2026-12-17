@@ -245,6 +245,10 @@
     {
       "name": "alias-key-iter",
       "n_a": "n/a: Go has no by-reference iterator over a map; the range loop is alias-key-values"
-    }
+    },
+    {"name": "elem-alias-ref", "decls": ["type itm{N} struct{ a, b {T} }"], "flow": ["xs := []itm{N}{{a: {K2}, b: {K}}, {a: {K2}, b: {K}}}", "p := &xs[0]", "xs[0].a = {SRC}", "{SINK}(p.a)"], "ctrl": ["xs := []itm{N}{{a: {K2}, b: {K}}, {a: {K2}, b: {K}}}", "p := &xs[0]", "xs[0].a = {SRC}", "{SINK}(p.b)"]},
+    {"name": "elem-alias-late", "decls": ["type itm{N} struct{ a, b {T} }"], "flow": ["xs := []itm{N}{{a: {K2}, b: {K}}, {a: {K2}, b: {K}}}", "xs[0].a = {SRC}", "p := &xs[0]", "{SINK}(p.a)"], "ctrl": ["xs := []itm{N}{{a: {K2}, b: {K}}, {a: {K2}, b: {K}}}", "xs[0].a = {SRC}", "p := &xs[1]", "{SINK}(p.a)"]},
+    {"name": "elem-alias-two", "decls": ["type itm{N} struct{ a, b {T} }"], "flow": ["xs := []itm{N}{{a: {K2}, b: {K}}, {a: {K2}, b: {K}}}", "p := &xs[0]", "q := &xs[0]", "p.a = {SRC}", "{SINK}(q.a)"], "ctrl": ["xs := []itm{N}{{a: {K2}, b: {K}}, {a: {K2}, b: {K}}}", "p := &xs[0]", "q := &xs[0]", "p.a = {SRC}", "{SINK}(q.b)"]},
+    {"name": "elem-alias-call", "decls": ["type itm{N} struct{ a, b {T} }", "", "func at{N}(xs []itm{N}, i int) *itm{N} {", "\treturn &xs[i]", "}"], "flow": ["xs := []itm{N}{{a: {K2}, b: {K}}, {a: {K2}, b: {K}}}", "p := at{N}(xs, 0)", "xs[0].a = {SRC}", "{SINK}(p.a)"], "ctrl": ["xs := []itm{N}{{a: {K2}, b: {K}}, {a: {K2}, b: {K}}}", "p := at{N}(xs, 1)", "xs[0].a = {SRC}", "{SINK}(p.a)"]}
   ]
 }

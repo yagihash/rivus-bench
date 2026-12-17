@@ -325,6 +325,10 @@
         "}",
         "{SINK}(m[\"k\"].f.clone());"
       ]
-    }
+    },
+    {"name": "elem-alias-ref", "decls": ["struct Itm{N} {", "    a: {T},", "    b: {T},", "}"], "flow": ["let xs = vec![std::rc::Rc::new(std::cell::RefCell::new(Itm{N} { a: {K2}, b: {K} })), std::rc::Rc::new(std::cell::RefCell::new(Itm{N} { a: {K2}, b: {K} }))];", "let p = std::rc::Rc::clone(&xs[0]);", "xs[0].borrow_mut().a = {SRC};", "{SINK}(p.borrow().a.clone());"], "ctrl": ["let xs = vec![std::rc::Rc::new(std::cell::RefCell::new(Itm{N} { a: {K2}, b: {K} })), std::rc::Rc::new(std::cell::RefCell::new(Itm{N} { a: {K2}, b: {K} }))];", "let p = std::rc::Rc::clone(&xs[0]);", "xs[0].borrow_mut().a = {SRC};", "{SINK}(p.borrow().b.clone());"]},
+    {"name": "elem-alias-late", "decls": ["struct Itm{N} {", "    a: {T},", "    b: {T},", "}"], "flow": ["let mut xs = vec![Itm{N} { a: {K2}, b: {K} }, Itm{N} { a: {K2}, b: {K} }];", "xs[0].a = {SRC};", "let p = &xs[0];", "{SINK}(p.a.clone());"], "ctrl": ["let mut xs = vec![Itm{N} { a: {K2}, b: {K} }, Itm{N} { a: {K2}, b: {K} }];", "xs[0].a = {SRC};", "let p = &xs[1];", "{SINK}(p.a.clone());"]},
+    {"name": "elem-alias-two", "decls": ["struct Itm{N} {", "    a: {T},", "    b: {T},", "}"], "flow": ["let xs = vec![std::rc::Rc::new(std::cell::RefCell::new(Itm{N} { a: {K2}, b: {K} })), std::rc::Rc::new(std::cell::RefCell::new(Itm{N} { a: {K2}, b: {K} }))];", "let p = std::rc::Rc::clone(&xs[0]);", "let q = std::rc::Rc::clone(&xs[0]);", "p.borrow_mut().a = {SRC};", "{SINK}(q.borrow().a.clone());"], "ctrl": ["let xs = vec![std::rc::Rc::new(std::cell::RefCell::new(Itm{N} { a: {K2}, b: {K} })), std::rc::Rc::new(std::cell::RefCell::new(Itm{N} { a: {K2}, b: {K} }))];", "let p = std::rc::Rc::clone(&xs[0]);", "let q = std::rc::Rc::clone(&xs[0]);", "p.borrow_mut().a = {SRC};", "{SINK}(q.borrow().b.clone());"]},
+    {"name": "elem-alias-call", "decls": ["struct Itm{N} {", "    a: {T},", "    b: {T},", "}", "", "fn at_{L}(xs: &[Itm{N}], i: usize) -> &Itm{N} {", "    @@PROBE at_{L}|at_{L}@@", "    &xs[i]", "}"], "flow": ["let mut xs = vec![Itm{N} { a: {K2}, b: {K} }, Itm{N} { a: {K2}, b: {K} }];", "xs[0].a = {SRC};", "let p = at_{L}(&xs, 0);", "{SINK}(p.a.clone());"], "ctrl": ["let mut xs = vec![Itm{N} { a: {K2}, b: {K} }, Itm{N} { a: {K2}, b: {K} }];", "xs[0].a = {SRC};", "let p = at_{L}(&xs, 1);", "{SINK}(p.a.clone());"]}
   ]
 }
