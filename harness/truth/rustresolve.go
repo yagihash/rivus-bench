@@ -647,14 +647,14 @@ var rustFnLineRe = regexp.MustCompile(`\bfn\s+\w+`)
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
 
 // rustValueCallRes are the heads of a call through a value, at the start of the text of a site: `f(`, `a.b(`, `(a.b)(` and `(*a)(`
-// (group 1 is the path), `a[i](` and `(a[i].f)(` (the path ends in the field), and `(a.f.take().unwrap())(` (a chain of calls with no arguments on
-// the path: the path is still the value, the chain only takes it out of its `Option` or `Box`).
+// (group 1 is the path), `a[i](` and `(a[i].f)(` (the path ends in the field), and `(a.f.take().unwrap())(` (a chain of `take`, `unwrap`, `as_ref` and `clone` with no
+// arguments on the path: the path is still the value, the chain only takes it out of its `Option` or `Box`; any other method may change the value, so it is not read).
 var rustValueCallRes = []*regexp.Regexp{
 	regexp.MustCompile(`^(\w+(?:\.\w+)*)\s*\(`),
 	regexp.MustCompile(`^\(\s*\*?\s*(\w+(?:\.\w+)*)\s*\)\s*\(`),
 	regexp.MustCompile(`^(\w+(?:\.\w+)*)\s*\[[^\]]*\]\s*\(`),
-	regexp.MustCompile(`^\(\s*\*?\s*(\w+(?:\.\w+)*\s*\[[^\]]*\](?:\.\w+)+)\s*\)\s*\(`), // `(hs[0].f)(`: a field of an element
-	regexp.MustCompile(`^\(\s*(\w+(?:\.\w+)*)(?:\s*\.\s*\w+\s*\(\s*\))+\s*\)\s*\(`),    // `(s.f.take().unwrap())(`: a method chain without arguments on a value or field (`take`, `unwrap`, `as_ref`, `clone`)
+	regexp.MustCompile(`^\(\s*\*?\s*(\w+(?:\.\w+)*\s*\[[^\]]*\](?:\.\w+)+)\s*\)\s*\(`),                       // `(hs[0].f)(`: a field of an element
+	regexp.MustCompile(`^\(\s*(\w+(?:\.\w+)*)(?:\s*\.\s*(?:take|unwrap|as_ref|clone)\s*\(\s*\))+\s*\)\s*\(`), // `(s.f.take().unwrap())(`: a chain of `take`, `unwrap`, `as_ref` and `clone` (no arguments) on a value or field
 }
 
 // rustValueCall tells whether the text at a site is a call whose head is a value that the source binds: a variable that a `let` binds
@@ -805,42 +805,70 @@ func rustVarIsValue(before []string, name string, closure bool) bool {
 	return rustParamOf(before, name)
 }
 
-// rustCallHead is the head of a call in a binding, `g(`, `m::g::<T>(` or `x.g(`; group 1 is the called name.
-const rustCallHead = `(?:\w+(?:::|\.))*(\w+)\s*(?:::<[^;{}]*?>)?\s*\(`
+// rustCallHead is the head of a call in a binding, `g(`, `m::g::<T>(` or `x.g(`; group 1 is the path in front of the name (`m::`, `x.`, or empty)
+// and group 2 the called name.
+const rustCallHead = `((?:\w+(?:::|\.))*)(\w+)\s*(?:::<[^;{}]*?>)?\s*\(`
 
 // rustBoundToFnResult tells whether the variable name is bound, in the function that encloses the site, to the result of a call whose
 // function returns a function value (an `fn(..)` pointer, an `impl Fn`, a `Box<dyn Fn..>`, alone or inside an `Option` or a `Result`): by
 // `let f = g(..)` (with `.unwrap()` or the like after it), `if let Some(f) = g(..)` (or `Ok(f)`, `while let`), or by a `Some(f) =>` arm of a
-// `match g(..)` up to 12 lines above. `f(x)` is written as a call, so it is explicit whatever function the value holds (SPEC §3); the
+// `match g(..)` that the site is inside of. `f(x)` is written as a call, so it is explicit whatever function the value holds (SPEC §3); the
 // callee is the function that `g` returned from its table, which this site alone does not show, as for a parameter (see rustFnPointerCall).
-// A variable bound to a call whose function returns no function value is not read.
+// The nearest binding of the name above the site decides: a later `let f` of another kind shadows an earlier one, and a variable bound to a
+// call whose function returns no function value is not read.
 func rustBoundToFnResult(files map[string][]string, before []string, name string) bool {
 	before = rustEnclosingFn(before)
 	qn := regexp.QuoteMeta(name)
 	let := rustRe(`\blet\s+(?:(?:Some|Ok)\(\s*)?(?:mut\s+)?` + qn + `\b[^=;]*=\s*` + rustCallHead)
+	anyLet := rustRe(`\blet\s+(?:(?:Some|Ok)\(\s*)?(?:mut\s+)?` + qn + `\b`)
 	match := rustRe(`\bmatch\s+` + rustCallHead)
 	arm := rustRe(`\b(?:Some|Ok)\(\s*(?:mut\s+)?` + qn + `\s*\)\s*=>`)
-	for i, l := range before {
-		if m := let.FindStringSubmatch(l); m != nil && rustReturnsFn(files, m[1]) {
-			return true
+	for i := len(before) - 1; i >= 0; i-- {
+		l := before[i]
+		if m := let.FindStringSubmatch(l); m != nil {
+			return rustReturnsFn(files, m[1], m[2])
 		}
-		if m := match.FindStringSubmatch(l); m != nil && rustReturnsFn(files, m[1]) {
-			for k := i; k < len(before) && k <= i+12; k++ {
-				if arm.MatchString(before[k]) {
-					return true
-				}
+		if anyLet.MatchString(l) {
+			return false // bound to something else: it shadows the bindings above
+		}
+		if !arm.MatchString(l) {
+			continue
+		}
+		// the arm is open at the site when every line after it is indented deeper than the arm (the arm's own `}` or the next arm is not)
+		in := rustIndent(l)
+		open := true
+		for _, after := range before[i+1:] {
+			if strings.TrimSpace(after) != "" && rustIndent(after) <= in {
+				open = false
+				break
 			}
 		}
+		for j := i; j >= 0 && open; j-- {
+			if m := match.FindStringSubmatch(before[j]); m != nil && (j == i && i == len(before)-1 || j < i && rustIndent(before[j]) < in) {
+				return rustReturnsFn(files, m[1], m[2])
+			}
+			if j < i && strings.TrimSpace(before[j]) != "" && rustIndent(before[j]) < in {
+				break // the block that holds the arm is not a match on a call
+			}
+		}
+		return false // the nearest binding is this arm, and it does not reach the site
 	}
 	return false
 }
 
-// rustReturnsFn tells whether a function of the fixture called name declares a return type that has a function type (`fn(`, `Fn`).
-func rustReturnsFn(files map[string][]string, name string) bool {
+// rustReturnsFn tells whether a function of the fixture called name declares a return type that has a function type (`fn(`, `Fn`). The call's
+// path chooses among the functions of that name: `x.g(` is a method (declared inside an `impl` or `trait`, so indented), `g(` a function of the
+// module (not indented), and `m::g(` or `T::g(` either.
+func rustReturnsFn(files map[string][]string, path, name string) bool {
 	head := rustRe(`\bfn\s+` + regexp.QuoteMeta(name) + `\b[^(]*\(`)
 	for _, lines := range files {
 		src := strings.Join(lines, "\n")
 		for _, m := range head.FindAllStringIndex(src, -1) {
+			start := strings.LastIndex(src[:m[0]], "\n") + 1
+			indented := rustIndent(src[start:]) > 0
+			if (path == "" && indented) || (strings.HasSuffix(path, ".") && !indented) {
+				continue
+			}
 			end := rustMatchClose(src, m[1]-1)
 			if end < 0 {
 				continue

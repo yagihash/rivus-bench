@@ -187,8 +187,11 @@ var (
 	tRustRe         = regexp.MustCompile(`\bt\(`)
 	callRustRe      = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*(?:::<[^<>()]*>)?!?\s*\(`)
 	notACallRust    = map[string]bool{"all": true, "any": true, "not": true, "if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true, "source": true, "sink": true, "source_string": true, "sink_string": true}
-	loopRustRe      = regexp.MustCompile(`^(?:let\s+[^=]+=\s*)?(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
-	fnRustRe        = regexp.MustCompile(`\bfn\s+\$?\w+`)
+	// stdWrapRustRe is a call that no fixture function can be: `Box::new(` allocates and `AssertUnwindSafe(` is a tuple-struct constructor. Neither is
+	// a call site of the truth, so the one-call-per-line check reads `catch_unwind(AssertUnwindSafe(|| {` and `resume_unwind(Box::new(0u8))` as one call each.
+	stdWrapRustRe = regexp.MustCompile(`\b(?:Box::new|AssertUnwindSafe)\s*\(`)
+	loopRustRe    = regexp.MustCompile(`^(?:let\s+[^=]+=\s*)?(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
+	fnRustRe      = regexp.MustCompile(`\bfn\s+\$?\w+`)
 	// constFnRe is a `const fn`: its body cannot call the probe (`p` is not `const`), so it has none.
 	constFnRe = regexp.MustCompile(`\bconst\s+(?:unsafe\s+)?(?:extern\s+"[^"]*"\s+)?fn\s+\w+`)
 	// fnEndRe is the last line of a function header that spans lines: `) -> T {`.
@@ -334,7 +337,7 @@ func CheckRust(src []byte) []string {
 			}
 		}
 		n := 0
-		for _, m := range callRustRe.FindAllStringSubmatch(patHeadRe.ReplaceAllString(l, "$1 let _ = "), -1) {
+		for _, m := range callRustRe.FindAllStringSubmatch(stdWrapRustRe.ReplaceAllString(patHeadRe.ReplaceAllString(l, "$1 let _ = "), "("), -1) {
 			// an attribute line has no call (`#[cfg(all(a, not(b)))]`), and `all`, `any` and `not` are the combinators of a cfg predicate
 			// a macro invocation (`name!(`) is not a call either: what it expands to is what the truth is about, and the calls in its arguments count
 			if !notACallRust[m[1]] && !strings.Contains(m[0], "!") && !strings.HasPrefix(rest, "#[") && !strings.HasPrefix(rest, "#![") {

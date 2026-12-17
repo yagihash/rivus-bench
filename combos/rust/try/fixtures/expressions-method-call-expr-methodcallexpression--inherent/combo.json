@@ -8,8 +8,8 @@
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:14:18",
-     "callee": "fixture.rs:14:18 closure"
+     "site": "fixture.rs:14:71",
+     "callee": "fixture.rs:14:71 closure"
     },
     {
      "edge": "capture",
@@ -44,12 +44,12 @@
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:90:18",
-     "callee": "fixture.rs:90:18 closure"
+     "site": "fixture.rs:90:71",
+     "callee": "fixture.rs:90:71 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:125:5",
+     "site": "fixture.rs:122:5",
      "callee": "fixture.rs:88:8 ctx_try_etryswallow"
     }
    ]
@@ -58,17 +58,17 @@
    "func": "flow_receiver_try_return",
    "base": "receiver",
    "ctx": "try-return",
-   "sink": "fixture.rs:150:9",
+   "sink": "fixture.rs:147:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:130:18",
-     "callee": "fixture.rs:130:18 closure"
+     "site": "fixture.rs:127:71",
+     "callee": "fixture.rs:127:71 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:161:17",
-     "callee": "fixture.rs:128:8 ctx_try_etryreturn"
+     "site": "fixture.rs:156:17",
+     "callee": "fixture.rs:125:8 ctx_try_etryreturn"
     }
    ]
   },
@@ -76,22 +76,22 @@
    "func": "ctrl_1_try_rethrow",
    "base": "ctrl-1",
    "ctx": "try-rethrow",
-   "sink": "fixture.rs:188:9",
+   "sink": "fixture.rs:183:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:168:18",
-     "callee": "fixture.rs:168:18 closure"
+     "site": "fixture.rs:163:71",
+     "callee": "fixture.rs:163:71 closure"
     },
     {
      "edge": "capture",
-     "site": "fixture.rs:202:42",
-     "callee": "fixture.rs:202:42 closure"
+     "site": "fixture.rs:197:42",
+     "callee": "fixture.rs:197:42 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:204:9",
-     "callee": "fixture.rs:166:8 ctx_try_ctryrethrow"
+     "site": "fixture.rs:199:9",
+     "callee": "fixture.rs:161:8 ctx_try_ctryrethrow"
     }
    ]
   },
@@ -99,12 +99,12 @@
    "func": "ctrl_1_try_rethrow_q",
    "base": "ctrl-1",
    "ctx": "try-rethrow-q",
-   "sink": "fixture.rs:229:5",
+   "sink": "fixture.rs:224:5",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:238:17",
-     "callee": "fixture.rs:209:8 ctx_tryq_ctryrethrowq"
+     "site": "fixture.rs:233:17",
+     "callee": "fixture.rs:204:8 ctx_tryq_ctryrethrowq"
     }
    ]
   },
@@ -112,17 +112,17 @@
    "func": "ctrl_1_try_swallow",
    "base": "ctrl-1",
    "ctx": "try-swallow",
-   "sink": "fixture.rs:264:9",
+   "sink": "fixture.rs:259:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:244:18",
-     "callee": "fixture.rs:244:18 closure"
+     "site": "fixture.rs:239:71",
+     "callee": "fixture.rs:239:71 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:279:5",
-     "callee": "fixture.rs:242:8 ctx_try_ctryswallow"
+     "site": "fixture.rs:271:5",
+     "callee": "fixture.rs:237:8 ctx_try_ctryswallow"
     }
    ]
   },
@@ -130,17 +130,17 @@
    "func": "ctrl_1_try_return",
    "base": "ctrl-1",
    "ctx": "try-return",
-   "sink": "fixture.rs:304:9",
+   "sink": "fixture.rs:296:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:284:18",
-     "callee": "fixture.rs:284:18 closure"
+     "site": "fixture.rs:276:71",
+     "callee": "fixture.rs:276:71 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:315:17",
-     "callee": "fixture.rs:282:8 ctx_try_ctryreturn"
+     "site": "fixture.rs:305:17",
+     "callee": "fixture.rs:274:8 ctx_try_ctryreturn"
     }
    ]
   },
@@ -148,22 +148,22 @@
    "func": "flow_receiver_string_try_rethrow",
    "base": "receiver-string",
    "ctx": "try-rethrow",
-   "sink": "fixture.rs:342:9",
+   "sink": "fixture.rs:332:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:322:18",
-     "callee": "fixture.rs:322:18 closure"
+     "site": "fixture.rs:312:71",
+     "callee": "fixture.rs:312:71 closure"
     },
     {
      "edge": "capture",
-     "site": "fixture.rs:356:42",
-     "callee": "fixture.rs:356:42 closure"
+     "site": "fixture.rs:346:42",
+     "callee": "fixture.rs:346:42 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:358:9",
-     "callee": "fixture.rs:320:8 ctx_try_setryrethrow"
+     "site": "fixture.rs:348:9",
+     "callee": "fixture.rs:310:8 ctx_try_setryrethrow"
     }
    ]
   },
@@ -171,12 +171,12 @@
    "func": "flow_receiver_string_try_rethrow_q",
    "base": "receiver-string",
    "ctx": "try-rethrow-q",
-   "sink": "fixture.rs:383:5",
+   "sink": "fixture.rs:373:5",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:392:17",
-     "callee": "fixture.rs:363:8 ctx_tryq_setryrethrowq"
+     "site": "fixture.rs:382:17",
+     "callee": "fixture.rs:353:8 ctx_tryq_setryrethrowq"
     }
    ]
   },
@@ -184,17 +184,17 @@
    "func": "flow_receiver_string_try_swallow",
    "base": "receiver-string",
    "ctx": "try-swallow",
-   "sink": "fixture.rs:418:9",
+   "sink": "fixture.rs:408:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:398:18",
-     "callee": "fixture.rs:398:18 closure"
+     "site": "fixture.rs:388:71",
+     "callee": "fixture.rs:388:71 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:433:5",
-     "callee": "fixture.rs:396:8 ctx_try_setryswallow"
+     "site": "fixture.rs:420:5",
+     "callee": "fixture.rs:386:8 ctx_try_setryswallow"
     }
    ]
   },
@@ -202,17 +202,17 @@
    "func": "flow_receiver_string_try_return",
    "base": "receiver-string",
    "ctx": "try-return",
-   "sink": "fixture.rs:458:9",
+   "sink": "fixture.rs:445:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:438:18",
-     "callee": "fixture.rs:438:18 closure"
+     "site": "fixture.rs:425:71",
+     "callee": "fixture.rs:425:71 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:469:17",
-     "callee": "fixture.rs:436:8 ctx_try_setryreturn"
+     "site": "fixture.rs:454:17",
+     "callee": "fixture.rs:423:8 ctx_try_setryreturn"
     }
    ]
   },
@@ -220,22 +220,22 @@
    "func": "ctrl_2_try_rethrow",
    "base": "ctrl-2",
    "ctx": "try-rethrow",
-   "sink": "fixture.rs:496:9",
+   "sink": "fixture.rs:481:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:476:18",
-     "callee": "fixture.rs:476:18 closure"
+     "site": "fixture.rs:461:71",
+     "callee": "fixture.rs:461:71 closure"
     },
     {
      "edge": "capture",
-     "site": "fixture.rs:510:42",
-     "callee": "fixture.rs:510:42 closure"
+     "site": "fixture.rs:495:42",
+     "callee": "fixture.rs:495:42 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:512:9",
-     "callee": "fixture.rs:474:8 ctx_try_sctryrethrow"
+     "site": "fixture.rs:497:9",
+     "callee": "fixture.rs:459:8 ctx_try_sctryrethrow"
     }
    ]
   },
@@ -243,12 +243,12 @@
    "func": "ctrl_2_try_rethrow_q",
    "base": "ctrl-2",
    "ctx": "try-rethrow-q",
-   "sink": "fixture.rs:537:5",
+   "sink": "fixture.rs:522:5",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:546:17",
-     "callee": "fixture.rs:517:8 ctx_tryq_sctryrethrowq"
+     "site": "fixture.rs:531:17",
+     "callee": "fixture.rs:502:8 ctx_tryq_sctryrethrowq"
     }
    ]
   },
@@ -256,17 +256,17 @@
    "func": "ctrl_2_try_swallow",
    "base": "ctrl-2",
    "ctx": "try-swallow",
-   "sink": "fixture.rs:572:9",
+   "sink": "fixture.rs:557:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:552:18",
-     "callee": "fixture.rs:552:18 closure"
+     "site": "fixture.rs:537:71",
+     "callee": "fixture.rs:537:71 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:587:5",
-     "callee": "fixture.rs:550:8 ctx_try_sctryswallow"
+     "site": "fixture.rs:569:5",
+     "callee": "fixture.rs:535:8 ctx_try_sctryswallow"
     }
    ]
   },
@@ -274,17 +274,17 @@
    "func": "ctrl_2_try_return",
    "base": "ctrl-2",
    "ctx": "try-return",
-   "sink": "fixture.rs:612:9",
+   "sink": "fixture.rs:594:9",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.rs:592:18",
-     "callee": "fixture.rs:592:18 closure"
+     "site": "fixture.rs:574:71",
+     "callee": "fixture.rs:574:71 closure"
     },
     {
      "edge": "arg-param",
-     "site": "fixture.rs:623:17",
-     "callee": "fixture.rs:590:8 ctx_try_sctryreturn"
+     "site": "fixture.rs:603:17",
+     "callee": "fixture.rs:572:8 ctx_try_sctryreturn"
     }
    ]
   }

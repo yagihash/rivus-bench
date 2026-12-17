@@ -1,13 +1,10 @@
 pub fn <<def:c=ctx_try_{k}>>ctx_try_{k}({PARAM}: {TYPE}) -> i32 {
     @@PROBE ctx_try_{k}|ctx_try_{k}@@
-    let ctx_cl = <<hop:capture=cl>><<def:cl=closure>>|| -> u8 {
+    let ctx_r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(<<hop:capture=cl>><<def:cl=closure>>|| {
         @@PROBE closure||@@
         {BODY}
-        let ctx_b: Box<dyn std::any::Any + Send> = Box::new(0u8);
-        std::panic::resume_unwind(ctx_b)
-    };
-    let ctx_u = std::panic::AssertUnwindSafe(ctx_cl);
-    let ctx_r = std::panic::catch_unwind(ctx_u);
+        std::panic::resume_unwind(Box::new(0u8))
+    }));
     match ctx_r {
         Ok(_) => 1,
         Err(_) => 0,
