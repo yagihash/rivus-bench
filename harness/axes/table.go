@@ -116,6 +116,11 @@ func fieldVariants() []string {
 	}
 	// mapval-write (a field of a map value written in place) and mapval-get (a field of a value taken out by its key): the control reads the other field.
 	out = append(out, "mapval-write", "mapval-get")
+	// wrap-<way>: the element is wrapped in an Option (wrap-option: tested and read in place; -call: a function returns it wrapped; -unwrap:
+	// taken out with no test), a Result (wrap-result) or a Future (wrap-future); the flow reads field a, the control field b.
+	for _, w := range []string{"option", "option-call", "option-unwrap", "result", "future"} {
+		out = append(out, "wrap-"+w)
+	}
 	return out
 }
 

@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:4 try_int","fixture":"field--wrap-result","implicit":false,"site":"fixture.rs:18:20"}
+{"callee":"fixture.rs:10:4 try_int","fixture":"field--wrap-result","implicit":false,"site":"fixture.rs:26:20"}
+{"callee":"fixture.rs:36:4 try_string","fixture":"field--wrap-result","implicit":false,"site":"fixture.rs:44:20"}
+{"callee":"fixture.rs:36:4 try_string","fixture":"field--wrap-result","implicit":false,"site":"fixture.rs:52:20"}

@@ -10,7 +10,7 @@ const boxTable = `{"axis":"field","variants":[
  {"name":"local","decls":["class Box{N} {","  {T} a = {K};","  {T} b = {K2};","}"],
   "flow":["final o = Box{N}();","o.a = {SRC};","{SINK}(o.a);"],
   "ctrl":["final o = Box{N}();","o.a = {SRC};","{SINK}(o.b);"]},
- {"name":"call","n_a":"r"},{"name":"nested","n_a":"r"},{"name":"copy-spread","n_a":"r"},{"name":"copy-builtin","n_a":"r"},{"name":"copy-extend","n_a":"r"},{"name":"copy-collect","n_a":"r"},{"name":"copy-loop","n_a":"r"},{"name":"add-ret","n_a":"r"},{"name":"add-inplace","n_a":"r"},{"name":"nest-struct-lit","n_a":"r"},{"name":"nest-struct-set","n_a":"r"},{"name":"nest-struct-for","n_a":"r"},{"name":"nest-list-lit","n_a":"r"},{"name":"nest-list-call","n_a":"r"},{"name":"nest-lists-fld","n_a":"r"},{"name":"nest-lists-top","n_a":"r"},{"name":"mapval-write","n_a":"r"},{"name":"mapval-get","n_a":"r"}]}`
+ {"name":"call","n_a":"r"},{"name":"nested","n_a":"r"},{"name":"copy-spread","n_a":"r"},{"name":"copy-builtin","n_a":"r"},{"name":"copy-extend","n_a":"r"},{"name":"copy-collect","n_a":"r"},{"name":"copy-loop","n_a":"r"},{"name":"add-ret","n_a":"r"},{"name":"add-inplace","n_a":"r"},{"name":"nest-struct-lit","n_a":"r"},{"name":"nest-struct-set","n_a":"r"},{"name":"nest-struct-for","n_a":"r"},{"name":"nest-list-lit","n_a":"r"},{"name":"nest-list-call","n_a":"r"},{"name":"nest-lists-fld","n_a":"r"},{"name":"nest-lists-top","n_a":"r"},{"name":"mapval-write","n_a":"r"},{"name":"mapval-get","n_a":"r"},{"name":"wrap-option","n_a":"r"},{"name":"wrap-option-call","n_a":"r"},{"name":"wrap-option-unwrap","n_a":"r"},{"name":"wrap-result","n_a":"r"},{"name":"wrap-future","n_a":"r"}]}`
 
 func TestGenerateDart(t *testing.T) {
 	root := t.TempDir()
@@ -51,5 +51,21 @@ func TestDartEnds(t *testing.T) {
 	}
 	if _, _, err := dartEnds(src, "nope"); err == nil {
 		t.Error("a function that is not there")
+	}
+}
+
+// A body that awaits is an async function, and dartEnds finds its header.
+func TestDartAsyncFlow(t *testing.T) {
+	src, err := renderDart("field--wrap-future", []pairBody{{flowFn: "flow_int", ctrlFn: "ctrl_int",
+		flow: []string{"final e = await Future.value(source());", "sink(e);"}, ctrl: []string{"final e = await Future.value(source());", "sink(1);"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(src), "Future<void> flow_int() async {\n") || !strings.Contains(string(src), "Future<void> ctrl_int() async {\n") {
+		t.Fatalf("no async header:\n%s", src)
+	}
+	from, to, err := dartEnds(src, "flow_int")
+	if err != nil || !strings.HasPrefix(from, "fixture.dart:") || !strings.HasPrefix(to, "fixture.dart:") {
+		t.Errorf("flow_int: %q %q %v", from, to, err)
 	}
 }

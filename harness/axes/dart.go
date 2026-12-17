@@ -29,7 +29,12 @@ func renderDart(id string, bodies []pairBody) ([]byte, error) {
 			name  string
 			lines []string
 		}{{p.flowFn, p.flow}, {p.ctrlFn, p.ctrl}} {
-			fmt.Fprintf(&b, "\nvoid %s() {\n  @@PROBE %s|%s@@\n", f.name, f.name, f.name)
+			// A body that awaits (the Future variants) is an async function; the driver awaits what a variant returns.
+			head := "void " + f.name + "() {"
+			if strings.Contains(strings.Join(f.lines, "\n"), "await ") {
+				head = "Future<void> " + f.name + "() async {"
+			}
+			fmt.Fprintf(&b, "\n%s\n  @@PROBE %s|%s@@\n", head, f.name, f.name)
 			for _, l := range f.lines {
 				b.WriteString("  " + l + "\n")
 			}
@@ -62,7 +67,11 @@ var (
 
 // dartEnds is ends for fixture.dart: the generator writes a function as `void <fn>() {` and its closing `}` at the start of a line.
 func dartEnds(src []byte, fn string) (source, sink string, err error) {
-	return lineEnds(src, "fixture.dart", "void "+fn+"() {", fn, dartSourceRE, dartSinkRE)
+	header := "void " + fn + "() {"
+	if strings.Contains(string(src), "\nFuture<void> "+fn+"() async {\n") {
+		header = "Future<void> " + fn + "() async {"
+	}
+	return lineEnds(src, "fixture.dart", header, fn, dartSourceRE, dartSinkRE)
 }
 
 // lineEnds finds in the function that starts at the line header, and ends at the next line that is `}`, the one call of the source and

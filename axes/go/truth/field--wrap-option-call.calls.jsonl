@@ -1,0 +1,4 @@
+{"callee":"fixture.go:33:6 getString","fixture":"field--wrap-option-call","implicit":false,"site":"fixture.go:43:14"}
+{"callee":"fixture.go:33:6 getString","fixture":"field--wrap-option-call","implicit":false,"site":"fixture.go:50:14"}
+{"callee":"fixture.go:9:6 getInt","fixture":"field--wrap-option-call","implicit":false,"site":"fixture.go:19:14"}
+{"callee":"fixture.go:9:6 getInt","fixture":"field--wrap-option-call","implicit":false,"site":"fixture.go:26:14"}
