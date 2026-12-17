@@ -160,3 +160,46 @@ class Cached<V> {
     return v;
   }
 }
+
+class Book implements Ledger {
+  final List<Entry> items = [];
+
+  Book() {
+    {{probe}}
+  }
+
+  @override
+  void add(Entry e) {
+    {{probe}}
+    items.add({{layer "lput"}}e);
+  }
+
+  @override
+  List<Entry> entries() {
+    {{probe}}
+    return {{layer "lcopy"}}List<Entry>.of(items);
+  }
+}
+
+class Desk {
+  final Shelf shelf = Shelf();
+
+  Desk() {
+    {{probe}}
+  }
+
+  void stamp(String v) {
+    {{probe}}
+    {{layer "dset"}}shelf.slots[0].mark = v;
+  }
+
+  String markOf() {
+    {{probe}}
+    return {{layer "dget"}}shelf.slots[0].mark;
+  }
+
+  String restOf() {
+    {{probe}}
+    return shelf.slots[0].rest;
+  }
+}

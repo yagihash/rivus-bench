@@ -90,3 +90,23 @@ void repoMiss() {
 
   inTx(tenant(), body);
 }
+
+/// repoLedger adds an entry to a Ledger and reads the copy it hands back.
+void repoLedger() {
+  
+  final Ledger lg = Book();
+  lg.add(Entry(sourceString('s-lnote'), sourceString('s-ltag')));
+  final got = lg.entries();
+  final first = got[0];
+  sinkString('k-lnote', first.note);
+  sinkString('k-ltag', first.tag);
+}
+
+/// repoDesk stamps the mark of the first slot of a desk's shelf and reads the mark and the rest back.
+void repoDesk() {
+  
+  final dk = Desk();
+  dk.stamp(sourceString('s-dmark'));
+  sinkString('k-dmark', dk.markOf());
+  sinkString('k-drest', dk.restOf());
+}

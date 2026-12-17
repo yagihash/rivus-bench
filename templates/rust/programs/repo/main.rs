@@ -1,8 +1,8 @@
 // A repository layer with two instantiations in one unit of work: users and orders, a closure predicate, a cache over the orders, and a
 // commit that the unit of work runs when it is dropped.
 use crate::effects::{Effects, Table};
-use crate::repo::{has_name, lookup, redact_email, Cached, Repo, Tx, Uow};
-use crate::types::{Order, OrderCodec, OrderID, Shared, User, UserCodec, UserID};
+use crate::repo::{has_name, lookup, new_book, Desk, redact_email, Cached, Repo, Tx, Uow};
+use crate::types::{Entry, Order, OrderCodec, OrderID, Shared, User, UserCodec, UserID};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -81,4 +81,24 @@ pub fn repo_miss() {
             w.users.create(&UserID(String::from("hit")), &User { name: k.clone(), email: o.item });
         }
     });
+}
+
+/// repo_ledger adds an entry to a Ledger and reads the copy it hands back.
+pub fn repo_ledger() {
+    {{probe}}
+    let mut lg = new_book();
+    lg.{{layer "ladd"}}add(Entry { note: {{source "s-lnote"}}source_string_at("s-lnote"), tag: {{source "s-ltag"}}source_string_at("s-ltag") });
+    let got = lg.{{layer "lent"}}entries();
+    let first = {{layer "lget"}}&got[0];
+    {{sink "k-lnote"}}sink_string_at("k-lnote", first.note.clone());
+    {{sink "k-ltag"}}sink_string_at("k-ltag", first.tag.clone());
+}
+
+/// repo_desk stamps the mark of the first slot of a desk's shelf and reads the mark and the rest back.
+pub fn repo_desk() {
+    {{probe}}
+    let mut dk = Desk::new();
+    dk.stamp({{source "s-dmark"}}source_string_at("s-dmark"));
+    {{sink "k-dmark"}}sink_string_at("k-dmark", dk.mark());
+    {{sink "k-drest"}}sink_string_at("k-drest", dk.rest());
 }

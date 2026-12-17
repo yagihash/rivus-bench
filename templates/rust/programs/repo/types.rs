@@ -94,3 +94,27 @@ impl Codec<Order> for OrderCodec {
         Order { item: s[..i].to_string(), qty: s[i + 1..].parse().unwrap_or(0) }
     }
 }
+
+/// Entry is a line of a Ledger: a note and the tag it is filed under.
+#[derive(Clone)]
+pub struct Entry {
+    pub note: String,
+    pub tag: String,
+}
+
+/// Ledger is a list of entries behind a trait: add appends one, entries hands the list back as a copy.
+pub trait Ledger {
+    fn add(&mut self, e: Entry);
+    fn entries(&self) -> Vec<Entry>;
+}
+
+/// Slot is one element of a Shelf: a mark and the rest.
+pub struct Slot {
+    pub mark: String,
+    pub rest: String,
+}
+
+/// A Shelf keeps its slots in a list, and a Desk keeps a Shelf: a mark is three fields deep (desk.shelf.slots[0].mark).
+pub struct Shelf {
+    pub slots: Vec<Slot>,
+}

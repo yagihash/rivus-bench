@@ -1,8 +1,10 @@
 {
-  "scenarios": ["repo-users", "repo-orders", "repo-miss"],
+  "scenarios": ["repo-users", "repo-orders", "repo-miss", "repo-ledger", "repo-desk"],
   "uses": {"kinds": ["FuncLit", "DeferStmt", "CompositeLit", "SelectorExpr", "IndexExpr", "RangeStmt", "IfStmt", "ReturnStmt", "InterfaceType", "CallExpr"], "ctxs": ["call", "closure", "elem", "field", "generic", "iface", "pkg", "return"]},
   "layers": {"body": "closure-call", "enc": "dispatch", "put": "dispatch", "rows": "dispatch", "dec": "dispatch", "pred": "closure-call", "upd": "closure-call", "load": "closure-call", "cache": "arg-param",
-    "gk": "generic-bind", "tset": "field-store", "tload": "field-load", "tadd": "elem-store", "tover": "elem-store", "tget": "elem-load", "cset": "elem-store", "cget": "elem-load"},
+    "gk": "generic-bind", "tset": "field-store", "tload": "field-load", "tadd": "elem-store", "tover": "elem-store", "tget": "elem-load", "cset": "elem-store", "cget": "elem-load",
+    "ladd": "dispatch", "lput": "elem-store", "lcopy": "elem-load", "lent": "dispatch", "lget": "elem-load", "lgett": "elem-load",
+    "dset": "field-store", "dget": "field-load"},
   "implicit_calls": ["defer"],
   "reach": [
     {"scenario": "repo-users", "from": "s-name", "to": "k-row", "reached": true, "via": ["enc=UserCodec.Enc", "put"], "ctxs": ["call", "generic", "iface"]},
@@ -21,6 +23,9 @@
     {"scenario": "repo-miss", "from": "s-key", "to": "k-ckey", "reached": true, "via": ["cache"], "ctxs": ["call", "generic"]},
     {"scenario": "repo-miss", "from": "s-key", "to": "k-audit", "reached": true, "via": ["cache", "load", "gk"], "ctxs": ["call", "closure", "generic"]},
     {"scenario": "repo-miss", "from": "s-tenant", "to": "k-audit", "reached": true, "via": ["tset", "tload"], "ctxs": ["call", "field", "generic"]},
+    {"scenario": "repo-ledger", "from": "s-lnote", "to": "k-lnote", "reached": true, "via": ["ladd", "lput", "lcopy", "lent", "lget"], "ctxs": ["call", "elem", "iface"]},
+    {"scenario": "repo-ledger", "from": "s-ltag", "to": "k-ltag", "reached": true, "via": ["ladd", "lput", "lcopy", "lent", "lgett"], "ctxs": ["call", "elem", "iface"]},
+    {"scenario": "repo-desk", "from": "s-dmark", "to": "k-dmark", "reached": true, "via": ["dset", "dget"], "ctxs": ["call", "elem", "field"]},
     {"scenario": "repo-users", "from": "s-name", "to": "k-audit", "reached": false, "reason": "other-field"},
     {"scenario": "repo-users", "from": "s-email", "to": "k-pub", "reached": false, "reason": "overwritten", "also_axes": ["lookup"]},
     {"scenario": "repo-users", "from": "s-email", "to": "k-audit", "reached": false, "reason": "other-field"},
@@ -35,6 +40,9 @@
     {"scenario": "repo-orders", "from": "s-tenant", "to": "k-row", "reached": false, "reason": "other-field"},
     {"scenario": "repo-miss", "from": "s-key", "to": "k-row", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the key is absent from the store, so there is no row to write or publish"},
     {"scenario": "repo-miss", "from": "s-key", "to": "k-pub", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the key is absent from the store, so there is no row to write or publish"},
-    {"scenario": "repo-miss", "from": "s-tenant", "to": "k-ckey", "reached": false, "reason": "sanitised"}
+    {"scenario": "repo-miss", "from": "s-tenant", "to": "k-ckey", "reached": false, "reason": "sanitised"},
+    {"scenario": "repo-ledger", "from": "s-lnote", "to": "k-ltag", "reached": false, "reason": "other-field"},
+    {"scenario": "repo-ledger", "from": "s-ltag", "to": "k-lnote", "reached": false, "reason": "other-field"},
+    {"scenario": "repo-desk", "from": "s-dmark", "to": "k-drest", "reached": false, "reason": "other-field"}
   ]
 }

@@ -201,6 +201,88 @@
     },
     {
       "kind": "probe",
+      "file": "main.rs",
+      "line": 88,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "ladd",
+      "file": "main.rs",
+      "line": 90,
+      "col": 8
+    },
+    {
+      "kind": "source",
+      "id": "s-lnote",
+      "file": "main.rs",
+      "line": 90,
+      "col": 26
+    },
+    {
+      "kind": "source",
+      "id": "s-ltag",
+      "file": "main.rs",
+      "line": 90,
+      "col": 60
+    },
+    {
+      "kind": "layer",
+      "id": "lent",
+      "file": "main.rs",
+      "line": 91,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "lget",
+      "file": "main.rs",
+      "line": 92,
+      "col": 17
+    },
+    {
+      "kind": "sink",
+      "id": "k-lnote",
+      "file": "main.rs",
+      "line": 93,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-ltag",
+      "file": "main.rs",
+      "line": 94,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 99,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-dmark",
+      "file": "main.rs",
+      "line": 101,
+      "col": 14
+    },
+    {
+      "kind": "sink",
+      "id": "k-dmark",
+      "file": "main.rs",
+      "line": 102,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-drest",
+      "file": "main.rs",
+      "line": 103,
+      "col": 5
+    },
+    {
+      "kind": "probe",
       "file": "repo.rs",
       "line": 15,
       "col": 9
@@ -405,6 +487,76 @@
       "file": "repo.rs",
       "line": 175,
       "col": 13
+    },
+    {
+      "kind": "probe",
+      "file": "repo.rs",
+      "line": 187,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.rs",
+      "line": 193,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "lput",
+      "file": "repo.rs",
+      "line": 194,
+      "col": 25
+    },
+    {
+      "kind": "probe",
+      "file": "repo.rs",
+      "line": 198,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "lcopy",
+      "file": "repo.rs",
+      "line": 199,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "repo.rs",
+      "line": 209,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "repo.rs",
+      "line": 214,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "dset",
+      "file": "repo.rs",
+      "line": 215,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "repo.rs",
+      "line": 219,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "dget",
+      "file": "repo.rs",
+      "line": 220,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "repo.rs",
+      "line": 224,
+      "col": 9
     },
     {
       "kind": "probe",

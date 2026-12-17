@@ -72,3 +72,18 @@ func repoMiss() {
 		}
 	})
 }
+
+func repoLedger() {
+	lg := repo.NewBook()
+	{{layer "ladd"}}lg.Add(repo.Entry{Note: {{source "s-lnote"}}sourceString("s-lnote"), Tag: {{source "s-ltag"}}sourceString("s-ltag")})
+	got := {{layer "lent"}}lg.Entries()
+	{{sink "k-lnote"}}sinkString("k-lnote", {{layer "lget"}}got[0].Note)
+	{{sink "k-ltag"}}sinkString("k-ltag", {{layer "lgett"}}got[0].Tag)
+}
+
+func repoDesk() {
+	dk := repo.NewDesk()
+	dk.Stamp({{source "s-dmark"}}sourceString("s-dmark"))
+	{{sink "k-dmark"}}sinkString("k-dmark", dk.Mark())
+	{{sink "k-drest"}}sinkString("k-drest", dk.Rest())
+}

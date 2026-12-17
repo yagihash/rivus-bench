@@ -72,3 +72,18 @@ func repoMiss() {
 		}
 	})
 }
+
+func repoLedger() {
+	lg := repo.NewBook()
+	lg.Add(repo.Entry{Note: sourceString("s-lnote"), Tag: sourceString("s-ltag")})
+	got := lg.Entries()
+	sinkString("k-lnote", got[0].Note)
+	sinkString("k-ltag", got[0].Tag)
+}
+
+func repoDesk() {
+	dk := repo.NewDesk()
+	dk.Stamp(sourceString("s-dmark"))
+	sinkString("k-dmark", dk.Mark())
+	sinkString("k-drest", dk.Rest())
+}
