@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:24:7 MvString","derived":"static","fixture":"field--mapval-write","implicit":false,"site":"fixture.dart:32:15"}
+{"callee":"fixture.dart:24:7 MvString","derived":"static","fixture":"field--mapval-write","implicit":false,"site":"fixture.dart:39:15"}
+{"callee":"fixture.dart:5:7 MvInt","derived":"static","fixture":"field--mapval-write","implicit":false,"site":"fixture.dart:13:15"}
+{"callee":"fixture.dart:5:7 MvInt","derived":"static","fixture":"field--mapval-write","implicit":false,"site":"fixture.dart:20:15"}

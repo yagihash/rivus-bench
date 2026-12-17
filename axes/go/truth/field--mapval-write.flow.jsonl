@@ -1,0 +1,4 @@
+{"axis":"field","fixture":"field--mapval-write","flow":false,"func":"ctrl_int","id":"int--ctrl","implicit":false,"pair":"field--mapval-write--int","sink":"fixture.go:18:2","source":"fixture.go:17:13","type":"int","variant":"mapval-write"}
+{"axis":"field","fixture":"field--mapval-write","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"field--mapval-write--string","sink":"fixture.go:32:2","source":"fixture.go:31:13","type":"string","variant":"mapval-write"}
+{"axis":"field","fixture":"field--mapval-write","flow":true,"func":"flow_int","id":"int--flow","implicit":false,"pair":"field--mapval-write--int","sink":"fixture.go:12:2","source":"fixture.go:11:13","type":"int","variant":"mapval-write"}
+{"axis":"field","fixture":"field--mapval-write","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"field--mapval-write--string","sink":"fixture.go:26:2","source":"fixture.go:25:13","type":"string","variant":"mapval-write"}

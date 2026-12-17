@@ -1,0 +1,4 @@
+{"callee":"fixture.go:25:6 pickString","fixture":"index--mapval-key-call","implicit":false,"site":"fixture.go:31:13"}
+{"callee":"fixture.go:25:6 pickString","fixture":"index--mapval-key-call","implicit":false,"site":"fixture.go:36:13"}
+{"callee":"fixture.go:9:6 pickInt","fixture":"index--mapval-key-call","implicit":false,"site":"fixture.go:15:7"}
+{"callee":"fixture.go:9:6 pickInt","fixture":"index--mapval-key-call","implicit":false,"site":"fixture.go:20:7"}

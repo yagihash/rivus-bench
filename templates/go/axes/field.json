@@ -32,6 +32,8 @@
     {"name": "nest-list-lit", "decls": ["type hold{N} struct {", "\ta  {T}", "\tvs []{T}", "}"], "flow": ["xs := []hold{N}{{a: {K}, vs: []{T}{{SRC}, {K2}}}}", "{SINK}(xs[0].vs[0])"], "ctrl": ["xs := []hold{N}{{a: {K}, vs: []{T}{{SRC}, {K2}}}}", "{SINK}(xs[0].a)"]},
     {"name": "nest-list-call", "decls": ["type hold{N} struct {", "\ta  {T}", "\tvs []{T}", "}", "", "func rd{N}(h hold{N}) {T} {", "\treturn h.vs[0]", "}"], "flow": ["xs := []hold{N}{{a: {K}, vs: []{T}{{SRC}, {K2}}}}", "{SINK}(rd{N}(xs[0]))"], "ctrl": ["xs := []hold{N}{{a: {SRC}, vs: []{T}{{K}, {K2}}}}", "{SINK}(rd{N}(xs[0]))"]},
     {"name": "nest-lists-fld", "decls": ["type itm{N} struct{ a, b {T} }"], "flow": ["xs := [][]itm{N}{{{a: {SRC}, b: {K}}}, {{a: {K2}, b: {K}}}}", "{SINK}(xs[0][0].a)"], "ctrl": ["xs := [][]itm{N}{{{a: {SRC}, b: {K}}}, {{a: {K2}, b: {K}}}}", "{SINK}(xs[0][0].b)"]},
-    {"name": "nest-lists-top", "decls": ["type grid{N} struct {", "\tn    {T}", "\trows [][]{T}", "}"], "flow": ["g := grid{N}{n: {K}, rows: [][]{T}{{{SRC}, {K2}}}}", "{SINK}(g.rows[0][0])"], "ctrl": ["g := grid{N}{n: {K}, rows: [][]{T}{{{SRC}, {K2}}}}", "{SINK}(g.n)"]}
+    {"name": "nest-lists-top", "decls": ["type grid{N} struct {", "\tn    {T}", "\trows [][]{T}", "}"], "flow": ["g := grid{N}{n: {K}, rows: [][]{T}{{{SRC}, {K2}}}}", "{SINK}(g.rows[0][0])"], "ctrl": ["g := grid{N}{n: {K}, rows: [][]{T}{{{SRC}, {K2}}}}", "{SINK}(g.n)"]},
+    {"name": "mapval-write", "decls": ["type mv{N} struct{ a, b {T} }"], "flow": ["m := map[string]*mv{N}{\"k\": {a: {K2}, b: {K}}}", "m[\"k\"].a = {SRC}", "{SINK}(m[\"k\"].a)"], "ctrl": ["m := map[string]*mv{N}{\"k\": {a: {K2}, b: {K}}}", "m[\"k\"].a = {SRC}", "{SINK}(m[\"k\"].b)"]},
+    {"name": "mapval-get", "decls": ["type mv{N} struct{ a, b {T} }"], "flow": ["m := map[string]mv{N}{\"k\": {a: {SRC}, b: {K}}}", "v := m[\"k\"]", "{SINK}(v.a)"], "ctrl": ["m := map[string]mv{N}{\"k\": {a: {SRC}, b: {K}}}", "v := m[\"k\"]", "{SINK}(v.b)"]}
   ]
 }
