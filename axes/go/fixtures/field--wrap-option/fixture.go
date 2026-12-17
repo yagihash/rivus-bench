@@ -7,16 +7,16 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 type itmInt struct{ a, b int }
 
 func flow_int() {rt.P("fixture.go:9:6 flow_int")
-	xs := []itmInt{{a: source(), b: 20}}
-	var o *itmInt = &xs[0]
+	m := map[string]*itmInt{"k": {a: source(), b: 20}}
+	var o *itmInt = m["k"]
 	if o != nil {
 		sink(o.a)
 	}
 }
 
 func ctrl_int() {rt.P("fixture.go:17:6 ctrl_int")
-	xs := []itmInt{{a: source(), b: 20}}
-	var o *itmInt = &xs[0]
+	m := map[string]*itmInt{"k": {a: source(), b: 20}}
+	var o *itmInt = m["k"]
 	if o != nil {
 		sink(o.b)
 	}
@@ -25,16 +25,16 @@ func ctrl_int() {rt.P("fixture.go:17:6 ctrl_int")
 type itmString struct{ a, b string }
 
 func flow_string() {rt.P("fixture.go:27:6 flow_string")
-	xs := []itmString{{a: sourceString(), b: "c20"}}
-	var o *itmString = &xs[0]
+	m := map[string]*itmString{"k": {a: sourceString(), b: "c20"}}
+	var o *itmString = m["k"]
 	if o != nil {
 		sinkString(o.a)
 	}
 }
 
 func ctrl_string() {rt.P("fixture.go:35:6 ctrl_string")
-	xs := []itmString{{a: sourceString(), b: "c20"}}
-	var o *itmString = &xs[0]
+	m := map[string]*itmString{"k": {a: sourceString(), b: "c20"}}
+	var o *itmString = m["k"]
 	if o != nil {
 		sinkString(o.b)
 	}
