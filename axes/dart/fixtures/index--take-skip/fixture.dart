@@ -16,8 +16,8 @@ void flow_int() {
 
 void ctrl_int() {
   p('fixture.dart:17:6 ctrl_int');
-  final xs = [ItmInt(30, 20), ItmInt(source(), 20)];
-  sink(xs.skip(0).first.a);
+  final xs = [ItmInt(source(), 20), ItmInt(30, 20)];
+  sink(xs.skip(1).first.a);
 }
 
 class ItmString {
@@ -34,8 +34,8 @@ void flow_string() {
 
 void ctrl_string() {
   p('fixture.dart:35:6 ctrl_string');
-  final xs = [ItmString('c30', 'c20'), ItmString(sourceString(), 'c20')];
-  sinkString(xs.skip(0).first.a);
+  final xs = [ItmString(sourceString(), 'c20'), ItmString('c30', 'c20')];
+  sinkString(xs.skip(1).first.a);
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_int': flow_int, 'ctrl_int': ctrl_int, 'flow_string': flow_string, 'ctrl_string': ctrl_string};

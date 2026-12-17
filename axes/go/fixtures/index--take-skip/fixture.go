@@ -12,8 +12,8 @@ func flow_int() {rt.P("fixture.go:9:6 flow_int")
 }
 
 func ctrl_int() {rt.P("fixture.go:14:6 ctrl_int")
-	xs := []itmInt{{a: 30, b: 20}, {a: source(), b: 20}}
-	sink(xs[:][0].a)
+	xs := []itmInt{{a: source(), b: 20}, {a: 30, b: 20}}
+	sink(xs[1:][0].a)
 }
 
 type itmString struct{ a, b string }
@@ -24,8 +24,8 @@ func flow_string() {rt.P("fixture.go:21:6 flow_string")
 }
 
 func ctrl_string() {rt.P("fixture.go:26:6 ctrl_string")
-	xs := []itmString{{a: "c30", b: "c20"}, {a: sourceString(), b: "c20"}}
-	sinkString(xs[:][0].a)
+	xs := []itmString{{a: sourceString(), b: "c20"}, {a: "c30", b: "c20"}}
+	sinkString(xs[1:][0].a)
 }
 
 var flowVariants = map[string]func(){
