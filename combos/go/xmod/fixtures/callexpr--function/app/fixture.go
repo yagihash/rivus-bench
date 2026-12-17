@@ -31,9 +31,57 @@ func ctrl_2__xmod() {rt.P("app/fixture.go:29:6 ctrl_2__xmod")
 	carrier.CtxXmodSC(ctxS)
 }
 
+func flow_call_first__xmod_deep() {rt.P("app/fixture.go:34:6 flow_call_first__xmod_deep")
+	ctxS := source()
+	carrier.CtxXmodDeepE(ctxS)
+}
+
+func flow_call_first__xmod_method() {rt.P("app/fixture.go:39:6 flow_call_first__xmod_method")
+	ctxS := source()
+	carrier.ClientE{}.Open(ctxS)
+}
+
+func ctrl_1__xmod_deep() {rt.P("app/fixture.go:44:6 ctrl_1__xmod_deep")
+	ctxS := source()
+	carrier.CtxXmodDeepC(ctxS)
+}
+
+func ctrl_1__xmod_method() {rt.P("app/fixture.go:49:6 ctrl_1__xmod_method")
+	ctxS := source()
+	carrier.ClientC{}.Open(ctxS)
+}
+
+func flow_call_first_string__xmod_deep() {rt.P("app/fixture.go:54:6 flow_call_first_string__xmod_deep")
+	ctxS := sourceString()
+	carrier.CtxXmodDeepSE(ctxS)
+}
+
+func flow_call_first_string__xmod_method() {rt.P("app/fixture.go:59:6 flow_call_first_string__xmod_method")
+	ctxS := sourceString()
+	carrier.ClientSE{}.Open(ctxS)
+}
+
+func ctrl_2__xmod_deep() {rt.P("app/fixture.go:64:6 ctrl_2__xmod_deep")
+	ctxS := sourceString()
+	carrier.CtxXmodDeepSC(ctxS)
+}
+
+func ctrl_2__xmod_method() {rt.P("app/fixture.go:69:6 ctrl_2__xmod_method")
+	ctxS := sourceString()
+	carrier.ClientSC{}.Open(ctxS)
+}
+
 var flowVariants = map[string]func(){
 	"flow_call_first__xmod": flow_call_first__xmod,
 	"ctrl_1__xmod": ctrl_1__xmod,
 	"flow_call_first_string__xmod": flow_call_first_string__xmod,
 	"ctrl_2__xmod": ctrl_2__xmod,
+	"flow_call_first__xmod_deep": flow_call_first__xmod_deep,
+	"flow_call_first__xmod_method": flow_call_first__xmod_method,
+	"ctrl_1__xmod_deep": ctrl_1__xmod_deep,
+	"ctrl_1__xmod_method": ctrl_1__xmod_method,
+	"flow_call_first_string__xmod_deep": flow_call_first_string__xmod_deep,
+	"flow_call_first_string__xmod_method": flow_call_first_string__xmod_method,
+	"ctrl_2__xmod_deep": ctrl_2__xmod_deep,
+	"ctrl_2__xmod_method": ctrl_2__xmod_method,
 }

@@ -1,0 +1,13 @@
+{RET} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxC = carrier.Client{K}();
+  {AWAIT}ctxC.<<hop:arg-param=c>>open(ctxS);
+}
+<<file:lib/lib/carrier.dart>>
+class Client{K} {
+  {RET} <<def:c=Client{K}.open>>open({TYPE} {PARAM}){ASYNC} {
+    @@PROBE Client{K}.open|open@@
+    {BODY}
+  }
+}

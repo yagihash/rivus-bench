@@ -48,7 +48,7 @@ func TestDartXmodMeta(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, w := range []string{`"modules":2`, `"join":"path-dep"`, `"contexts":["xmod"]`} {
+	for _, w := range []string{`"modules":2`, `"join":"path-dep"`, `"contexts":["xmod","xmod-deep","xmod-method"]`} {
 		if !strings.Contains(string(b), w) {
 			t.Errorf("_meta.json lacks %s: %s", w, b)
 		}

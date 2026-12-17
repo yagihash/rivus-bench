@@ -1009,8 +1009,8 @@ func checkComboFiles(root, lang, set string) []string {
 						errs = append(errs, fmt.Sprintf("%s:%d: a row of the %s tree has the ctx %q, not one of its contexts", filepath.Base(f), i+1, set, row["ctx"]))
 					}
 				}
-				if set == setXmod && row["ctx"] != "xmod" && row["ctx"] != "xwork" {
-					errs = append(errs, fmt.Sprintf("%s:%d: a row of the xmod tree has the ctx %q, not xmod or xwork", filepath.Base(f), i+1, row["ctx"]))
+				if set == setXmod && row["ctx"] != "xmod" && row["ctx"] != "xwork" && row["ctx"] != "xmod-deep" && row["ctx"] != "xmod-method" {
+					errs = append(errs, fmt.Sprintf("%s:%d: a row of the xmod tree has the ctx %q, not an xmod context", filepath.Base(f), i+1, row["ctx"]))
 				}
 				if row["combo"] != want || row["ctx"] == nil || (kind == "flow" && row["hops"] == nil) {
 					errs = append(errs, fmt.Sprintf("%s:%d: a %s row needs `ctx`, `combo` (%s)%s", filepath.Base(f), i+1, kind, want, map[bool]string{true: " and `hops`"}[kind == "flow"]))

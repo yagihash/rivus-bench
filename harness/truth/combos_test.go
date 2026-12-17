@@ -575,7 +575,7 @@ func TestCheckComboXmodFiles(t *testing.T) {
 		t.Errorf("an xwork row: %v", errs)
 	}
 	write("pkg")
-	if errs := CheckComboXmodFiles(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "not xmod or xwork") {
+	if errs := CheckComboXmodFiles(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "not an xmod context") {
 		t.Errorf("a pkg row in the xmod tree: %v", errs)
 	}
 }
@@ -603,8 +603,8 @@ func TestGoXmodTruthPaths(t *testing.T) {
 			if err := json.Unmarshal([]byte(l), &r); err != nil {
 				t.Fatal(err)
 			}
-			if !strings.HasPrefix(r.Source, "app/fixture.go:") || !strings.HasPrefix(r.Sink, "lib/carrier/carrier.go:") || len(r.Hops) != 1 ||
-				!strings.HasPrefix(r.Hops[0].Site, "app/fixture.go:") || !strings.HasPrefix(r.Hops[0].Callee, "lib/carrier/carrier.go:") {
+			if !strings.HasPrefix(r.Source, "app/fixture.go:") || !strings.HasPrefix(r.Sink, "lib/carrier/carrier.go:") || len(r.Hops) == 0 || len(r.Hops) > 2 ||
+				!strings.HasPrefix(r.Hops[0].Site, "app/fixture.go:") || len(r.Hops) == 2 && !strings.HasPrefix(r.Hops[1].Site, "lib/carrier/carrier.go:") || !strings.HasPrefix(r.Hops[0].Callee, "lib/carrier/carrier.go:") {
 				t.Errorf("%s: %s", filepath.Base(f), l)
 			}
 		}

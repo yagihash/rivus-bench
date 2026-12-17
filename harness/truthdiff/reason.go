@@ -339,7 +339,7 @@ func (c Change) isRetCell() bool {
 // isXmodCell reports whether a coverage change is a cell of the xmod or xwork context (id "<lang>-<fixture>@xmod" or "@xwork").
 func (c Change) isXmodCell() bool {
 	ctx, _, ok := comboCoverage(c.Key)
-	return ok && (ctx == "xmod" || ctx == "xwork")
+	return ok && combos.IsXmod(ctx)
 }
 
 // isAsyncCell reports whether a coverage change is a cell of an async context (G18): "<lang>-<fixture>@<ctx>" or "@<ctx>:ret".

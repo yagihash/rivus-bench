@@ -51,6 +51,130 @@
      "callee": "lib/lib/carrier.dart:47:6 ctxXmodSC"
     }
    ]
+  },
+  {
+   "func": "flow_fn_arg_result__xmod_deep",
+   "base": "fn-arg-result",
+   "ctx": "xmod-deep",
+   "sink": "lib/lib/carrier.dart:70:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:38:11",
+     "callee": "lib/lib/carrier.dart:60:6 ctxXmodDeepE"
+    },
+    {
+     "edge": "arg-param",
+     "site": "lib/lib/carrier.dart:62:3",
+     "callee": "lib/lib/carrier.dart:65:6 ctxXmodInnerE"
+    }
+   ]
+  },
+  {
+   "func": "flow_fn_arg_result__xmod_method",
+   "base": "fn-arg-result",
+   "ctx": "xmod-method",
+   "sink": "lib/lib/carrier.dart:84:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:45:8",
+     "callee": "lib/lib/carrier.dart:79:8 ClientE.open"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod_deep",
+   "base": "ctrl-1",
+   "ctx": "xmod-deep",
+   "sink": "lib/lib/carrier.dart:103:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:51:11",
+     "callee": "lib/lib/carrier.dart:93:6 ctxXmodDeepC"
+    },
+    {
+     "edge": "arg-param",
+     "site": "lib/lib/carrier.dart:95:3",
+     "callee": "lib/lib/carrier.dart:98:6 ctxXmodInnerC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod_method",
+   "base": "ctrl-1",
+   "ctx": "xmod-method",
+   "sink": "lib/lib/carrier.dart:117:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:58:8",
+     "callee": "lib/lib/carrier.dart:112:8 ClientC.open"
+    }
+   ]
+  },
+  {
+   "func": "flow_fn_arg_result_string__xmod_deep",
+   "base": "fn-arg-result-string",
+   "ctx": "xmod-deep",
+   "sink": "lib/lib/carrier.dart:136:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:64:11",
+     "callee": "lib/lib/carrier.dart:126:6 ctxXmodDeepSE"
+    },
+    {
+     "edge": "arg-param",
+     "site": "lib/lib/carrier.dart:128:3",
+     "callee": "lib/lib/carrier.dart:131:6 ctxXmodInnerSE"
+    }
+   ]
+  },
+  {
+   "func": "flow_fn_arg_result_string__xmod_method",
+   "base": "fn-arg-result-string",
+   "ctx": "xmod-method",
+   "sink": "lib/lib/carrier.dart:150:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:71:8",
+     "callee": "lib/lib/carrier.dart:145:8 ClientSE.open"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__xmod_deep",
+   "base": "ctrl-2",
+   "ctx": "xmod-deep",
+   "sink": "lib/lib/carrier.dart:169:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:77:11",
+     "callee": "lib/lib/carrier.dart:159:6 ctxXmodDeepSC"
+    },
+    {
+     "edge": "arg-param",
+     "site": "lib/lib/carrier.dart:161:3",
+     "callee": "lib/lib/carrier.dart:164:6 ctxXmodInnerSC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__xmod_method",
+   "base": "ctrl-2",
+   "ctx": "xmod-method",
+   "sink": "lib/lib/carrier.dart:183:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:84:8",
+     "callee": "lib/lib/carrier.dart:178:8 ClientSC.open"
+    }
+   ]
   }
  ]
 }

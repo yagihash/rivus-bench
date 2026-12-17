@@ -61,6 +61,7 @@ type dartDir struct {
 	suffix     string                                          // G18: the fixture directory is <id><suffix> ("--ret": the return direction of the async tree, which shares its directory)
 	imports    string                                          // G18: import lines that fixture.dart has besides the runtime's (dart:async for StreamSubscription)
 	pick       map[string]string                               // G23: only these fixtures, each with its E representative and its control (no I)
+	xpick      map[string]string                               // ER-X: the fixtures that have the picked xmod contexts (IsXmodPicked), E and its control only
 }
 
 // retDartDir is the return direction: combos/dart/return/fixtures from templates/dart/combos/ret. The n/a cells of the argument
@@ -213,6 +214,9 @@ func generateDartFixtures(root string, d dartDir) error {
 		}
 		var use []string
 		for _, c := range ctxs {
+			if IsXmodPicked(c) && d.xpick[id] == "" {
+				continue // the picked contexts are for the picked fixtures only
+			}
 			if na[id+"@"+c] == "" {
 				use = append(use, c)
 			}
@@ -426,7 +430,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 	// do not move: the pass over the representatives is run twice, and each pass takes its own contexts.
 	for i, rv := range append(slices.Clone(reps), reps...) { // i runs over the doubled slice: i >= len(reps) is the second pass
 		for _, c := range ctxs {
-			if (c == "mixin") != (i >= len(reps)) {
+			if (c == "mixin" || IsXmodPicked(c)) != (i >= len(reps)) || IsXmodPicked(c) && rv.role == "I" { // the picked xmod contexts: E and its control only
 				continue
 			}
 			fn := table.FuncName(rv.base)

@@ -68,7 +68,7 @@ func TestContexts(t *testing.T) {
 				n++
 			}
 		}
-		want := 31 // G23: `mixin` too
+		want := 33 // G23: `mixin` too; ER-X: xmod-deep and xmod-method
 		if lang == "rust" {
 			want += len(staticOwn) // G23: the static dispatch contexts are Rust's own, the others get no cell for them
 		}

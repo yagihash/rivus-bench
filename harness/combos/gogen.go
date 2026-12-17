@@ -84,6 +84,7 @@ type goDir struct {
 	suffix     string                                             // G18: the fixture directory is <id><suffix> ("--ret": the return direction of the async tree, which shares its directory)
 	work       *goDir                                             // xmod only: the go.work form of the E representatives (xworkDir); nil for it
 	pick       map[string]string                                  // G23: only these fixtures, each with its E representative and its control (no I)
+	xpick      map[string]string                                  // ER-X: the fixtures that have the picked xmod contexts (IsXmodPicked), each with its E representative and its control
 }
 
 // genUnit is one fixture directory of a generator run: its name, its direction, its representatives and its contexts.
@@ -112,13 +113,24 @@ func goXmodDir(root, lang string) goDir {
 	ctxs := []string{}
 	if _, err := os.Stat(goXmodTemplate(root, lang)); err == nil {
 		ctxs = append(ctxs, "xmod")
+		for _, c := range XmodPickedContexts(lang) {
+			if _, err := os.Stat(filepath.Join(root, "templates", lang, "combos", "xmod", c+".tmpl")); err == nil {
+				ctxs = append(ctxs, c)
+			}
+		}
 	}
+	xpick, _ := XmodFixtures(root, lang) // a bad file is reported by the generator, which reads it again
 	w := goDir{isWork: true, ctxs: []string{"xwork"}, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true,
 		load: func(root, lang, _ string) (*Template, error) {
 			return loadTemplate(filepath.Join(root, "templates", lang, "combos", "xmod", "xwork.tmpl"), "xwork")
 		}}
-	return goDir{ctxs: ctxs, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true, work: &w,
-		load: func(root, lang, _ string) (*Template, error) { return loadTemplate(goXmodTemplate(root, lang), "xmod") },
+	return goDir{ctxs: ctxs, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true, work: &w, xpick: xpick,
+		load: func(root, lang, c string) (*Template, error) {
+			if IsXmodPicked(c) {
+				return loadTemplate(filepath.Join(root, "templates", lang, "combos", "xmod", c+".tmpl"), c)
+			}
+			return loadTemplate(goXmodTemplate(root, lang), "xmod")
+		},
 		na: func(root, lang string) (map[string]string, error) {
 			out := map[string]string{}
 			for _, f := range []struct{ file, ctx string }{{"na", "pkg"}, {filepath.Join("xmod", "na"), "xmod"}} {
@@ -264,6 +276,9 @@ func generateGoFixtures(root, lang string, d goDir) error {
 		}
 		var use []string
 		for _, c := range ctxs {
+			if IsXmodPicked(c) && d.xpick[id] == "" {
+				continue // the picked contexts are for the picked fixtures only
+			}
 			if na[id+"@"+c] == "" && retNA[id] == "" && d.cells[id+"@"+c] == "" && d.cells[c] == "" {
 				use = append(use, c)
 			}
@@ -478,133 +493,138 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 		emit(strings.Join(shared, "\n"))
 		emit("")
 	}
-	for _, rv := range reps {
-		for _, c := range ctxs {
-			fn := table.FuncName(rv.base)
-			if rv.role == "C" {
-				fn = ctrls[rv.base].Name
-			}
-			fn += "__" + strings.NewReplacer("-", "_", "+", "_").Replace(c) // a context name may have a hyphen (G22) or a plus (G23)
-			var body []string
-			sinkIdx := -1
-			for _, l := range m.Body {
-				l = bodyFill(m, l, fn, rv.from, ParamName, rv.val, rv.sink)
-				if sinkAny.MatchString(l) {
-					if sinkIdx >= 0 {
-						return nil, fmt.Errorf("%s: two sink calls in the body", fn)
-					}
-					sinkIdx = len(body)
-				}
-				body = append(body, l)
-			}
-			if sinkIdx < 0 {
-				return nil, fmt.Errorf("%s: no sink call in the body", fn)
-			}
-			if Assigns(body, ParamName) {
-				return nil, fmt.Errorf("%s: the body assigns to the parameter", fn)
-			}
-			vars := map[string]string{"TYPE": rv.src, "SOURCE": sourceFn(rv.src), "PARAM": ParamName, "K": rv.k, "FUNC": fn}
-			if d.pick != nil { // G23: the helpers of a pair are its own, as the contexts' are: ctxCallE of call+closure, ctxCallE of call+iface
-				vars["K"] += nestK(c)
-			}
-			decl := ""
-			if d.rewrite {
-				rw, err := RewriteBody(lang, body)
-				if err != nil {
-					return nil, fmt.Errorf("%s: %w", fn, err)
-				}
-				if rw.Form == FormX {
-					return nil, fmt.Errorf("%s: the sink is in a nested item (form X)", fn)
-				}
-				body, decl, vars["RET"] = rw.Body, rw.Decl, rw.Ret
-			}
-			p, err := tmpls[c].Place(vars, body, decl)
-			if err != nil {
-				return nil, err
-			}
-			if d.hopOrder != nil {
-				p.sortHops(d.hopOrder[c])
-			}
-			// the template's `//file: <path>` lines cut it into the files its parts go to
-			fileOf, local, blocks := []string{}, []int{}, map[string][]string{}
-			cur := ""
-			for _, l := range p.Lines {
-				if f, ok := strings.CutPrefix(l, "//file: "); ok {
-					cur = f
-					fileOf, local = append(fileOf, cur), append(local, -1) // the marker line is in no file; the indexes stay those of p.Lines
+	for _, picked := range []bool{false, true} { // the picked xmod contexts come after every other variant of the fixture: no position of an old row moves
+		for _, rv := range reps {
+			for _, c := range ctxs {
+				if IsXmodPicked(c) != picked || IsXmodPicked(c) && rv.role == "I" { // E and its control only
 					continue
 				}
-				fileOf, local = append(fileOf, cur), append(local, len(blocks[cur]))
-				blocks[cur] = append(blocks[cur], l)
-			}
-			// the declarations of the row are in the file of the body: carrier/carrier.go has its own copy for a package of its own
-			inPkg := blocks["carrier/carrier.go"] != nil
-			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
-				var ds []string
-				for _, l := range m.Decls {
-					ds = append(ds, bodyFill(m, l, fn, rv.from, ParamName, rv.val, rv.sink))
+				fn := table.FuncName(rv.base)
+				if rv.role == "C" {
+					fn = ctrls[rv.base].Name
 				}
-				if inPkg {
-					emitTo("carrier/carrier.go", strings.Join(ds, "\n"))
-					emitTo("carrier/carrier.go", "")
-				} else {
-					emit(strings.Join(ds, "\n"))
-					emit("")
-				}
-			} else if inPkg && len(shared) > 0 && !pkgDecls {
-				pkgDecls = true
-				emitTo("carrier/carrier.go", strings.Join(shared, "\n"))
-				emitTo("carrier/carrier.go", "")
-			}
-			base := map[string]int{} // the lines of this block start at index base[file] of the file
-			for f, b := range blocks {
-				base[f] = len(fl[f])
-				fl[f] = append(fl[f], b...)
-			}
-			// a position of the placed text (1-based line in p.Lines) in the file it lands in
-			at := func(line, col int) pos {
-				return pos{fileOf[line-1], base[fileOf[line-1]] + local[line-1] + 1, col}
-			}
-			for f := range blocks {
-				trim(f)
-				emitTo(f, "")
-			}
-			sl := p.BodyLine + sinkIdx
-			if d.callerSink { // the sink is in the caller: the one line of the placed text that calls it
-				sl = -1
-				for i, l := range p.Lines {
+				fn += "__" + strings.NewReplacer("-", "_", "+", "_").Replace(c) // a context name may have a hyphen (G22) or a plus (G23)
+				var body []string
+				sinkIdx := -1
+				for _, l := range m.Body {
+					l = bodyFill(m, l, fn, rv.from, ParamName, rv.val, rv.sink)
 					if sinkAny.MatchString(l) {
-						if sl >= 0 {
-							return nil, fmt.Errorf("%s: two sink calls in the placed text", fn)
+						if sinkIdx >= 0 {
+							return nil, fmt.Errorf("%s: two sink calls in the body", fn)
 						}
-						sl = i
+						sinkIdx = len(body)
+					}
+					body = append(body, l)
+				}
+				if sinkIdx < 0 {
+					return nil, fmt.Errorf("%s: no sink call in the body", fn)
+				}
+				if Assigns(body, ParamName) {
+					return nil, fmt.Errorf("%s: the body assigns to the parameter", fn)
+				}
+				vars := map[string]string{"TYPE": rv.src, "SOURCE": sourceFn(rv.src), "PARAM": ParamName, "K": rv.k, "FUNC": fn}
+				if d.pick != nil { // G23: the helpers of a pair are its own, as the contexts' are: ctxCallE of call+closure, ctxCallE of call+iface
+					vars["K"] += nestK(c)
+				}
+				decl := ""
+				if d.rewrite {
+					rw, err := RewriteBody(lang, body)
+					if err != nil {
+						return nil, fmt.Errorf("%s: %w", fn, err)
+					}
+					if rw.Form == FormX {
+						return nil, fmt.Errorf("%s: the sink is in a nested item (form X)", fn)
+					}
+					body, decl, vars["RET"] = rw.Body, rw.Decl, rw.Ret
+				}
+				p, err := tmpls[c].Place(vars, body, decl)
+				if err != nil {
+					return nil, err
+				}
+				if d.hopOrder != nil {
+					p.sortHops(d.hopOrder[c])
+				}
+				// the template's `//file: <path>` lines cut it into the files its parts go to
+				fileOf, local, blocks := []string{}, []int{}, map[string][]string{}
+				cur := ""
+				for _, l := range p.Lines {
+					if f, ok := strings.CutPrefix(l, "//file: "); ok {
+						cur = f
+						fileOf, local = append(fileOf, cur), append(local, -1) // the marker line is in no file; the indexes stay those of p.Lines
+						continue
+					}
+					fileOf, local = append(fileOf, cur), append(local, len(blocks[cur]))
+					blocks[cur] = append(blocks[cur], l)
+				}
+				// the declarations of the row are in the file of the body: carrier/carrier.go has its own copy for a package of its own
+				inPkg := blocks["carrier/carrier.go"] != nil
+				if len(m.Decls) > 0 && table.PerVariantDecls(m) {
+					var ds []string
+					for _, l := range m.Decls {
+						ds = append(ds, bodyFill(m, l, fn, rv.from, ParamName, rv.val, rv.sink))
+					}
+					if inPkg {
+						emitTo("carrier/carrier.go", strings.Join(ds, "\n"))
+						emitTo("carrier/carrier.go", "")
+					} else {
+						emit(strings.Join(ds, "\n"))
+						emit("")
+					}
+				} else if inPkg && len(shared) > 0 && !pkgDecls {
+					pkgDecls = true
+					emitTo("carrier/carrier.go", strings.Join(shared, "\n"))
+					emitTo("carrier/carrier.go", "")
+				}
+				base := map[string]int{} // the lines of this block start at index base[file] of the file
+				for f, b := range blocks {
+					base[f] = len(fl[f])
+					fl[f] = append(fl[f], b...)
+				}
+				// a position of the placed text (1-based line in p.Lines) in the file it lands in
+				at := func(line, col int) pos {
+					return pos{fileOf[line-1], base[fileOf[line-1]] + local[line-1] + 1, col}
+				}
+				for f := range blocks {
+					trim(f)
+					emitTo(f, "")
+				}
+				sl := p.BodyLine + sinkIdx
+				if d.callerSink { // the sink is in the caller: the one line of the placed text that calls it
+					sl = -1
+					for i, l := range p.Lines {
+						if sinkAny.MatchString(l) {
+							if sl >= 0 {
+								return nil, fmt.Errorf("%s: two sink calls in the placed text", fn)
+							}
+							sl = i
+						}
+					}
+					if sl < 0 {
+						return nil, fmt.Errorf("%s: no sink call in the template %s", fn, c)
 					}
 				}
-				if sl < 0 {
-					return nil, fmt.Errorf("%s: no sink call in the template %s", fn, c)
-				}
-			}
-			sf := fileOf[sl]
-			col := sinkAny.FindStringIndex(fl[sf][base[sf]+local[sl]])[0] + 1
-			pv := pendingVariant{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: pos{sf, base[sf] + local[sl] + 1, col}}
-			for _, h := range p.Hops {
-				pv.v.Hops = append(pv.v.Hops, comboHop{Edge: h.Name})
-				pv.hops = append(pv.hops, at(h.Line, h.Col))
-				callee := ""
-				if h.Callee != "" {
-					d, ok := p.CalleeAt[h.Callee]
-					if !ok {
-						return nil, fmt.Errorf("%s: hop %s names the undefined callee %q", c, h.Name, h.Callee)
+				sf := fileOf[sl]
+				col := sinkAny.FindStringIndex(fl[sf][base[sf]+local[sl]])[0] + 1
+				pv := pendingVariant{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: pos{sf, base[sf] + local[sl] + 1, col}}
+				for _, h := range p.Hops {
+					pv.v.Hops = append(pv.v.Hops, comboHop{Edge: h.Name})
+					pv.hops = append(pv.hops, at(h.Line, h.Col))
+					callee := ""
+					if h.Callee != "" {
+						d, ok := p.CalleeAt[h.Callee]
+						if !ok {
+							return nil, fmt.Errorf("%s: hop %s names the undefined callee %q", c, h.Name, h.Callee)
+						}
+						callee = d.Callee
+						pv.calleePs = append(pv.calleePs, at(d.Line, d.Col))
+					} else {
+						pv.calleePs = append(pv.calleePs, pos{})
 					}
-					callee = d.Callee
-					pv.calleePs = append(pv.calleePs, at(d.Line, d.Col))
-				} else {
-					pv.calleePs = append(pv.calleePs, pos{})
+					pv.callees = append(pv.callees, callee)
 				}
-				pv.callees = append(pv.callees, callee)
+				pend = append(pend, pv)
+				names = append(names, fn)
 			}
-			pend = append(pend, pv)
-			names = append(names, fn)
 		}
 	}
 	const rtImport = "\trt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n"
