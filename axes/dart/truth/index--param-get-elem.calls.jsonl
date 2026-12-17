@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:23:8 getElString","fixture":"index--param-get-elem","implicit":false,"site":"fixture.dart:33:14"}
+{"callee":"fixture.dart:23:8 getElString","fixture":"index--param-get-elem","implicit":false,"site":"fixture.dart:38:14"}
+{"callee":"fixture.dart:5:5 getElInt","fixture":"index--param-get-elem","implicit":false,"site":"fixture.dart:15:8"}
+{"callee":"fixture.dart:5:5 getElInt","fixture":"index--param-get-elem","implicit":false,"site":"fixture.dart:20:8"}

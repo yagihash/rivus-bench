@@ -1,0 +1,4 @@
+{"callee":"fixture.go:12:6 readForInt","fixture":"index--param-for-fld-vec","implicit":false,"site":"fixture.go:22:7"}
+{"callee":"fixture.go:12:6 readForInt","fixture":"index--param-for-fld-vec","implicit":false,"site":"fixture.go:28:7"}
+{"callee":"fixture.go:36:6 readForString","fixture":"index--param-for-fld-vec","implicit":false,"site":"fixture.go:46:13"}
+{"callee":"fixture.go:36:6 readForString","fixture":"index--param-for-fld-vec","implicit":false,"site":"fixture.go:52:13"}

@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:26:8 nextElString","fixture":"index--param-next-elem","implicit":false,"site":"fixture.dart:38:14"}
+{"callee":"fixture.dart:26:8 nextElString","fixture":"index--param-next-elem","implicit":false,"site":"fixture.dart:44:14"}
+{"callee":"fixture.dart:5:5 nextElInt","fixture":"index--param-next-elem","implicit":false,"site":"fixture.dart:17:8"}
+{"callee":"fixture.dart:5:5 nextElInt","fixture":"index--param-next-elem","implicit":false,"site":"fixture.dart:23:8"}

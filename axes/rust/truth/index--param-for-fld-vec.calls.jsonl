@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:4 for_vec_int","fixture":"index--param-for-fld-vec","implicit":false,"site":"fixture.rs:21:10"}
+{"callee":"fixture.rs:10:4 for_vec_int","fixture":"index--param-for-fld-vec","implicit":false,"site":"fixture.rs:27:10"}
+{"callee":"fixture.rs:35:4 for_vec_string","fixture":"index--param-for-fld-vec","implicit":false,"site":"fixture.rs:46:17"}
+{"callee":"fixture.rs:35:4 for_vec_string","fixture":"index--param-for-fld-vec","implicit":false,"site":"fixture.rs:52:17"}

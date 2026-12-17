@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:23:4 get_el_string","fixture":"index--param-get-elem","implicit":false,"site":"fixture.rs:33:17"}
+{"callee":"fixture.rs:23:4 get_el_string","fixture":"index--param-get-elem","implicit":false,"site":"fixture.rs:38:17"}
+{"callee":"fixture.rs:5:4 get_el_int","fixture":"index--param-get-elem","implicit":false,"site":"fixture.rs:15:10"}
+{"callee":"fixture.rs:5:4 get_el_int","fixture":"index--param-get-elem","implicit":false,"site":"fixture.rs:20:10"}
