@@ -1,0 +1,14 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    <<hop:arg-param=c>>xmod_lib::Client{K}::open(ctx_s);
+}
+<<file:lib/src/lib.rs>>
+pub struct Client{K};
+
+impl Client{K} {
+    pub fn <<def:c=Client{K}::open>>open({PARAM}: {TYPE}) {
+        @@PROBE Client{K}::open|open@@
+        {BODY}
+    }
+}

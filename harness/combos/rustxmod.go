@@ -2,6 +2,7 @@ package combos
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -38,13 +39,23 @@ func xmodRustDir(root string) (rustDir, error) {
 		return rustDir{}, err
 	}
 	d.xmod, d.ctxs, d.out, d.moduleOf = true, []string{"xmod"}, filepath.Join("combos", "rust", "xmod", "fixtures"), map[string]string{}
+	for _, c := range XmodPickedContexts("rust") {
+		if _, err := os.Stat(filepath.Join(root, "templates", "rust", "combos", "xmod", c+".tmpl")); err == nil {
+			d.ctxs = append(d.ctxs, c)
+		}
+	}
+	if d.xpick, err = XmodFixtures(root, "rust"); err != nil {
+		return rustDir{}, err
+	}
 	d.load = func(root, lang, ctx string) (*Template, error) {
 		return loadTemplate(filepath.Join(root, "templates", lang, "combos", "xmod", ctx+".tmpl"), ctx)
 	}
 	for _, m := range []map[string]string{d.na, d.todo} {
 		for k, v := range m {
 			if id, ok := strings.CutSuffix(k, "@pkg"); ok {
-				m[id+"@xmod"] = v
+				for _, c := range append([]string{"xmod"}, XmodPickedContexts("rust")...) {
+					m[id+"@"+c] = v
+				}
 			}
 		}
 	}

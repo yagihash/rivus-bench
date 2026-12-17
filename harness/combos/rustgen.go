@@ -44,6 +44,7 @@ type rustDir struct {
 	retNA    map[string]string                               // ret/na.json: the fixtures (form X) that have no return direction, by id
 	xmod     bool                                            // G17: a workspace of the crates app and lib, for the E and C representatives (xmodRustDir)
 	pick     map[string]string                               // G23: only these fixtures, each with its E representative and its control (no I)
+	xpick    map[string]string                               // ER-X: the fixtures that have the picked xmod contexts (IsXmodPicked)
 }
 
 // rustAsmUse is the import of the `asm!` macro, which exists for x86_64 only (as the template part of the base row).
@@ -159,6 +160,9 @@ func generateRustFixtures(root string, d rustDir) error {
 		}
 		var use []string
 		for _, c := range ctxs {
+			if IsXmodPicked(c) && d.xpick[id] == "" {
+				continue // the picked contexts are for the picked fixtures only
+			}
 			if na[id+"@"+c] == "" && todo[id+"@"+c] == "" {
 				use = append(use, c)
 			}
@@ -337,7 +341,7 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	// variants do not move: the pass over the representatives is run twice, and each pass takes its own contexts.
 	for pass, rv := range append(slices.Clone(reps), reps...) {
 		for _, c := range ctxs {
-			if IsStatic(c) != (pass >= len(reps)) {
+			if (IsStatic(c) || IsXmodPicked(c)) != (pass >= len(reps)) { // the picked xmod contexts (ER-X) come in the second pass too
 				continue
 			}
 			fn := table.FuncName(rv.base)
