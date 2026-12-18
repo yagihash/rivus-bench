@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.52.0](https://github.com/yagihash/rivus-bench/compare/v0.51.0...v0.52.0) - 2026-12-18
+
+### Other changes
+- feat(axes): lookup through a std predicate function (pred-find, pred-filter, pred-named) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/929
+- feat(axes): overwrite after passing a reference (fmt-cond, fmt-copy, fn-cond, len-cond, noref-cond) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/930
+- fix: un-bend Rust BufWriter rows and Dart lookup--fifo; follow-ups (BEND-b) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/932
+- feat(stdlib): the mark neutralised ["xss"], checked on five characters by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/933
+
 ## [v0.51.0](https://github.com/yagihash/rivus-bench/compare/v0.50.0...v0.51.0) - 2026-12-18
 
 ### Features
