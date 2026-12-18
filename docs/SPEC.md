@@ -222,7 +222,8 @@ A coverage row with a meaning entry has flow truth; a row without one has exactl
 | `trap` | a trap row that shows its trap in the fixtures of other rows (`fixtures`), so it has no fixture or flow of its own |
 | `todo` | a meaning entry is still to be written (the flow counterpart of the `todo` state) |
 | `n/a` | derived, not written: the row's state is `n/a` |
-| `neutralised` | not a `flow_reason` of a coverage row: it is the `reason` of a stdlib row (§10, the HTML pass) whose std call escaped the value, so the row is a control for a sink where HTML or XML is written (an xss sink); the value still reaches the sink (`flow: true`), and the row says `xss: "control"` |
+
+One more reason is not in this table because it is not a `flow_reason` of a coverage row: `neutralised`, the `reason` of a stdlib row (§10, the HTML pass) whose std call escaped the value, so that the row is a control for a sink where HTML or XML is written (an xss sink). The value still reaches the sink (`flow: true`), and the row says `xss: "control"`.
 
 `no-value` and `same-path` rows have a non-empty `reason` saying how the value moves or why none does. The 12 Rust `no-value` rows of v0.1.0 have no reason text, so `harness coverage` warns when it reads that tree. The warning is permanent: a released tree is never changed. Dart `ThrowExpression#uncaught` is `no-value`: an uncaught error ends the run, so no later read gets the thrown value.
 
