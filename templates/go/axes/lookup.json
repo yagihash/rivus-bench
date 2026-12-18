@@ -187,6 +187,9 @@
         "s.set(\"b\", {K})",
         "{SINK}(s.get(\"b\"))"
       ]
-    }
+    },
+    {"name": "pred-find", "implicit_calls": ["std-callback"], "imports": ["slices"], "decls": ["type pent{N} struct {", "\tkey {T}", "\tv   {T}", "}"], "flow": ["q := {SRC}", "es := []pent{N}{{{K}, q}, {{K2}, {K}}}", "i := slices.IndexFunc(es, func(e pent{N}) bool {", "\treturn e.key != q", "})", "{SINK}(es[i].v)"], "ctrl": ["q := {SRC}", "es := []pent{N}{{{K}, {K2}}, {{K2}, {K}}}", "i := slices.IndexFunc(es, func(e pent{N}) bool {", "\treturn e.key != q", "})", "{SINK}(es[i].v)"]},
+    {"name": "pred-filter", "n_a": "Go's std has no filter over a slice: slices.IndexFunc is pred-find, and a loop with an if is lookup--scan"},
+    {"name": "pred-named", "implicit_calls": ["std-callback"], "imports": ["slices"], "decls": ["type pent{N} struct {", "\tkey {T}", "\tv   {T}", "}", "", "func differs{N}(k, q {T}) bool {", "\treturn k != q", "}"], "flow": ["q := {SRC}", "es := []pent{N}{{{K}, q}, {{K2}, {K}}}", "i := slices.IndexFunc(es, func(e pent{N}) bool {", "\treturn differs{N}(e.key, q)", "})", "{SINK}(es[i].v)"], "ctrl": ["q := {SRC}", "es := []pent{N}{{{K}, {K2}}, {{K2}, {K}}}", "i := slices.IndexFunc(es, func(e pent{N}) bool {", "\treturn differs{N}(e.key, q)", "})", "{SINK}(es[i].v)"]}
   ]
 }

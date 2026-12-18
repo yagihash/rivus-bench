@@ -1,0 +1,16 @@
+{"callee":"fixture.dart:11:6 differsInt","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:22:12"}
+{"callee":"fixture.dart:11:6 differsInt","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:33:12"}
+{"callee":"fixture.dart:20:29 func-lit","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.dart:20:18"}
+{"callee":"fixture.dart:31:29 func-lit","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.dart:31:18"}
+{"callee":"fixture.dart:41:3 EntString","derived":"static","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:52:15"}
+{"callee":"fixture.dart:41:3 EntString","derived":"static","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:52:36"}
+{"callee":"fixture.dart:41:3 EntString","derived":"static","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:63:15"}
+{"callee":"fixture.dart:41:3 EntString","derived":"static","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:63:40"}
+{"callee":"fixture.dart:44:6 differsString","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:55:12"}
+{"callee":"fixture.dart:44:6 differsString","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:66:12"}
+{"callee":"fixture.dart:53:29 func-lit","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.dart:53:18"}
+{"callee":"fixture.dart:64:29 func-lit","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.dart:64:18"}
+{"callee":"fixture.dart:8:3 EntInt","derived":"static","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:19:15"}
+{"callee":"fixture.dart:8:3 EntInt","derived":"static","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:19:30"}
+{"callee":"fixture.dart:8:3 EntInt","derived":"static","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:30:15"}
+{"callee":"fixture.dart:8:3 EntInt","derived":"static","fixture":"lookup--pred-named","implicit":false,"site":"fixture.dart:30:31"}

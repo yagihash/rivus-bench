@@ -151,7 +151,7 @@ func staticType(src, p string, pos, depth int) (string, error) {
 				return "", err
 			}
 			switch {
-			case name == "map" && (recv == "List" || recv == "Iterable"):
+			case (name == "map" || name == "where") && (recv == "List" || recv == "Iterable"):
 				return "Iterable", nil
 			case name == "map" && recv == "Stream":
 				return "Stream", nil
@@ -188,16 +188,16 @@ func staticType(src, p string, pos, depth int) (string, error) {
 		unit = m[0]
 	}
 	decl := func(indent, from, to string, base int) (string, error) {
-		re := regexp.MustCompile(`(?m)^` + indent + `(?:(?:late|final|const)[ \t]+)*(var|[A-Z][\w$]*)(?:<[^;=()]*>)?\??[ \t]+` + regexp.QuoteMeta(name) + `[ \t]*(?:=([^;]*);|;)`)
+		re := regexp.MustCompile(`(?m)^` + indent + `(?:(?:late|final|const)[ \t]+)*(var|final|const|[A-Z][\w$]*)(?:<[^;=()]*>)?\??[ \t]+` + regexp.QuoteMeta(name) + `[ \t]*(?:=([^;]*);|;)`)
 		var types []string
 		for _, m := range re.FindAllStringSubmatchIndex(from, -1) {
 			if m[0] >= len(to) {
 				continue
 			}
 			t := from[m[2]:m[3]]
-			if t == "var" {
+			if t == "var" || t == "final" || t == "const" { // no type: it is the initializer's
 				if m[4] < 0 {
-					return "", fmt.Errorf("%s is declared with var and no initializer", name)
+					return "", fmt.Errorf("%s is declared without a type and no initializer", name)
 				}
 				var err error
 				if t, err = staticType(src, from[m[4]:m[5]], base+m[0], depth+1); err != nil {

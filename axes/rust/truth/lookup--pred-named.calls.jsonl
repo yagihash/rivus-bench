@@ -1,0 +1,8 @@
+{"callee":"fixture.rs:14:30 closure","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.rs:14:25"}
+{"callee":"fixture.rs:25:30 closure","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.rs:25:25"}
+{"callee":"fixture.rs:32:4 differs_string","fixture":"lookup--pred-named","implicit":false,"site":"fixture.rs:43:9"}
+{"callee":"fixture.rs:32:4 differs_string","fixture":"lookup--pred-named","implicit":false,"site":"fixture.rs:54:9"}
+{"callee":"fixture.rs:41:30 closure","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.rs:41:25"}
+{"callee":"fixture.rs:52:30 closure","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.rs:52:25"}
+{"callee":"fixture.rs:5:4 differs_int","fixture":"lookup--pred-named","implicit":false,"site":"fixture.rs:16:9"}
+{"callee":"fixture.rs:5:4 differs_int","fixture":"lookup--pred-named","implicit":false,"site":"fixture.rs:27:9"}

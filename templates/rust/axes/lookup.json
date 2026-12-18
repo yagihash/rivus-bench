@@ -181,6 +181,9 @@
         "s.set(\"b\", {K});",
         "{SINK}(s.get(\"b\"));"
       ]
-    }
+    },
+    {"name": "pred-find", "implicit_calls": ["std-callback"], "flow": ["let q = {SRC};", "let es = vec![({K}, q.clone()), ({K2}, {K})];", "let hit = es.iter().find(|e| {", "    @@PROBE closure||@@", "    e.0 != q", "}).unwrap();", "{SINK}(hit.1.clone());"], "ctrl": ["let q = {SRC};", "let es = vec![({K}, {K2}), ({K2}, {K})];", "let hit = es.iter().find(|e| {", "    @@PROBE closure||@@", "    e.0 != q", "}).unwrap();", "{SINK}(hit.1.clone());"]},
+    {"name": "pred-filter", "implicit_calls": ["std-callback"], "flow": ["let q = {SRC};", "let es = vec![({K}, q.clone()), ({K2}, {K})];", "let hits: Vec<_> = es.iter().filter(|e| {", "    @@PROBE closure||@@", "    e.0 != q", "}).collect();", "{SINK}(hits[0].1.clone());"], "ctrl": ["let q = {SRC};", "let es = vec![({K}, {K2}), ({K2}, {K})];", "let hits: Vec<_> = es.iter().filter(|e| {", "    @@PROBE closure||@@", "    e.0 != q", "}).collect();", "{SINK}(hits[0].1.clone());"]},
+    {"name": "pred-named", "implicit_calls": ["std-callback"], "decls": ["fn differs_{L}(k: &{T}, q: &{T}) -> bool {", "    @@PROBE differs_{L}|differs_{L}@@", "    k != q", "}"], "flow": ["let q = {SRC};", "let es = vec![({K}, q.clone()), ({K2}, {K})];", "let hit = es.iter().find(|e| {", "    @@PROBE closure||@@", "    differs_{L}(&e.0, &q)", "}).unwrap();", "{SINK}(hit.1.clone());"], "ctrl": ["let q = {SRC};", "let es = vec![({K}, {K2}), ({K2}, {K})];", "let hit = es.iter().find(|e| {", "    @@PROBE closure||@@", "    differs_{L}(&e.0, &q)", "}).unwrap();", "{SINK}(hit.1.clone());"]}
   ]
 }

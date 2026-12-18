@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:15:29 func-lit","fixture":"lookup--pred-find","implicit":true,"kind":"std-callback","site":"fixture.dart:15:18"}
+{"callee":"fixture.dart:26:29 func-lit","fixture":"lookup--pred-find","implicit":true,"kind":"std-callback","site":"fixture.dart:26:18"}
+{"callee":"fixture.dart:36:3 EntString","derived":"static","fixture":"lookup--pred-find","implicit":false,"site":"fixture.dart:42:15"}
+{"callee":"fixture.dart:36:3 EntString","derived":"static","fixture":"lookup--pred-find","implicit":false,"site":"fixture.dart:42:36"}
+{"callee":"fixture.dart:36:3 EntString","derived":"static","fixture":"lookup--pred-find","implicit":false,"site":"fixture.dart:53:15"}
+{"callee":"fixture.dart:36:3 EntString","derived":"static","fixture":"lookup--pred-find","implicit":false,"site":"fixture.dart:53:40"}
+{"callee":"fixture.dart:43:29 func-lit","fixture":"lookup--pred-find","implicit":true,"kind":"std-callback","site":"fixture.dart:43:18"}
+{"callee":"fixture.dart:54:29 func-lit","fixture":"lookup--pred-find","implicit":true,"kind":"std-callback","site":"fixture.dart:54:18"}
+{"callee":"fixture.dart:8:3 EntInt","derived":"static","fixture":"lookup--pred-find","implicit":false,"site":"fixture.dart:14:15"}
+{"callee":"fixture.dart:8:3 EntInt","derived":"static","fixture":"lookup--pred-find","implicit":false,"site":"fixture.dart:14:30"}
+{"callee":"fixture.dart:8:3 EntInt","derived":"static","fixture":"lookup--pred-find","implicit":false,"site":"fixture.dart:25:15"}
+{"callee":"fixture.dart:8:3 EntInt","derived":"static","fixture":"lookup--pred-find","implicit":false,"site":"fixture.dart:25:31"}
