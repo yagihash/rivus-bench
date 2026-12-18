@@ -32,7 +32,7 @@ func flow_int() {rt.P("fixture.go:27:6 flow_int")
 
 func ctrl_int() {rt.P("fixture.go:33:6 ctrl_int")
 	s := source()
-	ctx := context.WithValue(context.Background(), keyInt{}, handlerInt(dropHInt{}))
+	ctx := context.WithValue(context.Background(), keyInt{}, dropHInt{})
 	ctx.Value(keyInt{}).(handlerInt).Handle(s)
 }
 
@@ -60,7 +60,7 @@ func flow_string() {rt.P("fixture.go:55:6 flow_string")
 
 func ctrl_string() {rt.P("fixture.go:61:6 ctrl_string")
 	s := sourceString()
-	ctx := context.WithValue(context.Background(), keyString{}, handlerString(dropHString{}))
+	ctx := context.WithValue(context.Background(), keyString{}, dropHString{})
 	ctx.Value(keyString{}).(handlerString).Handle(s)
 }
 

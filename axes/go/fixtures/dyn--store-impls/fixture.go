@@ -34,7 +34,7 @@ func flow_int() {rt.P("fixture.go:27:6 flow_int")
 
 func ctrl_int() {rt.P("fixture.go:35:6 ctrl_int")
 	var m sync.Map
-	m.Store(keyInt{}, handlerInt(dropHInt{}))
+	m.Store(keyInt{}, dropHInt{})
 	s := source()
 	x, _ := m.Load(keyInt{})
 	x.(handlerInt).Handle(s)
@@ -66,7 +66,7 @@ func flow_string() {rt.P("fixture.go:59:6 flow_string")
 
 func ctrl_string() {rt.P("fixture.go:67:6 ctrl_string")
 	var m sync.Map
-	m.Store(keyString{}, handlerString(dropHString{}))
+	m.Store(keyString{}, dropHString{})
 	s := sourceString()
 	x, _ := m.Load(keyString{})
 	x.(handlerString).Handle(s)
