@@ -2,11 +2,13 @@ package axes
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
@@ -147,5 +149,41 @@ func TestMeta(t *testing.T) {
 	}
 	if m["toolchain"] != "go1.27.5" || m["contexts"] != nil || len(m["axes"].(map[string]any)) != len(Plan) {
 		t.Errorf("%s", b)
+	}
+}
+
+// takeCalls of a variant that lists no implicit-call kind fails on any implicit call. One that lists a kind hands the call, with its via, to
+// the resolver, which is what decides whether a listed kind claims it.
+func TestTakeCallsImplicit(t *testing.T) {
+	var got []truth.Edge
+	claim := true
+	l := truth.Lang{File: "fixture.dart", Resolve: func(_ []byte, kinds []string, edges []truth.Edge) ([]truth.Resolved, error) {
+		got = edges
+		if !claim {
+			return nil, errors.New("no listed kind claims the call")
+		}
+		var out []truth.Resolved
+		for _, e := range edges {
+			out = append(out, truth.Resolved{Edge: e, Implicit: e.Via != "", Kind: map[bool]string{true: "std-callback"}[e.Via != ""]})
+		}
+		return out, nil
+	}}
+	log := map[string][]rt.Call{"flow_int": {{File: "fixture.dart", Line: 5, Col: 3, Callee: "fixture.dart:9:6 f", Via: "std"}, {File: "fixture.dart", Line: 6, Col: 3, Callee: "fixture.dart:12:6 g"}}}
+	if _, err := takeCalls(l, "x", nil, nil, nil, log); err == nil || !strings.Contains(err.Error(), "not an explicit call") {
+		t.Errorf("no kinds, an implicit call: %v", err)
+	}
+	b, err := takeCalls(l, "x", []string{"std-callback"}, nil, nil, log)
+	if err != nil || len(got) != 2 || got[0].Via != "std" || !strings.Contains(string(b), `"kind":"std-callback"`) {
+		t.Errorf("a listed kind: %v %v %s", err, got, b)
+	}
+	claim = false
+	if _, err := takeCalls(l, "x", []string{"std-callback"}, nil, nil, log); err == nil || !strings.Contains(err.Error(), "no listed kind claims") {
+		t.Errorf("a call that no listed kind claims: %v", err)
+	}
+	// An explicit call needs no kind.
+	log = map[string][]rt.Call{"flow_int": {{File: "fixture.dart", Line: 6, Col: 3, Callee: "fixture.dart:12:6 g"}}}
+	claim = true
+	if _, err := takeCalls(l, "x", nil, nil, nil, log); err != nil {
+		t.Errorf("an explicit call: %v", err)
 	}
 }

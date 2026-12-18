@@ -335,10 +335,13 @@ func takeCalls(l truth.Lang, id string, kinds []string, src []byte, back *wrap.M
 			if c.File == "" && !c.Init { // the driver's call of the function
 				continue
 			}
-			if c.File != l.File || c.Via != "" || c.Stmt != 0 || c.Init || c.Ctor != "" {
+			// A variant that lists no kind has explicit calls only. One that lists kinds hands the call, with what makes it implicit, to the
+			// resolver, which fails on a call that no listed kind claims.
+			implicit := c.Via != "" || c.Stmt != 0 || c.Init || c.Ctor != ""
+			if c.File != l.File || implicit && len(kinds) == 0 {
 				return nil, fmt.Errorf("%s: the call of %s (file %q, via %q) is not an explicit call of the fixture", fn, c.Callee, c.File, c.Via)
 			}
-			e := truth.Edge{Line: c.Line, Col: c.Col, Callee: c.Callee}
+			e := truth.Edge{Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init}
 			if !seen[e] {
 				seen[e] = true
 				union = append(union, e)

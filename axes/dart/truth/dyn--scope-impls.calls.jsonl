@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:7 LogHInt","derived":"static","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.dart:29:62"}
+{"callee":"fixture.dart:12:8 LogHInt.handle","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.dart:32:47"}
+{"callee":"fixture.dart:18:7 DropHInt","derived":"static","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.dart:39:62"}
+{"callee":"fixture.dart:20:8 DropHInt.handle","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.dart:42:47"}
+{"callee":"fixture.dart:30:9 func-lit","fixture":"dyn--scope-impls","implicit":true,"kind":"std-callback","site":"fixture.dart:30:5"}
+{"callee":"fixture.dart:40:9 func-lit","fixture":"dyn--scope-impls","implicit":true,"kind":"std-callback","site":"fixture.dart:40:5"}
+{"callee":"fixture.dart:50:7 LogHString","derived":"static","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.dart:69:65"}
+{"callee":"fixture.dart:52:8 LogHString.handle","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.dart:72:53"}
+{"callee":"fixture.dart:58:7 DropHString","derived":"static","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.dart:79:65"}
+{"callee":"fixture.dart:60:8 DropHString.handle","fixture":"dyn--scope-impls","implicit":false,"site":"fixture.dart:82:53"}
+{"callee":"fixture.dart:70:9 func-lit","fixture":"dyn--scope-impls","implicit":true,"kind":"std-callback","site":"fixture.dart:70:5"}
+{"callee":"fixture.dart:80:9 func-lit","fixture":"dyn--scope-impls","implicit":true,"kind":"std-callback","site":"fixture.dart:80:5"}

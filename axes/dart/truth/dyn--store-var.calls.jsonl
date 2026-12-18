@@ -1,0 +1,8 @@
+{"callee":"fixture.dart:11:8 LogHInt.handle","fixture":"dyn--store-var","implicit":false,"site":"fixture.dart:24:5"}
+{"callee":"fixture.dart:11:8 LogHInt.handle","fixture":"dyn--store-var","implicit":false,"site":"fixture.dart:34:5"}
+{"callee":"fixture.dart:41:7 LogHString","derived":"static","fixture":"dyn--store-var","implicit":false,"site":"fixture.dart:53:16"}
+{"callee":"fixture.dart:41:7 LogHString","derived":"static","fixture":"dyn--store-var","implicit":false,"site":"fixture.dart:63:16"}
+{"callee":"fixture.dart:43:8 LogHString.handle","fixture":"dyn--store-var","implicit":false,"site":"fixture.dart:56:5"}
+{"callee":"fixture.dart:43:8 LogHString.handle","fixture":"dyn--store-var","implicit":false,"site":"fixture.dart:66:5"}
+{"callee":"fixture.dart:9:7 LogHInt","derived":"static","fixture":"dyn--store-var","implicit":false,"site":"fixture.dart:21:16"}
+{"callee":"fixture.dart:9:7 LogHInt","derived":"static","fixture":"dyn--store-var","implicit":false,"site":"fixture.dart:31:16"}
