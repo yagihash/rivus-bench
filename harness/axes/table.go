@@ -210,8 +210,9 @@ func aliasVariants() []string {
 // dynVariants are the variants of the dyn axis (DYN-a): a method called on an interface value that went through a std container, whose
 // body the analysis does not read. The project defines an interface and an implementation whose method passes its argument to the sink
 // (the variants have sink_in: decls). The value is put in a container and taken out again, asserted to the interface and its method is
-// called with the source. The container is <family>: scope (Go context.WithValue, Dart zone values), store (Go sync.Map, Dart Expando, Rust
-// a map keyed by TypeId) or any (Rust Box<dyn Any> and downcast_ref). The shape is <shape>: direct (put and take in one function, the
+// called with the source. The implementation value is stored as it is (no conversion to the interface first), except in Rust, where an Any
+// downcasts only to the exact stored type, so it holds a Box<dyn Handler>. The container is <family>: scope (Go context.WithValue, Dart zone
+// values; Rust n/a), store (Go sync.Map, Dart Expando, Rust a map keyed by TypeId) or any (Rust Box<dyn Any> and downcast_ref; Go and Dart n/a). The shape is <shape>: direct (put and take in one function, the
 // call on the value taken out), split (a middleware puts, a handler takes out and calls), var (the value taken out is kept in a variable
 // first) and impls (two implementations, only one passes its argument to the sink: the flow holds that one, the control the other, and the
 // source is the argument of both). The other three controls pass a non-source argument to the same implementation.

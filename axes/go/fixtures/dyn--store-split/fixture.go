@@ -19,7 +19,7 @@ func (logHInt) Handle(v int) {rt.P("fixture.go:17:16 logHInt.Handle")
 }
 
 func putInt(m *sync.Map) {rt.P("fixture.go:21:6 putInt")
-	m.Store(keyInt{}, handlerInt(logHInt{}))
+	m.Store(keyInt{}, logHInt{})
 }
 
 func runInt(m *sync.Map, v int) {rt.P("fixture.go:25:6 runInt")
@@ -54,7 +54,7 @@ func (logHString) Handle(v string) {rt.P("fixture.go:52:19 logHString.Handle")
 }
 
 func putString(m *sync.Map) {rt.P("fixture.go:56:6 putString")
-	m.Store(keyString{}, handlerString(logHString{}))
+	m.Store(keyString{}, logHString{})
 }
 
 func runString(m *sync.Map, v string) {rt.P("fixture.go:60:6 runString")
