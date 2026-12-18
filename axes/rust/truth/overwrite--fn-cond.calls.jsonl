@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:32:4 note_string","fixture":"overwrite--fn-cond","implicit":false,"site":"fixture.rs:40:5"}
+{"callee":"fixture.rs:32:4 note_string","fixture":"overwrite--fn-cond","implicit":false,"site":"fixture.rs:51:5"}
+{"callee":"fixture.rs:5:4 note_int","fixture":"overwrite--fn-cond","implicit":false,"site":"fixture.rs:13:5"}
+{"callee":"fixture.rs:5:4 note_int","fixture":"overwrite--fn-cond","implicit":false,"site":"fixture.rs:24:5"}

@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:32:4 size_string","fixture":"overwrite--len-cond","implicit":false,"site":"fixture.rs:40:13"}
+{"callee":"fixture.rs:32:4 size_string","fixture":"overwrite--len-cond","implicit":false,"site":"fixture.rs:51:13"}
+{"callee":"fixture.rs:5:4 size_int","fixture":"overwrite--len-cond","implicit":false,"site":"fixture.rs:13:13"}
+{"callee":"fixture.rs:5:4 size_int","fixture":"overwrite--len-cond","implicit":false,"site":"fixture.rs:24:13"}

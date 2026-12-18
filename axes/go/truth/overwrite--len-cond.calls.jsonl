@@ -1,0 +1,4 @@
+{"callee":"fixture.go:11:6 sizeInt","fixture":"overwrite--len-cond","implicit":false,"site":"fixture.go:17:6"}
+{"callee":"fixture.go:11:6 sizeInt","fixture":"overwrite--len-cond","implicit":false,"site":"fixture.go:27:6"}
+{"callee":"fixture.go:35:6 sizeString","fixture":"overwrite--len-cond","implicit":false,"site":"fixture.go:41:6"}
+{"callee":"fixture.go:35:6 sizeString","fixture":"overwrite--len-cond","implicit":false,"site":"fixture.go:51:6"}

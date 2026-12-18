@@ -17,6 +17,11 @@
       "decls": ["func set{N}(p *{T}, v {T}) {", "\t*p = v", "}"],
       "flow": ["x, y := {SRC}, {K}", "set{N}(&y, {K2})", "{SINK}(x)", "_ = y"],
       "ctrl": ["x, y := {SRC}, {K}", "set{N}(&x, {K2})", "{SINK}(x)", "_ = y"]
-    }
+    },
+    {"name": "fmt-cond", "imports": ["fmt"], "flow": ["x := {SRC}", "_ = fmt.Sprint(&x)", "k := 0", "if k > 0 {", "\tx = {K2}", "}", "{SINK}(x)"], "ctrl": ["x := {SRC}", "_ = fmt.Sprint(&x)", "k := 1", "if k > 0 {", "\tx = {K2}", "}", "{SINK}(x)"]},
+    {"name": "fmt-copy", "imports": ["fmt"], "flow": ["x := {SRC}", "_ = fmt.Sprint(&x)", "y := x", "x = {K2}", "_, _ = x, y", "{SINK}(y)"], "ctrl": ["x := {SRC}", "_ = fmt.Sprint(&x)", "y := x", "x = {K2}", "_, _ = x, y", "{SINK}(x)"]},
+    {"name": "fn-cond", "imports": ["fmt"], "decls": ["func note{N}(p *{T}) {", "\t_ = fmt.Sprintf(\"%v\", p)", "}"], "flow": ["x := {SRC}", "note{N}(&x)", "k := 0", "if k > 0 {", "\tx = {K2}", "}", "{SINK}(x)"], "ctrl": ["x := {SRC}", "note{N}(&x)", "k := 1", "if k > 0 {", "\tx = {K2}", "}", "{SINK}(x)"]},
+    {"name": "len-cond", "imports": ["fmt"], "decls": ["func size{N}(p *{T}) int {", "\treturn len(fmt.Sprint(*p))", "}"], "flow": ["x := {SRC}", "_ = size{N}(&x)", "k := 0", "if k > 0 {", "\tx = {K2}", "}", "{SINK}(x)"], "ctrl": ["x := {SRC}", "_ = size{N}(&x)", "k := 1", "if k > 0 {", "\tx = {K2}", "}", "{SINK}(x)"]},
+    {"name": "noref-cond", "flow": ["x := {SRC}", "k := 0", "if k > 0 {", "\tx = {K2}", "}", "{SINK}(x)"], "ctrl": ["x := {SRC}", "k := 1", "if k > 0 {", "\tx = {K2}", "}", "{SINK}(x)"]}
   ]
 }
