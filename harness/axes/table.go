@@ -194,9 +194,12 @@ func comboVariants() []string {
 // lookupVariants are the variants of the lookup axis, a selection by a key comparison, each through one mechanism only: a loop over a
 // slice with an if on the key (scan); the same inside a function that returns the element (find); a map keyed by the compared key (map);
 // the false side, where the flow finds the element and the control takes the not-found fallback (miss); a FIFO that appends and reads at
-// buf[pos] with pos++ (fifo); and Set/Get with a constant key over a slice of slots (constkey).
+// buf[pos] with pos++ (fifo); Set/Get with a constant key over a slice of slots (constkey); and a std function that takes a predicate
+// over a table of constant pairs (pred-<way>: find is slices.IndexFunc / firstWhere / Iterator::find, filter is where / Iterator::filter,
+// named calls a named function from the closure that captures the source). The closure only compares the source with the key; the flow
+// holds the source in a table value, the control holds constants.
 func lookupVariants() []string {
-	return []string{"scan", "find", "map", "miss", "fifo", "constkey"}
+	return []string{"scan", "find", "map", "miss", "fifo", "constkey", "pred-find", "pred-filter", "pred-named"}
 }
 
 // aliasVariants are the variants of the alias axis, two names for one storage location, each through one mechanism only: a reference to a

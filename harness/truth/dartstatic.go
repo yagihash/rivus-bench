@@ -151,7 +151,7 @@ func staticType(src, p string, pos, depth int) (string, error) {
 				return "", err
 			}
 			switch {
-			case name == "map" && (recv == "List" || recv == "Iterable"):
+			case (name == "map" || name == "where") && (recv == "List" || recv == "Iterable"):
 				return "Iterable", nil
 			case name == "map" && recv == "Stream":
 				return "Stream", nil

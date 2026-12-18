@@ -1,0 +1,8 @@
+{"callee":"fixture.go:16:6 differsInt","fixture":"lookup--pred-named","implicit":false,"site":"fixture.go:24:10"}
+{"callee":"fixture.go:16:6 differsInt","fixture":"lookup--pred-named","implicit":false,"site":"fixture.go:33:10"}
+{"callee":"fixture.go:23:28 func-lit","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.go:23:7"}
+{"callee":"fixture.go:32:28 func-lit","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.go:32:7"}
+{"callee":"fixture.go:43:6 differsString","fixture":"lookup--pred-named","implicit":false,"site":"fixture.go:51:10"}
+{"callee":"fixture.go:43:6 differsString","fixture":"lookup--pred-named","implicit":false,"site":"fixture.go:60:10"}
+{"callee":"fixture.go:50:28 func-lit","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.go:50:7"}
+{"callee":"fixture.go:59:28 func-lit","fixture":"lookup--pred-named","implicit":true,"kind":"std-callback","site":"fixture.go:59:7"}

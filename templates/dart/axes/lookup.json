@@ -181,6 +181,9 @@
         "s.put('b', {K});",
         "{SINK}(s.fetch('b'));"
       ]
-    }
+    },
+    {"name": "pred-find", "implicit_calls": ["std-callback"], "decls": ["class Ent{N} {","  final {T} key;","  final {T} v;","  Ent{N}(this.key, this.v);","}"], "flow": ["final q = {SRC};", "final List<Ent{N}> es = [Ent{N}({K}, q), Ent{N}({K2}, {K})];", "final hit = es.firstWhere((e) {", "  @@PROBE func-lit|(e)@@", "  return e.key != q;", "});", "{SINK}(hit.v);"], "ctrl": ["final q = {SRC};", "final List<Ent{N}> es = [Ent{N}({K}, {K2}), Ent{N}({K2}, {K})];", "final hit = es.firstWhere((e) {", "  @@PROBE func-lit|(e)@@", "  return e.key != q;", "});", "{SINK}(hit.v);"]},
+    {"name": "pred-filter", "implicit_calls": ["std-callback"], "decls": ["class Ent{N} {","  final {T} key;","  final {T} v;","  Ent{N}(this.key, this.v);","}"], "flow": ["final q = {SRC};", "final List<Ent{N}> es = [Ent{N}({K}, q), Ent{N}({K2}, {K})];", "final hits = es.where((e) {", "  @@PROBE func-lit|(e)@@", "  return e.key != q;", "}).toList();", "{SINK}(hits[0].v);"], "ctrl": ["final q = {SRC};", "final List<Ent{N}> es = [Ent{N}({K}, {K2}), Ent{N}({K2}, {K})];", "final hits = es.where((e) {", "  @@PROBE func-lit|(e)@@", "  return e.key != q;", "}).toList();", "{SINK}(hits[0].v);"]},
+    {"name": "pred-named", "implicit_calls": ["std-callback"], "decls": ["class Ent{N} {","  final {T} key;","  final {T} v;","  Ent{N}(this.key, this.v);","}", "", "bool differs{N}({T} k, {T} q) {", "  @@PROBE differs{N}|differs{N}@@", "  return k != q;", "}"], "flow": ["final q = {SRC};", "final List<Ent{N}> es = [Ent{N}({K}, q), Ent{N}({K2}, {K})];", "final hit = es.firstWhere((e) {", "  @@PROBE func-lit|(e)@@", "  return differs{N}(e.key, q);", "});", "{SINK}(hit.v);"], "ctrl": ["final q = {SRC};", "final List<Ent{N}> es = [Ent{N}({K}, {K2}), Ent{N}({K2}, {K})];", "final hit = es.firstWhere((e) {", "  @@PROBE func-lit|(e)@@", "  return differs{N}(e.key, q);", "});", "{SINK}(hit.v);"]}
   ]
 }
