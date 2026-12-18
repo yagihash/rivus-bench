@@ -158,4 +158,85 @@ void ctrl_1_to_string_as_fixed() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_interp_v': flow_interp_v, 'ctrl_1_interp_v': ctrl_1_interp_v, 'flow_interp_braces': flow_interp_braces, 'ctrl_1_interp_braces': ctrl_1_interp_braces, 'flow_interp_prefix': flow_interp_prefix, 'ctrl_1_interp_prefix': ctrl_1_interp_prefix, 'flow_interp_length': flow_interp_length, 'ctrl_1_interp_length': ctrl_1_interp_length, 'flow_interp_type': flow_interp_type, 'ctrl_1_interp_type': ctrl_1_interp_type, 'flow_buffer_write': flow_buffer_write, 'ctrl_1_buffer_write': ctrl_1_buffer_write, 'flow_buffer_other': flow_buffer_other, 'ctrl_1_buffer_other': ctrl_1_buffer_other, 'flow_to_string': flow_to_string, 'ctrl_1_to_string': ctrl_1_to_string, 'flow_int_to_string': flow_int_to_string, 'ctrl_1_int_to_string': ctrl_1_int_to_string, 'flow_to_string_as_fixed': flow_to_string_as_fixed, 'ctrl_1_to_string_as_fixed': ctrl_1_to_string_as_fixed};
+void putBuffered(StringBuffer b, String v) {
+  p('fixture.dart:161:6 putBuffered');
+  b.write(v);
+}
+
+void flow_buffer_arg() {
+  p('fixture.dart:166:6 flow_buffer_arg');
+  var s = sourceString();
+  var b = StringBuffer();
+  putBuffered(b, s);
+  var r = b.toString();
+  sinkString(r);
+}
+
+void ctrl_1_buffer_arg() {
+  p('fixture.dart:175:6 ctrl_1_buffer_arg');
+  var s = "c10";
+  var b = StringBuffer();
+  putBuffered(b, s);
+  var r = b.toString();
+  sinkString(r);
+}
+
+void flow_buffer_writeln() {
+  p('fixture.dart:184:6 flow_buffer_writeln');
+  var s = sourceString();
+  var b = StringBuffer();
+  b.writeln(s);
+  var r = b.toString();
+  sinkString(r);
+}
+
+void ctrl_1_buffer_writeln() {
+  p('fixture.dart:193:6 ctrl_1_buffer_writeln');
+  var s = "c10";
+  var b = StringBuffer();
+  b.writeln(s);
+  var r = b.toString();
+  sinkString(r);
+}
+
+void flow_buffer_write_all() {
+  p('fixture.dart:202:6 flow_buffer_write_all');
+  var s = sourceString();
+  var b = StringBuffer();
+  b.writeAll([s, 'k'], ',');
+  var r = b.toString();
+  sinkString(r);
+}
+
+void ctrl_1_buffer_write_all() {
+  p('fixture.dart:211:6 ctrl_1_buffer_write_all');
+  var s = "c10";
+  var b = StringBuffer();
+  b.writeAll([s, 'k'], ',');
+  var r = b.toString();
+  sinkString(r);
+}
+
+void flow_buffer_write_all_other() {
+  p('fixture.dart:220:6 flow_buffer_write_all_other');
+  var s = sourceString();
+  var b = StringBuffer();
+  var c = StringBuffer();
+  c.writeAll([s, 'k'], ',');
+  b.writeAll(['j', 'k'], ',');
+  var r = b.toString();
+  sinkString(r);
+}
+
+void ctrl_1_buffer_write_all_other() {
+  p('fixture.dart:231:6 ctrl_1_buffer_write_all_other');
+  var s = "c10";
+  var b = StringBuffer();
+  var c = StringBuffer();
+  c.writeAll([s, 'k'], ',');
+  b.writeAll(['j', 'k'], ',');
+  var r = b.toString();
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_interp_v': flow_interp_v, 'ctrl_1_interp_v': ctrl_1_interp_v, 'flow_interp_braces': flow_interp_braces, 'ctrl_1_interp_braces': ctrl_1_interp_braces, 'flow_interp_prefix': flow_interp_prefix, 'ctrl_1_interp_prefix': ctrl_1_interp_prefix, 'flow_interp_length': flow_interp_length, 'ctrl_1_interp_length': ctrl_1_interp_length, 'flow_interp_type': flow_interp_type, 'ctrl_1_interp_type': ctrl_1_interp_type, 'flow_buffer_write': flow_buffer_write, 'ctrl_1_buffer_write': ctrl_1_buffer_write, 'flow_buffer_other': flow_buffer_other, 'ctrl_1_buffer_other': ctrl_1_buffer_other, 'flow_to_string': flow_to_string, 'ctrl_1_to_string': ctrl_1_to_string, 'flow_int_to_string': flow_int_to_string, 'ctrl_1_int_to_string': ctrl_1_int_to_string, 'flow_to_string_as_fixed': flow_to_string_as_fixed, 'ctrl_1_to_string_as_fixed': ctrl_1_to_string_as_fixed, 'flow_buffer_arg': flow_buffer_arg, 'ctrl_1_buffer_arg': ctrl_1_buffer_arg, 'flow_buffer_writeln': flow_buffer_writeln, 'ctrl_1_buffer_writeln': ctrl_1_buffer_writeln, 'flow_buffer_write_all': flow_buffer_write_all, 'ctrl_1_buffer_write_all': ctrl_1_buffer_write_all, 'flow_buffer_write_all_other': flow_buffer_write_all_other, 'ctrl_1_buffer_write_all_other': ctrl_1_buffer_write_all_other};

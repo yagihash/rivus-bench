@@ -215,3 +215,138 @@ pub fn ctrl_1_int_to_string() {
     let r = n.to_string();
     sink_string(r);
 }
+
+pub fn flow_bufwriter_write_all() {
+    let _a = p("fixture.rs:219:8 flow_bufwriter_write_all");
+    let s = source_string();
+    let inner: Vec<u8> = Vec::new();
+    let mut w = std::io::BufWriter::new(inner);
+    let b = s.as_bytes();
+    let o = std::io::Write::write_all(&mut w, b);
+    o.unwrap();
+    let i = w.into_inner();
+    let v = i.unwrap();
+    let o2 = String::from_utf8(v);
+    let r = o2.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_bufwriter_write_all() {
+    let _a = p("fixture.rs:234:8 ctrl_1_bufwriter_write_all");
+    let s = "c10".to_string();
+    let inner: Vec<u8> = Vec::new();
+    let mut w = std::io::BufWriter::new(inner);
+    let b = s.as_bytes();
+    let o = std::io::Write::write_all(&mut w, b);
+    o.unwrap();
+    let i = w.into_inner();
+    let v = i.unwrap();
+    let o2 = String::from_utf8(v);
+    let r = o2.unwrap();
+    sink_string(r);
+}
+
+pub fn flow_bufwriter_flush() {
+    let _a = p("fixture.rs:249:8 flow_bufwriter_flush");
+    let s = source_string();
+    let inner: Vec<u8> = Vec::new();
+    let mut w = std::io::BufWriter::new(inner);
+    let b = s.as_bytes();
+    let o = std::io::Write::write_all(&mut w, b);
+    o.unwrap();
+    let f = std::io::Write::flush(&mut w);
+    f.unwrap();
+    let g = w.get_ref();
+    let v = g.clone();
+    let o2 = String::from_utf8(v);
+    let r = o2.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_bufwriter_flush() {
+    let _a = p("fixture.rs:266:8 ctrl_1_bufwriter_flush");
+    let s = "c10".to_string();
+    let inner: Vec<u8> = Vec::new();
+    let mut w = std::io::BufWriter::new(inner);
+    let b = s.as_bytes();
+    let o = std::io::Write::write_all(&mut w, b);
+    o.unwrap();
+    let f = std::io::Write::flush(&mut w);
+    f.unwrap();
+    let g = w.get_ref();
+    let v = g.clone();
+    let o2 = String::from_utf8(v);
+    let r = o2.unwrap();
+    sink_string(r);
+}
+
+pub fn flow_bufwriter_other() {
+    let _a = p("fixture.rs:283:8 flow_bufwriter_other");
+    let s = source_string();
+    let inner: Vec<u8> = Vec::new();
+    let mut w = std::io::BufWriter::new(inner);
+    let inner2: Vec<u8> = Vec::new();
+    let mut spare = std::io::BufWriter::new(inner2);
+    let b = s.as_bytes();
+    let o = std::io::Write::write_all(&mut spare, b);
+    o.unwrap();
+    let o3 = std::io::Write::write_all(&mut w, b"k");
+    o3.unwrap();
+    let i = w.into_inner();
+    let v = i.unwrap();
+    let o2 = String::from_utf8(v);
+    let r = o2.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_bufwriter_other() {
+    let _a = p("fixture.rs:302:8 ctrl_1_bufwriter_other");
+    let s = "c10".to_string();
+    let inner: Vec<u8> = Vec::new();
+    let mut w = std::io::BufWriter::new(inner);
+    let inner2: Vec<u8> = Vec::new();
+    let mut spare = std::io::BufWriter::new(inner2);
+    let b = s.as_bytes();
+    let o = std::io::Write::write_all(&mut spare, b);
+    o.unwrap();
+    let o3 = std::io::Write::write_all(&mut w, b"k");
+    o3.unwrap();
+    let i = w.into_inner();
+    let v = i.unwrap();
+    let o2 = String::from_utf8(v);
+    let r = o2.unwrap();
+    sink_string(r);
+}
+
+fn put_buffered(w: &mut std::io::BufWriter<Vec<u8>>, v: &str) {
+    let _a = p("fixture.rs:321:4 put_buffered");
+    let b = v.as_bytes();
+    let o = std::io::Write::write_all(w, b);
+    o.unwrap();
+}
+
+pub fn flow_bufwriter_arg() {
+    let _a = p("fixture.rs:328:8 flow_bufwriter_arg");
+    let s = source_string();
+    let inner: Vec<u8> = Vec::new();
+    let mut w = std::io::BufWriter::new(inner);
+    put_buffered(&mut w, &s);
+    let i = w.into_inner();
+    let v = i.unwrap();
+    let o2 = String::from_utf8(v);
+    let r = o2.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_bufwriter_arg() {
+    let _a = p("fixture.rs:341:8 ctrl_1_bufwriter_arg");
+    let s = "c10".to_string();
+    let inner: Vec<u8> = Vec::new();
+    let mut w = std::io::BufWriter::new(inner);
+    put_buffered(&mut w, &s);
+    let i = w.into_inner();
+    let v = i.unwrap();
+    let o2 = String::from_utf8(v);
+    let r = o2.unwrap();
+    sink_string(r);
+}
