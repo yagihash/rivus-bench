@@ -17,6 +17,11 @@
       "decls": ["fn set_{L}(r: &mut {T}, v: {T}) {", "    @@PROBE set_{L}|set_{L}@@", "    *r = v;", "}"],
       "flow": ["let mut x = {SRC};", "let mut y = {K};", "set_{L}(&mut y, {K2});", "{SINK}(x);", "let _ = y;"],
       "ctrl": ["let mut x = {SRC};", "let mut y = {K};", "set_{L}(&mut x, {K2});", "{SINK}(x);", "let _ = y;"]
-    }
+    },
+    {"name": "fmt-cond", "flow": ["let mut x = {SRC};", "let _ = format!(\"{}\", &x);", "let k = 0;", "if k > 0 {", "    x = {K2};", "}", "{SINK}(x);"], "ctrl": ["let mut x = {SRC};", "let _ = format!(\"{}\", &x);", "let k = 1;", "if k > 0 {", "    x = {K2};", "}", "{SINK}(x);"]},
+    {"name": "fmt-copy", "flow": ["let mut x = {SRC};", "let _ = format!(\"{}\", &x);", "let y = x.clone();", "x = {K2};", "let _ = (&x, &y);", "{SINK}(y);"], "ctrl": ["let mut x = {SRC};", "let _ = format!(\"{}\", &x);", "let y = x.clone();", "x = {K2};", "let _ = (&x, &y);", "{SINK}(x);"]},
+    {"name": "fn-cond", "decls": ["fn note_{L}(r: &{T}) {", "    @@PROBE note_{L}|note_{L}@@", "    let _ = format!(\"{}\", r);", "}"], "flow": ["let mut x = {SRC};", "note_{L}(&x);", "let k = 0;", "if k > 0 {", "    x = {K2};", "}", "{SINK}(x);"], "ctrl": ["let mut x = {SRC};", "note_{L}(&x);", "let k = 1;", "if k > 0 {", "    x = {K2};", "}", "{SINK}(x);"]},
+    {"name": "len-cond", "decls": ["fn size_{L}(r: &{T}) -> usize {", "    @@PROBE size_{L}|size_{L}@@", "    format!(\"{}\", r).len()", "}"], "flow": ["let mut x = {SRC};", "let _ = size_{L}(&x);", "let k = 0;", "if k > 0 {", "    x = {K2};", "}", "{SINK}(x);"], "ctrl": ["let mut x = {SRC};", "let _ = size_{L}(&x);", "let k = 1;", "if k > 0 {", "    x = {K2};", "}", "{SINK}(x);"]},
+    {"name": "noref-cond", "flow": ["let mut x = {SRC};", "let k = 0;", "if k > 0 {", "    x = {K2};", "}", "{SINK}(x);"], "ctrl": ["let mut x = {SRC};", "let k = 1;", "if k > 0 {", "    x = {K2};", "}", "{SINK}(x);"]}
   ]
 }

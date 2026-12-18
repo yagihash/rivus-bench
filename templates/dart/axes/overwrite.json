@@ -15,6 +15,11 @@
     {
       "name": "ref",
       "n_a": "n/a: Dart has no reference argument: an argument is the value of the expression (for an object, its reference), so a callee cannot overwrite the caller's variable"
-    }
+    },
+    {"name": "fmt-cond", "flow": ["var x = {SRC};", "final sb = StringBuffer();", "sb.write(x);", "final k = 0;", "if (k > 0) {", "  x = {K2};", "}", "{SINK}(x);"], "ctrl": ["var x = {SRC};", "final sb = StringBuffer();", "sb.write(x);", "final k = 1;", "if (k > 0) {", "  x = {K2};", "}", "{SINK}(x);"]},
+    {"name": "fmt-copy", "flow": ["var x = {SRC};", "final sb = StringBuffer();", "sb.write(x);", "final y = x;", "x = {K2};", "{SINK}(y);"], "ctrl": ["var x = {SRC};", "final sb = StringBuffer();", "sb.write(x);", "final y = x;", "x = {K2};", "{SINK}(x);"]},
+    {"name": "fn-cond", "decls": ["class Box{N} {", "  {T} v;", "  Box{N}(this.v);", "}", "", "void note{N}(Box{N} o) {", "  @@PROBE note{N}|note{N}@@", "  StringBuffer().write(o.v);", "}"], "flow": ["final b = Box{N}({SRC});", "note{N}(b);", "final k = 0;", "if (k > 0) {", "  b.v = {K2};", "}", "{SINK}(b.v);"], "ctrl": ["final b = Box{N}({SRC});", "note{N}(b);", "final k = 1;", "if (k > 0) {", "  b.v = {K2};", "}", "{SINK}(b.v);"]},
+    {"name": "len-cond", "decls": ["class Box{N} {", "  {T} v;", "  Box{N}(this.v);", "}", "", "int size{N}(Box{N} o) {", "  @@PROBE size{N}|size{N}@@", "  return '${o.v}'.length;", "}"], "flow": ["final b = Box{N}({SRC});", "size{N}(b);", "final k = 0;", "if (k > 0) {", "  b.v = {K2};", "}", "{SINK}(b.v);"], "ctrl": ["final b = Box{N}({SRC});", "size{N}(b);", "final k = 1;", "if (k > 0) {", "  b.v = {K2};", "}", "{SINK}(b.v);"]},
+    {"name": "noref-cond", "flow": ["var x = {SRC};", "final k = 0;", "if (k > 0) {", "  x = {K2};", "}", "{SINK}(x);"], "ctrl": ["var x = {SRC};", "final k = 1;", "if (k > 0) {", "  x = {K2};", "}", "{SINK}(x);"]}
   ]
 }

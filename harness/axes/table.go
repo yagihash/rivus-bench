@@ -32,7 +32,7 @@ var Plan = []PlanAxis{
 	{Axis: "index", Variants: indexVariants()},
 	{Axis: "recv", Variants: []string{"static", "local", "call"}},
 	{Axis: "alloc", Variants: []string{"local", "call"}},
-	{Axis: "overwrite", Variants: []string{"local", "call", "ref"}},
+	{Axis: "overwrite", Variants: []string{"local", "call", "ref", "fmt-cond", "fmt-copy", "fn-cond", "len-cond", "noref-cond"}},
 	{Axis: "branch", Variants: branchVariants()},
 	{Axis: "closure", Variants: closureVariants()},
 	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}},
