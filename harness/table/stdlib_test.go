@@ -22,7 +22,7 @@ func TestLoadStdlibHyphenRowsAndImplicitCalls(t *testing.T) {
 			t.Fatal(err)
 		}
 		ms, err := LoadStdlib(p, "collections")
-		ic, ierr := StdImplicitCalls(p)
+		ic, ierr := StdImplicitCalls(p, ms)
 		if err != nil || ierr != nil || len(ms) != 1 || len(ic[c.row]) != 1 {
 			t.Errorf("%s: got %v, %v, %v, %v", c.row, ms, err, ic, ierr)
 		}
@@ -51,5 +51,31 @@ func TestStdRowReBounds(t *testing.T) {
 		if !stdRowRe.MatchString(row) {
 			t.Errorf("%q is rejected", row)
 		}
+	}
+}
+
+// A row name of `implicit_calls` or `html_pass` that matches no entry of the table fails, and does not pass unnoticed.
+func TestStdExtrasFailOnUnknownRow(t *testing.T) {
+	const entry = `[{"row": "a", "std": "a", "pkg": "maps", "kind": "collections", "slots": ["S", "X", "SINK"], "control": "X", "body": ["s := {S}", "{SINK}(s)"], "implicit_calls": ["std-callback"], "html_pass": true, "flows": [{"id": "a", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "whole"}]}]`
+	p := filepath.Join(t.TempDir(), "collections.json")
+	if err := os.WriteFile(p, []byte(entry), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ms, err := LoadStdlib(p, "collections")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := StdImplicitCalls(p, ms); err != nil {
+		t.Errorf("a known row: %v", err)
+	}
+	if _, err := StdHTMLPass(p, ms); err != nil {
+		t.Errorf("a known row: %v", err)
+	}
+	other := []Meaning{{Row: "b", Flows: ms[0].Flows}}
+	if _, err := StdImplicitCalls(p, other); err == nil {
+		t.Error("implicit_calls on an unknown row passed")
+	}
+	if _, err := StdHTMLPass(p, other); err == nil {
+		t.Error("html_pass on an unknown row passed")
 	}
 }

@@ -218,11 +218,12 @@ pub fn ctrl_1_int_to_string() {
 
 pub fn flow_bufwriter_write_all() {
     let _a = p("fixture.rs:219:8 flow_bufwriter_write_all");
+    use std::io::Write;
     let s = source_string();
     let inner: Vec<u8> = Vec::new();
     let mut w = std::io::BufWriter::new(inner);
     let b = s.as_bytes();
-    let o = std::io::Write::write_all(&mut w, b);
+    let o = w.write_all(b);
     o.unwrap();
     let i = w.into_inner();
     let v = i.unwrap();
@@ -232,12 +233,13 @@ pub fn flow_bufwriter_write_all() {
 }
 
 pub fn ctrl_1_bufwriter_write_all() {
-    let _a = p("fixture.rs:234:8 ctrl_1_bufwriter_write_all");
+    let _a = p("fixture.rs:235:8 ctrl_1_bufwriter_write_all");
+    use std::io::Write;
     let s = "c10".to_string();
     let inner: Vec<u8> = Vec::new();
     let mut w = std::io::BufWriter::new(inner);
     let b = s.as_bytes();
-    let o = std::io::Write::write_all(&mut w, b);
+    let o = w.write_all(b);
     o.unwrap();
     let i = w.into_inner();
     let v = i.unwrap();
@@ -247,14 +249,15 @@ pub fn ctrl_1_bufwriter_write_all() {
 }
 
 pub fn flow_bufwriter_flush() {
-    let _a = p("fixture.rs:249:8 flow_bufwriter_flush");
+    let _a = p("fixture.rs:251:8 flow_bufwriter_flush");
+    use std::io::Write;
     let s = source_string();
     let inner: Vec<u8> = Vec::new();
     let mut w = std::io::BufWriter::new(inner);
     let b = s.as_bytes();
-    let o = std::io::Write::write_all(&mut w, b);
+    let o = w.write_all(b);
     o.unwrap();
-    let f = std::io::Write::flush(&mut w);
+    let f = w.flush();
     f.unwrap();
     let g = w.get_ref();
     let v = g.clone();
@@ -264,14 +267,15 @@ pub fn flow_bufwriter_flush() {
 }
 
 pub fn ctrl_1_bufwriter_flush() {
-    let _a = p("fixture.rs:266:8 ctrl_1_bufwriter_flush");
+    let _a = p("fixture.rs:269:8 ctrl_1_bufwriter_flush");
+    use std::io::Write;
     let s = "c10".to_string();
     let inner: Vec<u8> = Vec::new();
     let mut w = std::io::BufWriter::new(inner);
     let b = s.as_bytes();
-    let o = std::io::Write::write_all(&mut w, b);
+    let o = w.write_all(b);
     o.unwrap();
-    let f = std::io::Write::flush(&mut w);
+    let f = w.flush();
     f.unwrap();
     let g = w.get_ref();
     let v = g.clone();
@@ -281,16 +285,17 @@ pub fn ctrl_1_bufwriter_flush() {
 }
 
 pub fn flow_bufwriter_other() {
-    let _a = p("fixture.rs:283:8 flow_bufwriter_other");
+    let _a = p("fixture.rs:287:8 flow_bufwriter_other");
+    use std::io::Write;
     let s = source_string();
     let inner: Vec<u8> = Vec::new();
     let mut w = std::io::BufWriter::new(inner);
     let inner2: Vec<u8> = Vec::new();
     let mut spare = std::io::BufWriter::new(inner2);
     let b = s.as_bytes();
-    let o = std::io::Write::write_all(&mut spare, b);
+    let o = spare.write_all(b);
     o.unwrap();
-    let o3 = std::io::Write::write_all(&mut w, b"k");
+    let o3 = w.write_all(b"k");
     o3.unwrap();
     let i = w.into_inner();
     let v = i.unwrap();
@@ -300,16 +305,17 @@ pub fn flow_bufwriter_other() {
 }
 
 pub fn ctrl_1_bufwriter_other() {
-    let _a = p("fixture.rs:302:8 ctrl_1_bufwriter_other");
+    let _a = p("fixture.rs:307:8 ctrl_1_bufwriter_other");
+    use std::io::Write;
     let s = "c10".to_string();
     let inner: Vec<u8> = Vec::new();
     let mut w = std::io::BufWriter::new(inner);
     let inner2: Vec<u8> = Vec::new();
     let mut spare = std::io::BufWriter::new(inner2);
     let b = s.as_bytes();
-    let o = std::io::Write::write_all(&mut spare, b);
+    let o = spare.write_all(b);
     o.unwrap();
-    let o3 = std::io::Write::write_all(&mut w, b"k");
+    let o3 = w.write_all(b"k");
     o3.unwrap();
     let i = w.into_inner();
     let v = i.unwrap();
@@ -319,14 +325,15 @@ pub fn ctrl_1_bufwriter_other() {
 }
 
 fn put_buffered(w: &mut std::io::BufWriter<Vec<u8>>, v: &str) {
-    let _a = p("fixture.rs:321:4 put_buffered");
+    let _a = p("fixture.rs:327:4 put_buffered");
+    use std::io::Write;
     let b = v.as_bytes();
-    let o = std::io::Write::write_all(w, b);
+    let o = w.write_all(b);
     o.unwrap();
 }
 
 pub fn flow_bufwriter_arg() {
-    let _a = p("fixture.rs:328:8 flow_bufwriter_arg");
+    let _a = p("fixture.rs:335:8 flow_bufwriter_arg");
     let s = source_string();
     let inner: Vec<u8> = Vec::new();
     let mut w = std::io::BufWriter::new(inner);
@@ -339,7 +346,7 @@ pub fn flow_bufwriter_arg() {
 }
 
 pub fn ctrl_1_bufwriter_arg() {
-    let _a = p("fixture.rs:341:8 ctrl_1_bufwriter_arg");
+    let _a = p("fixture.rs:348:8 ctrl_1_bufwriter_arg");
     let s = "c10".to_string();
     let inner: Vec<u8> = Vec::new();
     let mut w = std::io::BufWriter::new(inner);

@@ -103,7 +103,7 @@
       "name": "fifo",
       "decls": [
         "class Fifo{N} {",
-        "  final List<{T}> buf = [];",
+        "  final buf = <{T}>[];",
         "  int pos = 0;",
         "",
         "  void push({T} v) {",

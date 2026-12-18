@@ -18,7 +18,7 @@ func TestStdImplicitCallsErrorKeepsWorkingDirectory(t *testing.T) {
 		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := StdImplicitCalls(p); err == nil {
+		if _, err := StdImplicitCalls(p, nil); err == nil {
 			t.Errorf("%s: no error", name)
 		}
 	}

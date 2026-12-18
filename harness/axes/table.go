@@ -216,9 +216,10 @@ func aliasVariants() []string {
 // called with the source. The implementation value is stored as it is (no conversion to the interface first), except in Rust, where an Any
 // downcasts only to the exact stored type, so it holds a Box<dyn Handler>. The container is <family>: scope (Go context.WithValue, Dart zone
 // values; Rust n/a), store (Go sync.Map, Dart Expando, Rust a map keyed by TypeId) or any (Rust Box<dyn Any> and
-// downcast_ref; Go and Dart n/a). The shape is <shape>: direct (put and take in one function, the call on the value taken out), split (a middleware puts, a handler takes out and calls), var (the value taken out is kept in a variable
-// first) and impls (two implementations, only one passes its argument to the sink: the flow holds that one, the control the other, and the
-// source is the argument of both). The other three controls pass a non-source argument to the same implementation.
+// downcast_ref; Go and Dart n/a). The shape is <shape>: direct (put and take in one function, the call on the value taken out), split (a
+// middleware puts, a handler takes out and calls), var (the value taken out is kept in a variable first) and impls (two implementations,
+// only one passes its argument to the sink: the flow holds that one, the control the other, and the source is the argument of both). The
+// other three controls pass a non-source argument to the same implementation.
 func dynVariants() []string {
 	var out []string
 	for _, f := range []string{"scope", "store", "any"} {
