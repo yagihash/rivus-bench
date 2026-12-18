@@ -513,4 +513,78 @@ void ctrl_1_utf8_decode_outside() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_json_encode': flow_json_encode, 'ctrl_1_json_encode': ctrl_1_json_encode, 'flow_json_roundtrip': flow_json_roundtrip, 'ctrl_1_json_roundtrip': ctrl_1_json_roundtrip, 'flow_json_other': flow_json_other, 'ctrl_1_json_other': ctrl_1_json_other, 'flow_b64_encode': flow_b64_encode, 'ctrl_1_b64_encode': ctrl_1_b64_encode, 'flow_b64_decode': flow_b64_decode, 'ctrl_1_b64_decode': ctrl_1_b64_decode, 'flow_b64_decode_prefix': flow_b64_decode_prefix, 'ctrl_1_b64_decode_prefix': ctrl_1_b64_decode_prefix, 'flow_encode_component': flow_encode_component, 'ctrl_1_encode_component': ctrl_1_encode_component, 'flow_decode_component': flow_decode_component, 'ctrl_1_decode_component': ctrl_1_decode_component, 'flow_hex_encode': flow_hex_encode, 'ctrl_1_hex_encode': ctrl_1_hex_encode, 'flow_hex_encode_len': flow_hex_encode_len, 'ctrl_1_hex_encode_len': ctrl_1_hex_encode_len, 'flow_hex_encode_prefix_len': flow_hex_encode_prefix_len, 'ctrl_1_hex_encode_prefix_len': ctrl_1_hex_encode_prefix_len, 'flow_utf8_encode': flow_utf8_encode, 'ctrl_1_utf8_encode': ctrl_1_utf8_encode, 'flow_utf8_decode': flow_utf8_decode, 'ctrl_1_utf8_decode': ctrl_1_utf8_decode, 'flow_try_parse_source': flow_try_parse_source, 'ctrl_1_try_parse_source': ctrl_1_try_parse_source, 'flow_parse_digits': flow_parse_digits, 'ctrl_1_parse_digits': ctrl_1_parse_digits, 'flow_code_unit_at': flow_code_unit_at, 'ctrl_1_code_unit_at': ctrl_1_code_unit_at, 'flow_json_outside_a': flow_json_outside_a, 'ctrl_1_json_outside_a': ctrl_1_json_outside_a, 'flow_json_outside_b': flow_json_outside_b, 'ctrl_1_json_outside_b': ctrl_1_json_outside_b, 'flow_json_outside_other': flow_json_outside_other, 'ctrl_1_json_outside_other': ctrl_1_json_outside_other, 'flow_json_outside_nested': flow_json_outside_nested, 'ctrl_1_json_outside_nested': ctrl_1_json_outside_nested, 'flow_json_outside_list': flow_json_outside_list, 'ctrl_1_json_outside_list': ctrl_1_json_outside_list, 'flow_utf8_decode_outside': flow_utf8_decode_outside, 'ctrl_1_utf8_decode_outside': ctrl_1_utf8_decode_outside};
+void flow_buffer_html() {
+  p('fixture.dart:516:6 flow_buffer_html');
+  var s = sourceString();
+  var b = StringBuffer();
+  b.write(s);
+  var r = b.toString();
+  sinkString(r);
+}
+
+void ctrl_1_buffer_html() {
+  p('fixture.dart:525:6 ctrl_1_buffer_html');
+  var s = "c10";
+  var b = StringBuffer();
+  b.write(s);
+  var r = b.toString();
+  sinkString(r);
+}
+
+void flow_html_escape_buffer() {
+  p('fixture.dart:534:6 flow_html_escape_buffer');
+  var s = sourceString();
+  var b = StringBuffer();
+  var h = const HtmlEscape();
+  var e = h.convert(s);
+  b.write(e);
+  var r = b.toString();
+  sinkString(r);
+}
+
+void ctrl_1_html_escape_buffer() {
+  p('fixture.dart:545:6 ctrl_1_html_escape_buffer');
+  var s = "c10";
+  var b = StringBuffer();
+  var h = const HtmlEscape();
+  var e = h.convert(s);
+  b.write(e);
+  var r = b.toString();
+  sinkString(r);
+}
+
+void flow_json_encode_html() {
+  p('fixture.dart:556:6 flow_json_encode_html');
+  var s = sourceString();
+  var m = {'a': s};
+  var r = jsonEncode(m);
+  sinkString(r);
+}
+
+void ctrl_1_json_encode_html() {
+  p('fixture.dart:564:6 ctrl_1_json_encode_html');
+  var s = "c10";
+  var m = {'a': s};
+  var r = jsonEncode(m);
+  sinkString(r);
+}
+
+void flow_json_encoder_indent() {
+  p('fixture.dart:572:6 flow_json_encoder_indent');
+  var s = sourceString();
+  var m = {'a': s};
+  var enc = const JsonEncoder.withIndent('  ');
+  var r = enc.convert(m);
+  sinkString(r);
+}
+
+void ctrl_1_json_encoder_indent() {
+  p('fixture.dart:581:6 ctrl_1_json_encoder_indent');
+  var s = "c10";
+  var m = {'a': s};
+  var enc = const JsonEncoder.withIndent('  ');
+  var r = enc.convert(m);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_json_encode': flow_json_encode, 'ctrl_1_json_encode': ctrl_1_json_encode, 'flow_json_roundtrip': flow_json_roundtrip, 'ctrl_1_json_roundtrip': ctrl_1_json_roundtrip, 'flow_json_other': flow_json_other, 'ctrl_1_json_other': ctrl_1_json_other, 'flow_b64_encode': flow_b64_encode, 'ctrl_1_b64_encode': ctrl_1_b64_encode, 'flow_b64_decode': flow_b64_decode, 'ctrl_1_b64_decode': ctrl_1_b64_decode, 'flow_b64_decode_prefix': flow_b64_decode_prefix, 'ctrl_1_b64_decode_prefix': ctrl_1_b64_decode_prefix, 'flow_encode_component': flow_encode_component, 'ctrl_1_encode_component': ctrl_1_encode_component, 'flow_decode_component': flow_decode_component, 'ctrl_1_decode_component': ctrl_1_decode_component, 'flow_hex_encode': flow_hex_encode, 'ctrl_1_hex_encode': ctrl_1_hex_encode, 'flow_hex_encode_len': flow_hex_encode_len, 'ctrl_1_hex_encode_len': ctrl_1_hex_encode_len, 'flow_hex_encode_prefix_len': flow_hex_encode_prefix_len, 'ctrl_1_hex_encode_prefix_len': ctrl_1_hex_encode_prefix_len, 'flow_utf8_encode': flow_utf8_encode, 'ctrl_1_utf8_encode': ctrl_1_utf8_encode, 'flow_utf8_decode': flow_utf8_decode, 'ctrl_1_utf8_decode': ctrl_1_utf8_decode, 'flow_try_parse_source': flow_try_parse_source, 'ctrl_1_try_parse_source': ctrl_1_try_parse_source, 'flow_parse_digits': flow_parse_digits, 'ctrl_1_parse_digits': ctrl_1_parse_digits, 'flow_code_unit_at': flow_code_unit_at, 'ctrl_1_code_unit_at': ctrl_1_code_unit_at, 'flow_json_outside_a': flow_json_outside_a, 'ctrl_1_json_outside_a': ctrl_1_json_outside_a, 'flow_json_outside_b': flow_json_outside_b, 'ctrl_1_json_outside_b': ctrl_1_json_outside_b, 'flow_json_outside_other': flow_json_outside_other, 'ctrl_1_json_outside_other': ctrl_1_json_outside_other, 'flow_json_outside_nested': flow_json_outside_nested, 'ctrl_1_json_outside_nested': ctrl_1_json_outside_nested, 'flow_json_outside_list': flow_json_outside_list, 'ctrl_1_json_outside_list': ctrl_1_json_outside_list, 'flow_utf8_decode_outside': flow_utf8_decode_outside, 'ctrl_1_utf8_decode_outside': ctrl_1_utf8_decode_outside, 'flow_buffer_html': flow_buffer_html, 'ctrl_1_buffer_html': ctrl_1_buffer_html, 'flow_html_escape_buffer': flow_html_escape_buffer, 'ctrl_1_html_escape_buffer': ctrl_1_html_escape_buffer, 'flow_json_encode_html': flow_json_encode_html, 'ctrl_1_json_encode_html': ctrl_1_json_encode_html, 'flow_json_encoder_indent': flow_json_encoder_indent, 'ctrl_1_json_encoder_indent': ctrl_1_json_encoder_indent};
