@@ -1,5 +1,40 @@
 # Changelog
 
+## [v0.51.0](https://github.com/yagihash/rivus-bench/compare/v0.50.0...v0.51.0) - 2026-12-18
+
+### Features
+- feat(combos): try context set infra and the Go try contexts (TRY-a) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/906
+- feat(combos): Dart try contexts (TRY-a) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/907
+- feat(combos): Rust try contexts, ? and catch_unwind (TRY-a) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/908
+- feat(axes): sink_in decls, a sink in a decl'd method the flow reaches by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/921
+- feat(axes): dyn axis for Go, a method called on a value from a std container by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/922
+- feat(axes): dyn axis for Dart, a method called on a value from a zone or Expando by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/923
+- feat(axes): dyn axis for Rust, a trait method called on a value from Box<dyn Any> by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/924
+- feat: buffered-writer rows in the stdlib format kind by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/925
+- feat: HTML pass and neutralised reason for stdlib rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/926
+- feat: escaping and JSON rows in the stdlib encoding kind by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/927
+### Other changes
+- feat: axes pairs for an element written and then read through another reference (combo--elem-alias-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/898
+- feat: axes pairs for an element wrapped in an Option, Result or Future (field--wrap-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/899
+- feat: axes pairs for an async body that reads fields of two arguments (field--async-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/901
+- fix: per-template imports for Go axes; iter.Pull in index--param-next-* by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/902
+- feat(programs): container-element shapes 1 and 2 in repo (CE-P 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/903
+- feat(programs): handler table and item-map shapes in router and cfgreader (CE-P 2/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/904
+- feat(programs): write-into-taken-element shape in pipeline (CE-P 3/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/905
+- fix: read a call through a parenthesised method chain on a closure field in the Rust resolver by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/909
+- feat(stdlib): temp-file name against contents (strings kind) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/910
+- feat(axes): closure chain in a function-value field (closure--chain-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/911
+- feat(axes): a failure value that carries the source, passed up to the sink (branch--fail-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/912
+- feat(combos): the xmod contexts xmod-deep and xmod-method for Go and Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/913
+- feat(combos): the Rust cells of xmod-deep and xmod-method by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/914
+- fix: index--param-next-* use defer stop() (BEND-a 1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/915
+- fix: Rust try templates in natural shape; resolver reads the nearest binding (BEND-a 2, 7, 8) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/916
+- fix: Dart try templates return the result; table-find binds a local (BEND-a 3, 4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/917
+- fix: Go field--wrap-option takes a pointer that can be nil (BEND-a 5) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/918
+- fix: stdlib temp-file rows are unique per process and guard the temp-name format (BEND-a 6) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/919
+- docs: SPEC §11 separators, unobserved listed kinds and Go async-later (BEND-a 9) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/920
+- fix(axes): Go dyn variants store the implementation directly; SPEC §11 dyn docs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/928
+
 ## [v0.50.0](https://github.com/yagihash/rivus-bench/compare/v0.49.0...v0.50.0) - 2026-12-17
 
 ### Features
