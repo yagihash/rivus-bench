@@ -19,7 +19,7 @@ func (logHInt) Handle(v int) {rt.P("fixture.go:17:16 logHInt.Handle")
 }
 
 func flow_int() {rt.P("fixture.go:21:6 flow_int")
-	ctx := context.WithValue(context.Background(), keyInt{}, handlerInt(logHInt{}))
+	ctx := context.WithValue(context.Background(), keyInt{}, logHInt{})
 	s := source()
 	_ = s
 	h := ctx.Value(keyInt{}).(handlerInt)
@@ -27,7 +27,7 @@ func flow_int() {rt.P("fixture.go:21:6 flow_int")
 }
 
 func ctrl_int() {rt.P("fixture.go:29:6 ctrl_int")
-	ctx := context.WithValue(context.Background(), keyInt{}, handlerInt(logHInt{}))
+	ctx := context.WithValue(context.Background(), keyInt{}, logHInt{})
 	s := source()
 	_ = s
 	h := ctx.Value(keyInt{}).(handlerInt)
@@ -45,7 +45,7 @@ func (logHString) Handle(v string) {rt.P("fixture.go:43:19 logHString.Handle")
 }
 
 func flow_string() {rt.P("fixture.go:47:6 flow_string")
-	ctx := context.WithValue(context.Background(), keyString{}, handlerString(logHString{}))
+	ctx := context.WithValue(context.Background(), keyString{}, logHString{})
 	s := sourceString()
 	_ = s
 	h := ctx.Value(keyString{}).(handlerString)
@@ -53,7 +53,7 @@ func flow_string() {rt.P("fixture.go:47:6 flow_string")
 }
 
 func ctrl_string() {rt.P("fixture.go:55:6 ctrl_string")
-	ctx := context.WithValue(context.Background(), keyString{}, handlerString(logHString{}))
+	ctx := context.WithValue(context.Background(), keyString{}, logHString{})
 	s := sourceString()
 	_ = s
 	h := ctx.Value(keyString{}).(handlerString)

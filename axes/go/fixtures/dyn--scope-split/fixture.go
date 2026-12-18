@@ -19,7 +19,7 @@ func (logHInt) Handle(v int) {rt.P("fixture.go:17:16 logHInt.Handle")
 }
 
 func mwInt(ctx context.Context) context.Context {rt.P("fixture.go:21:6 mwInt")
-	return context.WithValue(ctx, keyInt{}, handlerInt(logHInt{}))
+	return context.WithValue(ctx, keyInt{}, logHInt{})
 }
 
 func serveInt(ctx context.Context, v int) {rt.P("fixture.go:25:6 serveInt")
@@ -51,7 +51,7 @@ func (logHString) Handle(v string) {rt.P("fixture.go:49:19 logHString.Handle")
 }
 
 func mwString(ctx context.Context) context.Context {rt.P("fixture.go:53:6 mwString")
-	return context.WithValue(ctx, keyString{}, handlerString(logHString{}))
+	return context.WithValue(ctx, keyString{}, logHString{})
 }
 
 func serveString(ctx context.Context, v string) {rt.P("fixture.go:57:6 serveString")

@@ -20,7 +20,7 @@ func (logHInt) Handle(v int) {rt.P("fixture.go:17:16 logHInt.Handle")
 
 func flow_int() {rt.P("fixture.go:21:6 flow_int")
 	var m sync.Map
-	m.Store(keyInt{}, handlerInt(logHInt{}))
+	m.Store(keyInt{}, logHInt{})
 	s := source()
 	_ = s
 	x, _ := m.Load(keyInt{})
@@ -29,7 +29,7 @@ func flow_int() {rt.P("fixture.go:21:6 flow_int")
 
 func ctrl_int() {rt.P("fixture.go:30:6 ctrl_int")
 	var m sync.Map
-	m.Store(keyInt{}, handlerInt(logHInt{}))
+	m.Store(keyInt{}, logHInt{})
 	s := source()
 	_ = s
 	x, _ := m.Load(keyInt{})
@@ -48,7 +48,7 @@ func (logHString) Handle(v string) {rt.P("fixture.go:45:19 logHString.Handle")
 
 func flow_string() {rt.P("fixture.go:49:6 flow_string")
 	var m sync.Map
-	m.Store(keyString{}, handlerString(logHString{}))
+	m.Store(keyString{}, logHString{})
 	s := sourceString()
 	_ = s
 	x, _ := m.Load(keyString{})
@@ -57,7 +57,7 @@ func flow_string() {rt.P("fixture.go:49:6 flow_string")
 
 func ctrl_string() {rt.P("fixture.go:58:6 ctrl_string")
 	var m sync.Map
-	m.Store(keyString{}, handlerString(logHString{}))
+	m.Store(keyString{}, logHString{})
 	s := sourceString()
 	_ = s
 	x, _ := m.Load(keyString{})
