@@ -3,7 +3,7 @@ import 'package:rivus_bench_rt/rt.dart';
 // lookup--fifo: for each type a flow function and its control, which differs from it in one line.
 
 class FifoInt {
-  final List<int> buf = [];
+  final buf = <int>[];
   int pos = 0;
 
   void push(int v) {
@@ -40,7 +40,7 @@ void ctrl_int() {
 }
 
 class FifoString {
-  final List<String> buf = [];
+  final buf = <String>[];
   int pos = 0;
 
   void push(String v) {

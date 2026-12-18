@@ -224,7 +224,7 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 	if errs := table.CheckStdlib(kind, ms); len(errs) > 0 {
 		return fail("%s", strings.Join(errs, "\n"))
 	}
-	implicit, err := table.StdImplicitCalls(filepath.Join(root, "templates", l.Name, "stdlib", kind+".json"))
+	implicit, err := table.StdImplicitCalls(filepath.Join(root, "templates", l.Name, "stdlib", kind+".json"), ms)
 	if err != nil {
 		return nil, err
 	}
