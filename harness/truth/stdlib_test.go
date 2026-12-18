@@ -173,7 +173,7 @@ const htmlEntries = `,
    "body": ["s := {S}", "r := strconv.Quote(s)", "{SINK}(r)"], "flows": [{"id": "quote", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "whole"}]}
 ]`
 
-// The HTML pass: an escaper is a control with reason neutralised, a call that leaves the `<` and `>` is a flow (verbatim or not), and only the
+// The HTML pass: an escaper gets the mark neutralised: ["xss"], a call that leaves a `<`, `>`, quote or bare `&` does not (verbatim or not), and only the
 // entries with html_pass get the fields (the other rows are as without the pass).
 func TestTakeStdlibHTMLPass(t *testing.T) {
 	files, err := takeStdlib(t, stdlibRoot(t, func(s string) string { return strings.TrimRight(s, "\n ]") + htmlEntries }))
@@ -183,20 +183,20 @@ func TestTakeStdlibHTMLPass(t *testing.T) {
 	for _, line := range strings.Split(strings.TrimSpace(string(files["strings.flow.jsonl"])), "\n") {
 		switch {
 		case strings.Contains(line, `"id":"go-stdlib-html.EscapeString@s"`):
-			for _, w := range []string{`"html_verbatim":false`, `"xss":"control"`, `"reason":"neutralised"`, `"flow":true`, `"carry":"whole"`} {
+			for _, w := range []string{`"html_verbatim":false`, `"neutralised":["xss"]`, `"flow":true`, `"carry":"whole"`} {
 				if !strings.Contains(line, w) {
 					t.Errorf("escaper row lacks %s: %s", w, line)
 				}
 			}
 		case strings.Contains(line, `"id":"go-stdlib-strings.Clone@s"`):
-			if !strings.Contains(line, `"html_verbatim":true`) || !strings.Contains(line, `"xss":"flow"`) || strings.Contains(line, "neutralised") {
+			if !strings.Contains(line, `"html_verbatim":true`) || strings.Contains(line, "neutralised") {
 				t.Errorf("a call that keeps the source is a flow: %s", line)
 			}
 		case strings.Contains(line, `"id":"go-stdlib-strconv.Quote@s"`):
-			if !strings.Contains(line, `"html_verbatim":false`) || !strings.Contains(line, `"xss":"flow"`) {
+			if !strings.Contains(line, `"html_verbatim":false`) || strings.Contains(line, "neutralised") {
 				t.Errorf("a quoting call keeps the tags, so it is a flow that is not verbatim: %s", line)
 			}
-		case strings.Contains(line, "html_verbatim") || strings.Contains(line, `"xss"`) || strings.Contains(line, "neutralised"):
+		case strings.Contains(line, "html_verbatim") || strings.Contains(line, "neutralised"):
 			t.Errorf("a row without html_pass has the HTML fields: %s", line)
 		}
 	}

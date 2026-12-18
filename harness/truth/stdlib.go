@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -38,8 +39,8 @@ import (
 //
 // The HTML pass. The four sources and the probe strings hold no character that HTML escapes, so an escaping call and a plain one give the same
 // sinks. An entry with `html_pass: true` (carry whole, a string sink; read by table.StdHTMLPass) is also run with one source string that has them,
-// rt.HTMLStrings[0] (source value rt.HTMLBase), twice, and its row gets `html_verbatim` (every sink string holds that source as it was) and `xss`:
-// `control` with `reason: neutralised` when the call neutralised it (htmlVerdictOf: the value is still there and no `<` or `>` is left), else `flow`.
+// rt.HTMLStrings[0] (source value rt.HTMLBase), twice, and its row gets `html_verbatim` (every sink string holds that source as it was) and,
+// when the call neutralised it, the mark `neutralised: ["xss"]` when the call neutralised it (htmlVerdictOf: the value is still there and none of `<`, `>`, `"`, `'` or a bare `&` is left).
 // The pass changes no other field of the row, and a row without `html_pass` has none of these fields.
 //
 // The take runs the Go, the Dart and the Rust driver (the string lane, the carry decision and verbatim are shared; Dart's stdlib/dart/pubspec.yaml is
@@ -305,9 +306,9 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 			}
 		}
 		if v, ok := html[fn]; ok {
-			row["html_verbatim"], row["xss"] = v.verbatim, "flow"
+			row["html_verbatim"] = v.verbatim
 			if v.neutralised {
-				row["xss"], row["reason"] = "control", "neutralised"
+				row["neutralised"] = []string{"xss"}
 			}
 		}
 		line, err := Canon(row)
@@ -338,13 +339,21 @@ type htmlVerdict struct{ verbatim, neutralised bool }
 const htmlCore = "src7"
 
 // htmlVerdictOf judges the strings that the sink of a variant received over the runs of the HTML pass (one source). The value must still be
-// there (every string holds htmlCore, or the entry's claim of whole is wrong); then the call neutralised it when the strings do not hold the
-// source as it was and hold neither `<` nor `>`, the characters that open and close a tag (a quote or `&` that stays depends on the context
-// it is written into, so the rule does not ask for them: html_verbatim says more).
+// there (every string holds htmlCore, or the entry's claim of whole is wrong); then the call neutralised it when no string holds any of the five
+// characters of the source as it was: `<`, `>`, `"`, `'` and an `&` that does not begin a character reference. The rule is defined in
+// docs/SPEC.md §10 ("The mark neutralised"); it reads the observed strings only, never a function name.
+// charRef is a character reference (`&lt;`, `&#34;`, `&#x27;`): an `&` that begins one is an escape, not the character as it was.
+var charRef = regexp.MustCompile(`&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);`)
+
+// htmlLeft is whether s holds one of `<`, `>`, `"`, `'` or a bare `&`.
+func htmlLeft(s string) bool {
+	return strings.ContainsAny(charRef.ReplaceAllString(s, ""), `<>"'&`)
+}
+
 func htmlVerdictOf(perSource [][][]string) (htmlVerdict, error) {
 	var v htmlVerdict
 	v.verbatim = true
-	n, tags := 0, false
+	n, bad := 0, false
 	for _, traces := range perSource {
 		for _, t := range traces {
 			for _, s := range t {
@@ -353,14 +362,14 @@ func htmlVerdictOf(perSource [][][]string) (htmlVerdict, error) {
 					return v, fmt.Errorf("the sink received %q, which does not hold %s: the value did not reach it", s, htmlCore)
 				}
 				v.verbatim = v.verbatim && strings.Contains(s, rt.HTMLStrings[0])
-				tags = tags || strings.ContainsAny(s, "<>")
+				bad = bad || htmlLeft(s)
 			}
 		}
 	}
 	if n == 0 {
 		return v, fmt.Errorf("the sink was never called")
 	}
-	v.neutralised = !v.verbatim && !tags
+	v.neutralised = !v.verbatim && !bad
 	return v, nil
 }
 
