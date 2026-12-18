@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:12:8 handle","fixture":"dyn--any-impls","implicit":false,"site":"fixture.rs:31:54"}
+{"callee":"fixture.rs:21:8 handle","fixture":"dyn--any-impls","implicit":false,"site":"fixture.rs:38:54"}
+{"callee":"fixture.rs:48:8 handle","fixture":"dyn--any-impls","implicit":false,"site":"fixture.rs:67:57"}
+{"callee":"fixture.rs:57:8 handle","fixture":"dyn--any-impls","implicit":false,"site":"fixture.rs:74:57"}

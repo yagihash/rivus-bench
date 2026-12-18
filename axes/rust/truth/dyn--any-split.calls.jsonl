@@ -1,0 +1,10 @@
+{"callee":"fixture.rs:12:8 handle","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:25:54"}
+{"callee":"fixture.rs:18:4 put_int","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:30:13"}
+{"callee":"fixture.rs:18:4 put_int","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:37:13"}
+{"callee":"fixture.rs:23:4 run_int","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:32:5"}
+{"callee":"fixture.rs:23:4 run_int","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:39:5"}
+{"callee":"fixture.rs:49:8 handle","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:62:57"}
+{"callee":"fixture.rs:55:4 put_string","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:67:13"}
+{"callee":"fixture.rs:55:4 put_string","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:74:13"}
+{"callee":"fixture.rs:60:4 run_string","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:69:5"}
+{"callee":"fixture.rs:60:4 run_string","fixture":"dyn--any-split","implicit":false,"site":"fixture.rs:76:5"}
