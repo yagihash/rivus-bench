@@ -337,6 +337,7 @@ type htmlVerdict struct{ verbatim, neutralised bool }
 // htmlCore is the part of rt.HTMLStrings[0] that is not an HTML character: a sink string that holds it still holds the source.
 const htmlCore = "src7"
 
+// The rule is defined in docs/SPEC.md §10, "What `neutralised` means"; it reads the observed strings only, never a function name.
 // htmlVerdictOf judges the strings that the sink of a variant received over the runs of the HTML pass (one source). The value must still be
 // there (every string holds htmlCore, or the entry's claim of whole is wrong); then the call neutralised it when the strings do not hold the
 // source as it was and hold neither `<` nor `>`, the characters that open and close a tag (a quote or `&` that stays depends on the context
