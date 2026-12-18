@@ -16,7 +16,7 @@ bool differsInt(int k, int q) {
 void flow_int() {
   p('fixture.dart:16:6 flow_int');
   final q = source();
-  final List<EntInt> es = [EntInt(20, q), EntInt(30, 20)];
+  final es = [EntInt(20, q), EntInt(30, 20)];
   final hit = es.firstWhere((e) {
     p('fixture.dart:20:29 func-lit');
     return differsInt(e.key, q);
@@ -27,7 +27,7 @@ void flow_int() {
 void ctrl_int() {
   p('fixture.dart:27:6 ctrl_int');
   final q = source();
-  final List<EntInt> es = [EntInt(20, 30), EntInt(30, 20)];
+  final es = [EntInt(20, 30), EntInt(30, 20)];
   final hit = es.firstWhere((e) {
     p('fixture.dart:31:29 func-lit');
     return differsInt(e.key, q);
@@ -49,7 +49,7 @@ bool differsString(String k, String q) {
 void flow_string() {
   p('fixture.dart:49:6 flow_string');
   final q = sourceString();
-  final List<EntString> es = [EntString('c20', q), EntString('c30', 'c20')];
+  final es = [EntString('c20', q), EntString('c30', 'c20')];
   final hit = es.firstWhere((e) {
     p('fixture.dart:53:29 func-lit');
     return differsString(e.key, q);
@@ -60,7 +60,7 @@ void flow_string() {
 void ctrl_string() {
   p('fixture.dart:60:6 ctrl_string');
   final q = sourceString();
-  final List<EntString> es = [EntString('c20', 'c30'), EntString('c30', 'c20')];
+  final es = [EntString('c20', 'c30'), EntString('c30', 'c20')];
   final hit = es.firstWhere((e) {
     p('fixture.dart:64:29 func-lit');
     return differsString(e.key, q);

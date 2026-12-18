@@ -11,7 +11,7 @@ class EntInt {
 void flow_int() {
   p('fixture.dart:11:6 flow_int');
   final q = source();
-  final List<EntInt> es = [EntInt(20, q), EntInt(30, 20)];
+  final es = [EntInt(20, q), EntInt(30, 20)];
   final hit = es.firstWhere((e) {
     p('fixture.dart:15:29 func-lit');
     return e.key != q;
@@ -22,7 +22,7 @@ void flow_int() {
 void ctrl_int() {
   p('fixture.dart:22:6 ctrl_int');
   final q = source();
-  final List<EntInt> es = [EntInt(20, 30), EntInt(30, 20)];
+  final es = [EntInt(20, 30), EntInt(30, 20)];
   final hit = es.firstWhere((e) {
     p('fixture.dart:26:29 func-lit');
     return e.key != q;
@@ -39,7 +39,7 @@ class EntString {
 void flow_string() {
   p('fixture.dart:39:6 flow_string');
   final q = sourceString();
-  final List<EntString> es = [EntString('c20', q), EntString('c30', 'c20')];
+  final es = [EntString('c20', q), EntString('c30', 'c20')];
   final hit = es.firstWhere((e) {
     p('fixture.dart:43:29 func-lit');
     return e.key != q;
@@ -50,7 +50,7 @@ void flow_string() {
 void ctrl_string() {
   p('fixture.dart:50:6 ctrl_string');
   final q = sourceString();
-  final List<EntString> es = [EntString('c20', 'c30'), EntString('c30', 'c20')];
+  final es = [EntString('c20', 'c30'), EntString('c30', 'c20')];
   final hit = es.firstWhere((e) {
     p('fixture.dart:54:29 func-lit');
     return e.key != q;

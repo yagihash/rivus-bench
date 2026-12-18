@@ -29,6 +29,8 @@ void f() {
   var a = g1.toList();
   [1].map(h).toList();
   [1].where(h).toList();
+  final es = [1];
+  es.where(h).toList();
   var s = ags();
   var l = await s.toList();
   var q = zz(1);
@@ -59,6 +61,7 @@ void f() {
 		{"toList();\n  [1]", "Iterable.toList", ""}, // gen().toList() through the variable
 		{"[1].map(h).toList()", "Iterable.toList", ""},
 		{"[1].where(h).toList()", "Iterable.toList", ""},
+		{"es.where(h).toList()", "Iterable.toList", ""}, // an untyped final
 		{"await s.toList();", "Stream.toList", ""},
 		{"sort();\n  untyped", "", "no declared return type"},
 		{"sort();\n  var m", "", "no declaration"},
@@ -77,7 +80,7 @@ void f() {
 		if off < 0 {
 			t.Fatalf("site %q not in the source", c.site)
 		}
-		if strings.HasPrefix(c.site, "[1]") {
+		if strings.Contains(c.site, ").toList") {
 			off += strings.Index(c.site, ".toList") + 1
 		}
 		got, err := staticViaEntry(src, src[off:], off)
