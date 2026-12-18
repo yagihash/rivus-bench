@@ -36,6 +36,12 @@ import (
 // marked value_dependent: true; the others omit the field. The pass only marks: flow, carry and reason are the ones decided above. The pass
 // is run twice and the take fails when the marks differ.
 //
+// The HTML pass. The four sources and the probe strings hold no character that HTML escapes, so an escaping call and a plain one give the same
+// sinks. An entry with `html_pass: true` (carry whole, a string sink; read by table.StdHTMLPass) is also run with one source string that has them,
+// rt.HTMLStrings[0] (source value rt.HTMLBase), twice, and its row gets `html_verbatim` (every sink string holds that source as it was) and `xss`:
+// `control` with `reason: neutralised` when the call neutralised it (htmlVerdictOf: the value is still there and no `<` or `>` is left), else `flow`.
+// The pass changes no other field of the row, and a row without `html_pass` has none of these fields.
+//
 // The take runs the Go, the Dart and the Rust driver (the string lane, the carry decision and verbatim are shared; Dart's stdlib/dart/pubspec.yaml is
 // not read by the take: dartBuildIn writes the package configuration; Rust builds each kind's crate stdlib/rust/<kind> (its package is named <kind>) in the layout of a fixture,
 // as the other sets do). An entry lists the implicit-call kinds of its call (`implicit_calls`, `std-callback` for a closure that std runs); an implicit call that a run observes and no listed kind claims fails.
@@ -242,6 +248,10 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 	if err != nil {
 		return fail("%v", err)
 	}
+	html, err := htmlPass(l, art, filepath.Join(root, "templates", l.Name, "stdlib", kind+".json"), ms)
+	if err != nil {
+		return fail("%v", err)
+	}
 	lines := strings.Split(string(src), "\n")
 	var rows []string
 	for _, m := range ms {
@@ -294,6 +304,12 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 				row["value_dependent"] = true
 			}
 		}
+		if v, ok := html[fn]; ok {
+			row["html_verbatim"], row["xss"] = v.verbatim, "flow"
+			if v.neutralised {
+				row["xss"], row["reason"] = "control", "neutralised"
+			}
+		}
 		line, err := Canon(row)
 		if err != nil {
 			return fail("%v", err)
@@ -312,6 +328,72 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 	}
 	sort.Strings(rows)
 	return []byte(strings.Join(rows, "")), nil
+}
+
+// htmlVerdict is what the HTML pass saw of one variant: whether every string the sink received holds the HTML source string as it was, and
+// whether the std call neutralised it (docs/SPEC.md §10, the HTML pass).
+type htmlVerdict struct{ verbatim, neutralised bool }
+
+// htmlCore is the part of rt.HTMLStrings[0] that is not an HTML character: a sink string that holds it still holds the source.
+const htmlCore = "src7"
+
+// htmlVerdictOf judges the strings that the sink of a variant received over the runs of the HTML pass (one source). The value must still be
+// there (every string holds htmlCore, or the entry's claim of whole is wrong); then the call neutralised it when the strings do not hold the
+// source as it was and hold neither `<` nor `>`, the characters that open and close a tag (a quote or `&` that stays depends on the context
+// it is written into, so the rule does not ask for them: html_verbatim says more).
+func htmlVerdictOf(perSource [][][]string) (htmlVerdict, error) {
+	var v htmlVerdict
+	v.verbatim = true
+	n, tags := 0, false
+	for _, traces := range perSource {
+		for _, t := range traces {
+			for _, s := range t {
+				n++
+				if !strings.Contains(s, htmlCore) {
+					return v, fmt.Errorf("the sink received %q, which does not hold %s: the value did not reach it", s, htmlCore)
+				}
+				v.verbatim = v.verbatim && strings.Contains(s, rt.HTMLStrings[0])
+				tags = tags || strings.ContainsAny(s, "<>")
+			}
+		}
+	}
+	if n == 0 {
+		return v, fmt.Errorf("the sink was never called")
+	}
+	v.neutralised = !v.verbatim && !tags
+	return v, nil
+}
+
+// htmlPass is the HTML pass (docs/SPEC.md §10): the entries of the table with `html_pass` are run once more with rt.HTMLStrings[0] as the source, and the
+// verdict of each, by function name, goes in its row. It runs twice and fails when the two passes differ. A table without such an entry runs nothing.
+func htmlPass(l Lang, art, tablePath string, ms []table.Meaning) (map[string]htmlVerdict, error) {
+	on, err := table.StdHTMLPass(tablePath, ms)
+	if err != nil || len(on) == 0 {
+		return nil, err
+	}
+	var first map[string]htmlVerdict
+	for i := 0; i < 2; i++ {
+		_, strs, err := l.Flows(art, []int{rt.HTMLBase}, "")
+		if err != nil {
+			return nil, fmt.Errorf("HTML pass: %w", err)
+		}
+		got := map[string]htmlVerdict{}
+		for _, m := range ms {
+			if !on[m.Row] {
+				continue
+			}
+			fn := table.FuncName(m.Flows[0].ID)
+			if got[fn], err = htmlVerdictOf(strs[fn]); err != nil {
+				return nil, fmt.Errorf("HTML pass: %s: %w", m.Row, err)
+			}
+		}
+		if i == 0 {
+			first = got
+		} else if fmt.Sprint(first) != fmt.Sprint(got) {
+			return nil, fmt.Errorf("the HTML pass is not stable: %v then %v", first, got)
+		}
+	}
+	return first, nil
 }
 
 // probeMarks is the probe pass: the functions of the variants of ms (the ones with a none carry) whose sink takes more than one value over

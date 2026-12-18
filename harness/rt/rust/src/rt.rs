@@ -551,9 +551,17 @@ pub fn source_string() -> String {
     let v = source();
     match usize::try_from(v - PROBE_BASE) {
         Ok(i) if i < PROBE_STRINGS.len() => PROBE_STRINGS[i].to_string(),
-        _ => format!("src{}", v),
+        _ => match usize::try_from(v - HTML_BASE) {
+            Ok(i) if i < HTML_STRINGS.len() => HTML_STRINGS[i].to_string(),
+            _ => format!("src{}", v),
+        },
     }
 }
+
+/// The HTML pass of the stdlib take (docs/SPEC.md §10): a source value of `HTML_BASE` or more returns `HTML_STRINGS[value - HTML_BASE]`, a source
+/// string with the characters that HTML and XML escape. The list is the same in the Go and Dart runtimes (a test of harness/truth compares them).
+pub const HTML_BASE: i64 = 2_000_000;
+pub const HTML_STRINGS: [&str; 1] = ["<src7>&\"'"];
 
 pub const PROBE_BASE: i64 = 1_000_000;
 pub const PROBE_STRINGS: [&str; 9] = ["12345", "-7", "true", "false", "", "{\"a\":1}", "aGVsbG8=", "68656c6c6f", "a%20b"];
