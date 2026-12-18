@@ -67,6 +67,9 @@ func SourceString() string {
 	if i := sourceValue - ProbeBase; i >= 0 && i < len(ProbeStrings) {
 		return ProbeStrings[i]
 	}
+	if i := sourceValue - HTMLBase; i >= 0 && i < len(HTMLStrings) {
+		return HTMLStrings[i]
+	}
 	return "src" + strconv.Itoa(sourceValue)
 }
 
@@ -74,6 +77,12 @@ func SourceString() string {
 const ProbeBase = 1000000
 
 var ProbeStrings = []string{"12345", "-7", "true", "false", "", `{"a":1}`, "aGVsbG8=", "68656c6c6f", "a%20b"}
+
+// HTMLBase is the first source value of the HTML pass of the stdlib take (docs/SPEC.md §10): SourceString returns HTMLStrings[value-HTMLBase],
+// a source string with the characters that HTML and XML escape. The list is the same in the Dart and Rust runtimes (a test of harness/truth compares them).
+const HTMLBase = 2000000
+
+var HTMLStrings = []string{`<src7>&"'`}
 
 // SinkString records the string the sink of a string variant receives in the current run.
 // It is kept apart from Sink, so the int traces do not change.

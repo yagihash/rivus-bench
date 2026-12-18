@@ -222,6 +222,7 @@ A coverage row with a meaning entry has flow truth; a row without one has exactl
 | `trap` | a trap row that shows its trap in the fixtures of other rows (`fixtures`), so it has no fixture or flow of its own |
 | `todo` | a meaning entry is still to be written (the flow counterpart of the `todo` state) |
 | `n/a` | derived, not written: the row's state is `n/a` |
+| `neutralised` | not a `flow_reason` of a coverage row: it is the `reason` of a stdlib row (§10, the HTML pass) whose std call escaped the value, so the row is a control for a sink where HTML or XML is written (an xss sink); the value still reaches the sink (`flow: true`), and the row says `xss: "control"` |
 
 `no-value` and `same-path` rows have a non-empty `reason` saying how the value moves or why none does. The 12 Rust `no-value` rows of v0.1.0 have no reason text, so `harness coverage` warns when it reads that tree. The warning is permanent: a released tree is never changed. Dart `ThrowExpression#uncaught` is `no-value`: an uncaught error ends the run, so no later read gets the thrown value.
 
@@ -533,6 +534,15 @@ An entry of a table may list `implicit_calls`: the implicit-call kinds that its 
 Every row has a `carry`, so a user can count the rows with or without `derived`: `whole` + `part` are the rows whose sink holds a piece of the source string, `derived` are the rows that only decide a number. Every kind has at least one row of each carry, and each `derived` row has a `none` control of its kind.
 
 **The implicit rule.** A row's flow is `implicit: true` when the sink value is decided **only by comparing the source**, as in the base set (a comparison operator's result, a conditional's condition, §2.3). That is an equality, order or predicate test, either in the fixture body (a branch or a conditional on a value that comes from the source) or inside the std function: `Compare`, `Equal`, `Contains*`, `Index*`/`indexOf`/`position`/`find`, `HasPrefix`/`startsWith`, `any`/`all`, a count or an index found by a predicate, a sort order or an index decided by comparisons. It stays `implicit: false` when the sink holds or measures the source's data: the source string or a piece of it (`whole` and `part` string sinks), a length or size of the data, a copy, a conversion (`Atoi`, `tryParse`), an encoding or a format. A run cannot tell the two apart, so the table says it (the flow's `implicit`, as in the base set), and a row with `flow: false` is not implicit. A row where either answer could be argued stays `false`.
+
+**The HTML pass (neutralisers).** The four sources and the probe strings hold no character that HTML escapes, so a call that escapes and one that does not give the same sink strings. An entry of a table with `html_pass: true` (it needs the carry `whole` and a string sink) is also run, twice, with one more source string, `<src7>&"'`, and its row has two more fields (a row of an entry without `html_pass` has neither, and every other field is as without the pass):
+
+| field | meaning |
+|---|---|
+| `html_verbatim` | observed: every string the sink received holds `<src7>&"'` as it was |
+| `xss` | `control` when the std call neutralised the value (and then `reason: neutralised`), else `flow` |
+
+The value is neutralised when every sink string still holds `src7` (else the take fails: the value did not reach the sink), `html_verbatim` is false, and no sink string holds `<` or `>`, the two characters that open and close a tag. A quote or `&` that stays is not part of the rule: whether it matters depends on where the string is written, and `html_verbatim` and the fixture say what the call did. An escaper (Go `html.EscapeString`, Dart `HtmlEscape`) is a `control`; a call that leaves the `<` and `>` (a copy, a quoting, a serializer with escaping turned off) is a `flow`, verbatim or not. A user whose sink is not an xss sink reads `carry` and `flow` as before: the value reaches the sink in both cases.
 
 **Coverage cells.** A language with a `stdlib/<lang>/` tree has one cell per candidate function in `coverage.json` (key `stdlib`, id `<lang>-std-<kind>--<func>`; the operands of a function are one cell). A cell is `template` (with its `carry`), `n/a: <language reason>` (the keys `<kind>--<func>` of `templates/<lang>/stdlib/na.json`) or `todo: <reason>` (the keys `<kind>--<func>` of `todo.json`; ignored once the function has truth). An `n/a` is only for a reason the language causes (`dart:core has no printf-style format function`); a function the harness cannot take is `todo`, never `n/a` (§7). COVERAGE.md and the site count the rows by `carry` for each kind. The `coverage` kind of `truth-diff` compares these cells.
 

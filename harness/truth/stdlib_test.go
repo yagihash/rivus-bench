@@ -139,8 +139,10 @@ func TestProbeStringsAgree(t *testing.T) {
 	}
 	list := strings.Join(want, ", ")
 	for p, q := range map[string]func(string) string{
-		"../rt/dart/lib/rt.dart": func(s string) string { return "'" + strings.ReplaceAll(strings.Trim(s, `"`), `\"`, `"`) + "'" },
-		"../rt/rust/src/rt.rs":   func(s string) string { return s },
+		"../rt/dart/lib/rt.dart": func(s string) string {
+			return "'" + strings.ReplaceAll(strings.ReplaceAll(strings.Trim(s, `"`), `\"`, `"`), "'", `\'`) + "'"
+		},
+		"../rt/rust/src/rt.rs": func(s string) string { return s },
 	} {
 		b, err := os.ReadFile(p)
 		if err != nil {
@@ -152,6 +154,65 @@ func TestProbeStringsAgree(t *testing.T) {
 		}
 		if !strings.Contains(string(b), strings.Join(items, ", ")) {
 			t.Errorf("%s does not have the probe list %s", p, list)
+		}
+		for _, s := range rt.HTMLStrings {
+			if !strings.Contains(string(b), q(strconv.Quote(s))) {
+				t.Errorf("%s does not have the HTML string %s", p, strconv.Quote(s))
+			}
+		}
+	}
+}
+
+// htmlEntries are entries of a kind with html_pass: an escaper, a call that keeps the source as it is, and one that changes it but keeps the tags.
+const htmlEntries = `,
+  {"row": "html.EscapeString@s", "std": "html.EscapeString", "pkg": "html", "kind": "strings", "html_pass": true, "slots": ["S", "X", "SINK"], "control": "X",
+   "body": ["s := {S}", "r := html.EscapeString(s)", "{SINK}(r)"], "flows": [{"id": "html-escape", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "whole"}]},
+  {"row": "strings.Clone@s", "std": "strings.Clone", "pkg": "strings", "kind": "strings", "html_pass": true, "slots": ["S", "X", "SINK"], "control": "X",
+   "body": ["s := {S}", "r := strings.Clone(s)", "{SINK}(r)"], "flows": [{"id": "clone", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "whole"}]},
+  {"row": "strconv.Quote@s", "std": "strconv.Quote", "pkg": "strconv", "kind": "strings", "html_pass": true, "slots": ["S", "X", "SINK"], "control": "X",
+   "body": ["s := {S}", "r := strconv.Quote(s)", "{SINK}(r)"], "flows": [{"id": "quote", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "whole"}]}
+]`
+
+// The HTML pass: an escaper is a control with reason neutralised, a call that leaves the `<` and `>` is a flow (verbatim or not), and only the
+// entries with html_pass get the fields (the other rows are as without the pass).
+func TestTakeStdlibHTMLPass(t *testing.T) {
+	files, err := takeStdlib(t, stdlibRoot(t, func(s string) string { return strings.TrimRight(s, "\n ]") + htmlEntries }))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(files["strings.flow.jsonl"])), "\n") {
+		switch {
+		case strings.Contains(line, `"id":"go-stdlib-html.EscapeString@s"`):
+			for _, w := range []string{`"html_verbatim":false`, `"xss":"control"`, `"reason":"neutralised"`, `"flow":true`, `"carry":"whole"`} {
+				if !strings.Contains(line, w) {
+					t.Errorf("escaper row lacks %s: %s", w, line)
+				}
+			}
+		case strings.Contains(line, `"id":"go-stdlib-strings.Clone@s"`):
+			if !strings.Contains(line, `"html_verbatim":true`) || !strings.Contains(line, `"xss":"flow"`) || strings.Contains(line, "neutralised") {
+				t.Errorf("a call that keeps the source is a flow: %s", line)
+			}
+		case strings.Contains(line, `"id":"go-stdlib-strconv.Quote@s"`):
+			if !strings.Contains(line, `"html_verbatim":false`) || !strings.Contains(line, `"xss":"flow"`) {
+				t.Errorf("a quoting call keeps the tags, so it is a flow that is not verbatim: %s", line)
+			}
+		case strings.Contains(line, "html_verbatim") || strings.Contains(line, `"xss"`) || strings.Contains(line, "neutralised"):
+			t.Errorf("a row without html_pass has the HTML fields: %s", line)
+		}
+	}
+}
+
+// html_pass is for a whole carry and a string sink only, and the sink must hold the value in the pass.
+func TestTakeStdlibHTMLPassChecks(t *testing.T) {
+	for name, c := range map[string]struct{ from, to, want string }{
+		"on a none entry": {`"carry": "none"}]`, `"carry": "none"}], "html_pass": true`, "html_pass is for an entry with the carry whole"},
+		"the value lost":  {`r := html.EscapeString(s)`, `e := html.EscapeString(s)", "r := strings.Replace(e, \"src7\", \"k\", 1)`, "does not hold src7"},
+	} {
+		_, err := takeStdlib(t, stdlibRoot(t, func(s string) string {
+			return strings.Replace(strings.TrimRight(s, "\n ]")+htmlEntries, c.from, c.to, 1)
+		}))
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: got %v, want %q", name, err, c.want)
 		}
 	}
 }

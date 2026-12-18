@@ -516,8 +516,15 @@ void sink(int v) => _current('sink')?.sinks.add(v);
 /// `probeStrings[value - probeBase]`. The list is the same in the Go and Rust runtimes (a test of harness/truth compares them).
 String sourceString() {
   final i = _sourceValue - probeBase;
-  return i >= 0 && i < probeStrings.length ? probeStrings[i] : 'src$_sourceValue';
+  if (i >= 0 && i < probeStrings.length) return probeStrings[i];
+  final h = _sourceValue - htmlBase;
+  return h >= 0 && h < htmlStrings.length ? htmlStrings[h] : 'src$_sourceValue';
 }
+
+/// The HTML pass of the stdlib take (docs/SPEC.md §10): a source value of [htmlBase] or more returns `htmlStrings[value - htmlBase]`, a source
+/// string with the characters that HTML and XML escape. The list is the same in the Go and Rust runtimes (a test of harness/truth compares them).
+const int htmlBase = 2000000;
+const List<String> htmlStrings = ['<src7>&"\''];
 
 const int probeBase = 1000000;
 const List<String> probeStrings = ['12345', '-7', 'true', 'false', '', '{"a":1}', 'aGVsbG8=', '68656c6c6f', 'a%20b'];

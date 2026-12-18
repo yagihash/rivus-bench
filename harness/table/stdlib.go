@@ -32,7 +32,7 @@ func LoadStdlib(path, kind string) ([]Meaning, error) {
 	if !slices.Contains(StdKinds, kind) {
 		return nil, fmt.Errorf("%s: kind %q is not one of %v", path, kind, StdKinds)
 	}
-	plain, _, err := splitImplicit(path)
+	plain, _, _, err := splitImplicit(path)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,7 @@ func LoadStdlib(path, kind string) ([]Meaning, error) {
 // kind claims fails the take; a listed kind that is not observed is allowed. The field is read here and not by Meaning, whose file the Rust
 // input hash covers (a new field there would move the hash of every Rust fixture).
 func StdImplicitCalls(path string) (map[string][]string, error) {
-	plain, kinds, err := splitImplicit(path)
+	plain, kinds, _, err := splitImplicit(path)
 	if err != nil {
 		return nil, err
 	}
@@ -73,50 +73,75 @@ func StdImplicitCalls(path string) (map[string][]string, error) {
 	return kinds, nil
 }
 
-// splitImplicit reads a stdlib table and, when an entry has `implicit_calls`, writes the table without that field to a temporary directory
-// (the caller removes it) and returns its path, with the field by row. A table without the field is returned as it is.
-func splitImplicit(path string) (string, map[string][]string, error) {
+// StdHTMLPass is the entries of a stdlib table that have `html_pass: true`, by row: the take runs them once more with a source string that holds
+// the characters HTML escapes, and says in the row whether the sink still holds it as it was (docs/SPEC.md §10, the HTML pass). Only an entry with
+// the carry whole and a string sink may have it. Like `implicit_calls`, the field is read here and not by Meaning, whose file the Rust input hash covers.
+func StdHTMLPass(path string, ms []Meaning) (map[string]bool, error) {
+	plain, _, html, err := splitImplicit(path)
+	if err != nil {
+		return nil, err
+	}
+	if plain != path {
+		os.RemoveAll(filepath.Dir(plain))
+	}
+	for _, m := range ms {
+		if f := m.Flows[0]; html[m.Row] && (f.Carry != "whole" || SinkType(f) != TypeString) {
+			return nil, fmt.Errorf("%s: %s: html_pass is for an entry with the carry whole and a string sink", path, m.Row)
+		}
+	}
+	return html, nil
+}
+
+// splitImplicit reads a stdlib table and, when an entry has `implicit_calls` or `html_pass`, writes the table without those fields to a temporary
+// directory (the caller removes it) and returns its path, with the fields by row. A table without them is returned as it is.
+func splitImplicit(path string) (string, map[string][]string, map[string]bool, error) {
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
-		return path, nil, nil
+		return path, nil, nil, nil
 	} else if err != nil {
-		return "", nil, err
+		return "", nil, nil, err
 	}
 	var raw []map[string]json.RawMessage
 	if err := json.Unmarshal(data, &raw); err != nil {
-		return "", nil, fmt.Errorf("%s: %w", path, err)
+		return "", nil, nil, fmt.Errorf("%s: %w", path, err)
 	}
-	kinds, found := map[string][]string{}, false
+	kinds, html, found := map[string][]string{}, map[string]bool{}, false
 	for _, e := range raw {
-		v, ok := e["implicit_calls"]
-		if !ok {
-			continue
-		}
 		var row string
-		var ks []string
-		if json.Unmarshal(e["row"], &row) != nil || json.Unmarshal(v, &ks) != nil {
-			return "", nil, fmt.Errorf("%s: implicit_calls is a list of kinds, and row a string", path)
+		if v, ok := e["implicit_calls"]; ok {
+			var ks []string
+			if json.Unmarshal(e["row"], &row) != nil || json.Unmarshal(v, &ks) != nil {
+				return "", nil, nil, fmt.Errorf("%s: implicit_calls is a list of kinds, and row a string", path)
+			}
+			kinds[row], found = ks, true
+			delete(e, "implicit_calls")
 		}
-		kinds[row], found = ks, true
-		delete(e, "implicit_calls")
+		if v, ok := e["html_pass"]; ok {
+			var on bool
+			if json.Unmarshal(e["row"], &row) != nil || json.Unmarshal(v, &on) != nil {
+				return "", nil, nil, fmt.Errorf("%s: html_pass is a bool, and row a string", path)
+			}
+			html[row], found = on, true
+			delete(e, "html_pass")
+		}
 	}
 	if !found {
-		return path, nil, nil
+		return path, nil, nil, nil
 	}
 	out, err := json.Marshal(raw)
 	if err != nil {
-		return "", nil, err
+		return "", nil, nil, err
 	}
 	dir, err := os.MkdirTemp("", "stdlib-table-")
 	if err != nil {
-		return "", nil, err
+		return "", nil, nil, err
 	}
 	plain := filepath.Join(dir, filepath.Base(path))
 	if err := os.WriteFile(plain, out, 0o644); err != nil {
 		os.RemoveAll(dir)
-		return "", nil, err
+		return "", nil, nil, err
 	}
-	return plain, kinds, nil
+	return plain, kinds, html, nil
 }
 
 // CheckStdlib returns the problems of the entries of one kind taken together: it has at least one claim of each carry. A derived claim
