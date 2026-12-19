@@ -121,7 +121,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 - `pattern-getter`: a field of an object pattern; `site` is the `:`.
 - `tostring`: `site` is the interpolated literal; `via: std`, `via_syntax: interpolation`.
 - `std-callback`: a fixture function the SDK calls (`List.forEach`, a comparator); `via: std`, `via_entry` the SDK method.
-- `sync-star-iterate`: the body of a `sync*` generator run by a `for-in` (`via: std`, `via_syntax: sync-star-iteration`). `await-for`: an `async*` body run by `await for`. `yield-star`: an `async*` body run by `yield*`. `await-std`: an `async*` body started by an SDK stream consumer (`via: std`, `via_entry: Stream.toList`). Calling a generator is not an edge; the consumer's is.
+- `sync-star-iterate`: the body of a `sync*` generator run by a `for-in` (`via: std`, `via_syntax: sync-star-iteration`). `await-for`: an `async*` body run by `await for`. `yield-star`: an `async*` body run by `yield*`. `await-std`: an `async*` body started by an SDK stream consumer (`via: std`, `via_entry: Stream.toList`). Calling a generator is not an edge; the consumer's is. `yield*` of an iterable or stream held in a variable (a parameter, a local, a field) follows the same rule as `yield* g(v)`: the site is where the body runs, not where the generator was called.
 - `super-ctor`: the implicit `super()` of a generative constructor; `site` and `stmt` are the constructor's name in its declaration (or the class name).
 - `redirect-ctor`: the target of a redirecting factory; `site` is the creation expression.
 

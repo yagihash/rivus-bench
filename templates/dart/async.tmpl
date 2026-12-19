@@ -190,6 +190,138 @@ Future<void> fixture() async {
   var m = await a.toList();
   t(10 + l.length + m.length);
 }
+{{- else if eq .Variant "yield-star-held-stream-param"}}
+
+// The stream is made by calling ainner and passed in; its body runs when aouter's yield* listens.
+Stream<int> ainner(int n) async* {
+  {{probe "ainner"}}
+  t(2);
+  yield n;
+}
+
+Stream<int> aouter(Stream<int> s) async* {
+  {{probe "aouter"}}
+  t(3);
+  yield* s;
+  t(4);
+}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  var s = ainner(1);
+  await for (var x in aouter(s)) {
+    t(5);
+  }
+  t(9);
+}
+{{- else if eq .Variant "yield-star-held-stream-local"}}
+
+Stream<int> ainner(int n) async* {
+  {{probe "ainner"}}
+  t(2);
+  yield n;
+}
+
+Stream<int> aouter(int n) async* {
+  {{probe "aouter"}}
+  var s = ainner(n);
+  t(3);
+  yield* s;
+  t(4);
+}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  await for (var x in aouter(1)) {
+    t(5);
+  }
+  t(9);
+}
+{{- else if eq .Variant "yield-star-held-iter-forin"}}
+
+Iterable<int> inner(int n) sync* {
+  {{probe "inner"}}
+  t(2);
+  yield n;
+}
+
+Iterable<int> outer(Iterable<int> it) sync* {
+  {{probe "outer"}}
+  t(3);
+  yield* it;
+  t(4);
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var it = inner(1);
+  for (var x in outer(it)) {
+    t(5);
+  }
+  t(9);
+}
+{{- else if eq .Variant "yield-star-held-iter-tolist"}}
+
+Iterable<int> inner(int n) sync* {
+  {{probe "inner"}}
+  t(2);
+  yield n;
+}
+
+Iterable<int> outer(Iterable<int> it) sync* {
+  {{probe "outer"}}
+  t(3);
+  yield* it;
+  t(4);
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var it = inner(1);
+  var o = outer(it);
+  var l = o.toList();
+  t(10 + l.length);
+}
+{{- else if eq .Variant "yield-star-held-unconsumed"}}
+
+// Control: the held stream and iterable are passed to the outer generators, which are never consumed.
+Iterable<int> inner(int n) sync* {
+  {{probe "inner"}}
+  t(2);
+  yield n;
+}
+
+Iterable<int> outer(Iterable<int> it) sync* {
+  {{probe "outer"}}
+  t(3);
+  yield* it;
+}
+
+Stream<int> ainner(int n) async* {
+  {{probe "ainner"}}
+  t(4);
+  yield n;
+}
+
+Stream<int> aouter(Stream<int> s) async* {
+  {{probe "aouter"}}
+  t(5);
+  yield* s;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var it = inner(1);
+  var o = outer(it);
+  var s = ainner(1);
+  var a = aouter(s);
+  t(9);
+}
 {{- end}}
 {{- else if eq .Kind "ForStatement"}}
 
