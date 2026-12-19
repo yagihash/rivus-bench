@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.54.0](https://github.com/yagihash/rivus-bench/compare/v0.53.0...v0.54.0) - 2026-12-19
+
+### Other changes
+- feat: Dart yield* of a field-held stream and iterable, clearer SPEC sentence by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/945
+
 ## [v0.53.0](https://github.com/yagihash/rivus-bench/compare/v0.52.0...v0.53.0) - 2026-12-19
 
 ### Dependencies
