@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:12:13 aouter","fixture":"yieldstatement--yield-star-held-stream-param","implicit":true,"kind":"await-for","site":"fixture.dart:23:3"}
+{"callee":"fixture.dart:6:13 ainner","fixture":"yieldstatement--yield-star-held-stream-param","implicit":true,"kind":"yield-star","site":"fixture.dart:15:3"}

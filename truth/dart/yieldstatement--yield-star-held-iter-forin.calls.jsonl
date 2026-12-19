@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:11:15 outer","fixture":"yieldstatement--yield-star-held-iter-forin","implicit":true,"kind":"sync-star-iterate","site":"fixture.dart:22:17","via":"std","via_syntax":"sync-star-iteration"}
+{"callee":"fixture.dart:5:15 inner","fixture":"yieldstatement--yield-star-held-iter-forin","implicit":true,"kind":"sync-star-iterate","site":"fixture.dart:22:17","via":"std","via_syntax":"sync-star-iteration"}
