@@ -3,7 +3,7 @@ description: Lists the syntax node kinds of the Dart analyzer (dev-time tool of 
 publish_to: none
 
 environment:
-  sdk: ^3.14.0
+  sdk: 3.14.4
 
 dependencies:
-  analyzer: ^14.7.0
+  analyzer: 14.8.0
