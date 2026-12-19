@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.PUMI_SMALL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -58,9 +58,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: gh auth setup-git
-        env:
-          GH_TOKEN: ${{ github.token }}
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         env:
@@ -1398,7 +1395,7 @@ jobs:
   # in ci-ok's needs. The checkout of a pull request is the merge commit; two commits give HEAD^1, the base.
   pr-size:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.PUMI_SMALL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -1417,7 +1414,7 @@ jobs:
   ci-ok:
     if: always()
     needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, axes-go, axes-dart, axes-rust, codegen-go, codegen-dart, codegen-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, combos-dyn-go, combos-dyn-dart, combos-dyn-rust, combos-nest-go, combos-nest-dart, combos-nest-rust, combos-try-go, combos-try-dart, combos-try-rust, stdlib-go, stdlib-dart, stdlib-rust]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.PUMI_SMALL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions: {}
     steps:
