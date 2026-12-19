@@ -1497,7 +1497,7 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: yagihash/actions/ci-ok@b2075301726190d59d2cf57e54d62700c55ae134 # v0.1.0
+      - uses: yagihash/actions/ci-ok@7af1ae39acf668cef89d822e34d72fa184db3344 # v0.4.0
         with:
           needs: ${{ toJSON(needs) }}
           filter-job: changes
