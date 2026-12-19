@@ -69,7 +69,8 @@
 //     stream, and the body runs later at the consumer. The edge recorded is the consumer's one above, never an
 //     edge at the call that created it.
 //     `yield*` of an iterable or stream held in a variable (a parameter, a local, a field) follows the same rule
-//     as `yield* g(v)`: the site is where the body runs, not where the generator was called.
+//     as `yield* g(v)`: the site is where the body runs, not where the generator was called (async*: the outer
+//     `yield*`; sync*: the consumer of the outer iterable, the for-in or the SDK consumer).
 //   - super-ctor (the implicit super() of a generative constructor, also with super parameters): the callee is
 //     the superclass constructor; no `via`. `site` and `stmt` are the subclass constructor's name in its
 //     declaration (the part after the dot of a named one), or the class name when the class has no written

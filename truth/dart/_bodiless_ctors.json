@@ -418,5 +418,7 @@
 {"col":7,"fixture":"withclause","kind":"implicit-default","line":83,"name":"Whflow_mixin_super_arg","type":"Whflow_mixin_super_arg"},
 {"col":7,"fixture":"withclause","kind":"implicit-default","line":101,"name":"Whflow_mixin_super_arg_string","type":"Whflow_mixin_super_arg_string"},
 {"col":7,"fixture":"withclause","kind":"implicit-default","line":119,"name":"Whctrl_1","type":"Whctrl_1"},
-{"col":7,"fixture":"withclause","kind":"implicit-default","line":137,"name":"Whctrl_2","type":"Whctrl_2"}
+{"col":7,"fixture":"withclause","kind":"implicit-default","line":137,"name":"Whctrl_2","type":"Whctrl_2"},
+{"col":3,"fixture":"yieldstatement--yield-star-held-iter-field","kind":"bodiless","line":13,"name":"Holder","type":"Holder"},
+{"col":3,"fixture":"yieldstatement--yield-star-held-stream-field","kind":"bodiless","line":13,"name":"Holder","type":"Holder"}
 ]

@@ -1,0 +1,4 @@
+{"fixture":"yieldstatement--yield-star-held-iter-field","func":"fixture.dart:23:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,3,2,5,4,9]}],"scope":"run"}
+{"fixture":"yieldstatement--yield-star-held-iter-field","func":"fixture.dart:15:17 outer","runs":[{"d":[[]],"end":"return","marks":[3,4]}],"scope":"func"}
+{"fixture":"yieldstatement--yield-star-held-iter-field","func":"fixture.dart:23:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,9]}],"scope":"func"}
+{"fixture":"yieldstatement--yield-star-held-iter-field","func":"fixture.dart:5:15 inner","runs":[{"d":[[]],"end":"return","marks":[2]}],"scope":"func"}
