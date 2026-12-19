@@ -239,6 +239,66 @@ Future<void> fixture() async {
   }
   t(9);
 }
+{{- else if eq .Variant "yield-star-held-stream-field"}}
+
+Stream<int> ainner(int n) async* {
+  {{probe "ainner"}}
+  t(2);
+  yield n;
+}
+
+class Holder {
+  final Stream<int> s;
+  Holder(this.s);
+
+  Stream<int> aouter() async* {
+    {{probe "aouter"}}
+    t(3);
+    yield* this.s;
+    t(4);
+  }
+}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  var s = ainner(1);
+  var h = Holder(s);
+  await for (var x in h.aouter()) {
+    t(5);
+  }
+  t(9);
+}
+{{- else if eq .Variant "yield-star-held-iter-field"}}
+
+Iterable<int> inner(int n) sync* {
+  {{probe "inner"}}
+  t(2);
+  yield n;
+}
+
+class Holder {
+  final Iterable<int> it;
+  Holder(this.it);
+
+  Iterable<int> outer() sync* {
+    {{probe "outer"}}
+    t(3);
+    yield* this.it;
+    t(4);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var it = inner(1);
+  var h = Holder(it);
+  for (var x in h.outer()) {
+    t(5);
+  }
+  t(9);
+}
 {{- else if eq .Variant "yield-star-held-iter-forin"}}
 
 Iterable<int> inner(int n) sync* {

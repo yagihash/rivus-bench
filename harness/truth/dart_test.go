@@ -780,3 +780,17 @@ func TestPrefixedFunctionDartCoreOnly(t *testing.T) {
 		t.Error("a prefix with no import was read")
 	}
 }
+
+func TestResolveDartForInReceiverChain(t *testing.T) {
+	src := "Iterable<int> outer() sync* {\n  yield 1;\n}\nint f(int x) => x;\nvoid fixture() {\n  List<int> xs = [];\n  for (var x in h.outer()) {}\n  for (var x in xs.map(f)) {}\n}\n"
+	// the callee is a sync* method called on a receiver: the site follows `in h.`
+	res, err := ResolveDart([]byte(src), []string{"sync-star-iterate"}, []Edge{{Line: 7, Col: 19, Callee: "fixture.dart:1:15 outer", Via: "std"}})
+	if err != nil || len(res) != 1 || res[0].Kind != "sync-star-iterate" {
+		t.Fatalf("%+v %v", res, err)
+	}
+	// f is an ordinary function that the SDK calls: still std-callback
+	res, err = ResolveDart([]byte(src), []string{"std-callback"}, []Edge{{Line: 8, Col: 19, Callee: "fixture.dart:4:5 f", Via: "std", ViaEntry: "Iterable.map"}})
+	if err != nil || len(res) != 1 || res[0].Kind != "std-callback" {
+		t.Fatalf("%+v %v", res, err)
+	}
+}

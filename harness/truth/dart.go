@@ -189,7 +189,8 @@ var assignRe = regexp.MustCompile(`^[\w$]+\s*(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)?=[^=
 
 var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 
-var forInRe = regexp.MustCompile(`\bin\s*$`)
+// the iterable of a for-in may be a receiver chain (`for (x in h.outer())`): the site is the method name after it
+var forInRe = regexp.MustCompile(`\bin\s*(?:[\w$]+\s*\.\s*)*$`)
 
 var lateRe = regexp.MustCompile(`\blate\b`)
 
