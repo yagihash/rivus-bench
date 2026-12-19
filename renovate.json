@@ -3,6 +3,24 @@
   "extends": [
     "github>yagihash/renovate-config"
   ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**",
+    "axes/**",
+    "codegen/**",
+    "combos/**",
+    "fixtures/**",
+    "perf/**",
+    "programs/**",
+    "stdlib/**",
+    "harness/truth/testdata/**"
+  ],
   "customManagers": [
     {
       "customType": "regex",
