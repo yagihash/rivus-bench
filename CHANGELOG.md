@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.52.1](https://github.com/yagihash/rivus-bench/compare/v0.52.0...v0.52.1) - 2026-12-19
+
+### Dependencies
+- chore(deps): replace actions/attest-build-provenance action with actions/attest v4.2.2 by @renovate[bot] in https://github.com/yagihash/rivus-bench/pull/935
+- chore(deps): update yagihash/actions action to v0.4.0 by @renovate[bot] in https://github.com/yagihash/rivus-bench/pull/940
+### Other changes
+- chore(renovate): ignore the generated fixtures by @yagihash in https://github.com/yagihash/rivus-bench/pull/934
+- ci: move check-actions-security to v0.4.0 (arbitre) by @yagihash in https://github.com/yagihash/rivus-bench/pull/941
+
 ## [v0.52.0](https://github.com/yagihash/rivus-bench/compare/v0.51.0...v0.52.0) - 2026-12-18
 
 ### Other changes
