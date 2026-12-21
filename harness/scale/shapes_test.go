@@ -242,7 +242,7 @@ func TestBigdepRows(t *testing.T) {
 			t.Errorf("M=%d: counts", m)
 		}
 	}
-	if DefaultAPI(3) != 2 || DefaultAPI(12) != 6 || DefaultAPI(100) != 24 || DefaultAPI(30000) != 24 {
+	if DefaultAPI(3) != 2 || DefaultAPI(12) != 6 || DefaultAPI(100) != 24 || DefaultAPI(50000) != 24 {
 		t.Error("DefaultAPI")
 	}
 }
