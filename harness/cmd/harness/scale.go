@@ -14,7 +14,7 @@ import (
 
 // runScale is gen-scale and check-scale.
 //
-//	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-api M] [-fields F] [-nest D] [-hops H] [-root .]
+//	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-api M] [-fields F] [-nest D] [-hops H] [-rebuild R] [-filled K] [-levels L] [-root .]
 //	harness gen-scale -committed -lang L [-root .]
 //	harness check-scale -lang L [-only globs] [-root .]
 //	harness check-scale -dir dir

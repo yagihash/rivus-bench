@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap"}
 )
 
 // Limits of -n.
@@ -82,7 +82,8 @@ type Meta struct {
 	Hops        int      `json:"hops,omitempty"` // wide only: -hops H
 	Lang        string   `json:"lang"`
 	LangVersion string   `json:"lang_version"`
-	MaxN        int      `json:"max_n,omitempty"` // the largest N the language builds (a cap), 0 for none
+	Levels      int      `json:"levels,omitempty"` // wrap only: -levels L
+	MaxN        int      `json:"max_n,omitempty"`  // the largest N the language builds (a cap), 0 for none
 	N           int      `json:"n"`
 	PerFile     int      `json:"per_file"`
 	Pkgs        int      `json:"pkgs,omitempty"`    // -pkgs P, only when the program is split (P > 1)
@@ -281,18 +282,29 @@ func Generate(o Options) (Program, error) {
 	if sh, ok := ShapeByName(o.Shape); ok && sh.WithAPI != nil {
 		api, c.LibFuncs = o.APIOrDefault(), o.N
 	}
-	var depth *int
-	fields, hops, rebuild, filled := 0, 0, 0, 0
-	if sh, ok := ShapeByName(o.Shape); ok && sh.WithKnobs != nil {
-		d := o.Knobs.Knob("nest")
-		depth, fields, hops = &d, o.Knobs.Knob("fields"), o.Knobs.Knob("hops")
-		rebuild = o.Knobs.Knob("rebuild")
-		if k := o.Knobs.Knob("filled"); k > 1 { // left out at the default, as rebuild at 0
-			filled = k
+	meta := Meta{API: api, Complete: true, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
+		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
+	for _, k := range KnobsOf(o.Shape) { // the knobs the shape takes, so the table drives the meta keys too
+		v := o.Knobs.Knob(k.Flag)
+		switch k.Flag {
+		case "fields":
+			meta.Fields = v
+		case "nest":
+			meta.Depth = &v
+		case "hops":
+			meta.Hops = v
+		case "rebuild":
+			meta.Rebuild = v
+		case "filled":
+			if v > 1 { // left out at the default, as rebuild at 0
+				meta.Filled = v
+			}
+		case "levels":
+			meta.Levels = v
 		}
 	}
-	p.Meta = Meta{API: api, Depth: depth, Fields: fields, Filled: filled, Hops: hops, Rebuild: rebuild, Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
-		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
+	meta.Counts = c
+	p.Meta = meta
 	return p, nil
 }
 

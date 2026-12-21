@@ -30,6 +30,8 @@ func TestShapeCounts(t *testing.T) {
 		"bigdep": func(n int) c { m := DefaultAPI(n); return c{n + m, FillerTypes(n - m), m, m, flowing(m), m} },
 		// wide at the defaults (F=8, D=2, H=4: S=24): C callers, two sinks each, one reached; the sibling slot is a dry sink
 		"wide": func(n int) c { return c{n + 2*24 + 4 + 1, 3, n, 2 * n, n, 2 * n} },
+		// wrap at the default L=4: N handlers, every third reached; one control per sink
+		"wrap": func(n int) c { return c{3*4 + 1 + 2*n, 0, n, n, (n + 2) / 3, n} },
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
@@ -291,7 +293,7 @@ func legacyRows(s Shape, n int, lane string) []Flow {
 
 func TestOldShapesRowsUnchanged(t *testing.T) {
 	for _, s := range ShapeTables {
-		if s.Name == "bigdep" || s.Name == "wide" {
+		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" { // shapes with dry sinks came later
 			continue
 		}
 		for _, n := range []int{3, 12, 50} {

@@ -25,6 +25,7 @@ var Knobs = []Knob{
 	{"hops", 1, 4, 100000, []string{"wide"}},         // shared pass-through functions the value travels
 	{"rebuild", 0, 0, 64, []string{"wide"}},          // times the value is rebuilt field by field before the hops
 	{"filled", 1, 1, MaxSlots - 1, []string{"wide"}}, // slots a caller writes its source into; also at most S-1
+	{"levels", 1, 4, 1000, []string{"wrap"}},         // wrappers a request passes before its handler
 }
 
 // KnobSet is the size flags of one program: the ones that were given. A flag that is not here has its default.

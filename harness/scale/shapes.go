@@ -5,7 +5,7 @@ import (
 	"slices"
 )
 
-// The language-neutral tables of the six shapes (the packages form reuses chain and dispatch).
+// The language-neutral tables of the shapes (the packages form reuses chain and dispatch).
 // A shape is a short "meaning table": how many sources, sinks, functions and types a size N has, which sinks each unit holds, and
 // which source reaches which sink. A renderer writes the code from the same table, and Rows turns the reach into the rows of
 // flow.jsonl, so the truth and the code come from one loop. There is no language text here.
@@ -71,7 +71,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep.
+// ShapeTables are the six shapes of the plan, then bigdep, wide and wrap.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -118,6 +118,8 @@ var ShapeTables = []Shape{
 	bigdep(DefaultAPI),
 	// wide (§1.10): see wide.
 	wide(nil),
+	// wrap (§1.11): see wrap.
+	wrap(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -305,4 +307,34 @@ func wide(k KnobSet) Shape {
 			return
 		},
 		WithKnobs: wide}
+}
+
+// The kinds of handler of wrap, by i mod 3 (WrapKind).
+const (
+	WrapPass  = iota // the chain hands the request on; the handler sinks it
+	WrapConst        // the chain hands the request on; the handler sinks a constant
+	WrapCut          // the middle wrapper drops the request; the handler sinks what it got
+)
+
+// WrapKind is the kind of handler i.
+func WrapKind(i int) int { return i % 3 }
+
+// wrap makes the table of the shape for the size knobs k (nil is the defaults): N handlers, each behind a chain of L = levels wrappers.
+// Unit i calls the chain around handler i with source i. Only a WrapPass handler is reached; the other two sinks are dry, so the constant
+// and the dropped request are real non-flows, found by the run. Functions: L wrappers, L builders of the whole chain, L builders of the
+// cut chain, drop, N handlers and N units.
+func wrap(k KnobSet) Shape {
+	l := k.Knob("levels")
+	count := func(n int) int { return n }
+	units, _ := diagonal(count)
+	return Shape{Name: "wrap", Functions: func(n int) int { return 3*l + 1 + 2*n }, Types: fixed(0), Sources: count, Sinks: count, Units: units,
+		Reach: func(n int) (r []Reach) {
+			for i := 0; i < n; i++ {
+				if WrapKind(i) == WrapPass {
+					r = append(r, Reach{Src: i, Sink: i})
+				}
+			}
+			return
+		},
+		WithKnobs: wrap}
 }
