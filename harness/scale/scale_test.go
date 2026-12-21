@@ -70,6 +70,11 @@ func TestValidate(t *testing.T) {
 		{"scc pkgs", func(o *Options) { o.Shape = "scc"; o.Pkgs = 2 }, "cycle"},
 		{"nest pkgs", func(o *Options) { o.Shape = "nest"; o.Pkgs = 2 }, "only chain and dispatch"},
 		{"pkgs above n", func(o *Options) { o.Pkgs = 4 }, "above -n"},
+		{"bigdep pkgs", func(o *Options) { o.Shape = "bigdep"; o.Pkgs = 2 }, "not P packages"},
+		{"api on chain", func(o *Options) { o.API = 2 }, "only bigdep"},
+		{"api 1", func(o *Options) { o.Shape = "bigdep"; o.API = 1 }, "-api 1"},
+		{"api negative", func(o *Options) { o.Shape = "bigdep"; o.API = -3 }, "-api -3"},
+		{"api above n", func(o *Options) { o.Shape = "bigdep"; o.N = 12; o.API = 13 }, "-api 13"},
 	} {
 		o := ok
 		c.mod(&o)
@@ -229,5 +234,33 @@ func TestPruneCommitted(t *testing.T) {
 	}
 	if gone, _ := PruneCommitted(root, "go"); len(gone) != 0 {
 		t.Errorf("a second run removed %v", gone)
+	}
+}
+
+// TestBigdepScaleMeta: the -api option and the meta fields of bigdep, and that another shape's meta has none of them.
+func TestBigdepScaleMeta(t *testing.T) {
+	fake(t, false)
+	RegisterShape("go", "bigdep", func(o Options) (Program, error) {
+		return Program{Sources: []Source{{"bench.go", []byte("package main\n")}}, Flows: []Flow{{ID: "int-0-0", Flow: true, Type: "int"}}}, nil
+	})
+	root := repoRoot(t)
+	for _, c := range []struct{ n, api, want int }{{3, 0, 2}, {12, 0, 6}, {100, 0, 24}, {12, 12, 12}, {100, 25, 25}} {
+		p, err := Generate(Options{Lang: "go", Shape: "bigdep", N: c.n, API: c.api, Root: root})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p.Meta.API != c.want || p.Meta.Counts.LibFuncs != c.n {
+			t.Errorf("n=%d api=%d: meta api %d library_functions %d", c.n, c.api, p.Meta.API, p.Meta.Counts.LibFuncs)
+		}
+	}
+	p, err := Generate(Options{Lang: "go", Shape: "chain", N: 3, Root: root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b := string(MetaJSON(p.Meta)); strings.Contains(b, "api") || strings.Contains(b, "library") {
+		t.Errorf("chain meta has bigdep fields: %s", b)
+	}
+	if _, err := Generate(Options{Lang: "go", Shape: "bigdep", N: 12, API: 13, Root: root}); err == nil {
+		t.Error("api above n generated")
 	}
 }

@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep"}
 )
 
 // Limits of -n.
@@ -58,7 +58,9 @@ type Flow struct {
 type Counts struct {
 	Files       int `json:"files"`
 	Functions   int `json:"functions"`
-	ImportEdges int `json:"import_edges,omitempty"` // -pkgs only: imports between the packages (see Shape.Pkgs)
+	ImportEdges int `json:"import_edges,omitempty"`      // -pkgs only: imports between the packages (see Shape.Pkgs)
+	LibFiles    int `json:"library_files,omitempty"`     // bigdep only: the files of biglib/
+	LibFuncs    int `json:"library_functions,omitempty"` // bigdep only: the N functions of biglib/ (Functions is the library and the application)
 	Lines       int `json:"lines"`
 	Packages    int `json:"packages,omitempty"` // -pkgs only: the packages the units are split into, and the api package of dispatch
 	Rows        int `json:"rows"`
@@ -69,6 +71,7 @@ type Counts struct {
 
 // Meta is meta.json (keys in alphabetical order, see Flow).
 type Meta struct {
+	API         int      `json:"api,omitempty"` // bigdep only: -api M, the API functions the application calls
 	Complete    bool     `json:"complete"`
 	Counts      Counts   `json:"counts"`
 	FlowSources []int    `json:"flow_sources"`
@@ -98,6 +101,7 @@ type Options struct {
 	Types       string // int, string or both
 	PerFile     int
 	Pkgs        int
+	API         int    // -api M (bigdep only); 0 is the default, DefaultAPI(N)
 	Root        string // where truth/<lang>/_meta.json is read
 }
 
@@ -110,6 +114,14 @@ func (o Options) Lanes() []string {
 		return []string{"string"}
 	}
 	return []string{"int", "string"}
+}
+
+// APIOrDefault is -api M of a shape that has the option (bigdep): the option, or DefaultAPI(N).
+func (o Options) APIOrDefault() int {
+	if o.API != 0 {
+		return o.API
+	}
+	return DefaultAPI(o.N)
 }
 
 func (o Options) withDefaults() Options {
@@ -149,8 +161,19 @@ func (o Options) Validate() error {
 	if o.Pkgs < 1 {
 		return fmt.Errorf("-pkgs %d: must be at least 1", o.Pkgs)
 	}
+	if o.API != 0 {
+		sh, _ := ShapeByName(o.Shape)
+		switch {
+		case sh.WithAPI == nil:
+			return fmt.Errorf("-api %d: only bigdep has API functions", o.API)
+		case o.API < 2 || o.API > o.N:
+			return fmt.Errorf("-api %d: must be from 2 to -n %d", o.API, o.N)
+		}
+	}
 	if o.Pkgs > 1 {
 		switch o.Shape {
+		case "bigdep":
+			return fmt.Errorf("-pkgs %d: bigdep is one application and one dependency, not P packages", o.Pkgs)
 		case "scc":
 			return fmt.Errorf("-pkgs %d: scc is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs)
 		case "chain", "dispatch":
@@ -244,7 +267,11 @@ func Generate(o Options) (Program, error) {
 		pkgs = o.Pkgs
 		c.Packages, c.ImportEdges = sh.Pkgs(o.Pkgs)
 	}
-	p.Meta = Meta{Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
+	api := 0
+	if sh, ok := ShapeByName(o.Shape); ok && sh.WithAPI != nil {
+		api, c.LibFuncs = o.APIOrDefault(), o.N
+	}
+	p.Meta = Meta{API: api, Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
 	return p, nil
 }

@@ -26,6 +26,8 @@ func TestShapeCounts(t *testing.T) {
 		"nest":      func(n int) c { return c{2, n + 1, n + 1, n + 1, n + 1, n + 1} },
 		"dispatch":  func(n int) c { return c{n, n + 1, n, n, n, n} },
 		"closure":   func(n int) c { return c{n + 1, 0, n, n, n, n} },
+		// bigdep at the default M: 2 for n3, 6 for n12; half of the units carry the value
+		"bigdep": func(n int) c { m := DefaultAPI(n); return c{n + m, FillerTypes(n - m), m, m, flowing(m), m} },
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
@@ -61,7 +63,7 @@ func TestControlRule(t *testing.T) {
 				}
 			}
 			for _, r := range s.Rows(n, "string") {
-				if r.Flow || r.Implicit {
+				if _, reached := lowest[r.SinkID]; r.Flow || r.Implicit || !reached { // a dry sink: TestBigdepRows
 					continue
 				}
 				// every source strictly between the lowest reaching one and the control (cyclically) reaches the sink
@@ -188,4 +190,123 @@ func TestRowsPanicsOnReachOutsideTable(t *testing.T) {
 		}
 	}()
 	bad.Rows(3, "int")
+}
+
+func flowing(m int) (k int) {
+	for i := 0; i < m; i++ {
+		if APIKinds[i%len(APIKinds)].Flows {
+			k++
+		}
+	}
+	return
+}
+
+// TestBigdepRows: one control per sink, the positives are the flowing kinds, and a dry sink's control is its own unit's source.
+func TestBigdepRows(t *testing.T) {
+	for _, m := range []int{2, 6, 24, 25} {
+		n := 100
+		s := shape(t, "bigdep").WithAPI(m)
+		rows := s.Rows(n, "int")
+		pos, ctl := map[int]bool{}, map[int]int{}
+		for _, r := range rows {
+			if r.Flow {
+				pos[r.SinkID] = true
+				if r.SrcID != r.SinkID {
+					t.Errorf("M=%d: positive %s is off the diagonal", m, r.ID)
+				}
+			} else {
+				ctl[r.SinkID]++
+			}
+		}
+		for j := 0; j < m; j++ {
+			if ctl[j] != 1 {
+				t.Errorf("M=%d sink %d: %d controls", m, j, ctl[j])
+			}
+			if pos[j] != APIKinds[j%6].Flows {
+				t.Errorf("M=%d sink %d: positive %v", m, j, pos[j])
+			}
+		}
+		if len(pos) != flowing(m) || len(ctl) != m {
+			t.Errorf("M=%d: %d positives, %d controls", m, len(pos), len(ctl))
+		}
+		// the 3/3 split of every full cycle of 6
+		if m%6 == 0 && flowing(m)*2 != m {
+			t.Errorf("M=%d: %d flowing", m, flowing(m))
+		}
+		for _, r := range rows {
+			if !r.Flow && !pos[r.SinkID] && r.SrcID != r.SinkID {
+				t.Errorf("M=%d: dry control %s is not its unit's source", m, r.ID)
+			}
+		}
+		if s.Sources(n) != m || s.Sinks(n) != m || s.Functions(n) != n+m {
+			t.Errorf("M=%d: counts", m)
+		}
+	}
+	if DefaultAPI(3) != 2 || DefaultAPI(12) != 6 || DefaultAPI(100) != 24 || DefaultAPI(30000) != 24 {
+		t.Error("DefaultAPI")
+	}
+}
+
+// A dry sink of a unit with no source takes source 0 as its control.
+func TestDrySinkOfUnitWithoutSource(t *testing.T) {
+	s := Shape{Name: "dry", Sources: fixed(2), Sinks: fixed(2),
+		Units: func(int) []Unit { return []Unit{{Sources: []int{1}, Sinks: []int{0}}, {Sinks: []int{1}}} },
+		Reach: func(int) []Reach { return nil }}
+	var got [2]int
+	for _, r := range s.Rows(3, "int") {
+		got[r.SinkID] = r.SrcID
+	}
+	if got != [2]int{1, 0} {
+		t.Errorf("controls %v", got)
+	}
+}
+
+// legacyRows is Shape.Rows before the dry-sink rule; the six old shapes must give the same rows.
+func legacyRows(s Shape, n int, lane string) []Flow {
+	reaches := map[[2]int]bool{}
+	lowest := make([]int, s.Sinks(n))
+	for j := range lowest {
+		lowest[j] = -1
+	}
+	var rows []Flow
+	for _, r := range s.Reach(n) {
+		reaches[[2]int{r.Src, r.Sink}] = true
+		if lowest[r.Sink] < 0 || r.Src < lowest[r.Sink] {
+			lowest[r.Sink] = r.Src
+		}
+		rows = append(rows, row(lane, r.Src, r.Sink, true, r.Implicit))
+	}
+	for j, lo := range lowest {
+		for k := 1; k < s.Sources(n); k++ {
+			if c := (lo + k) % s.Sources(n); !reaches[[2]int{c, j}] {
+				rows = append(rows, row(lane, c, j, false, false))
+				break
+			}
+		}
+	}
+	return rows
+}
+
+func TestOldShapesRowsUnchanged(t *testing.T) {
+	for _, s := range ShapeTables {
+		if s.Name == "bigdep" {
+			continue
+		}
+		for _, n := range []int{3, 12, 50} {
+			for _, lane := range []string{"int", "string"} {
+				if got, want := s.Rows(n, lane), legacyRows(s, n, lane); !reflect.DeepEqual(got, want) {
+					t.Errorf("%s n=%d %s: rows changed", s.Name, n, lane)
+				}
+			}
+		}
+	}
+}
+
+func TestBigdepFamilies(t *testing.T) {
+	if FillerTypes(0) != 0 || FillerTypes(8) != 2 || FillerTypes(9) != 4 || FillerTypes(32) != 6 {
+		t.Error("FillerTypes")
+	}
+	if len(APIKinds) != 6 || flowing(6) != 3 {
+		t.Error("APIKinds")
+	}
 }

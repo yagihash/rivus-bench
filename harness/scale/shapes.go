@@ -1,6 +1,9 @@
 package scale
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // The language-neutral tables of the six shapes (the packages form reuses chain and dispatch).
 // A shape is a short "meaning table": how many sources, sinks, functions and types a size N has, which sinks each unit holds, and
@@ -31,6 +34,8 @@ type Shape struct {
 	// Pkgs is the packages form (-pkgs P, P > 1): how many packages the program has besides its root (the P unit packages and, for
 	// dispatch, the api package) and how many imports run between them. Nil for a shape that cannot be split.
 	Pkgs func(p int) (packages, edges int)
+	// WithAPI is the table of the same shape for -api m (the API functions the application calls). Nil for a shape without the option.
+	WithAPI func(m int) Shape
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
@@ -64,7 +69,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes, in the order of the plan.
+// ShapeTables are the six shapes of the plan, then bigdep.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -107,6 +112,65 @@ var ShapeTables = []Shape{
 	withPkgs(mkDiagonal("dispatch", plus(0), plus(1), func(n int) int { return n }), func(p int) (int, int) { return p + 1, p }),
 	// closure (§1.8): one helper and N functions, function i passes a closure over source i to it.
 	mkDiagonal("closure", plus(1), fixed(0), func(n int) int { return n }),
+	// bigdep (§1.9): N library functions in a separate package; the application calls M of them (-api, default DefaultAPI).
+	bigdep(DefaultAPI),
+}
+
+// DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
+func DefaultAPI(n int) int { return max(2, min(24, n/2)) }
+
+// APIKind is one of the six kinds of API function. API function i is of kind i mod 6; Flows says that it carries its argument to
+// the sink of its unit (a callback kind passes it to the application's closure). Each kind has an int and a string variant.
+type APIKind struct {
+	Name  string
+	Flows bool
+}
+
+// APIKinds are the kinds in the order of the cycle: three that carry the value, then three that do not.
+var APIKinds = []APIKind{{"pass", true}, {"store", true}, {"callback", true}, {"drop", false}, {"store-other", false}, {"callback-const", false}}
+
+// Family is one family of library filler: a block of 8 filler functions (a family instance) declares Types types and the functions
+// Funcs, in order. Filler function f is the f%8-th function of block f/8, and block g is of family g mod 4; the last block may be
+// partial. A language's renderer writes the bodies; the names and counts are the same in the three languages.
+type Family struct {
+	Name  string
+	Types int
+	Funcs [8]string
+}
+
+// Families are the four filler families (the library's syntax tree and visitor, stack and queue, sorted list, hash table).
+var Families = [4]Family{
+	{"tree", 2, [8]string{"accept", "walk", "eval", "depth", "count", "fold", "negate", "size"}},
+	{"queue", 2, [8]string{"push", "pop", "peek", "len", "grow", "drain", "rotate", "clear"}},
+	{"list", 1, [8]string{"insert", "find", "remove", "min", "merge", "split", "reverse", "len"}},
+	{"table", 1, [8]string{"put", "get", "probe", "resize", "checksum", "remove", "has", "clear"}},
+}
+
+// FillerTypes is the number of types of f filler functions.
+func FillerTypes(f int) (t int) {
+	for g := 0; g*8 < f; g++ {
+		t += Families[g%len(Families)].Types
+	}
+	return
+}
+
+// bigdep makes the table of the shape for an API size api(n): unit i is one call of API function i and the one sink of its result;
+// the application is the only place with a source or a sink, so source i reaches sink i exactly when API function i carries the value.
+// The filler is N-M functions; Functions counts the library and the M application units.
+func bigdep(api func(n int) int) Shape {
+	units, _ := diagonal(api)
+	return Shape{Name: "bigdep", Sources: api, Sinks: api, Units: units,
+		Functions: func(n int) int { return n + api(n) },
+		Types:     func(n int) int { return FillerTypes(n - api(n)) },
+		Reach: func(n int) (r []Reach) {
+			for i := 0; i < api(n); i++ {
+				if APIKinds[i%len(APIKinds)].Flows {
+					r = append(r, Reach{Src: i, Sink: i})
+				}
+			}
+			return
+		},
+		WithAPI: func(m int) Shape { return bigdep(fixed(m)) }}
 }
 
 // ShapeByName finds a shape of the table.
@@ -121,7 +185,8 @@ func ShapeByName(name string) (Shape, bool) {
 
 // Rows makes the rows of one lane (its name, "int" or "string") without positions: the positives, one control per sink, and the
 // implicit flag of the reach. The control of sink j is the first source after the lowest source that reaches j, in cyclic id
-// order, that does not reach j. The renderer fills Fixture, Func, Source and Sink from its writer; Generate sorts.
+// order, that does not reach j. A sink that no source reaches (a dry sink) is allowed when a unit holds it: its control is that
+// unit's first source, or source 0 when the unit has none. The renderer fills Fixture, Func, Source and Sink from its writer; Generate sorts.
 func (s Shape) Rows(n int, lane string) []Flow {
 	reach := s.Reach(n)
 	reaches := make(map[[2]int]bool) // lookup only, never ranged over
@@ -142,8 +207,13 @@ func (s Shape) Rows(n int, lane string) []Flow {
 	}
 	ns := s.Sources(n)
 	for j, lo := range lowest {
-		if lo < 0 { // a table whose sink no source reaches has no control to pick
-			panic(fmt.Sprintf("shape %s n=%d: no source reaches sink %d", s.Name, n, j))
+		if lo < 0 { // a dry sink: its control is the first source of the unit that holds it
+			c, ok := s.drySource(n, j)
+			if !ok {
+				panic(fmt.Sprintf("shape %s n=%d: no source reaches sink %d", s.Name, n, j))
+			}
+			rows = append(rows, row(lane, c, j, false, false))
+			continue
 		}
 		for k := 1; k < ns; k++ {
 			c := (lo + k) % ns
@@ -154,6 +224,23 @@ func (s Shape) Rows(n int, lane string) []Flow {
 		}
 	}
 	return rows
+}
+
+// drySource is the control of a sink that no source reaches: the first source of the unit that holds the sink, or source 0 when that unit
+// has no source. It reports false when no unit holds the sink.
+func (s Shape) drySource(n, sink int) (int, bool) {
+	if s.Units == nil {
+		return 0, false
+	}
+	for _, u := range s.Units(n) {
+		if slices.Contains(u.Sinks, sink) {
+			if len(u.Sources) > 0 {
+				return u.Sources[0], true
+			}
+			return 0, true
+		}
+	}
+	return 0, false
 }
 
 func row(lane string, src, sink int, flow, implicit bool) Flow {
