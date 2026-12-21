@@ -9,7 +9,6 @@ func init() {
 		}
 		return goWrap(o, goWrapLane)
 	})
-	RegisterWrapWide("go")
 }
 
 // goWrapArg is what the request of wrap is: its type, the empty request that drop passes on, the body of unit i, which calls the chain
