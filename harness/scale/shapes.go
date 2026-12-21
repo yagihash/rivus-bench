@@ -1,9 +1,6 @@
 package scale
 
-import (
-	"fmt"
-	"slices"
-)
+import "fmt"
 
 // The language-neutral tables of the shapes (the packages form reuses chain and dispatch).
 // A shape is a short "meaning table": how many sources, sinks, functions and types a size N has, which sinks each unit holds, and
@@ -211,10 +208,14 @@ func (s Shape) Rows(n int, lane string) []Flow {
 		}
 		rows = append(rows, row(lane, r.Src, r.Sink, true, r.Implicit))
 	}
+	var dry map[int]int // built at the first dry sink, once: Units(n) is as long as the program
 	ns := s.Sources(n)
 	for j, lo := range lowest {
 		if lo < 0 { // a dry sink: its control is the first source of the unit that holds it
-			c, ok := s.drySource(n, j)
+			if dry == nil {
+				dry = s.drySources(n)
+			}
+			c, ok := dry[j]
 			if !ok {
 				panic(fmt.Sprintf("shape %s n=%d: no source reaches sink %d", s.Name, n, j))
 			}
@@ -232,21 +233,25 @@ func (s Shape) Rows(n int, lane string) []Flow {
 	return rows
 }
 
-// drySource is the control of a sink that no source reaches: the first source of the unit that holds the sink, or source 0 when that unit
-// has no source. It reports false when no unit holds the sink.
-func (s Shape) drySource(n, sink int) (int, bool) {
+// drySources gives, for every sink a unit holds, the control it takes when no source reaches it: the first source of the first unit
+// that holds the sink, or source 0 when that unit has no source. A sink that no unit holds is absent.
+func (s Shape) drySources(n int) map[int]int { // lookup only, never ranged over
+	m := make(map[int]int)
 	if s.Units == nil {
-		return 0, false
+		return m
 	}
 	for _, u := range s.Units(n) {
-		if slices.Contains(u.Sinks, sink) {
-			if len(u.Sources) > 0 {
-				return u.Sources[0], true
+		src := 0
+		if len(u.Sources) > 0 {
+			src = u.Sources[0]
+		}
+		for _, sink := range u.Sinks {
+			if _, ok := m[sink]; !ok {
+				m[sink] = src
 			}
-			return 0, true
 		}
 	}
-	return 0, false
+	return m
 }
 
 func row(lane string, src, sink int, flow, implicit bool) Flow {
