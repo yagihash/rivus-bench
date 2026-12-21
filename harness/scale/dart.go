@@ -1,7 +1,9 @@
 package scale
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -169,7 +171,15 @@ func checkDart(dir string, m Meta) error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, "bench.dart")
+	args := []string{"compile", "kernel", "-o", dill}
+	if m.Shape == "bigdep" { // pub get would write .dart_tool into the committed directory: the package config goes to the temp directory
+		pc, err := dartPackageConfig(abs, tmp, m.LangVersion)
+		if err != nil {
+			return err
+		}
+		args = append(args, "--packages="+pc)
+	}
+	cmd := exec.Command("dart", append(args, "bench.dart")...)
 	cmd.Dir = abs
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("dart compile kernel: %v\n%s", err, out)
@@ -190,6 +200,23 @@ func checkDart(dir string, m Meta) error {
 		return err
 	}
 	return CheckPasses(dir, ps)
+}
+
+// dartPackageConfig writes the package_config.json of a bigdep program into tmp, the file `dart pub get` would make: the application
+// (scalebench, at dir) and the path package biglib (dir/biglib). It returns the path of the file.
+func dartPackageConfig(dir, tmp, version string) (string, error) {
+	uri := func(p string) string { return (&url.URL{Scheme: "file", Path: filepath.ToSlash(p)}).String() }
+	lv := strings.Join(strings.SplitN(version, ".", 3)[:2], ".")
+	doc := map[string]any{"configVersion": 2, "packages": []map[string]string{
+		{"name": "biglib", "rootUri": uri(filepath.Join(dir, "biglib")), "packageUri": "lib/", "languageVersion": lv},
+		{"name": "scalebench", "rootUri": uri(dir), "packageUri": "lib/", "languageVersion": lv},
+	}}
+	b, err := json.Marshal(doc)
+	if err != nil {
+		return "", err
+	}
+	pc := filepath.Join(tmp, "package_config.json")
+	return pc, os.WriteFile(pc, b, 0o644)
 }
 
 // dartRows makes the rows of one lane from the shape's table and the positions the renderer wrote: src and sink by id, and fn, the
