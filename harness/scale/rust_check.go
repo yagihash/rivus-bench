@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -19,10 +20,20 @@ func checkRust(dir string, m Meta) error {
 	}
 	defer os.RemoveAll(tmp)
 	bin := filepath.Join(tmp, "bin")
-	args := []string{"--edition=2024", "--crate-type=bin", "--crate-name=scalebench", "-C", "opt-level=0", "-C", "debuginfo=1",
-		"-C", "debug-assertions=on", "-C", "overflow-checks=on", "-C", "panic=unwind", "--color=never", "-o", bin}
+	base := []string{"--edition=2024", "-C", "opt-level=0", "-C", "debuginfo=1", "-C", "debug-assertions=on", "-C", "overflow-checks=on",
+		"-C", "panic=unwind", "--color=never"}
 	if runtime.GOOS == "darwin" {
-		args = append(args, "-C", "split-debuginfo=unpacked") // packed needs dsymutil, which the sandbox cannot run
+		base = append(base, "-C", "split-debuginfo=unpacked") // packed needs dsymutil, which the sandbox cannot run
+	}
+	args := append(slices.Clone(base), "--crate-type=bin", "--crate-name=scalebench", "-o", bin)
+	if m.Shape == "bigdep" { // the dependency is a crate of its own: build it as an rlib first, then link the application to it
+		rlib := filepath.Join(tmp, "libbiglib.rlib")
+		lib := exec.Command("rustc", append(slices.Clone(base), "--crate-type=rlib", "--crate-name=biglib", "-o", rlib, "biglib/src/lib.rs")...)
+		lib.Dir = dir
+		if b, err := lib.CombinedOutput(); err != nil {
+			return fmt.Errorf("%s: rustc biglib: %v\n%s", dir, err, b)
+		}
+		args = append(args, "--extern", "biglib="+rlib)
 	}
 	cmd := exec.Command("rustc", append(args, "main.rs")...)
 	cmd.Dir = dir
