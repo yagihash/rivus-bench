@@ -38,7 +38,7 @@ func TestGoWrapSeries(t *testing.T) {
 	for _, l := range []int{1, 5, 10, 20, 40} {
 		p := wrapProgram(t, 12, KnobSet{"levels": l})
 		c := p.Meta.Counts
-		if c.Functions != 2*(3*l+1+2*12) || c.Types != 0 || c.Sources != 24 || c.Sinks != 24 || c.Rows != 32 || c.Slots != 0 {
+		if c.Functions != 2*(3*l+1+2*12) || c.Types != 2 || c.Sources != 24 || c.Sinks != 24 || c.Rows != 32 || c.Slots != 0 {
 			t.Errorf("-levels %d: counts %+v", l, c)
 		}
 		if m := p.Meta; m.Levels != l || m.Fields != 0 || m.Depth != nil || m.Hops != 0 {

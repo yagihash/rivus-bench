@@ -1,1 +1,1 @@
-{"complete":true,"counts":{"files":5,"functions":20,"lines":199,"rows":8,"sinks":6,"sources":6,"types":0},"flow_sources":[-1,6,-37,1000],"lang":"go","lang_version":"go1.27","levels":1,"n":3,"per_file":250,"schema":1,"shape":"wrap","toolchain":"go1.27.5","types":["int","string"]}
+{"complete":true,"counts":{"files":5,"functions":20,"lines":199,"rows":8,"sinks":6,"sources":6,"types":2},"flow_sources":[-1,6,-37,1000],"lang":"go","lang_version":"go1.27","levels":1,"n":3,"per_file":250,"schema":1,"shape":"wrap","toolchain":"go1.27.5","types":["int","string"]}
