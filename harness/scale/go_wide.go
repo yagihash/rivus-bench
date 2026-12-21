@@ -10,8 +10,9 @@ func init() {
 }
 
 // goWide renders wide: C = N callers, each building its own value of the wide types W0..WD (F scalar fields a0.. and a `next` to the
-// next level), writing source i into one slot, passing the value through H shared hops and sinking the own slot and its sibling. The
-// types, setters, getters and hops are in wide.go (goWideFile, written once for both lanes); the callers are the units.
+// next level), writing source i into K slots, rebuilding the value R times, passing it through H shared hops and sinking the first own
+// slot and the slot after the last. The
+// types, setters, getters, rebuild functions and hops are in wide.go (goWideFile, written once for both lanes); the callers are the units.
 func goWide(o Options) (Program, error) {
 	sh, _ := ShapeByName("wide")
 	sh = sh.WithKnobs(o.Knobs)
@@ -34,14 +35,29 @@ func goWide(o Options) (Program, error) {
 		w.Line("package main")
 		for i := f * o.PerFile; i < o.N && goFileOf(i, o.PerFile) == f; i++ {
 			for _, l := range lanes {
-				p, q := i%s, (i%s+1)%s
+				p, q := i%s, (i%s+ws.Filled)%s
 				w.Line("")
 				w.Line(fmt.Sprintf("func %su%d() {", l.Prefix, i))
 				w.Open()
-				w.Tok(fmt.Sprintf("w := %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
-				src := w.Tok(l.Source + "(")
-				w.Tok(fmt.Sprintf("%d))", i))
-				w.End()
+				var src Pos
+				if ws.Filled == 1 {
+					w.Tok(fmt.Sprintf("w := %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
+					src = w.Tok(l.Source + "(")
+					w.Tok(fmt.Sprintf("%d))", i))
+					w.End()
+				} else { // one source, written into every filled slot
+					w.Tok("v := ")
+					src = w.Tok(l.Source + "(")
+					w.Tok(fmt.Sprintf("%d)", i))
+					w.End()
+					w.Line(fmt.Sprintf("w := %sset_%d(%snew_wide(), v)", l.Prefix, p, l.Prefix))
+					for k := 1; k < ws.Filled; k++ {
+						w.Line(fmt.Sprintf("w = %sset_%d(w, v)", l.Prefix, (p+k)%s))
+					}
+				}
+				if ws.Rebuild > 0 {
+					w.Line(fmt.Sprintf("w = %srebuild0(w)", l.Prefix))
+				}
 				w.Line(fmt.Sprintf("w = %shop0(w)", l.Prefix))
 				own := w.Tok(l.Sink + "(")
 				w.Tok(fmt.Sprintf("%d, %sget_%d(w))", 2*i, l.Prefix, p))
@@ -79,7 +95,8 @@ func goWide(o Options) (Program, error) {
 }
 
 // goWideFile is wide.go: the level types, new_wide, a setter and a getter per slot and the hops, for each lane. Slot s is field s%F of
-// level s/F; the setter writes it and returns the value, the getter reads it, the hops look at no field. It is the emitter of the wide
+// level s/F; the setter writes it and returns the value, the getter reads it, a rebuild function reads every
+// field of every level and builds a new value from them before it calls the next, the hops look at no field. It is the emitter of the wide
 // value, kept apart from the callers so another shape can use it.
 func goWideFile(lanes []Lane, ws WideSize) Source {
 	w := &Writer{Indent: "\t"}
@@ -126,6 +143,9 @@ func goWideFile(lanes []Lane, ws WideSize) Source {
 			w.Line("")
 			w.Line(fmt.Sprintf("func %sget_%d(w *%sW0) %s { return %s }", p, s, p, t, path))
 		}
+		for r := 0; r < ws.Rebuild; r++ {
+			goRebuild(w, p, r, ws)
+		}
 		for h := 0; h < ws.Hops; h++ {
 			w.Line("")
 			body := "w"
@@ -136,4 +156,38 @@ func goWideFile(lanes []Lane, ws WideSize) Source {
 		}
 	}
 	return Source{"wide.go", w.Bytes()}
+}
+
+// goRebuild writes rebuild_r: the copy constructor of the value, one assignment per field, the levels from the innermost out (w<d> is the
+// old level d, n<d> the new one), then the next rebuild function.
+func goRebuild(w *Writer, p string, r int, ws WideSize) {
+	w.Line("")
+	w.Line(fmt.Sprintf("func %srebuild%d(w *%sW0) *%sW0 {", p, r, p, p))
+	w.Open()
+	old := "w"
+	for d := 1; d <= ws.Nest; d++ {
+		w.Line(fmt.Sprintf("w%d := %s.next", d, old))
+		old = fmt.Sprintf("w%d", d)
+	}
+	for d := ws.Nest; d >= 0; d-- {
+		from := "w"
+		if d > 0 {
+			from = fmt.Sprintf("w%d", d)
+		}
+		next := ""
+		if d < ws.Nest {
+			next = fmt.Sprintf("next: n%d", d+1)
+		}
+		w.Line(fmt.Sprintf("n%d := &%sW%d{%s}", d, p, d, next))
+		for k := 0; k < ws.Fields; k++ {
+			w.Line(fmt.Sprintf("n%d.a%d = %s.a%d", d, k, from, k))
+		}
+	}
+	res := "n0"
+	if r+1 < ws.Rebuild {
+		res = fmt.Sprintf("%srebuild%d(n0)", p, r+1)
+	}
+	w.Line("return " + res)
+	w.Close()
+	w.Line("}")
 }

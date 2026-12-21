@@ -7,7 +7,7 @@ import (
 
 // TestDartWideText: n3-min, the int lane: the classes and one caller, with its sibling slot.
 func TestDartWideText(t *testing.T) {
-	p := dartShape(t, "wide", Options{N: 3, Types: "int", Knobs: MinKnobs("wide")})
+	p := dartShape(t, "wide", Options{N: 3, Types: "int", Knobs: MinKnobs("wide", "dart")})
 	want := "class W0 {\n  int a0 = 0;\n  int a1 = 0;\n}\n\nW0 new_wide() => W0();\n\n" +
 		"W0 set_0(W0 w, int v) {\n  w.a0 = v;\n  return w;\n}\n\nint get_0(W0 w) => w.a0;\n\n" +
 		"W0 set_1(W0 w, int v) {\n  w.a1 = v;\n  return w;\n}\n\nint get_1(W0 w) => w.a1;\n\nW0 hop0(W0 w) => w;\n"

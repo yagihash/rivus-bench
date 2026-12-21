@@ -266,25 +266,27 @@ func unitRows(name string, n int, lane, prefix string, src, sink func(id int) st
 	return rows
 }
 
-// WideSize is the size knobs of a wide value: Fields scalar fields per level type, Nest levels below the top type (Nest+1 types) and
-// Hops pass-through functions.
-type WideSize struct{ Fields, Nest, Hops int }
+// WideSize is the size knobs of a wide value: Fields scalar fields per level type, Nest levels below the top type (Nest+1 types),
+// Hops pass-through functions, Rebuild field-by-field copies before the hops and Filled slots that hold a caller's source.
+type WideSize struct{ Fields, Nest, Hops, Rebuild, Filled int }
 
 func wideSize(k KnobSet) WideSize {
-	return WideSize{k.Knob("fields"), k.Knob("nest"), k.Knob("hops")}
+	return WideSize{k.Knob("fields"), k.Knob("nest"), k.Knob("hops"), k.Knob("rebuild"), k.Knob("filled")}
 }
 
 // Slots is S, the scalar slots of one value: every field of every level.
 func (w WideSize) Slots() int { return (w.Nest + 1) * w.Fields }
 
-// Funcs are the functions of the wide emitter, per lane: new_wide, a setter and a getter per slot, and the hops. Callers are not counted.
-func (w WideSize) Funcs() int { return 2*w.Slots() + w.Hops + 1 }
+// Funcs are the functions of the wide emitter, per lane: new_wide, a setter and a getter per slot, the rebuild functions and
+// the hops. Callers are not counted.
+func (w WideSize) Funcs() int { return 2*w.Slots() + w.Rebuild + w.Hops + 1 }
 
 // Types are the level types W0..W(Nest).
 func (w WideSize) Types() int { return w.Nest + 1 }
 
 // wide makes the table of the shape for the size knobs k (nil is the defaults): N callers, each with its own mutable wide value. Caller i
-// writes source i into slot p = i mod S, passes the value through the hops, and sinks slot p (sink 2i, reached) and the slot (p+1) mod S,
+// writes source i into the K = Filled slots p = i mod S, ..., p+K-1 (mod S), has the value rebuilt Rebuild times and passed through the
+// hops, and sinks slot p (sink 2i, reached) and the slot (p+K) mod S,
 // which nothing wrote (sink 2i+1, a dry sink of unit i). A field that holds a constant is a real non-flow, found by the run.
 func wide(k KnobSet) Shape {
 	w := wideSize(k)

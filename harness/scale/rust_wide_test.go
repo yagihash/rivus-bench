@@ -7,7 +7,7 @@ import (
 
 // TestRustWideText: n3-min, the int lane: the struct, the functions and one caller, with its sibling slot.
 func TestRustWideText(t *testing.T) {
-	p := rustWideProgram(t, Options{N: 3, Types: "int", Knobs: MinKnobs("wide")})
+	p := rustWideProgram(t, Options{N: 3, Types: "int", Knobs: MinKnobs("wide", "rust")})
 	want := "pub struct W0 {\n    pub a0: i64,\n    pub a1: i64,\n}\n\npub fn new_wide() -> W0 {\n    let w0 = W0 { a0: 0, a1: 0 };\n    w0\n}\n\n" +
 		"pub fn set_0(mut w: W0, v: i64) -> W0 {\n    w.a0 = v;\n    w\n}\n\npub fn get_0(w: &W0) -> i64 { w.a0 }\n\n" +
 		"pub fn set_1(mut w: W0, v: i64) -> W0 {\n    w.a1 = v;\n    w\n}\n\npub fn get_1(w: &W0) -> i64 { w.a1 }\n\n" +
