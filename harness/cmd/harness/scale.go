@@ -32,7 +32,7 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 	api := fs.Int("api", 0, "gen-scale: API functions the application calls (bigdep; 0 is the default, max(2, min(24, N/2)))")
 	knobs := map[string]*int{} // the size flags of scale.Knobs, set only when given
 	for _, k := range scale.Knobs {
-		knobs[k.Flag] = fs.Int(k.Flag, k.Def, fmt.Sprintf("gen-scale: %s (%d to %d, default %d)", strings.Join(k.Shapes, ", "), k.Min, k.Max, k.Def))
+		knobs[k.Flag] = fs.Int(k.Flag, k.Def, "gen-scale: "+k.Help())
 	}
 	wrapArg := fs.String("wrap-arg", "", "gen-scale: wrap, what the request is: lane (the default) or wide (then the knobs of wide apply)")
 	committed := fs.Bool("committed", false, "gen-scale: write every committed perf/<lang>/ program")

@@ -1,7 +1,9 @@
 package scale
 
 import (
+	"encoding/json"
 	"go/format"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -138,5 +140,78 @@ func sameWideCounts(t *testing.T, got, goProg Program) {
 	g.Files, g.Lines, w.Files, w.Lines = 0, 0, 0, 0
 	if g != w {
 		t.Errorf("counts: %+v, go %+v", g, w)
+	}
+}
+
+// TestGoWideDeepAndBroad: at the largest -nest and at the largest -fields the long getters are still gofmt text, and the program builds
+// and keeps its truth.
+func TestGoWideDeepAndBroad(t *testing.T) {
+	for _, k := range []KnobSet{{"nest": 64, "fields": 2}, {"nest": 14}, {"fields": 256}} {
+		p := wideProgram(t, 3, k)
+		for _, s := range p.Sources {
+			if strings.HasSuffix(s.Name, ".go") {
+				if out, err := format.Source(s.Text); err != nil || string(out) != string(s.Text) {
+					t.Errorf("%v: %s is not gofmt text: %v", k, s.Name, err)
+				}
+			}
+		}
+		dir := filepath.Join(t.TempDir(), "p")
+		if err := WriteDir(dir, p); err != nil {
+			t.Fatal(err)
+		}
+		if err := CheckDir(dir); err != nil {
+			t.Errorf("%v: %v", k, err)
+		}
+	}
+}
+
+// TestKnobProduct: -n times -filled is capped, alone and with wrap, and the message names both knobs.
+func TestKnobProduct(t *testing.T) {
+	for _, o := range []Options{
+		{Lang: "go", Shape: "wide", N: MaxN, Knobs: KnobSet{"filled": 9}},
+		{Lang: "go", Shape: "wrap", WrapArg: "wide", N: 101, Knobs: KnobSet{"filled": 8000, "fields": 256, "nest": 31}},
+	} {
+		if err := o.Validate(); err == nil || !strings.Contains(err.Error(), "-n times -filled") {
+			t.Errorf("-n %d %v: got %v", o.N, o.Knobs, err)
+		}
+	}
+	if err := (Options{Lang: "go", Shape: "wide", N: MaxN, Knobs: KnobSet{"filled": 8}}).Validate(); err != nil {
+		t.Errorf("the cap itself is allowed: %v", err)
+	}
+}
+
+// TestKnobMetaKeys: meta.json has the keys of the knobs the shape (or form) takes, and of no other knob.
+func TestKnobMetaKeys(t *testing.T) {
+	metaKey := map[string]string{"nest": "depth"} // the other knobs are written under their flag
+	for _, o := range []Options{{Shape: "chain"}, {Shape: "wide"}, {Shape: "wrap"}, {Shape: "wrap", WrapArg: "wide"}} {
+		o.Lang, o.N, o.Root = "go", 3, repoRoot(t)
+		takes := map[string]bool{}
+		for _, k := range KnobsOf(o.form()) {
+			takes[k.Flag] = true
+			if o.Knobs == nil {
+				o.Knobs = KnobSet{}
+			}
+			o.Knobs[k.Flag] = k.Def
+			if k.Flag == "rebuild" || k.Flag == "filled" {
+				o.Knobs[k.Flag] = 2 // their keys are left out at the default
+			}
+		}
+		p, err := Generate(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var keys map[string]any
+		if err := json.Unmarshal(MetaJSON(p.Meta), &keys); err != nil {
+			t.Fatal(err)
+		}
+		for _, k := range Knobs {
+			name := k.Flag
+			if m, ok := metaKey[name]; ok {
+				name = m
+			}
+			if _, ok := keys[name]; ok != takes[k.Flag] {
+				t.Errorf("%s: key %q present %v, want %v", o.form(), name, ok, takes[k.Flag])
+			}
+		}
 	}
 }

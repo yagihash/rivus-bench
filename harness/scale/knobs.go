@@ -4,15 +4,18 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 )
 
 // Knob is one per-shape size flag (-fields, -nest, ...): its range, its default, and the shapes that take it. The table Knobs drives Validate,
-// the defaults, the n3-min program of Committed and the meta fields, so a later shape adds an entry here, not another `if`.
+// the defaults, the flag help, the n3-min program of Committed and the meta fields, so a later shape adds an entry here, not another `if`.
 type Knob struct {
 	Flag          string
 	Min, Def, Max int
 	Shapes        []string
+	UpTo          string // what the help says of the upper end, when it is not Max
+	TimesN        int    // the product rule: -n times the value is at most this; 0 for none
 }
 
 // wrapWideForm names wrap with -wrap-arg wide in the knob table: it takes the knobs of wrap and of the wide value.
@@ -21,14 +24,44 @@ const wrapWideForm = "wrap -wrap-arg wide"
 // MaxSlots caps the slot count S = (nest+1)*fields of a wide value.
 const MaxSlots = 8192
 
+// maxFills caps -n times -filled, the lines (per lane) that write the filled slots. A caller is about 8 lines, so this is what -n at its
+// cap, MaxN, already makes; -n and -filled together make no larger program than -n alone.
+const maxFills = 8 * MaxN
+
+var wideForms = []string{"wide", wrapWideForm}
+
 // Knobs are the per-shape size flags. The caps are provisional: they limit code size, and a change is a one-number edit.
 var Knobs = []Knob{
-	{"fields", 2, 8, 256, []string{"wide", wrapWideForm}},          // scalar fields per level type
-	{"nest", 0, 2, 64, []string{"wide", wrapWideForm}},             // nesting levels below the top type
-	{"hops", 1, 4, 100000, []string{"wide", wrapWideForm}},         // shared pass-through functions the value travels
-	{"rebuild", 0, 0, 64, []string{"wide", wrapWideForm}},          // times the value is rebuilt field by field before the hops
-	{"filled", 1, 1, MaxSlots - 1, []string{"wide", wrapWideForm}}, // slots a caller writes its source into; also at most S-1
-	{"levels", 1, 4, 1000, []string{"wrap", wrapWideForm}},         // wrappers a request passes before its handler
+	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: wideForms},  // scalar fields per level type
+	{Flag: "nest", Min: 0, Def: 2, Max: 64, Shapes: wideForms},     // nesting levels below the top type
+	{Flag: "hops", Min: 1, Def: 4, Max: 100000, Shapes: wideForms}, // shared pass-through functions the value travels
+	{Flag: "rebuild", Min: 0, Def: 0, Max: 64, Shapes: wideForms},  // times the value is rebuilt field by field before the hops
+	{Flag: "filled", Min: 1, Def: 1, Max: MaxSlots - 1, Shapes: wideForms, // slots a caller writes its source into
+		UpTo: "S-1, S = (nest+1)*fields", TimesN: maxFills},
+	{Flag: "levels", Min: 1, Def: 4, Max: 1000, Shapes: []string{"wrap", wrapWideForm}}, // wrappers a request passes before its handler
+}
+
+// Help is the text of the knob's flag: the shapes that take it, the languages that have those shapes, its range and default, and its
+// product rule.
+func (k Knob) Help() string {
+	var ls []string
+	for _, l := range Langs {
+		if slices.ContainsFunc(k.Shapes, func(form string) bool {
+			shape, _, _ := strings.Cut(form, " ")
+			_, ok := renderers[key{l, shape}]
+			return ok
+		}) {
+			ls = append(ls, l)
+		}
+	}
+	upTo := k.UpTo
+	if upTo == "" {
+		upTo = strconv.Itoa(k.Max)
+	}
+	if k.TimesN > 0 {
+		upTo += fmt.Sprintf("; -n times -%s at most %d", k.Flag, k.TimesN)
+	}
+	return fmt.Sprintf("-shape %s; lang %s (%d to %s; default %d)", strings.Join(k.Shapes, " or "), strings.Join(ls, ", "), k.Min, upTo, k.Def)
 }
 
 // KnobSet is the size flags of one program: the ones that were given. A flag that is not here has its default.
@@ -81,7 +114,7 @@ func MinKnobs(shape string) KnobSet {
 }
 
 // validateKnobs refuses -wrap-arg for another shape, a flag that the shape does not take, or out of its range, and a wide value
-// with too many slots.
+// with too many slots, or a knob whose product with -n is above its cap.
 func (o Options) validateKnobs() error {
 	switch {
 	case o.WrapArg != "" && o.WrapArg != "lane" && o.WrapArg != "wide":
@@ -114,6 +147,11 @@ func (o Options) validateKnobs() error {
 		}
 		if w.Filled >= s {
 			return fmt.Errorf("-filled %d: must be less than the %d slots of -fields %d and -nest %d", w.Filled, s, w.Fields, w.Nest)
+		}
+	}
+	for _, k := range Knobs {
+		if v := o.Knobs.Knob(k.Flag); k.TimesN > 0 && slices.Contains(k.Shapes, o.form()) && o.N*v > k.TimesN {
+			return fmt.Errorf("-n %d and -%s %d: -n times -%s is %d, at most %d", o.N, k.Flag, v, k.Flag, o.N*v, k.TimesN)
 		}
 	}
 	return nil
