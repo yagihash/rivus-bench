@@ -28,6 +28,8 @@ func TestShapeCounts(t *testing.T) {
 		"closure":   func(n int) c { return c{n + 1, 0, n, n, n, n} },
 		// bigdep at the default M: 2 for n3, 6 for n12; half of the units carry the value
 		"bigdep": func(n int) c { m := DefaultAPI(n); return c{n + m, FillerTypes(n - m), m, m, flowing(m), m} },
+		// wide at the defaults (F=8, D=2, H=4: S=24): C callers, two sinks each, one reached; the sibling slot is a dry sink
+		"wide": func(n int) c { return c{n + 2*24 + 4 + 1, 3, n, 2 * n, n, 2 * n} },
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
@@ -289,7 +291,7 @@ func legacyRows(s Shape, n int, lane string) []Flow {
 
 func TestOldShapesRowsUnchanged(t *testing.T) {
 	for _, s := range ShapeTables {
-		if s.Name == "bigdep" {
+		if s.Name == "bigdep" || s.Name == "wide" {
 			continue
 		}
 		for _, n := range []int{3, 12, 50} {
