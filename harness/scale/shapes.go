@@ -323,11 +323,12 @@ func WrapKind(i int) int { return i % 3 }
 // Unit i calls the chain around handler i with source i. Only a WrapPass handler is reached; the other two sinks are dry, so the constant
 // and the dropped request are real non-flows, found by the run. Functions: L wrappers, L builders of the whole chain, L builders of the
 // cut chain, drop, N handlers and N units.
+// Types: the named handler type.
 func wrap(k KnobSet) Shape {
 	l := k.Knob("levels")
 	count := func(n int) int { return n }
 	units, _ := diagonal(count)
-	return Shape{Name: "wrap", Functions: func(n int) int { return 3*l + 1 + 2*n }, Types: fixed(0), Sources: count, Sinks: count, Units: units,
+	return Shape{Name: "wrap", Functions: func(n int) int { return 3*l + 1 + 2*n }, Types: fixed(1), Sources: count, Sinks: count, Units: units,
 		Reach: func(n int) (r []Reach) {
 			for i := 0; i < n; i++ {
 				if WrapKind(i) == WrapPass {
