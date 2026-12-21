@@ -31,8 +31,6 @@ func TestWideKnobTable(t *testing.T) {
 		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"filled": 0}}, "-filled 0: must be from 1"},
 		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"filled": 24}}, "-filled 24: must be less than the 24 slots"},
 		{Options{Lang: "go", Shape: "chain", N: 3, Knobs: KnobSet{"rebuild": 1}}, "-rebuild 1: only wide takes it"},
-		{Options{Lang: "dart", Shape: "wide", N: 3, Knobs: KnobSet{"rebuild": 1}}, "-rebuild 1: only -lang go takes it"},
-		{Options{Lang: "rust", Shape: "wide", N: 3, Knobs: KnobSet{"filled": 2}}, "-filled 2: only -lang go takes it"},
 		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"bogus": 1}}, "not a size flag"},
 	} {
 		if err := c.o.Validate(); err == nil || !strings.Contains(err.Error(), c.want) {
@@ -77,7 +75,7 @@ func TestGoWideSeries(t *testing.T) {
 			}
 		}
 	}
-	min := wideProgram(t, 3, MinKnobs("wide", "go"))
+	min := wideProgram(t, 3, MinKnobs("wide"))
 	if m := min.Meta; m.Fields != 2 || m.Depth == nil || *m.Depth != 0 || m.Hops != 1 || m.Counts.Slots != 2 {
 		t.Errorf("n3-min meta %+v", m)
 	}
@@ -130,5 +128,15 @@ func TestGoWideRebuildFilled(t *testing.T) {
 	}
 	if m := wideProgram(t, 3, KnobSet{"rebuild": 0, "filled": 1}).Meta; m.Rebuild != 0 || m.Filled != 0 {
 		t.Errorf("defaults are not written: %+v", m)
+	}
+}
+
+// sameWideCounts checks that another language's program has the counts of the Go one; files and lines differ by language.
+func sameWideCounts(t *testing.T, got, goProg Program) {
+	t.Helper()
+	g, w := got.Meta.Counts, goProg.Meta.Counts
+	g.Files, g.Lines, w.Files, w.Lines = 0, 0, 0, 0
+	if g != w {
+		t.Errorf("counts: %+v, go %+v", g, w)
 	}
 }
