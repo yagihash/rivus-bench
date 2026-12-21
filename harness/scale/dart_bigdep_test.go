@@ -25,13 +25,15 @@ func TestDartBigdepLibrary(t *testing.T) {
 	fn := regexp.MustCompile(`(?m)^(?:\([^)]*\)|[\w<>?]+) (\w+)\(`)
 	for _, c := range []struct{ n, api int }{{3, 0}, {12, 0}, {75, 0}, {75, 30}} {
 		p := dartBigdepProgram(t, c.n, c.api, "both")
-		funcs, types, files := 0, 0, 0
+		funcs, types, all := 0, 0, 0
 		var names []string
 		for _, s := range p.Sources {
+			if strings.HasPrefix(s.Name, "biglib/") {
+				all++
+			}
 			if !strings.HasPrefix(s.Name, "biglib/lib/src/") {
 				continue
 			}
-			files++
 			if re := regexp.MustCompile(`(?i)source|sink|scalebench`); re.Match(s.Text) {
 				t.Errorf("%s mentions the application: %s", s.Name, re.Find(s.Text))
 			}
@@ -59,7 +61,7 @@ func TestDartBigdepLibrary(t *testing.T) {
 				t.Fatalf("n=%d filler %d: %s, want %s", c.n, f, names[f], want)
 			}
 		}
-		if got := p.Meta.Counts; got.LibFiles != files+3 || got.Functions != c.n-m+4*m {
+		if got := p.Meta.Counts; got.LibFiles != all || got.Functions != c.n-m+4*m {
 			t.Errorf("n=%d: counts %+v", c.n, got)
 		}
 	}

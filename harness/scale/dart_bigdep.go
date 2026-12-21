@@ -94,7 +94,7 @@ func dartBigdep(o Options) (Program, error) {
 	}
 	nl := len(lanes)
 	// functions: the filler, then each lane's variant of the M API functions and the M units; the library is shared by the lanes
-	c := Counts{Functions: filler + 2*m*nl, Types: sh.Types(o.N), Sources: m * nl, Sinks: m * nl, LibFiles: libFiles + 3}
+	c := Counts{Functions: filler + 2*m*nl, Types: sh.Types(o.N), Sources: m * nl, Sinks: m * nl, LibFiles: libFiles + 2}
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
 }
 
