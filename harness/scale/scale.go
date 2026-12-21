@@ -75,11 +75,11 @@ type Meta struct {
 	API         int      `json:"api,omitempty"` // bigdep only: -api M, the API functions the application calls
 	Complete    bool     `json:"complete"`
 	Counts      Counts   `json:"counts"`
-	Depth       *int     `json:"depth,omitempty"`  // wide only: -nest D (a pointer, since 0 is a value)
-	Fields      int      `json:"fields,omitempty"` // wide only: -fields F
-	Filled      int      `json:"filled,omitempty"` // wide only: -filled K, when not 1
+	Depth       *int     `json:"depth,omitempty"`  // wide and wrap -wrap-arg wide: -nest D (a pointer, since 0 is a value)
+	Fields      int      `json:"fields,omitempty"` // wide and wrap -wrap-arg wide: -fields F
+	Filled      int      `json:"filled,omitempty"` // wide and wrap -wrap-arg wide: -filled K, when not 1
 	FlowSources []int    `json:"flow_sources"`
-	Hops        int      `json:"hops,omitempty"` // wide only: -hops H
+	Hops        int      `json:"hops,omitempty"` // wide and wrap -wrap-arg wide: -hops H
 	Lang        string   `json:"lang"`
 	LangVersion string   `json:"lang_version"`
 	Levels      int      `json:"levels,omitempty"` // wrap only: -levels L
@@ -87,11 +87,12 @@ type Meta struct {
 	N           int      `json:"n"`
 	PerFile     int      `json:"per_file"`
 	Pkgs        int      `json:"pkgs,omitempty"`    // -pkgs P, only when the program is split (P > 1)
-	Rebuild     int      `json:"rebuild,omitempty"` // wide only: -rebuild R
+	Rebuild     int      `json:"rebuild,omitempty"` // wide and wrap -wrap-arg wide: -rebuild R
 	Schema      int      `json:"schema"`
 	Shape       string   `json:"shape"`
 	Toolchain   string   `json:"toolchain"`
 	Types       []string `json:"types"`
+	WrapArg     string   `json:"wrap_arg,omitempty"` // wrap only: "wide" for -wrap-arg wide
 }
 
 // Program is one generated directory: the named sources, the truth and its meta.
@@ -110,6 +111,7 @@ type Options struct {
 	Pkgs        int
 	API         int     // -api M (bigdep only); 0 is the default, DefaultAPI(N)
 	Knobs       KnobSet // the per-shape size flags that were given (see Knobs)
+	WrapArg     string  // -wrap-arg (wrap only): what the request is, "lane" (also "") or "wide"
 	Root        string  // where truth/<lang>/_meta.json is read
 }
 
@@ -211,6 +213,7 @@ var (
 	langs      = map[string]Checker{}
 	renderers  = map[key]Renderer{}
 	pkgsShapes = map[key]bool{}
+	wrapWides  = map[string]bool{} // by language
 )
 
 // RegisterLang registers a language (its checker); a language that is not registered is "not implemented yet".
@@ -221,6 +224,9 @@ func RegisterShape(lang, shape string, r Renderer) { renderers[key{lang, shape}]
 
 // RegisterPkgs says that the registered shape also supports -pkgs, which adds its n12-p3 program to Committed.
 func RegisterPkgs(lang, shape string) { pkgsShapes[key{lang, shape}] = true }
+
+// RegisterWrapWide says that the language's wrap also supports -wrap-arg wide, which adds its n12-wide program to Committed.
+func RegisterWrapWide(lang string) { wrapWides[lang] = true }
 
 // Registered says whether the language is registered.
 func Registered(lang string) bool { _, ok := langs[lang]; return ok }
@@ -240,6 +246,9 @@ func Generate(o Options) (Program, error) {
 	}
 	if o.Pkgs > 1 && !pkgsShapes[key{o.Lang, o.Shape}] {
 		return Program{}, fmt.Errorf("-pkgs for shape %s, lang %s: not implemented yet", o.Shape, o.Lang)
+	}
+	if o.wrapWide() && !wrapWides[o.Lang] {
+		return Program{}, fmt.Errorf("-wrap-arg wide, lang %s: not implemented yet", o.Lang)
 	}
 	p, err := r(o)
 	if err != nil {
@@ -284,7 +293,7 @@ func Generate(o Options) (Program, error) {
 	}
 	meta := Meta{API: api, Complete: true, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
-	for _, k := range KnobsOf(o.Shape) { // the knobs the shape takes, so the table drives the meta keys too
+	for _, k := range KnobsOf(o.form()) { // the knobs the shape takes, so the table drives the meta keys too
 		v := o.Knobs.Knob(k.Flag)
 		switch k.Flag {
 		case "fields":
@@ -302,6 +311,9 @@ func Generate(o Options) (Program, error) {
 		case "levels":
 			meta.Levels = v
 		}
+	}
+	if o.wrapWide() {
+		meta.WrapArg = o.WrapArg
 	}
 	meta.Counts = c
 	p.Meta = meta
@@ -466,7 +478,8 @@ type Target struct {
 	Opts Options
 }
 
-// Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild, and the packages programs of the shapes that registered -pkgs, sorted by Dir.
+// Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild, the
+// packages programs of the shapes that registered -pkgs and the n12-wide program of the languages that registered -wrap-arg wide, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
 	for k := range renderers {
@@ -484,6 +497,10 @@ func Committed(root string) []Target {
 		}
 		if slices.ContainsFunc(KnobsOf(k.shape), func(e Knob) bool { return e.Flag == "rebuild" }) {
 			add("n12-rk", 12, 5, 1, KnobSet{"rebuild": 2, "filled": 3})
+		}
+		if k.shape == "wrap" && wrapWides[k.lang] {
+			add("n12-wide", 12, 5, 1, nil)
+			ts[len(ts)-1].Opts.WrapArg = "wide"
 		}
 		if m := MinKnobs(k.shape); m != nil { // every knob at its minimum, to exercise the knob table
 			add("n3-min", 3, 250, 1, m)

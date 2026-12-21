@@ -35,35 +35,16 @@ func goWide(o Options) (Program, error) {
 		w.Line("package main")
 		for i := f * o.PerFile; i < o.N && goFileOf(i, o.PerFile) == f; i++ {
 			for _, l := range lanes {
-				p, q := i%s, (i%s+ws.Filled)%s
 				w.Line("")
 				w.Line(fmt.Sprintf("func %su%d() {", l.Prefix, i))
 				w.Open()
-				var src Pos
-				if ws.Filled == 1 {
-					w.Tok(fmt.Sprintf("w := %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
-					src = w.Tok(l.Source + "(")
-					w.Tok(fmt.Sprintf("%d))", i))
-					w.End()
-				} else { // one source, written into every filled slot
-					w.Tok("v := ")
-					src = w.Tok(l.Source + "(")
-					w.Tok(fmt.Sprintf("%d)", i))
-					w.End()
-					w.Line(fmt.Sprintf("w := %sset_%d(%snew_wide(), v)", l.Prefix, p, l.Prefix))
-					for k := 1; k < ws.Filled; k++ {
-						w.Line(fmt.Sprintf("w = %sset_%d(w, v)", l.Prefix, (p+k)%s))
-					}
-				}
-				if ws.Rebuild > 0 {
-					w.Line(fmt.Sprintf("w = %srebuild0(w)", l.Prefix))
-				}
-				w.Line(fmt.Sprintf("w = %shop0(w)", l.Prefix))
+				src := goWideFill(w, l, ws, i, "")
+				goWidePass(w, l, ws)
 				own := w.Tok(l.Sink + "(")
-				w.Tok(fmt.Sprintf("%d, %sget_%d(w))", 2*i, l.Prefix, p))
+				w.Tok(fmt.Sprintf("%d, %sget_%d(w))", 2*i, l.Prefix, i%s))
 				w.End()
 				sib := w.Tok(l.Sink + "(")
-				w.Tok(fmt.Sprintf("%d, %sget_%d(w))", 2*i+1, l.Prefix, q))
+				w.Tok(fmt.Sprintf("%d, %sget_%d(w))", 2*i+1, l.Prefix, (i%s+ws.Filled)%s))
 				w.End()
 				w.Close()
 				w.Line("}")
@@ -92,6 +73,44 @@ func goWide(o Options) (Program, error) {
 	nl := len(lanes)
 	c := Counts{Functions: sh.Functions(o.N) * nl, Types: sh.Types(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl, Slots: s}
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
+}
+
+// goWideFill writes the lines that build a new value and write source i into its K slots, and returns the position of the source. The
+// value is left in the variable w; with into set (a chain to call) and one slot, the value goes there as one expression.
+func goWideFill(w *Writer, l Lane, ws WideSize, i int, into string) (src Pos) {
+	s := ws.Slots()
+	p := i % s
+	if ws.Filled == 1 {
+		head, tail := "w := ", ""
+		if into != "" {
+			head, tail = into+"(", ")"
+		}
+		w.Tok(fmt.Sprintf("%s%sset_%d(%snew_wide(), ", head, l.Prefix, p, l.Prefix))
+		src = w.Tok(l.Source + "(")
+		w.Tok(fmt.Sprintf("%d))%s", i, tail))
+		w.End()
+		return src
+	} // one source, written into every filled slot
+	w.Tok("v := ")
+	src = w.Tok(l.Source + "(")
+	w.Tok(fmt.Sprintf("%d)", i))
+	w.End()
+	w.Line(fmt.Sprintf("w := %sset_%d(%snew_wide(), v)", l.Prefix, p, l.Prefix))
+	for k := 1; k < ws.Filled; k++ {
+		w.Line(fmt.Sprintf("w = %sset_%d(w, v)", l.Prefix, (p+k)%s))
+	}
+	if into != "" {
+		w.Line(into + "(w)")
+	}
+	return src
+}
+
+// goWidePass writes the way of the value w before it is read: the rebuild functions, then the hops.
+func goWidePass(w *Writer, l Lane, ws WideSize) {
+	if ws.Rebuild > 0 {
+		w.Line(fmt.Sprintf("w = %srebuild0(w)", l.Prefix))
+	}
+	w.Line(fmt.Sprintf("w = %shop0(w)", l.Prefix))
 }
 
 // goWideFile is wide.go: the level types, new_wide, a setter and a getter per slot and the hops, for each lane. Slot s is field s%F of
