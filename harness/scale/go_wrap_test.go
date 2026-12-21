@@ -174,3 +174,38 @@ func TestGoWrapWide(t *testing.T) {
 		t.Errorf("-wrap-arg lane is not the default: %+v", lane.Meta)
 	}
 }
+
+// TestWrapWideOtherLangs: the Dart and Rust overlap have the counts and rows of the Go one, fill both slots and cut with a new request.
+func TestWrapWideOtherLangs(t *testing.T) {
+	k := KnobSet{"levels": 3, "fields": 3, "nest": 1, "hops": 2, "rebuild": 1, "filled": 2}
+	o := Options{N: 12, PerFile: 5, Knobs: k, WrapArg: "wide"}
+	g := wrapArgProgram(t, 12, k, "wide")
+	for lang, c := range map[string]struct {
+		p     Program
+		wants map[string]string
+	}{
+		"dart": {dartShape(t, "wrap", o), map[string]string{
+			"u0000.dart": "w = set_1(new_wide(), v);\n  w = set_2(w, v);\n  build0(h1)(w);",
+			"wrap.dart":  "return (W0 r) {\n    next(new_wide());",
+		}},
+		"rust": {rustWrapProgram(t, o), map[string]string{
+			"u0000.rs": "let w = set_1(new_wide(), v);\n    let w = set_2(w, v);\n    build0(Box::new(h1))(w);",
+			"wrap.rs":  "Box::new(move |_: W0| {\n        next(new_wide());",
+		}},
+	} {
+		pc, gc := c.p.Meta.Counts, g.Meta.Counts
+		if pc.Functions != gc.Functions || pc.Types != gc.Types || pc.Slots != gc.Slots || pc.Rows != gc.Rows || c.p.Meta.WrapArg != "wide" {
+			t.Errorf("%s: counts %+v, Go %+v, meta %+v", lang, pc, gc, c.p.Meta)
+		}
+		for i, r := range c.p.Flows {
+			if q := g.Flows[i]; r.ID != q.ID || r.Flow != q.Flow || r.Func != q.Func {
+				t.Errorf("%s: row %+v, Go %+v", lang, r, q)
+			}
+		}
+		for name, want := range c.wants {
+			if got := srcText(c.p, name); !strings.Contains(got, want) {
+				t.Errorf("%s: %s does not have %q:\n%s", lang, name, want, got)
+			}
+		}
+	}
+}

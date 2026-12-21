@@ -35,26 +35,8 @@ func dartWide(o Options) (Program, error) {
 				w.Line("")
 				w.Line(fmt.Sprintf("void %su%d() {", l.Prefix, i))
 				w.Open()
-				var src Pos
-				if ws.Filled == 1 {
-					w.Tok(fmt.Sprintf("var w = %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
-					src = w.Tok(l.Source + "(")
-					w.Tok(fmt.Sprintf("%d));", i))
-					w.End()
-				} else { // one source, written into every filled slot
-					w.Tok("var v = ")
-					src = w.Tok(l.Source + "(")
-					w.Tok(fmt.Sprintf("%d);", i))
-					w.End()
-					w.Line(fmt.Sprintf("var w = %sset_%d(%snew_wide(), v);", l.Prefix, p, l.Prefix))
-					for k := 1; k < ws.Filled; k++ {
-						w.Line(fmt.Sprintf("w = %sset_%d(w, v);", l.Prefix, (p+k)%s))
-					}
-				}
-				if ws.Rebuild > 0 {
-					w.Line(fmt.Sprintf("w = %srebuild0(w);", l.Prefix))
-				}
-				w.Line(fmt.Sprintf("w = %shop0(w);", l.Prefix))
+				src := dartWideFill(w, l, ws, i, "")
+				dartWidePass(w, l, ws)
 				own := w.Tok(l.Sink + "(")
 				w.Tok(fmt.Sprintf("%d, %sget_%d(w));", 2*i, l.Prefix, p))
 				w.End()
@@ -82,6 +64,44 @@ func dartWide(o Options) (Program, error) {
 	nl := len(lanes)
 	c := Counts{Functions: sh.Functions(o.N) * nl, Types: sh.Types(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl, Slots: s}
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
+}
+
+// dartWideFill writes the lines that build a new value and write source i into its K slots, as goWideFill, and returns the position of
+// the source. The value is left in the variable w; with into set (a chain to call) it goes there.
+func dartWideFill(w *Writer, l Lane, ws WideSize, i int, into string) (src Pos) {
+	s := ws.Slots()
+	p := i % s
+	if ws.Filled == 1 {
+		head, tail := "var w = ", ";"
+		if into != "" {
+			head, tail = into+"(", ");"
+		}
+		w.Tok(fmt.Sprintf("%s%sset_%d(%snew_wide(), ", head, l.Prefix, p, l.Prefix))
+		src = w.Tok(l.Source + "(")
+		w.Tok(fmt.Sprintf("%d))%s", i, tail))
+		w.End()
+		return src
+	} // one source, written into every filled slot
+	w.Tok("var v = ")
+	src = w.Tok(l.Source + "(")
+	w.Tok(fmt.Sprintf("%d);", i))
+	w.End()
+	w.Line(fmt.Sprintf("var w = %sset_%d(%snew_wide(), v);", l.Prefix, p, l.Prefix))
+	for k := 1; k < ws.Filled; k++ {
+		w.Line(fmt.Sprintf("w = %sset_%d(w, v);", l.Prefix, (p+k)%s))
+	}
+	if into != "" {
+		w.Line(into + "(w);")
+	}
+	return src
+}
+
+// dartWidePass writes the way of the value w before it is read: the rebuild functions, then the hops.
+func dartWidePass(w *Writer, l Lane, ws WideSize) {
+	if ws.Rebuild > 0 {
+		w.Line(fmt.Sprintf("w = %srebuild0(w);", l.Prefix))
+	}
+	w.Line(fmt.Sprintf("w = %shop0(w);", l.Prefix))
 }
 
 // dartWideFile is wide.dart: the level classes (a `next` is made with its object, so there is no null), new_wide, a setter and a getter

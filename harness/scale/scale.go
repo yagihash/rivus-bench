@@ -213,7 +213,6 @@ var (
 	langs      = map[string]Checker{}
 	renderers  = map[key]Renderer{}
 	pkgsShapes = map[key]bool{}
-	wrapWides  = map[string]bool{} // by language
 )
 
 // RegisterLang registers a language (its checker); a language that is not registered is "not implemented yet".
@@ -224,9 +223,6 @@ func RegisterShape(lang, shape string, r Renderer) { renderers[key{lang, shape}]
 
 // RegisterPkgs says that the registered shape also supports -pkgs, which adds its n12-p3 program to Committed.
 func RegisterPkgs(lang, shape string) { pkgsShapes[key{lang, shape}] = true }
-
-// RegisterWrapWide says that the language's wrap also supports -wrap-arg wide, which adds its n12-wide program to Committed.
-func RegisterWrapWide(lang string) { wrapWides[lang] = true }
 
 // Registered says whether the language is registered.
 func Registered(lang string) bool { _, ok := langs[lang]; return ok }
@@ -246,9 +242,6 @@ func Generate(o Options) (Program, error) {
 	}
 	if o.Pkgs > 1 && !pkgsShapes[key{o.Lang, o.Shape}] {
 		return Program{}, fmt.Errorf("-pkgs for shape %s, lang %s: not implemented yet", o.Shape, o.Lang)
-	}
-	if o.wrapWide() && !wrapWides[o.Lang] {
-		return Program{}, fmt.Errorf("-wrap-arg wide, lang %s: not implemented yet", o.Lang)
 	}
 	p, err := r(o)
 	if err != nil {
@@ -479,7 +472,7 @@ type Target struct {
 }
 
 // Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild, the
-// packages programs of the shapes that registered -pkgs and the n12-wide program of the languages that registered -wrap-arg wide, sorted by Dir.
+// packages programs of the shapes that registered -pkgs and the n12-wide program of wrap (-wrap-arg wide), sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
 	for k := range renderers {
@@ -498,7 +491,7 @@ func Committed(root string) []Target {
 		if slices.ContainsFunc(KnobsOf(k.shape), func(e Knob) bool { return e.Flag == "rebuild" }) {
 			add("n12-rk", 12, 5, 1, KnobSet{"rebuild": 2, "filled": 3})
 		}
-		if k.shape == "wrap" && wrapWides[k.lang] {
+		if k.shape == "wrap" {
 			add("n12-wide", 12, 5, 1, nil)
 			ts[len(ts)-1].Opts.WrapArg = "wide"
 		}

@@ -37,30 +37,8 @@ func rustWide(o Options) (Program, error) {
 				w.Line("")
 				w.Line(fmt.Sprintf("pub fn %su%d() {", l.Prefix, i))
 				w.Open()
-				var src Pos
-				if ws.Filled == 1 {
-					w.Tok(fmt.Sprintf("let w = %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
-					src = w.Tok(l.Source + "(")
-					w.Tok(fmt.Sprintf("%d));", i))
-					w.End()
-				} else { // one source, written into every filled slot (a String is cloned for each)
-					arg := "v"
-					if l.Name == "string" {
-						arg = "v.clone()"
-					}
-					w.Tok("let v = ")
-					src = w.Tok(l.Source + "(")
-					w.Tok(fmt.Sprintf("%d);", i))
-					w.End()
-					w.Line(fmt.Sprintf("let w = %sset_%d(%snew_wide(), %s);", l.Prefix, p, l.Prefix, arg))
-					for k := 1; k < ws.Filled; k++ {
-						w.Line(fmt.Sprintf("let w = %sset_%d(w, %s);", l.Prefix, (p+k)%s, arg))
-					}
-				}
-				if ws.Rebuild > 0 {
-					w.Line(fmt.Sprintf("let w = %srebuild0(w);", l.Prefix))
-				}
-				w.Line(fmt.Sprintf("let w = %shop0(w);", l.Prefix))
+				src := rustWideFill(w, l, ws, i, "")
+				rustWidePass(w, l, ws)
 				own := w.Tok(l.Sink + "(")
 				w.Tok(fmt.Sprintf("%d, %s%sget_%d(&w));", 2*i, ampOf(l), l.Prefix, p))
 				w.End()
@@ -95,6 +73,48 @@ func rustWide(o Options) (Program, error) {
 	nl := len(lanes)
 	c := Counts{Functions: sh.Functions(o.N) * nl, Types: sh.Types(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl, Slots: s}
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
+}
+
+// rustWideFill writes the lines that build a new value and write source i into its K slots, as goWideFill, and returns the position of
+// the source. The value is left in the variable w; with into set (a chain to call) it goes there.
+func rustWideFill(w *Writer, l Lane, ws WideSize, i int, into string) (src Pos) {
+	s := ws.Slots()
+	p := i % s
+	if ws.Filled == 1 {
+		head, tail := "let w = ", ";"
+		if into != "" {
+			head, tail = into+"(", ");"
+		}
+		w.Tok(fmt.Sprintf("%s%sset_%d(%snew_wide(), ", head, l.Prefix, p, l.Prefix))
+		src = w.Tok(l.Source + "(")
+		w.Tok(fmt.Sprintf("%d))%s", i, tail))
+		w.End()
+		return src
+	} // one source, written into every filled slot (a String is cloned for each)
+	arg := "v"
+	if l.Name == "string" {
+		arg = "v.clone()"
+	}
+	w.Tok("let v = ")
+	src = w.Tok(l.Source + "(")
+	w.Tok(fmt.Sprintf("%d);", i))
+	w.End()
+	w.Line(fmt.Sprintf("let w = %sset_%d(%snew_wide(), %s);", l.Prefix, p, l.Prefix, arg))
+	for k := 1; k < ws.Filled; k++ {
+		w.Line(fmt.Sprintf("let w = %sset_%d(w, %s);", l.Prefix, (p+k)%s, arg))
+	}
+	if into != "" {
+		w.Line(into + "(w);")
+	}
+	return src
+}
+
+// rustWidePass writes the way of the value w before it is read: the rebuild functions, then the hops.
+func rustWidePass(w *Writer, l Lane, ws WideSize) {
+	if ws.Rebuild > 0 {
+		w.Line(fmt.Sprintf("let w = %srebuild0(w);", l.Prefix))
+	}
+	w.Line(fmt.Sprintf("let w = %shop0(w);", l.Prefix))
 }
 
 // rustWideFile is wide.rs: the level structs (a `next` is a Box, made with its struct), new_wide, a setter and a getter per slot,
