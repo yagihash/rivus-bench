@@ -1,0 +1,116 @@
+package scale
+
+import (
+	"fmt"
+	"strings"
+)
+
+func init() { RegisterShape("dart", "wide", dartWide) }
+
+// dartWide renders wide as goWide does: C = N callers, each building its own value of the classes W0..WD, writing source i into one
+// slot, passing the value through H shared hops and sinking the own slot and its sibling. The classes, setters, getters and hops are
+// in wide.dart (dartWideFile, written once for both lanes); the callers are the units.
+func dartWide(o Options) (Program, error) {
+	sh, _ := ShapeByName("wide")
+	sh = sh.WithKnobs(o.Knobs)
+	ws := wideSize(o.Knobs)
+	lanes := dartLanes(o)
+	type at struct {
+		src  string
+		sink [2]string
+	}
+	pos := map[string]at{}
+	var srcs []Source
+	s := ws.Slots()
+	files := dartSplit(o.N, o.PerFile)
+	for f := 0; f < files; f++ {
+		name := dartUnitFile(f)
+		w := &Writer{Indent: "  "}
+		w.Line("import 'bench.dart';")
+		w.Line("import 'wide.dart';")
+		for i := f * o.PerFile; i < min(o.N, (f+1)*o.PerFile); i++ {
+			for _, l := range lanes {
+				p, q := i%s, (i%s+1)%s
+				w.Line("")
+				w.Line(fmt.Sprintf("void %su%d() {", l.Prefix, i))
+				w.Open()
+				w.Tok(fmt.Sprintf("var w = %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
+				src := w.Tok(l.Source + "(")
+				w.Tok(fmt.Sprintf("%d));", i))
+				w.End()
+				w.Line(fmt.Sprintf("w = %shop0(w);", l.Prefix))
+				own := w.Tok(l.Sink + "(")
+				w.Tok(fmt.Sprintf("%d, %sget_%d(w));", 2*i, l.Prefix, p))
+				w.End()
+				sib := w.Tok(l.Sink + "(")
+				w.Tok(fmt.Sprintf("%d, %sget_%d(w));", 2*i+1, l.Prefix, q))
+				w.End()
+				w.Close()
+				w.Line("}")
+				pos[fmt.Sprintf("%s-%d", l.Name, i)] = at{src.At(name), [2]string{own.At(name), sib.At(name)}}
+			}
+		}
+		srcs = append(srcs, Source{name, w.Bytes()})
+	}
+	srcs = append(srcs, dartWideFile(lanes, ws), Source{"bench.dart", []byte(dartBench)}, dartRun(files, lanes, o.N))
+
+	var flows []Flow
+	for _, l := range lanes {
+		for _, r := range sh.Rows(o.N, l.Name) {
+			r.Func = fmt.Sprintf("%su%d", l.Prefix, r.SinkID/2)
+			r.Source = pos[fmt.Sprintf("%s-%d", l.Name, r.SrcID)].src
+			r.Sink = pos[fmt.Sprintf("%s-%d", l.Name, r.SinkID/2)].sink[r.SinkID%2]
+			flows = append(flows, r)
+		}
+	}
+	nl := len(lanes)
+	c := Counts{Functions: sh.Functions(o.N) * nl, Types: sh.Types(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl, Slots: s}
+	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
+}
+
+// dartWideFile is wide.dart: the level classes (a `next` is made with its object, so there is no null), new_wide, a setter and a getter
+// per slot and the hops, for each lane. It is the emitter of the wide value, kept apart from the callers so another shape can use it.
+func dartWideFile(lanes []Lane, ws WideSize) Source {
+	w := &Writer{Indent: "  "}
+	for _, l := range lanes {
+		p, t := l.Prefix, l.Type
+		for d := 0; d <= ws.Nest; d++ {
+			if w.Lines() > 0 {
+				w.Line("")
+			}
+			w.Line(fmt.Sprintf("class %sW%d {", p, d))
+			w.Open()
+			for k := 0; k < ws.Fields; k++ {
+				w.Line(fmt.Sprintf("%s a%d = %s;", t, k, l.Zero))
+			}
+			if d < ws.Nest {
+				w.Line(fmt.Sprintf("%[1]sW%[2]d next = %[1]sW%[2]d();", p, d+1))
+			}
+			w.Close()
+			w.Line("}")
+		}
+		w.Line("")
+		w.Line(fmt.Sprintf("%sW0 %snew_wide() => %sW0();", p, p, p))
+		for s := 0; s < ws.Slots(); s++ {
+			path := "w" + strings.Repeat(".next", s/ws.Fields) + fmt.Sprintf(".a%d", s%ws.Fields)
+			w.Line("")
+			w.Line(fmt.Sprintf("%sW0 %sset_%d(%sW0 w, %s v) {", p, p, s, p, t))
+			w.Open()
+			w.Line(path + " = v;")
+			w.Line("return w;")
+			w.Close()
+			w.Line("}")
+			w.Line("")
+			w.Line(fmt.Sprintf("%s %sget_%d(%sW0 w) => %s;", t, p, s, p, path))
+		}
+		for h := 0; h < ws.Hops; h++ {
+			w.Line("")
+			body := "w"
+			if h+1 < ws.Hops {
+				body = fmt.Sprintf("%shop%d(w)", p, h+1)
+			}
+			w.Line(fmt.Sprintf("%sW0 %shop%d(%sW0 w) => %s;", p, p, h, p, body))
+		}
+	}
+	return Source{"wide.dart", w.Bytes()}
+}
