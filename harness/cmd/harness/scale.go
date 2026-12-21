@@ -14,7 +14,7 @@ import (
 
 // runScale is gen-scale and check-scale.
 //
-//	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-root .]
+//	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-api M] [-root .]
 //	harness gen-scale -committed -lang L [-root .]
 //	harness check-scale -lang L [-only globs] [-root .]
 //	harness check-scale -dir dir
@@ -29,6 +29,7 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 	typ := fs.String("type", "both", "gen-scale: int, string or both")
 	perFile := fs.Int("per-file", 250, "gen-scale: units per file")
 	pkgs := fs.Int("pkgs", 1, "gen-scale: packages (chain and dispatch)")
+	api := fs.Int("api", 0, "gen-scale: API functions the application calls (bigdep; 0 is the default, max(2, min(24, N/2)))")
 	committed := fs.Bool("committed", false, "gen-scale: write every committed perf/<lang>/ program")
 	only := fs.String("only", "", "check-scale: only the committed programs whose perf path matches one of these globs (comma-separated)")
 	dir := fs.String("dir", "", "check-scale: check one generated directory")
@@ -122,7 +123,7 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "gen-scale: -out is required")
 		return 2
 	}
-	o := scale.Options{Lang: *lang, Shape: *shape, N: *n, Types: *typ, PerFile: *perFile, Pkgs: *pkgs, Root: *root}
+	o := scale.Options{Lang: *lang, Shape: *shape, N: *n, Types: *typ, PerFile: *perFile, Pkgs: *pkgs, API: *api, Root: *root}
 	if err := o.Validate(); err != nil {
 		fmt.Fprintln(stderr, "gen-scale:", err)
 		return 2
