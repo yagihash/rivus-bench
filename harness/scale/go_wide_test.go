@@ -27,6 +27,12 @@ func TestWideKnobTable(t *testing.T) {
 		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"fields": 256, "nest": 40}}, "slots, at most 8192"},
 		{Options{Lang: "go", Shape: "chain", N: 3, Knobs: KnobSet{"hops": 2}}, "-hops 2: only wide takes it"},
 		{Options{Lang: "go", Shape: "wide", N: 3, Pkgs: 2}, "-pkgs 2"},
+		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"rebuild": 65}}, "-rebuild 65: must be from 0 to 64"},
+		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"filled": 0}}, "-filled 0: must be from 1"},
+		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"filled": 24}}, "-filled 24: must be less than the 24 slots"},
+		{Options{Lang: "go", Shape: "chain", N: 3, Knobs: KnobSet{"rebuild": 1}}, "-rebuild 1: only wide takes it"},
+		{Options{Lang: "dart", Shape: "wide", N: 3, Knobs: KnobSet{"rebuild": 1}}, "-rebuild 1: only -lang go takes it"},
+		{Options{Lang: "rust", Shape: "wide", N: 3, Knobs: KnobSet{"filled": 2}}, "-filled 2: only -lang go takes it"},
 		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"bogus": 1}}, "not a size flag"},
 	} {
 		if err := c.o.Validate(); err == nil || !strings.Contains(err.Error(), c.want) {
@@ -52,6 +58,8 @@ func TestGoWideSeries(t *testing.T) {
 		{"fields", []int{4, 8, 16, 32}, 3, 0},
 		{"nest", []int{1, 2, 4, 8}, 8, 0},
 		{"hops", []int{10, 20, 40, 80}, 0, 1},
+		{"rebuild", []int{1, 2, 4, 8}, 0, 0},
+		{"filled", []int{1, 2, 4, 8}, 0, 0},
 	} {
 		for _, v := range c.vals {
 			p := wideProgram(t, 12, KnobSet{c.knob: v})
@@ -69,7 +77,7 @@ func TestGoWideSeries(t *testing.T) {
 			}
 		}
 	}
-	min := wideProgram(t, 3, MinKnobs("wide"))
+	min := wideProgram(t, 3, MinKnobs("wide", "go"))
 	if m := min.Meta; m.Fields != 2 || m.Depth == nil || *m.Depth != 0 || m.Hops != 1 || m.Counts.Slots != 2 {
 		t.Errorf("n3-min meta %+v", m)
 	}
@@ -98,5 +106,29 @@ func TestWideRows(t *testing.T) {
 	}
 	if pos != 24 || len(p.Flows) != 72 {
 		t.Errorf("%d positives, %d rows", pos, len(p.Flows))
+	}
+}
+
+// TestGoWideRebuildFilled: the caller writes its one source into p..p+K-1, the dry sink reads p+K, and the rebuild functions copy
+// every field in turn before the hops. The meta keys are there only off the defaults.
+func TestGoWideRebuildFilled(t *testing.T) {
+	p := wideProgram(t, 3, KnobSet{"fields": 2, "nest": 1, "hops": 1, "rebuild": 2, "filled": 3})
+	text := map[string]string{}
+	for _, s := range p.Sources {
+		text[s.Name] = string(s.Text)
+	}
+	for name, want := range map[string]string{
+		"u0000.go": "\tv := source(2)\n\tw := set_2(new_wide(), v)\n\tw = set_3(w, v)\n\tw = set_0(w, v)\n\tw = rebuild0(w)\n\tw = hop0(w)\n\tsink(4, get_2(w))\n\tsink(5, get_1(w))\n",
+		"wide.go":  "func rebuild0(w *W0) *W0 {\n\tw1 := w.next\n\tn1 := &W1{}\n\tn1.a0 = w1.a0\n\tn1.a1 = w1.a1\n\tn0 := &W0{next: n1}\n\tn0.a0 = w.a0\n\tn0.a1 = w.a1\n\treturn rebuild1(n0)\n}\n",
+	} {
+		if !strings.Contains(text[name], want) {
+			t.Errorf("%s does not have %q:\n%s", name, want, text[name])
+		}
+	}
+	if m := p.Meta; m.Rebuild != 2 || m.Filled != 3 || m.Counts.Functions != 2*(3+2*4+2+1+1) {
+		t.Errorf("meta %+v", m)
+	}
+	if m := wideProgram(t, 3, KnobSet{"rebuild": 0, "filled": 1}).Meta; m.Rebuild != 0 || m.Filled != 0 {
+		t.Errorf("defaults are not written: %+v", m)
 	}
 }

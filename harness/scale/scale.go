@@ -77,6 +77,7 @@ type Meta struct {
 	Counts      Counts   `json:"counts"`
 	Depth       *int     `json:"depth,omitempty"`  // wide only: -nest D (a pointer, since 0 is a value)
 	Fields      int      `json:"fields,omitempty"` // wide only: -fields F
+	Filled      int      `json:"filled,omitempty"` // wide only: -filled K, when not 1
 	FlowSources []int    `json:"flow_sources"`
 	Hops        int      `json:"hops,omitempty"` // wide only: -hops H
 	Lang        string   `json:"lang"`
@@ -84,7 +85,8 @@ type Meta struct {
 	MaxN        int      `json:"max_n,omitempty"` // the largest N the language builds (a cap), 0 for none
 	N           int      `json:"n"`
 	PerFile     int      `json:"per_file"`
-	Pkgs        int      `json:"pkgs,omitempty"` // -pkgs P, only when the program is split (P > 1)
+	Pkgs        int      `json:"pkgs,omitempty"`    // -pkgs P, only when the program is split (P > 1)
+	Rebuild     int      `json:"rebuild,omitempty"` // wide only: -rebuild R
 	Schema      int      `json:"schema"`
 	Shape       string   `json:"shape"`
 	Toolchain   string   `json:"toolchain"`
@@ -280,12 +282,16 @@ func Generate(o Options) (Program, error) {
 		api, c.LibFuncs = o.APIOrDefault(), o.N
 	}
 	var depth *int
-	fields, hops := 0, 0
+	fields, hops, rebuild, filled := 0, 0, 0, 0
 	if sh, ok := ShapeByName(o.Shape); ok && sh.WithKnobs != nil {
 		d := o.Knobs.Knob("nest")
 		depth, fields, hops = &d, o.Knobs.Knob("fields"), o.Knobs.Knob("hops")
+		rebuild = o.Knobs.Knob("rebuild")
+		if k := o.Knobs.Knob("filled"); k > 1 { // left out at the default, as rebuild at 0
+			filled = k
+		}
 	}
-	p.Meta = Meta{API: api, Depth: depth, Fields: fields, Hops: hops, Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
+	p.Meta = Meta{API: api, Depth: depth, Fields: fields, Filled: filled, Hops: hops, Rebuild: rebuild, Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
 	return p, nil
 }
@@ -448,7 +454,7 @@ type Target struct {
 	Opts Options
 }
 
-// Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, and the packages programs of the shapes that registered -pkgs, sorted by Dir.
+// Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild, and the packages programs of the shapes that registered -pkgs, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
 	for k := range renderers {
@@ -464,7 +470,10 @@ func Committed(root string) []Target {
 		if pkgsShapes[k] {
 			add("n12-p3", 12, 5, 3, nil)
 		}
-		if m := MinKnobs(k.shape); m != nil { // every knob at its minimum, to exercise the knob table
+		if slices.ContainsFunc(KnobsOf(k.shape, k.lang), func(e Knob) bool { return e.Flag == "rebuild" }) {
+			add("n12-rk", 12, 5, 1, KnobSet{"rebuild": 2, "filled": 3})
+		}
+		if m := MinKnobs(k.shape, k.lang); m != nil { // every knob at its minimum, to exercise the knob table
 			add("n3-min", 3, 250, 1, m)
 		}
 	}
