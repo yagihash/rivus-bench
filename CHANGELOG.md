@@ -1,5 +1,27 @@
 # Changelog
 
+## [v0.55.0](https://github.com/yagihash/rivus-bench/compare/v0.54.0...v0.55.0) - 2026-12-21
+
+### Features
+- feat: bigdep for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/949
+- feat: wide shape and size knob table for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/953
+- feat: wide shape for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/954
+- feat: wide shape for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/955
+- feat: -rebuild and -filled knobs of the wide shape for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/956
+- feat: -rebuild and -filled knobs of the wide shape for Dart and Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/957
+- feat: the wrap shape of the scale generator, with -levels, for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/958
+- feat: wrap shape of the scale generator for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/960
+- feat: -wrap-arg wide, the wrap shape with a wide request, for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/961
+- feat: -wrap-arg wide, the wrap shape with a wide request, for Dart and Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/962
+### Bug Fixes
+- fix: cap -n times -filled, keep deep wide.go gofmt, knob flag help by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/963
+### Other changes
+- feat: bigdep shape table, -api option, meta fields by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/947
+- feat: bigdep for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/950
+- feat: bigdep for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/951
+- docs: SPEC §9 for bigdep by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/952
+- feat: wrap shape of the scale generator for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/959
+
 ## [v0.54.0](https://github.com/yagihash/rivus-bench/compare/v0.53.0...v0.54.0) - 2026-12-19
 
 ### Other changes
