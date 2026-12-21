@@ -8,8 +8,9 @@ import (
 func init() { RegisterShape("rust", "wide", rustWide) }
 
 // rustWide renders wide as goWide does: C = N callers, each building its own value of the structs W0..WD, writing source i into one
-// slot, passing the value through H shared hops and sinking the own slot and its sibling. The value is owned and moved through the
-// setter and the hops, and borrowed by the getters. The structs, setters, getters and hops are in wide.rs (rustWideFile, written once
+// into K slots, rebuilding the value R times, passing it through H shared hops and sinking the first own slot and the slot after the
+// last. The value is owned and moved through the setter, the rebuild functions and the hops, and borrowed by the getters. The structs,
+// setters, getters, rebuild functions and hops are in wide.rs (rustWideFile, written once
 // for both lanes); the callers are the units.
 func rustWide(o Options) (Program, error) {
 	sh, _ := ShapeByName("wide")
@@ -32,14 +33,33 @@ func rustWide(o Options) (Program, error) {
 		w.Line("use crate::wide::*;")
 		for i := f * o.PerFile; i < min(o.N, (f+1)*o.PerFile); i++ {
 			for _, l := range lanes {
-				p, q := i%s, (i%s+1)%s
+				p, q := i%s, (i%s+ws.Filled)%s
 				w.Line("")
 				w.Line(fmt.Sprintf("pub fn %su%d() {", l.Prefix, i))
 				w.Open()
-				w.Tok(fmt.Sprintf("let w = %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
-				src := w.Tok(l.Source + "(")
-				w.Tok(fmt.Sprintf("%d));", i))
-				w.End()
+				var src Pos
+				if ws.Filled == 1 {
+					w.Tok(fmt.Sprintf("let w = %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
+					src = w.Tok(l.Source + "(")
+					w.Tok(fmt.Sprintf("%d));", i))
+					w.End()
+				} else { // one source, written into every filled slot (a String is cloned for each)
+					arg := "v"
+					if l.Name == "string" {
+						arg = "v.clone()"
+					}
+					w.Tok("let v = ")
+					src = w.Tok(l.Source + "(")
+					w.Tok(fmt.Sprintf("%d);", i))
+					w.End()
+					w.Line(fmt.Sprintf("let w = %sset_%d(%snew_wide(), %s);", l.Prefix, p, l.Prefix, arg))
+					for k := 1; k < ws.Filled; k++ {
+						w.Line(fmt.Sprintf("let w = %sset_%d(w, %s);", l.Prefix, (p+k)%s, arg))
+					}
+				}
+				if ws.Rebuild > 0 {
+					w.Line(fmt.Sprintf("let w = %srebuild0(w);", l.Prefix))
+				}
 				w.Line(fmt.Sprintf("let w = %shop0(w);", l.Prefix))
 				own := w.Tok(l.Sink + "(")
 				w.Tok(fmt.Sprintf("%d, %s%sget_%d(&w));", 2*i, ampOf(l), l.Prefix, p))
@@ -77,8 +97,8 @@ func rustWide(o Options) (Program, error) {
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
 }
 
-// rustWideFile is wide.rs: the level structs (a `next` is a Box, made with its struct), new_wide, a setter and a getter per slot and
-// the hops, for each lane. new_wide makes one level per line from the innermost out, so no nesting knob deepens an expression. It is
+// rustWideFile is wide.rs: the level structs (a `next` is a Box, made with its struct), new_wide, a setter and a getter per slot,
+// the rebuild functions and the hops, for each lane. new_wide makes one level per line from the innermost out, so no nesting knob deepens an expression. It is
 // the emitter of the wide value, kept apart from the callers so another shape can use it.
 func rustWideFile(lanes []Lane, ws WideSize) Source {
 	w := &Writer{Indent: "    "}
@@ -131,6 +151,9 @@ func rustWideFile(lanes []Lane, ws WideSize) Source {
 			w.Line("")
 			w.Line(fmt.Sprintf("pub fn %sget_%d(w: &%sW0) -> %s { %s%s }", p, s, p, t, path, clone))
 		}
+		for r := 0; r < ws.Rebuild; r++ {
+			rustRebuild(w, p, clone, r, ws)
+		}
 		for h := 0; h < ws.Hops; h++ {
 			w.Line("")
 			body := "w"
@@ -141,4 +164,40 @@ func rustWideFile(lanes []Lane, ws WideSize) Source {
 		}
 	}
 	return Source{"wide.rs", w.Bytes()}
+}
+
+// rustRebuild writes rebuild_r as goRebuild does: the levels of the old value (w<d>, borrowed) are copied, one line per field, into new
+// structs (n<d>, a new Box per level) from the innermost out, then the next rebuild function is called.
+func rustRebuild(w *Writer, p, clone string, r int, ws WideSize) {
+	w.Line("")
+	w.Line(fmt.Sprintf("pub fn %srebuild%d(w: %sW0) -> %sW0 {", p, r, p, p))
+	w.Open()
+	old := "w"
+	for d := 1; d <= ws.Nest; d++ {
+		w.Line(fmt.Sprintf("let w%d = &%s.next;", d, old))
+		old = fmt.Sprintf("w%d", d)
+	}
+	for d := ws.Nest; d >= 0; d-- {
+		from := "w"
+		if d > 0 {
+			from = fmt.Sprintf("w%d", d)
+		}
+		w.Line(fmt.Sprintf("let n%d = %sW%d {", d, p, d))
+		w.Open()
+		for k := 0; k < ws.Fields; k++ {
+			w.Line(fmt.Sprintf("a%d: %s.a%d%s,", k, from, k, clone))
+		}
+		if d < ws.Nest {
+			w.Line(fmt.Sprintf("next: Box::new(n%d),", d+1))
+		}
+		w.Close()
+		w.Line("};")
+	}
+	res := "n0"
+	if r+1 < ws.Rebuild {
+		res = fmt.Sprintf("%srebuild%d(n0)", p, r+1)
+	}
+	w.Line(res)
+	w.Close()
+	w.Line("}")
 }

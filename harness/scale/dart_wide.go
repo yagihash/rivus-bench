@@ -8,7 +8,8 @@ import (
 func init() { RegisterShape("dart", "wide", dartWide) }
 
 // dartWide renders wide as goWide does: C = N callers, each building its own value of the classes W0..WD, writing source i into one
-// slot, passing the value through H shared hops and sinking the own slot and its sibling. The classes, setters, getters and hops are
+// into K slots, rebuilding the value R times, passing it through H shared hops and sinking the first own slot and the slot after the
+// last. The classes, setters, getters, rebuild functions and hops are
 // in wide.dart (dartWideFile, written once for both lanes); the callers are the units.
 func dartWide(o Options) (Program, error) {
 	sh, _ := ShapeByName("wide")
@@ -30,14 +31,29 @@ func dartWide(o Options) (Program, error) {
 		w.Line("import 'wide.dart';")
 		for i := f * o.PerFile; i < min(o.N, (f+1)*o.PerFile); i++ {
 			for _, l := range lanes {
-				p, q := i%s, (i%s+1)%s
+				p, q := i%s, (i%s+ws.Filled)%s
 				w.Line("")
 				w.Line(fmt.Sprintf("void %su%d() {", l.Prefix, i))
 				w.Open()
-				w.Tok(fmt.Sprintf("var w = %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
-				src := w.Tok(l.Source + "(")
-				w.Tok(fmt.Sprintf("%d));", i))
-				w.End()
+				var src Pos
+				if ws.Filled == 1 {
+					w.Tok(fmt.Sprintf("var w = %sset_%d(%snew_wide(), ", l.Prefix, p, l.Prefix))
+					src = w.Tok(l.Source + "(")
+					w.Tok(fmt.Sprintf("%d));", i))
+					w.End()
+				} else { // one source, written into every filled slot
+					w.Tok("var v = ")
+					src = w.Tok(l.Source + "(")
+					w.Tok(fmt.Sprintf("%d);", i))
+					w.End()
+					w.Line(fmt.Sprintf("var w = %sset_%d(%snew_wide(), v);", l.Prefix, p, l.Prefix))
+					for k := 1; k < ws.Filled; k++ {
+						w.Line(fmt.Sprintf("w = %sset_%d(w, v);", l.Prefix, (p+k)%s))
+					}
+				}
+				if ws.Rebuild > 0 {
+					w.Line(fmt.Sprintf("w = %srebuild0(w);", l.Prefix))
+				}
 				w.Line(fmt.Sprintf("w = %shop0(w);", l.Prefix))
 				own := w.Tok(l.Sink + "(")
 				w.Tok(fmt.Sprintf("%d, %sget_%d(w));", 2*i, l.Prefix, p))
@@ -69,7 +85,7 @@ func dartWide(o Options) (Program, error) {
 }
 
 // dartWideFile is wide.dart: the level classes (a `next` is made with its object, so there is no null), new_wide, a setter and a getter
-// per slot and the hops, for each lane. It is the emitter of the wide value, kept apart from the callers so another shape can use it.
+// per slot, the rebuild functions and the hops, for each lane. It is the emitter of the wide value, kept apart from the callers so another shape can use it.
 func dartWideFile(lanes []Lane, ws WideSize) Source {
 	w := &Writer{Indent: "  "}
 	for _, l := range lanes {
@@ -103,6 +119,9 @@ func dartWideFile(lanes []Lane, ws WideSize) Source {
 			w.Line("")
 			w.Line(fmt.Sprintf("%s %sget_%d(%sW0 w) => %s;", t, p, s, p, path))
 		}
+		for r := 0; r < ws.Rebuild; r++ {
+			dartRebuild(w, p, r, ws)
+		}
 		for h := 0; h < ws.Hops; h++ {
 			w.Line("")
 			body := "w"
@@ -113,4 +132,37 @@ func dartWideFile(lanes []Lane, ws WideSize) Source {
 		}
 	}
 	return Source{"wide.dart", w.Bytes()}
+}
+
+// dartRebuild writes rebuild_r as goRebuild does: the levels of the old value (w<d>) are copied, one assignment per field, into new
+// objects (n<d>, made by the constructors) from the innermost out, then the next rebuild function is called.
+func dartRebuild(w *Writer, p string, r int, ws WideSize) {
+	w.Line("")
+	w.Line(fmt.Sprintf("%sW0 %srebuild%d(%sW0 w) {", p, p, r, p))
+	w.Open()
+	old := "w"
+	for d := 1; d <= ws.Nest; d++ {
+		w.Line(fmt.Sprintf("var w%d = %s.next;", d, old))
+		old = fmt.Sprintf("w%d", d)
+	}
+	for d := ws.Nest; d >= 0; d-- {
+		from := "w"
+		if d > 0 {
+			from = fmt.Sprintf("w%d", d)
+		}
+		w.Line(fmt.Sprintf("var n%d = %sW%d();", d, p, d))
+		if d < ws.Nest {
+			w.Line(fmt.Sprintf("n%d.next = n%d;", d, d+1))
+		}
+		for k := 0; k < ws.Fields; k++ {
+			w.Line(fmt.Sprintf("n%d.a%d = %s.a%d;", d, k, from, k))
+		}
+	}
+	res := "n0"
+	if r+1 < ws.Rebuild {
+		res = fmt.Sprintf("%srebuild%d(n0)", p, r+1)
+	}
+	w.Line("return " + res + ";")
+	w.Close()
+	w.Line("}")
 }

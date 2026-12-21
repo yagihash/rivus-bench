@@ -470,10 +470,10 @@ func Committed(root string) []Target {
 		if pkgsShapes[k] {
 			add("n12-p3", 12, 5, 3, nil)
 		}
-		if slices.ContainsFunc(KnobsOf(k.shape, k.lang), func(e Knob) bool { return e.Flag == "rebuild" }) {
+		if slices.ContainsFunc(KnobsOf(k.shape), func(e Knob) bool { return e.Flag == "rebuild" }) {
 			add("n12-rk", 12, 5, 1, KnobSet{"rebuild": 2, "filled": 3})
 		}
-		if m := MinKnobs(k.shape, k.lang); m != nil { // every knob at its minimum, to exercise the knob table
+		if m := MinKnobs(k.shape); m != nil { // every knob at its minimum, to exercise the knob table
 			add("n3-min", 3, 250, 1, m)
 		}
 	}

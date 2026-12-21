@@ -7,7 +7,7 @@ import (
 
 // TestRustWideText: n3-min, the int lane: the struct, the functions and one caller, with its sibling slot.
 func TestRustWideText(t *testing.T) {
-	p := rustWideProgram(t, Options{N: 3, Types: "int", Knobs: MinKnobs("wide", "rust")})
+	p := rustWideProgram(t, Options{N: 3, Types: "int", Knobs: MinKnobs("wide")})
 	want := "pub struct W0 {\n    pub a0: i64,\n    pub a1: i64,\n}\n\npub fn new_wide() -> W0 {\n    let w0 = W0 { a0: 0, a1: 0 };\n    w0\n}\n\n" +
 		"pub fn set_0(mut w: W0, v: i64) -> W0 {\n    w.a0 = v;\n    w\n}\n\npub fn get_0(w: &W0) -> i64 { w.a0 }\n\n" +
 		"pub fn set_1(mut w: W0, v: i64) -> W0 {\n    w.a1 = v;\n    w\n}\n\npub fn get_1(w: &W0) -> i64 { w.a1 }\n\n" +
@@ -38,11 +38,7 @@ func TestRustWideNested(t *testing.T) {
 	if u := srcText(p, "u0000.rs"); !strings.Contains(u, "sink_string(0, &s_get_0(&w));") {
 		t.Errorf("u0000.rs:\n%s", u)
 	}
-	g := wideProgram(t, 12, k)
-	r, c := p.Meta.Counts, g.Meta.Counts
-	if r.Functions != c.Functions || r.Types != c.Types || r.Slots != c.Slots || r.Sources != c.Sources || r.Sinks != c.Sinks || r.Rows != c.Rows {
-		t.Errorf("counts: rust %+v, go %+v", r, c)
-	}
+	sameWideCounts(t, p, wideProgram(t, 12, k))
 }
 
 func rustWideProgram(t *testing.T, o Options) Program {
@@ -53,4 +49,31 @@ func rustWideProgram(t *testing.T, o Options) Program {
 		t.Fatal(err)
 	}
 	return p
+}
+
+// TestRustWideRebuildFilled: as TestGoWideRebuildFilled; a String is cloned into each filled slot and by each rebuild.
+func TestRustWideRebuildFilled(t *testing.T) {
+	p := rustWideProgram(t, Options{N: 3, Knobs: KnobSet{"fields": 2, "nest": 1, "hops": 1, "rebuild": 2, "filled": 3}})
+	for name, want := range map[string][]string{
+		"u0000.rs": {"    let v = source(2);\n    let w = set_2(new_wide(), v);\n    let w = set_3(w, v);\n    let w = set_0(w, v);\n    let w = rebuild0(w);\n    let w = hop0(w);\n    sink(4, get_2(&w));\n    sink(5, get_1(&w));\n",
+			"let w = s_set_3(w, v.clone());\n"},
+		"wide.rs": {"pub fn rebuild0(w: W0) -> W0 {\n    let w1 = &w.next;\n    let n1 = W1 {\n        a0: w1.a0,\n        a1: w1.a1,\n    };\n    let n0 = W0 {\n        a0: w.a0,\n        a1: w.a1,\n        next: Box::new(n1),\n    };\n    rebuild1(n0)\n}\n",
+			"a0: w1.a0.clone(),\n"},
+	} {
+		for _, s := range want {
+			if got := srcText(p, name); !strings.Contains(got, s) {
+				t.Errorf("%s does not have %q:\n%s", name, s, got)
+			}
+		}
+	}
+}
+
+// TestRustWideSeries: -rebuild or -filled swept alone moves the counts as in Go.
+func TestRustWideSeries(t *testing.T) {
+	for _, knob := range []string{"rebuild", "filled"} {
+		for _, v := range []int{1, 2, 4, 8} {
+			k := KnobSet{knob: v}
+			sameWideCounts(t, rustWideProgram(t, Options{N: 12, Knobs: k}), wideProgram(t, 12, k))
+		}
+	}
 }
