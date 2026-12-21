@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide"}
 )
 
 // Limits of -n.
@@ -65,6 +65,7 @@ type Counts struct {
 	Packages    int `json:"packages,omitempty"` // -pkgs only: the packages the units are split into, and the api package of dispatch
 	Rows        int `json:"rows"`
 	Sinks       int `json:"sinks"`
+	Slots       int `json:"slots,omitempty"` // wide only: S = (nest+1)*fields, the scalar slots of one value
 	Sources     int `json:"sources"`
 	Types       int `json:"types"`
 }
@@ -74,7 +75,10 @@ type Meta struct {
 	API         int      `json:"api,omitempty"` // bigdep only: -api M, the API functions the application calls
 	Complete    bool     `json:"complete"`
 	Counts      Counts   `json:"counts"`
+	Depth       *int     `json:"depth,omitempty"`  // wide only: -nest D (a pointer, since 0 is a value)
+	Fields      int      `json:"fields,omitempty"` // wide only: -fields F
 	FlowSources []int    `json:"flow_sources"`
+	Hops        int      `json:"hops,omitempty"` // wide only: -hops H
 	Lang        string   `json:"lang"`
 	LangVersion string   `json:"lang_version"`
 	MaxN        int      `json:"max_n,omitempty"` // the largest N the language builds (a cap), 0 for none
@@ -101,8 +105,9 @@ type Options struct {
 	Types       string // int, string or both
 	PerFile     int
 	Pkgs        int
-	API         int    // -api M (bigdep only); 0 is the default, DefaultAPI(N)
-	Root        string // where truth/<lang>/_meta.json is read
+	API         int     // -api M (bigdep only); 0 is the default, DefaultAPI(N)
+	Knobs       KnobSet // the per-shape size flags that were given (see Knobs)
+	Root        string  // where truth/<lang>/_meta.json is read
 }
 
 // Lanes are the lane names of the options, in order.
@@ -169,6 +174,9 @@ func (o Options) Validate() error {
 		case o.API < 2 || o.API > o.N:
 			return fmt.Errorf("-api %d: must be from 2 to -n %d", o.API, o.N)
 		}
+	}
+	if err := o.validateKnobs(); err != nil {
+		return err
 	}
 	if o.Pkgs > 1 {
 		switch o.Shape {
@@ -271,7 +279,13 @@ func Generate(o Options) (Program, error) {
 	if sh, ok := ShapeByName(o.Shape); ok && sh.WithAPI != nil {
 		api, c.LibFuncs = o.APIOrDefault(), o.N
 	}
-	p.Meta = Meta{API: api, Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
+	var depth *int
+	fields, hops := 0, 0
+	if sh, ok := ShapeByName(o.Shape); ok && sh.WithKnobs != nil {
+		d := o.Knobs.Knob("nest")
+		depth, fields, hops = &d, o.Knobs.Knob("fields"), o.Knobs.Knob("hops")
+	}
+	p.Meta = Meta{API: api, Depth: depth, Fields: fields, Hops: hops, Complete: true, Counts: c, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
 	return p, nil
 }
@@ -434,21 +448,24 @@ type Target struct {
 	Opts Options
 }
 
-// Committed is every registered (lang, shape) at n3 and n12, and the packages programs of the shapes that registered -pkgs, sorted by Dir.
+// Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, and the packages programs of the shapes that registered -pkgs, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
 	for k := range renderers {
 		if !Registered(k.lang) {
 			continue
 		}
-		add := func(size string, n, perFile, pkgs int) {
+		add := func(size string, n, perFile, pkgs int, knobs KnobSet) {
 			ts = append(ts, Target{filepath.ToSlash(filepath.Join("perf", k.lang, k.shape, size)),
-				Options{Lang: k.lang, Shape: k.shape, N: n, PerFile: perFile, Pkgs: pkgs, Root: root}})
+				Options{Lang: k.lang, Shape: k.shape, N: n, PerFile: perFile, Pkgs: pkgs, Knobs: knobs, Root: root}})
 		}
-		add("n3", 3, 250, 1)
-		add("n12", 12, 5, 1)
+		add("n3", 3, 250, 1, nil)
+		add("n12", 12, 5, 1, nil)
 		if pkgsShapes[k] {
-			add("n12-p3", 12, 5, 3)
+			add("n12-p3", 12, 5, 3, nil)
+		}
+		if m := MinKnobs(k.shape); m != nil { // every knob at its minimum, to exercise the knob table
+			add("n3-min", 3, 250, 1, m)
 		}
 	}
 	sort.Slice(ts, func(i, j int) bool { return ts[i].Dir < ts[j].Dir })

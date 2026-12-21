@@ -36,6 +36,8 @@ type Shape struct {
 	Pkgs func(p int) (packages, edges int)
 	// WithAPI is the table of the same shape for -api m (the API functions the application calls). Nil for a shape without the option.
 	WithAPI func(m int) Shape
+	// WithKnobs is the table of the same shape for the given size flags (see Knobs). Nil for a shape without them.
+	WithKnobs func(k KnobSet) Shape
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
@@ -114,6 +116,8 @@ var ShapeTables = []Shape{
 	mkDiagonal("closure", plus(1), fixed(0), func(n int) int { return n }),
 	// bigdep (§1.9): N library functions in a separate package; the application calls M of them (-api, default DefaultAPI).
 	bigdep(DefaultAPI),
+	// wide (§1.10): see wide.
+	wide(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -260,4 +264,43 @@ func unitRows(name string, n int, lane, prefix string, src, sink func(id int) st
 		rows[i].Source, rows[i].Sink = src(rows[i].SrcID), sink(rows[i].SinkID)
 	}
 	return rows
+}
+
+// WideSize is the size knobs of a wide value: Fields scalar fields per level type, Nest levels below the top type (Nest+1 types) and
+// Hops pass-through functions.
+type WideSize struct{ Fields, Nest, Hops int }
+
+func wideSize(k KnobSet) WideSize {
+	return WideSize{k.Knob("fields"), k.Knob("nest"), k.Knob("hops")}
+}
+
+// Slots is S, the scalar slots of one value: every field of every level.
+func (w WideSize) Slots() int { return (w.Nest + 1) * w.Fields }
+
+// Funcs are the functions of the wide emitter, per lane: new_wide, a setter and a getter per slot, and the hops. Callers are not counted.
+func (w WideSize) Funcs() int { return 2*w.Slots() + w.Hops + 1 }
+
+// Types are the level types W0..W(Nest).
+func (w WideSize) Types() int { return w.Nest + 1 }
+
+// wide makes the table of the shape for the size knobs k (nil is the defaults): N callers, each with its own mutable wide value. Caller i
+// writes source i into slot p = i mod S, passes the value through the hops, and sinks slot p (sink 2i, reached) and the slot (p+1) mod S,
+// which nothing wrote (sink 2i+1, a dry sink of unit i). A field that holds a constant is a real non-flow, found by the run.
+func wide(k KnobSet) Shape {
+	w := wideSize(k)
+	return Shape{Name: "wide", Functions: func(n int) int { return n + w.Funcs() }, Types: fixed(w.Types()), Sources: func(n int) int { return n },
+		Sinks: func(n int) int { return 2 * n },
+		Units: func(n int) (u []Unit) {
+			for i := 0; i < n; i++ {
+				u = append(u, Unit{Sources: []int{i}, Sinks: []int{2 * i, 2*i + 1}})
+			}
+			return
+		},
+		Reach: func(n int) (r []Reach) {
+			for i := 0; i < n; i++ {
+				r = append(r, Reach{Src: i, Sink: 2 * i})
+			}
+			return
+		},
+		WithKnobs: wide}
 }

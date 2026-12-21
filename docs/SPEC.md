@@ -248,7 +248,7 @@ A user who keeps a baseline needs to know which row of the new version is a row 
 | cfg | one line per run (`scope: run`) and one per called function (`scope: func`) | `(lang, fixture, scope, name)` and the rank among equal names | the exact key has `func` (`<pos> <name>`) | `runs` (the set of `(marks, end)`), `activations`, `choices`, `modes`, `order` |
 | bodiless list | one constructor of `_bodiless_ctors.json` | `fixture`, `kind`, `name`, `type` | no | `line`, `col` |
 | `_meta.json` | one per language | `lang` | no | every key |
-| perf | one `(source, sink)` of a scale program; one `meta.json` per program | `lang`, `shape`, `size` (the directory `n3`, `n12`, `n12-p3`), `id` (`<lane>-<source id>-<sink id>`) | no | as flow; `counts`, `toolchain`, ... |
+| perf | one `(source, sink)` of a scale program; one `meta.json` per program | `lang`, `shape`, `size` (the directory `n3`, `n12`, `n12-p3`, `n3-min`), `id` (`<lane>-<source id>-<sink id>`) | no | as flow; `counts`, `toolchain`, ... |
 | combo-flow, combo-calls, combo-ret-flow, combo-ret-calls, combo-xmod-flow, combo-xmod-calls, combo-async-flow, combo-async-calls, combo-dyn-flow, combo-dyn-calls, combo-nest-flow, combo-nest-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`; `--xmod` and `--xwork` in `combos/<lang>/xmod/`; the async contexts, with `--ret` for the return direction, in `combos/<lang>/async/`; `--<outer>+<inner>` in `combos/<lang>/nest/`); calls: shape and rank, where the shape carries the `ctx` and the direction of a combo row (a context added to a fixture does not change the count of the other contexts' shapes, so their rows are `moved`, not `removed`) | no | as flow and calls, plus `ctx`, `dir`, `hops` |
 | prog-flow, prog-calls | rows of `programs/` (§8) | flow: `lang`, `fixture`, `id`; calls: shape and rank (the scenario is part of it) | no | as flow and calls, plus `reason`, `hops`, `ctxs`, and for prog-flow `axis` and `shared_pair` |
 | axis-flow, axis-calls | rows of `axes/` (§11) | flow: `lang`, `fixture` (`<axis>--<variant>`), `id` (`<type>--flow`, `<type>--ctrl`); calls: shape and rank | no | as flow and calls, plus `axis`, `variant` and `pair` for axis-flow |
@@ -461,6 +461,7 @@ A scale generator makes a program of a chosen **shape** and size **N**, with val
 | `dispatch` | N implementations of one interface, called through it |
 | `closure` | N closures, each capturing its own source, passed to one helper |
 | `bigdep` | the size of a dependency: N library functions in a separate package (Go module `biglib` by `replace`, Dart path package, Rust path crate); the application calls `-api M` of them |
+| `wide` | the width and depth of one value: N callers, each with its own value of `-nest D`+1 nested types of `-fields F` fields, passed through `-hops H` shared functions |
 
 Every program has two **lanes**: an int lane (`source`/`sink`) and a string lane (`sourceString`/`sinkString`; Rust `source_string`/`sink_string`), the same structure twice (`-type int|string|both`, default both). Units go into files of `-per-file` units (default 250): `u0000.<ext>`, `u0001.<ext>`, ...
 
@@ -468,10 +469,22 @@ Every program has two **lanes**: an int lane (`source`/`sink`) and a string lane
 
 **The `bigdep` form.** N counts the library's functions, API functions included; the library is written once and shared by both lanes. It is the directory `biglib/` (Go: a second module `biglib`, required by the root `go.mod` with `replace biglib => ./biglib`; Dart: the path package `biglib`, `lib/biglib.dart` exporting `lib/src/l0000.dart`, ...; Rust: the path crate `biglib`, `src/lib.rs` with `mod`s `l0000`, ...), in files of `-per-file` library functions (default 250). It never imports the application and never mentions a source or a sink; the filler is ordinary code (syntax tree and visitor, stack and ring, sorted list, hash table) with branches, loops and calls between its functions. `-api M` (2 to N; default `max(2, min(24, N/2))`) is the number of API functions the application calls, and of application units. Unit i calls API function i and sinks the result; the API functions cycle through six kinds by `i mod 6`: three carry the value (`pass` through library helpers, `store` into a library stack and back, `callback` through a closure the application passes) and three do not (`drop`, `store-other`, `callback-const`; the sink gets a library constant). The application holds every source and sink, so the positive rows are the units of the three carrying kinds and are complete; each sink has one control. The library has no globals or statics, so flows cannot leak between calls. `-api` is not part of the fixture name (`bigdep-n12`), only of `meta.json`; `-pkgs` is refused.
 
+**The `wide` form.** N counts the callers. The value types are `W0 ... WD` (D = `-nest`), each with fields `a0 ... a(F-1)` of the lane type (F = `-fields`) and, but the last, a field `next` that holds the next type, so a value has S = (D+1)·F scalar slots. The value is one mutable object that is handed on, never copied. `new_wide()` builds it with every slot empty (`0` or `""`); there is a setter `set_s(w, v)` and a getter `get_s(w)` per slot s, and `-hops H` pass-through functions `hop_k(w) = hop_(k+1)(w)` that look at no field. Caller i builds its own value (a value shared by all callers would make the truth depend on the order of the callers: a later write is a strong update), writes source i into slot p = i mod S, calls `hop_0`, and sinks slot p (sink 2i; the source reaches it) and slot (p+1) mod S, which nothing wrote (sink 2i+1; a dry sink of caller i, its control is source i). The slot that holds a constant is a real non-flow, found by the run (`check-scale` gives each source another value, and the sinks that change must be the positive rows), and so are the controls. A tool that merges fields reports the sibling pair; a tool that merges the contexts of the setters, getters or hops reports N² pairs. `functions` is N + 2S + H + 1 per lane, `types` is D+1 per lane, `sinks` is 2N and `rows` is 3N per lane. `-pkgs` is refused. `wide` is generated for Go only so far.
+
+**Size knobs.** The per-shape flags are one table in `harness/scale/knobs.go`: flag, minimum, default, maximum and the shapes that take it. A flag given to a shape that does not take it, or out of its range, is refused.
+
+| flag | meaning | default | range | shapes |
+|---|---|---|---|---|
+| `-fields F` | scalar fields per level type | 8 | 2 to 256 | `wide` |
+| `-nest D` | nesting levels below the top type (D+1 types) | 2 | 0 to 64 | `wide` |
+| `-hops H` | shared pass-through functions the value travels | 4 | 1 to 100000 | `wide` |
+
+S = (D+1)·F is at most 8192. The caps limit the size of the generated code, not what a tool can analyse; they are provisional. The size of the code is the sum of the knobs' parts (about 8N + 6S + 3H lines for `wide`), so a knob swept alone moves its own counts only; the work of a tool may grow like N·H·S.
+
 **CLI** (run from the repository root; it reads `truth/<lang>/_meta.json` for the toolchain line, `-root` changes where):
 
 ```
-harness gen-scale -lang go|dart|rust -shape S -n N -out DIR [-type int|string|both] [-per-file 250] [-pkgs 1] [-api M] [-root .]
+harness gen-scale -lang go|dart|rust -shape S -n N -out DIR [-type int|string|both] [-per-file 250] [-pkgs 1] [-api M] [-fields F] [-nest D] [-hops H] [-root .]
 harness gen-scale -committed -lang L [-root .]
 harness check-scale -lang L [-only globs] [-root .]
 harness check-scale -dir DIR
@@ -482,9 +495,9 @@ harness check-scale -dir DIR
 **Output.** `bench.<ext>` (support code and entry point), `run.<ext>`, the unit files, the build file (Go `go.mod`, module `scalebench`; Dart `pubspec.yaml` of `bigdep`; Rust `Cargo.toml` and `main.rs`), `flow.jsonl` and `meta.json`.
 
 - `flow.jsonl` is the flow format of §2.3: `fixture` is `<shape>-n<N>`, `id` is `<lane>-<source id>-<sink id>`, `type` is the lane, `source` and `sink` are `file:line:col` of the `source(` and `sink(` token, `implicit` marks the branch flow of `chain`. The positive rows are **complete**: a pair that is not a positive row does not flow (`"complete": true` in `meta.json`). There is one control row per sink, a sample of a non-flow.
-- `meta.json` (sorted keys) has `schema`, `lang`, `lang_version`, `toolchain`, `shape`, `n`, `types`, `per_file`, `flow_sources`, `complete`, `counts` (`files`, `lines`, `functions`, `types`, `sources`, `sinks`, `rows`) for `bigdep` also `api` (M) and in `counts` `library_functions` and `library_files` (`functions` is the library and the application together), and, for a capped shape, `max_n`. A split program (`-pkgs P`, P > 1) also has `pkgs` (P) and in `counts` `packages` (the P unit packages, and the api package of dispatch) and `import_edges` (the imports between them: P-1 for chain, P for dispatch). Its rows keep the fixture name of the unsplit program (`chain-n12`); the directory (`n12-p3`) and `pkgs` tell them apart.
+- `meta.json` (sorted keys) has `schema`, `lang`, `lang_version`, `toolchain`, `shape`, `n`, `types`, `per_file`, `flow_sources`, `complete`, `counts` (`files`, `lines`, `functions`, `types`, `sources`, `sinks`, `rows`) for `bigdep` also `api` (M) and in `counts` `library_functions` and `library_files` (`functions` is the library and the application together), for `wide` also `fields`, `depth` (D, written when it is 0 too) and `hops` and in `counts` `slots` (S), and, for a capped shape, `max_n`. A split program (`-pkgs P`, P > 1) also has `pkgs` (P) and in `counts` `packages` (the P unit packages, and the api package of dispatch) and `import_edges` (the imports between them: P-1 for chain, P for dispatch). Its rows keep the fixture name of the unsplit program (`chain-n12`); the directory (`n12-p3`) and `pkgs` tell them apart.
 
-**Committed.** `perf/<lang>/<shape>/n3` and `n12` (N = 12, 5 units per file) for every shape, and `perf/<lang>/{chain,dispatch}/n12-p3` (3 packages); `bigdep` is committed as `n3` and `n12` like the others; a larger N is never committed.
+**Committed.** `perf/<lang>/<shape>/n3` and `n12` (N = 12, 5 units per file) for every shape, and `perf/<lang>/{chain,dispatch}/n12-p3` (3 packages); `bigdep` is committed as `n3` and `n12` like the others; a shape with size knobs also has `n3-min`, N = 3 with every knob at its minimum (`wide`: F = 2, D = 0, H = 1); a larger N is never committed.
 
 **Measuring.**
 

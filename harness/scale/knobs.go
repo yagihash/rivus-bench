@@ -1,0 +1,91 @@
+package scale
+
+import (
+	"fmt"
+	"slices"
+	"sort"
+	"strings"
+)
+
+// Knob is one per-shape size flag (-fields, -nest, ...): its range, its default and the shapes that take it. The table Knobs drives Validate,
+// the defaults, the n3-min program of Committed and the meta fields, so a later shape adds an entry here, not another `if`.
+type Knob struct {
+	Flag          string
+	Min, Def, Max int
+	Shapes        []string
+}
+
+// MaxSlots caps the slot count S = (nest+1)*fields of a wide value.
+const MaxSlots = 8192
+
+// Knobs are the per-shape size flags. The caps are provisional: they limit code size, and a change is a one-number edit.
+var Knobs = []Knob{
+	{"fields", 2, 8, 256, []string{"wide"}},  // scalar fields per level type
+	{"nest", 0, 2, 64, []string{"wide"}},     // nesting levels below the top type
+	{"hops", 1, 4, 100000, []string{"wide"}}, // shared pass-through functions the value travels
+}
+
+// KnobSet is the size flags of one program: the ones that were given. A flag that is not here has its default.
+type KnobSet map[string]int
+
+// Knob is the value of a flag: the given one, or its default.
+func (k KnobSet) Knob(flag string) int {
+	if v, ok := k[flag]; ok {
+		return v
+	}
+	for _, e := range Knobs {
+		if e.Flag == flag {
+			return e.Def
+		}
+	}
+	panic("no knob " + flag)
+}
+
+// KnobsOf are the knobs the shape takes, in table order.
+func KnobsOf(shape string) (ks []Knob) {
+	for _, k := range Knobs {
+		if slices.Contains(k.Shapes, shape) {
+			ks = append(ks, k)
+		}
+	}
+	return
+}
+
+// MinKnobs is every knob of the shape at its minimum (the n3-min program); nil for a shape without knobs.
+func MinKnobs(shape string) KnobSet {
+	var m KnobSet
+	for _, k := range KnobsOf(shape) {
+		if m == nil {
+			m = KnobSet{}
+		}
+		m[k.Flag] = k.Min
+	}
+	return m
+}
+
+// validateKnobs refuses a flag that the shape does not take, or out of its range, and a wide value with too many slots.
+func (o Options) validateKnobs() error {
+	var flags []string
+	for f := range o.Knobs {
+		flags = append(flags, f)
+	}
+	sort.Strings(flags)
+	for _, f := range flags {
+		v := o.Knobs[f]
+		i := slices.IndexFunc(Knobs, func(k Knob) bool { return k.Flag == f })
+		switch k := Knobs[max(i, 0)]; {
+		case i < 0:
+			return fmt.Errorf("-%s %d: not a size flag", f, v)
+		case !slices.Contains(k.Shapes, o.Shape):
+			return fmt.Errorf("-%s %d: only %s takes it", f, v, strings.Join(k.Shapes, ", "))
+		case v < k.Min || v > k.Max:
+			return fmt.Errorf("-%s %d: must be from %d to %d", f, v, k.Min, k.Max)
+		}
+	}
+	if o.Shape == "wide" {
+		if s := wideSize(o.Knobs).Slots(); s > MaxSlots {
+			return fmt.Errorf("-fields %d and -nest %d: %d slots, at most %d", o.Knobs.Knob("fields"), o.Knobs.Knob("nest"), s, MaxSlots)
+		}
+	}
+	return nil
+}
