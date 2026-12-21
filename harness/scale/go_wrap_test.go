@@ -8,7 +8,12 @@ import (
 
 func wrapProgram(t *testing.T, n int, k KnobSet) Program {
 	t.Helper()
-	p, err := GenerateChecked(Options{Lang: "go", Shape: "wrap", N: n, Knobs: k, PerFile: 5, Root: repoRoot(t)})
+	return wrapArgProgram(t, n, k, "")
+}
+
+func wrapArgProgram(t *testing.T, n int, k KnobSet, arg string) Program {
+	t.Helper()
+	p, err := GenerateChecked(Options{Lang: "go", Shape: "wrap", N: n, Knobs: k, WrapArg: arg, PerFile: 5, Root: repoRoot(t)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,8 +28,8 @@ func TestWrapKnobs(t *testing.T) {
 	}{
 		{Options{Lang: "go", Shape: "wrap", N: 3, Knobs: KnobSet{"levels": 0}}, "-levels 0: must be from 1 to 1000"},
 		{Options{Lang: "go", Shape: "wrap", N: 3, Knobs: KnobSet{"levels": 1001}}, "-levels 1001: must be from 1 to 1000"},
-		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"levels": 2}}, "-levels 2: only wrap takes it"},
-		{Options{Lang: "go", Shape: "wrap", N: 3, Knobs: KnobSet{"fields": 2}}, "-fields 2: only wide takes it"},
+		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"levels": 2}}, "-levels 2: only wrap or wrap -wrap-arg wide takes it"},
+		{Options{Lang: "go", Shape: "wrap", N: 3, Knobs: KnobSet{"fields": 2}}, "-fields 2: only wide or wrap -wrap-arg wide takes it"},
 		{Options{Lang: "go", Shape: "wrap", N: 3, Pkgs: 2}, "-pkgs 2"},
 	} {
 		if err := c.o.Validate(); err == nil || !strings.Contains(err.Error(), c.want) {
@@ -96,5 +101,76 @@ func TestGoWrapCut(t *testing.T) {
 		if !strings.Contains(text, want) {
 			t.Errorf("wrap.go does not have %q:\n%s", want, text)
 		}
+	}
+}
+
+// TestWrapArgKnobs: -wrap-arg is of wrap only, and only with wide does wrap take the knobs of the wide value, with their caps.
+func TestWrapArgKnobs(t *testing.T) {
+	wrap := func(arg string, k KnobSet) Options {
+		return Options{Lang: "go", Shape: "wrap", N: 3, WrapArg: arg, Knobs: k}
+	}
+	for _, c := range []struct {
+		o    Options
+		want string
+	}{
+		{wrap("both", nil), `-wrap-arg "both": lane or wide`},
+		{Options{Lang: "go", Shape: "wide", N: 3, WrapArg: "wide"}, "-wrap-arg wide: only wrap takes it"},
+		{Options{Lang: "go", Shape: "chain", N: 3, WrapArg: "lane"}, "-wrap-arg lane: only wrap takes it"},
+		{wrap("lane", KnobSet{"hops": 2}), "-hops 2: only wide or wrap -wrap-arg wide takes it"},
+		{wrap("wide", KnobSet{"fields": 1}), "-fields 1: must be from 2 to 256"},
+		{wrap("wide", KnobSet{"fields": 256, "nest": 40}), "slots, at most 8192"},
+		{wrap("wide", KnobSet{"filled": 24}), "-filled 24: must be less than the 24 slots"},
+	} {
+		if err := c.o.Validate(); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%+v: got %v, want %q", c.o, err, c.want)
+		}
+	}
+	if err := wrap("wide", KnobSet{"levels": 2, "fields": 2, "nest": 1, "hops": 1, "rebuild": 1, "filled": 2}).Validate(); err != nil {
+		t.Error(err)
+	}
+}
+
+// TestGoWrapWide: the overlap has the rows of wrap and the counts of wrap plus those of the wide value; lane is the same as no option.
+func TestGoWrapWide(t *testing.T) {
+	k := KnobSet{"levels": 3, "fields": 3, "nest": 1, "hops": 2, "rebuild": 1, "filled": 2}
+	p, plain := wrapArgProgram(t, 12, k, "wide"), wrapProgram(t, 12, KnobSet{"levels": 3})
+	ws := wideSize(k)
+	c, w := p.Meta.Counts, plain.Meta.Counts
+	if c.Functions != w.Functions+2*ws.Funcs() || c.Types != w.Types+2*ws.Types() || c.Slots != ws.Slots() ||
+		c.Sources != w.Sources || c.Sinks != w.Sinks || c.Rows != w.Rows {
+		t.Errorf("counts %+v, wrap %+v", c, w)
+	}
+	for i, r := range p.Flows {
+		if q := plain.Flows[i]; r.ID != q.ID || r.Flow != q.Flow || r.Func != q.Func {
+			t.Errorf("row %+v, wrap %+v", r, q)
+		}
+	}
+	if m := p.Meta; m.WrapArg != "wide" || m.Levels != 3 || m.Fields != 3 || *m.Depth != 1 || m.Hops != 2 || m.Rebuild != 1 || m.Filled != 2 {
+		t.Errorf("meta %+v", m)
+	}
+	text := map[string]string{}
+	for _, s := range p.Sources {
+		text[s.Name] = string(s.Text)
+		if strings.HasSuffix(s.Name, ".go") {
+			if out, err := format.Source(s.Text); err != nil || string(out) != string(s.Text) {
+				t.Errorf("%s is not gofmt text: %v", s.Name, err)
+			}
+		}
+	}
+	for name, want := range map[string]string{
+		"u0000.go": "func h1(w *W0) {\n\tsink(1, get_3(w))\n}\n\nfunc u1() {\n\tv := source(1)\n\tw := set_1(new_wide(), v)\n\tw = set_2(w, v)\n\tbuild0(h1)(w)\n}\n",
+		"wrap.go":  "return func(*W0) { next(new_wide()) }",
+		"wide.go":  "func hop1(w *W0) *W0 { return w }",
+	} {
+		if !strings.Contains(text[name], want) {
+			t.Errorf("%s does not have %q:\n%s", name, want, text[name])
+		}
+	}
+	if want := "func h2(w *W0) {\n\tw = rebuild0(w)\n\tw = hop0(w)\n\tsink(2, get_2(w))\n}"; !strings.Contains(text["u0000.go"], want) {
+		t.Errorf("u0000.go does not have %q:\n%s", want, text["u0000.go"])
+	}
+	lane := wrapArgProgram(t, 12, nil, "lane")
+	if !Same(lane, wrapProgram(t, 12, nil)) || lane.Meta.WrapArg != "" {
+		t.Errorf("-wrap-arg lane is not the default: %+v", lane.Meta)
 	}
 }

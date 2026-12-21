@@ -286,13 +286,21 @@ func (w WideSize) Funcs() int { return 2*w.Slots() + w.Rebuild + w.Hops + 1 }
 // Types are the level types W0..W(Nest).
 func (w WideSize) Types() int { return w.Nest + 1 }
 
+// addTo adds the functions and types of the wide value to the counts of a shape: its own units for wide, a whole chain for wrap.
+func (w WideSize) addTo(s Shape) Shape {
+	functions, types := s.Functions, s.Types
+	s.Functions = func(n int) int { return functions(n) + w.Funcs() }
+	s.Types = func(n int) int { return types(n) + w.Types() }
+	return s
+}
+
 // wide makes the table of the shape for the size knobs k (nil is the defaults): N callers, each with its own mutable wide value. Caller i
 // writes source i into the K = Filled slots p = i mod S, ..., p+K-1 (mod S), has the value rebuilt Rebuild times and passed through the
 // hops, and sinks slot p (sink 2i, reached) and the slot (p+K) mod S,
 // which nothing wrote (sink 2i+1, a dry sink of unit i). A field that holds a constant is a real non-flow, found by the run.
 func wide(k KnobSet) Shape {
 	w := wideSize(k)
-	return Shape{Name: "wide", Functions: func(n int) int { return n + w.Funcs() }, Types: fixed(w.Types()), Sources: func(n int) int { return n },
+	return w.addTo(Shape{Name: "wide", Functions: plus(0), Types: fixed(0), Sources: func(n int) int { return n },
 		Sinks: func(n int) int { return 2 * n },
 		Units: func(n int) (u []Unit) {
 			for i := 0; i < n; i++ {
@@ -306,7 +314,17 @@ func wide(k KnobSet) Shape {
 			}
 			return
 		},
-		WithKnobs: wide}
+		WithKnobs: wide})
+}
+
+// wrapOf is the table of a wrap program: wrap, and with -wrap-arg wide also the functions and types of the wide value. The reach, and so
+// the rows, are the same.
+func wrapOf(o Options) Shape {
+	s := wrap(o.Knobs)
+	if o.wrapWide() {
+		return wideSize(o.Knobs).addTo(s)
+	}
+	return s
 }
 
 // The kinds of handler of wrap, by i mod 3 (WrapKind).

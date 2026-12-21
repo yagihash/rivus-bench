@@ -3,14 +3,24 @@ package scale
 import "fmt"
 
 func init() {
-	RegisterShape("go", "wrap", func(o Options) (Program, error) { return goWrap(o, goWrapLane) })
+	RegisterShape("go", "wrap", func(o Options) (Program, error) {
+		if o.wrapWide() {
+			return goWrap(o, goWrapWide(wideSize(o.Knobs)))
+		}
+		return goWrap(o, goWrapLane)
+	})
+	RegisterWrapWide("go")
 }
 
 // goWrapArg is what the request of wrap is: its type, the empty request that drop passes on, the body of unit i, which calls the chain
-// around handler i with a request that holds source i, and the body of handler i of one kind, which records one sink. Both bodies return
-// the position of their token. Another request (a wide value) is another goWrapArg; the chain and the rows do not change.
+// around handler i with a request that holds source i, the parameter of handler i of one kind and its body, which records one sink. Both
+// bodies return the position of their token. files are the files the request needs besides those of wrap, slots its slots (0 for none).
+// Another request is another goWrapArg; the chain and the rows do not change.
 type goWrapArg struct {
 	typ, empty func(l Lane) string
+	param      func(kind int) string
+	files      func(lanes []Lane) []Source
+	slots      int
 	send       func(w *Writer, l Lane, chain string, i int) Pos
 	take       func(w *Writer, l Lane, kind, i int) Pos
 }
@@ -19,6 +29,13 @@ type goWrapArg struct {
 var goWrapLane = goWrapArg{
 	typ:   func(l Lane) string { return l.Type },
 	empty: func(l Lane) string { return l.Zero },
+	param: func(kind int) string {
+		if kind == WrapConst {
+			return "_"
+		}
+		return "r"
+	},
+	files: func([]Lane) []Source { return nil },
 	send: func(w *Writer, l Lane, chain string, i int) Pos {
 		w.Tok(chain + "(")
 		src := w.Tok(l.Source + "(")
@@ -38,11 +55,38 @@ var goWrapLane = goWrapArg{
 	},
 }
 
+// goWrapWide is the request that is a wide value (-wrap-arg wide): unit i builds its own value and fills its K slots from source i, drop
+// passes on a new empty value, and a handler of kind pass or cut sends the value through the rebuild functions and the hops and reads the
+// first own slot; a const handler reads the slot after the last own one, which nothing wrote.
+func goWrapWide(ws WideSize) goWrapArg {
+	return goWrapArg{
+		typ:   func(l Lane) string { return "*" + l.Prefix + "W0" },
+		empty: func(l Lane) string { return l.Prefix + "new_wide()" },
+		param: func(int) string { return "w" },
+		files: func(lanes []Lane) []Source { return []Source{goWideFile(lanes, ws)} },
+		slots: ws.Slots(),
+		send: func(w *Writer, l Lane, chain string, i int) Pos {
+			return goWideFill(w, l, ws, i, chain)
+		},
+		take: func(w *Writer, l Lane, kind, i int) Pos {
+			slot := i % ws.Slots()
+			if kind == WrapConst {
+				slot = (slot + ws.Filled) % ws.Slots()
+			} else {
+				goWidePass(w, l, ws)
+			}
+			sink := w.Tok(l.Sink + "(")
+			w.Tok(fmt.Sprintf("%d, %sget_%d(w))", i, l.Prefix, slot))
+			w.End()
+			return sink
+		},
+	}
+}
+
 // goWrap renders wrap: unit i is u<i>, which calls build0 (cbuild0 for a cut handler) around the handler h<i> with the request. The
 // wrappers and builders are in wrap.go (goWrapFile, written once for both lanes); the handlers and units are in the unit files.
 func goWrap(o Options, arg goWrapArg) (Program, error) {
-	sh, _ := ShapeByName("wrap")
-	sh = sh.WithKnobs(o.Knobs)
+	sh := wrapOf(o)
 	lanes := goLanes(o)
 	mod, err := goMod(o)
 	if err != nil {
@@ -58,12 +102,8 @@ func goWrap(o Options, arg goWrapArg) (Program, error) {
 		for i := f * o.PerFile; i < o.N && goFileOf(i, o.PerFile) == f; i++ {
 			for _, l := range lanes {
 				p, kind := l.Prefix, WrapKind(i)
-				param := "r"
-				if kind == WrapConst {
-					param = "_"
-				}
 				w.Line("")
-				w.Line(fmt.Sprintf("func %sh%d(%s %s) {", p, i, param, arg.typ(l)))
+				w.Line(fmt.Sprintf("func %sh%d(%s %s) {", p, i, arg.param(kind), arg.typ(l)))
 				w.Open()
 				sink := arg.take(w, l, kind, i)
 				w.Close()
@@ -90,6 +130,7 @@ func goWrap(o Options, arg goWrapArg) (Program, error) {
 		return
 	})
 	srcs = append(srcs, goWrapFile(lanes, o.Knobs.Knob("levels"), arg), Source{"bench.go", []byte(goBench)}, run, mod)
+	srcs = append(srcs, arg.files(lanes)...)
 
 	var flows []Flow
 	for _, l := range lanes {
@@ -101,7 +142,7 @@ func goWrap(o Options, arg goWrapArg) (Program, error) {
 		}
 	}
 	nl := len(lanes)
-	c := Counts{Functions: sh.Functions(o.N) * nl, Types: sh.Types(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl}
+	c := Counts{Functions: sh.Functions(o.N) * nl, Types: sh.Types(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl, Slots: arg.slots}
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
 }
 
