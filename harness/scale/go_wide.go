@@ -160,7 +160,7 @@ func goWideFile(lanes []Lane, ws WideSize) Source {
 			w.Close()
 			w.Line("}")
 			w.Line("")
-			w.Line(fmt.Sprintf("func %sget_%d(w *%sW0) %s { return %s }", p, s, p, t, path))
+			goFunc(w, fmt.Sprintf("func %sget_%d(w *%sW0) %s", p, s, p, t), "return "+path)
 		}
 		for r := 0; r < ws.Rebuild; r++ {
 			goRebuild(w, p, r, ws)
@@ -175,6 +175,20 @@ func goWideFile(lanes []Lane, ws WideSize) Source {
 		}
 	}
 	return Source{"wide.go", w.Bytes()}
+}
+
+// goFunc writes a function of one statement as gofmt does: on one line while the header and the statement are under 100 columns
+// together (go/printer's funcBody allows 100, and counts the header one column longer than it is), else as a block.
+func goFunc(w *Writer, head, stmt string) {
+	if len(head)+len(stmt) < 100 {
+		w.Line(head + " { " + stmt + " }")
+		return
+	}
+	w.Line(head + " {")
+	w.Open()
+	w.Line(stmt)
+	w.Close()
+	w.Line("}")
 }
 
 // goRebuild writes rebuild_r: the copy constructor of the value, one assignment per field, the levels from the innermost out (w<d> is the

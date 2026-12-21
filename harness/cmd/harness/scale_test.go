@@ -40,3 +40,17 @@ func TestScaleCLIRefusals(t *testing.T) {
 		t.Error("foreign file touched")
 	}
 }
+
+// TestScaleKnobHelp: the flag help names the shapes and languages of each knob, and the real range of -filled.
+func TestScaleKnobHelp(t *testing.T) {
+	var out, errb bytes.Buffer
+	runScale("gen-scale", []string{"-h"}, &out, &errb)
+	for _, want := range []string{
+		"-shape wide or wrap -wrap-arg wide; lang go, dart, rust (1 to S-1, S = (nest+1)*fields; -n times -filled at most 800000; default 1)",
+		"-shape wrap or wrap -wrap-arg wide; lang go, dart, rust (1 to 1000; default 4)",
+	} {
+		if !strings.Contains(errb.String(), want) {
+			t.Errorf("help does not have %q:\n%s", want, errb.String())
+		}
+	}
+}
