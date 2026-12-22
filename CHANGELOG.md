@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.59.0](https://github.com/yagihash/rivus-bench/compare/v0.58.1...v0.59.0) - 2026-12-22
+
+### Features
+- feat(axes): alias made by a setter (alias--set-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1008
+- feat(axes): alias returned by a function or a getter (alias--ret-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1010
+- feat(axes): one new object leaving the callee two ways (alias--new-*) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1011
+
 ## [v0.58.1](https://github.com/yagihash/rivus-bench/compare/v0.58.0...v0.58.1) - 2026-12-22
 
 ### Bug Fixes
