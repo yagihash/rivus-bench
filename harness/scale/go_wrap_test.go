@@ -2,6 +2,7 @@ package scale
 
 import (
 	"go/format"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -207,5 +208,28 @@ func TestWrapWideOtherLangs(t *testing.T) {
 				t.Errorf("%s: %s does not have %q:\n%s", lang, name, want, got)
 			}
 		}
+	}
+}
+
+// TestWrapWideRebuildFilledCheck: the overlap with -rebuild and -filled above their defaults passes check-scale.
+func TestWrapWideRebuildFilledCheck(t *testing.T) {
+	for _, c := range []struct{ lang, tool string }{{"go", "go"}, {"dart", "dart"}, {"rust", "rustc"}} {
+		t.Run(c.lang, func(t *testing.T) {
+			if _, err := exec.LookPath(c.tool); err != nil {
+				t.Skipf("%s is not on PATH", c.tool)
+			}
+			p, err := GenerateChecked(Options{Lang: c.lang, Shape: "wrap", WrapArg: "wide", N: 3,
+				Knobs: KnobSet{"rebuild": 1, "filled": 2}, Root: repoRoot(t)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			dir := t.TempDir()
+			if err := WriteDir(dir, p); err != nil {
+				t.Fatal(err)
+			}
+			if err := CheckDir(dir); err != nil {
+				t.Error(err)
+			}
+		})
 	}
 }
