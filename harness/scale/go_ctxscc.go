@@ -35,7 +35,7 @@ func goCtxscc(o Options) (Program, error) {
 				w.Line(fmt.Sprintf("func %sf%d(c *%sCtx, n int) {", p, i, p))
 				w.Open()
 				for _, wr := range writes[i] {
-					w.Line(fmt.Sprintf("maps.Copy(c.%s, c.%s)", goCtxField(fields, wr.To), goCtxField(fields, wr.From)))
+					w.Line(fmt.Sprintf("maps.Copy(c.%s, c.%s)", ctxFieldName(fields, wr.To), ctxFieldName(fields, wr.From)))
 				}
 				w.Line("if n > 0 {")
 				w.Open()
@@ -74,17 +74,6 @@ func goCtxscc(o Options) (Program, error) {
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
 }
 
-// goCtxField is the name of the field with id j of a context with f value fields: a0..a(f-1), then w and spare.
-func goCtxField(f, j int) string {
-	switch j {
-	case f:
-		return "w"
-	case f + 1:
-		return "spare"
-	}
-	return fmt.Sprintf("a%d", j)
-}
-
 // goCtxFile is ctx.go of n functions and f value fields, and the positions of the sources and the sinks of each lane, by id.
 func goCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map[string]map[int]string) {
 	const name = "ctx.go"
@@ -116,14 +105,14 @@ func goCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map[s
 		}
 		block(fmt.Sprintf("type %sCtx struct", p), func() {
 			for j := range f + 2 {
-				w.Line(pad(goCtxField(f, j)) + " " + set)
+				w.Line(pad(ctxFieldName(f, j)) + " " + set)
 			}
 		})
 		block(fmt.Sprintf("func %snewCtx() *%sCtx", p, p), func() {
 			w.Line(fmt.Sprintf("return &%sCtx{", p))
 			w.Open()
 			for j := range f + 2 {
-				w.Line(pad(goCtxField(f, j)+":") + " " + set + "{},")
+				w.Line(pad(ctxFieldName(f, j)+":") + " " + set + "{},")
 			}
 			w.Close()
 			w.Line("}")
@@ -151,7 +140,7 @@ func goCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map[s
 		block(fmt.Sprintf("func %sdrive()", p), func() {
 			w.Line(fmt.Sprintf("c := %snewCtx()", p))
 			for j := range f + 1 {
-				w.Tok(fmt.Sprintf("c.%s[", goCtxField(f, j)))
+				w.Tok(fmt.Sprintf("c.%s[", ctxFieldName(f, j)))
 				srcPos[l.Name][j] = w.Tok(l.Source + "(").At(name)
 				w.Tok(fmt.Sprintf("%d)] = true", j))
 				w.End()
@@ -162,7 +151,7 @@ func goCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map[s
 			w.Line("}")
 			for j := range f + 2 {
 				sinkPos[l.Name][j] = w.Tok(l.Sink + "(").At(name)
-				w.Tok(fmt.Sprintf("%d, %s(c.%s))", j, read, goCtxField(f, j)))
+				w.Tok(fmt.Sprintf("%d, %s(c.%s))", j, read, ctxFieldName(f, j)))
 				w.End()
 			}
 		})

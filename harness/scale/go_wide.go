@@ -44,7 +44,7 @@ func goWide(o Options) (Program, error) {
 				w.Tok(fmt.Sprintf("%d, %sget_%d(w))", 2*i, l.Prefix, i%s))
 				w.End()
 				sib := w.Tok(l.Sink + "(")
-				w.Tok(fmt.Sprintf("%d, %sget_%d(w))", 2*i+1, l.Prefix, (i%s+ws.Filled)%s))
+				w.Tok(fmt.Sprintf("%d, %sget_%d(w))", 2*i+1, l.Prefix, ws.drySlot(i)))
 				w.End()
 				w.Close()
 				w.Line("}")

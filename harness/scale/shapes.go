@@ -312,6 +312,9 @@ func wideSize(k KnobSet) WideSize {
 // Slots is S, the scalar slots of one value: every field of every level.
 func (w WideSize) Slots() int { return (w.Nest + 1) * w.Fields }
 
+// drySlot is the slot after the last one that caller i filled: nothing wrote it, since Filled is less than Slots.
+func (w WideSize) drySlot(i int) int { return (i%w.Slots() + w.Filled) % w.Slots() }
+
 // Funcs are the functions of the wide emitter, per lane: new_wide, a setter and a getter per slot, the rebuild functions and
 // the hops. Callers are not counted.
 func (w WideSize) Funcs() int { return 2*w.Slots() + w.Rebuild + w.Hops + 1 }
@@ -374,7 +377,7 @@ func WrapKind(i int) int { return i % 3 }
 // WrapConst handler the one after the last it filled, which nothing wrote.
 func wrapWideSlot(ws WideSize, i int) int {
 	if WrapKind(i) == WrapConst {
-		return (i%ws.Slots() + ws.Filled) % ws.Slots()
+		return ws.drySlot(i)
 	}
 	return i % ws.Slots()
 }
@@ -575,6 +578,17 @@ func ctxSplit(f int) (a, b int) { a = (f + 1) / 2; return a, f - a }
 // ctxWrite adds all of the set in field From to the set in field To. A field's id is its sink id: a0..a(F-1) are 0..F-1, w is F
 // and spare, which nothing writes, is F+1.
 type ctxWrite struct{ From, To int }
+
+// ctxFieldName is the name of the field with id j of a context with f value fields: a0..a(f-1), then w and spare.
+func ctxFieldName(f, j int) string {
+	switch j {
+	case f:
+		return "w"
+	case f + 1:
+		return "spare"
+	}
+	return fmt.Sprintf("a%d", j)
+}
 
 // ctxWriteList are the writes for F fields: the cycle a0->a1->...->a(a-1)->a0 (none for a = 1, where it is a write of a0 to itself),
 // the bridge a0->a(a+b/2), the chain a(a)->...->a(F-1), and w->a(a).

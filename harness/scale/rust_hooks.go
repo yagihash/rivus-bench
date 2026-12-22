@@ -18,8 +18,9 @@ func init() {
 //
 // The closure and the driver share an object, so it is in an Rc and its written fields are cells: Cell in the int lane, RefCell in the
 // string lane, whose value is cloned to be passed on. No object refers to a closure, so there is no cycle. A next is an Option<Box>,
-// since a struct cannot hold itself, and build makes one level per line, so no nesting knob deepens an expression. The objects of a
-// lane have different types, so the driver keeps them as Rc<dyn Any>, and check casts back.
+// since a struct cannot hold itself. build makes one level per line, but the way to the written field (rustHookPath) is one method
+// chain, which -nest makes longer. The objects of a lane have different types, so the driver keeps them as Rc<dyn Any>, and check
+// casts back.
 func rustHooks(o Options) (Program, error) {
 	sh, _ := ShapeByName("hooks")
 	nest, places, perFunc := o.knob("nest"), o.knob("places"), o.knob("per-func")

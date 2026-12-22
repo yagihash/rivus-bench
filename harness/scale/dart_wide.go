@@ -31,7 +31,7 @@ func dartWide(o Options) (Program, error) {
 		w.Line("import 'wide.dart';")
 		for i := f * o.PerFile; i < min(o.N, (f+1)*o.PerFile); i++ {
 			for _, l := range lanes {
-				p, q := i%s, (i%s+ws.Filled)%s
+				p, q := i%s, ws.drySlot(i)
 				w.Line("")
 				w.Line(fmt.Sprintf("void %su%d() {", l.Prefix, i))
 				w.Open()

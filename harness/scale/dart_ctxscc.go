@@ -43,7 +43,7 @@ func dartCtxscc(o Options) (Program, error) {
 				w.Line(fmt.Sprintf("void %sf%d(%s c, int n) {", p, i, typ))
 				w.Open()
 				for _, wr := range writes[i] {
-					w.Line(fmt.Sprintf("c.%s.addAll(c.%s);", goCtxField(fields, wr.To), goCtxField(fields, wr.From)))
+					w.Line(fmt.Sprintf("c.%s.addAll(c.%s);", ctxFieldName(fields, wr.To), ctxFieldName(fields, wr.From)))
 				}
 				w.Line("if (n > 0) {")
 				w.Open()
@@ -86,7 +86,7 @@ func dartCtxscc(o Options) (Program, error) {
 func dartCtxType(l Lane) string { return dartTreePrefix(l) + "Ctx" }
 
 // dartCtxFile is ctx.dart of n functions and f value fields, and the positions of the sources and the sinks
-// of each lane, by id. The fields are named as in Go (goCtxField).
+// of each lane, by id. The fields are named by ctxFieldName.
 func dartCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map[string]map[int]string) {
 	const name = "ctx.dart"
 	srcPos, sinkPos := map[string]map[int]string{}, map[string]map[int]string{}
@@ -106,7 +106,7 @@ func dartCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map
 		}
 		block("class "+typ, func() {
 			for j := range f + 2 {
-				w.Line(fmt.Sprintf("%s %s = <%s>{};", set, goCtxField(f, j), l.Type))
+				w.Line(fmt.Sprintf("%s %s = <%s>{};", set, ctxFieldName(f, j), l.Type))
 			}
 		})
 		block(fmt.Sprintf("void %seach(int times, void Function(int) body)", p), func() {
@@ -132,7 +132,7 @@ func dartCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map
 		block(fmt.Sprintf("void %sdrive()", p), func() {
 			w.Line(fmt.Sprintf("final c = %s();", typ))
 			for j := range f + 1 {
-				w.Tok(fmt.Sprintf("c.%s.add(", goCtxField(f, j)))
+				w.Tok(fmt.Sprintf("c.%s.add(", ctxFieldName(f, j)))
 				srcPos[l.Name][j] = w.Tok(l.Source + "(").At(name)
 				w.Tok(fmt.Sprintf("%d));", j))
 				w.End()
@@ -143,7 +143,7 @@ func dartCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map
 			w.Line("}")
 			for j := range f + 2 {
 				sinkPos[l.Name][j] = w.Tok(l.Sink + "(").At(name)
-				w.Tok(fmt.Sprintf("%d, %s(c.%s));", j, read, goCtxField(f, j)))
+				w.Tok(fmt.Sprintf("%d, %s(c.%s));", j, read, ctxFieldName(f, j)))
 				w.End()
 			}
 		})
