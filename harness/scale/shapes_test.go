@@ -80,21 +80,40 @@ func TestControlRule(t *testing.T) {
 					lowest[r.Sink] = r.Src
 				}
 			}
-			for _, r := range s.Rows(n, "string") {
+			rows := s.Rows(n, "string")
+			held := map[int]int{} // source id -> rows
+			for _, r := range rows {
+				held[r.SrcID]++
+			}
+			controlled, first := map[int]bool{}, map[int]bool{} // sink ids
+			for _, r := range rows {
 				if _, reached := lowest[r.SinkID]; r.Flow || r.Implicit || !reached { // a dry sink: TestBigdepRows
 					continue
 				}
 				if reach[[2]int{r.SrcID, r.SinkID}] {
 					t.Errorf("%s: control %s flows", s.Name, r.ID)
 				}
-				if s.OwnSink != nil && r.SinkID == s.OwnSink(n, r.SrcID) { // the control of a killed source: TestRecvswapRows
-					continue
-				}
-				// every source strictly between the lowest reaching one and the control (cyclically) reaches the sink
+				controlled[r.SinkID] = true
+				// the first control: every source strictly between the lowest reaching one and it (cyclically) reaches the sink
+				isFirst := true
 				for k := 1; (lowest[r.SinkID]+k)%ns != r.SrcID; k++ {
 					if !reach[[2]int{(lowest[r.SinkID] + k) % ns, r.SinkID}] {
-						t.Fatalf("%s n=%d sink %d: control %d is not the first", s.Name, n, r.SinkID, r.SrcID)
+						isFirst = false
+						break
 					}
+				}
+				if isFirst {
+					first[r.SinkID] = true
+					continue
+				}
+				// the only other control: the one a source with no other row takes at its own sink (TestRecvswapRows)
+				if s.OwnSink == nil || held[r.SrcID] != 1 || r.SinkID != s.OwnSink(n, r.SrcID) {
+					t.Errorf("%s n=%d sink %d: control %d is not the first", s.Name, n, r.SinkID, r.SrcID)
+				}
+			}
+			for j := range controlled {
+				if !first[j] {
+					t.Errorf("%s n=%d sink %d: no control from the first source that does not reach it", s.Name, n, j)
 				}
 			}
 		}
