@@ -182,7 +182,7 @@ func TestKnobProduct(t *testing.T) {
 
 // TestKnobMetaKeys: meta.json has the keys of the knobs the shape (or form) takes, and of no other knob.
 func TestKnobMetaKeys(t *testing.T) {
-	metaKey := map[string]string{"nest": "depth"} // the other knobs are written under their flag
+	metaKey := map[string]string{"nest": "depth"} // the other knobs are written under their flag; recvswap's -depth shares that key
 	for _, o := range []Options{{Shape: "chain"}, {Shape: "wide"}, {Shape: "wrap"}, {Shape: "wrap", WrapArg: "wide"}} {
 		o.Lang, o.N, o.Root = "go", 3, repoRoot(t)
 		takes := map[string]bool{}
@@ -204,13 +204,17 @@ func TestKnobMetaKeys(t *testing.T) {
 		if err := json.Unmarshal(MetaJSON(p.Meta), &keys); err != nil {
 			t.Fatal(err)
 		}
+		want := map[string]bool{} // by meta key: true when a knob the shape takes writes it
 		for _, k := range Knobs {
 			name := k.Flag
 			if m, ok := metaKey[name]; ok {
 				name = m
 			}
-			if _, ok := keys[name]; ok != takes[k.Flag] {
-				t.Errorf("%s: key %q present %v, want %v", o.form(), name, ok, takes[k.Flag])
+			want[name] = want[name] || takes[k.Flag]
+		}
+		for name, w := range want {
+			if _, ok := keys[name]; ok != w {
+				t.Errorf("%s: key %q present %v, want %v", o.form(), name, ok, w)
 			}
 		}
 	}

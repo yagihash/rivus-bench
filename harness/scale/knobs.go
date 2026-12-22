@@ -16,6 +16,10 @@ type Knob struct {
 	Shapes        []string
 	UpTo          string // what the help says of the upper end, when it is not Max
 	TimesN        int    // the product rule: -n times the value is at most this; 0 for none
+	// A size that follows N (-depth): DefN is its default in place of Def, DefHelp says it in the help, and the value is at most -n. Such
+	// a knob has no n3-min program.
+	DefN    func(n int) int
+	DefHelp string
 }
 
 // wrapWideForm names wrap with -wrap-arg wide in the knob table: it takes the knobs of wrap and of the wide value.
@@ -38,7 +42,8 @@ var Knobs = []Knob{
 	{Flag: "rebuild", Min: 0, Def: 0, Max: 64, Shapes: wideForms},  // times the value is rebuilt field by field before the hops
 	{Flag: "filled", Min: 1, Def: 1, Max: MaxSlots - 1, Shapes: wideForms, // slots a caller writes its source into
 		UpTo: "S-1, S = (nest+1)*fields", TimesN: maxFills},
-	{Flag: "levels", Min: 1, Def: 4, Max: 1000, Shapes: []string{"wrap", wrapWideForm}}, // wrappers a request passes before its handler
+	{Flag: "levels", Min: 1, Def: 4, Max: 1000, Shapes: []string{"wrap", wrapWideForm}},                                     // wrappers a request passes before its handler
+	{Flag: "depth", Min: 2, Max: MaxN, Shapes: []string{"recvswap"}, DefN: DefaultDepth, DefHelp: "max(2, N/2)", UpTo: "N"}, // spine length
 }
 
 // Help is the text of the knob's flag: the shapes that take it, the languages that have those shapes, its range and default, and its
@@ -61,13 +66,20 @@ func (k Knob) Help() string {
 	if k.TimesN > 0 {
 		upTo += fmt.Sprintf("; -n times -%s at most %d", k.Flag, k.TimesN)
 	}
-	return fmt.Sprintf("-shape %s; lang %s (%d to %s; default %d)", strings.Join(k.Shapes, " or "), strings.Join(ls, ", "), k.Min, upTo, k.Def)
+	def := k.DefHelp
+	if def == "" {
+		def = strconv.Itoa(k.Def)
+	}
+	if len(ls) == 0 {
+		ls = []string{"none yet"}
+	}
+	return fmt.Sprintf("-shape %s; lang %s (%d to %s; default %s)", strings.Join(k.Shapes, " or "), strings.Join(ls, ", "), k.Min, upTo, def)
 }
 
 // KnobSet is the size flags of one program: the ones that were given. A flag that is not here has its default.
 type KnobSet map[string]int
 
-// Knob is the value of a flag: the given one, or its default.
+// Knob is the value of a flag: the given one, or its default. A default that follows N is not known here (see Options.knob).
 func (k KnobSet) Knob(flag string) int {
 	if v, ok := k[flag]; ok {
 		return v
@@ -78,6 +90,18 @@ func (k KnobSet) Knob(flag string) int {
 		}
 	}
 	panic("no knob " + flag)
+}
+
+// knob is the value of a flag for the program: the given one, or its default, which may follow N.
+func (o Options) knob(flag string) int {
+	if _, ok := o.Knobs[flag]; !ok {
+		for _, e := range Knobs {
+			if e.Flag == flag && e.DefN != nil {
+				return e.DefN(o.N)
+			}
+		}
+	}
+	return o.Knobs.Knob(flag)
 }
 
 // wrapWide says that the program is the overlap: wrap whose request is a wide value.
@@ -101,10 +125,13 @@ func KnobsOf(shape string) (ks []Knob) {
 	return
 }
 
-// MinKnobs is every knob of the shape at its minimum (the n3-min program); nil for a shape without knobs.
+// MinKnobs is every knob of the shape at its minimum (the n3-min program), except a size that follows N; nil for a shape without such knobs.
 func MinKnobs(shape string) KnobSet {
 	var m KnobSet
 	for _, k := range KnobsOf(shape) {
+		if k.DefN != nil {
+			continue
+		}
 		if m == nil {
 			m = KnobSet{}
 		}
@@ -137,6 +164,8 @@ func (o Options) validateKnobs() error {
 			return fmt.Errorf("-%s %d: only %s takes it", f, v, strings.Join(k.Shapes, " or "))
 		case v < k.Min || v > k.Max:
 			return fmt.Errorf("-%s %d: must be from %d to %d", f, v, k.Min, k.Max)
+		case k.DefN != nil && v > o.N:
+			return fmt.Errorf("-%s %d: must be from %d to -n %d", f, v, k.Min, o.N)
 		}
 	}
 	if o.Shape == "wide" || o.wrapWide() {

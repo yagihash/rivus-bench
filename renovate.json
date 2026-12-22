@@ -34,6 +34,17 @@
       "description": "The Dart kind list follows the analyzer version, so the SDK and analyzer move together (docs/SPEC.md §6).",
       "matchPackageNames": ["dart", "analyzer"],
       "groupName": "dart sdk and analyzer"
+    },
+    {
+      "description": "The pub version ranges are kept on purpose (users run the Dart fixtures with their own SDK); pubspec.lock holds the exact analyzer, so update only the lock file.",
+      "matchManagers": ["pub"],
+      "rangeStrategy": "update-lockfile"
+    },
+    {
+      "description": "Only the dev-time tool grammar/dart uses analyzer, and its updates must keep coming as PRs in the \"dart sdk and analyzer\" group (Renovate reads no locked version for pub, so update-lockfile skips in-range releases); the SDK ranges stay.",
+      "matchManagers": ["pub"],
+      "matchPackageNames": ["analyzer"],
+      "rangeStrategy": "bump"
     }
   ]
 }

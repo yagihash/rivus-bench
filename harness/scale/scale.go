@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap"}
 )
 
 // Limits of -n.
@@ -75,7 +75,7 @@ type Meta struct {
 	API         int      `json:"api,omitempty"` // bigdep only: -api M, the API functions the application calls
 	Complete    bool     `json:"complete"`
 	Counts      Counts   `json:"counts"`
-	Depth       *int     `json:"depth,omitempty"`  // wide and wrap -wrap-arg wide: -nest D (a pointer, since 0 is a value)
+	Depth       *int     `json:"depth,omitempty"`  // wide and wrap -wrap-arg wide: -nest D (a pointer, since 0 is a value); recvswap: -depth D
 	Fields      int      `json:"fields,omitempty"` // wide and wrap -wrap-arg wide: -fields F
 	Filled      int      `json:"filled,omitempty"` // wide and wrap -wrap-arg wide: -filled K, when not 1
 	FlowSources []int    `json:"flow_sources"`
@@ -92,6 +92,7 @@ type Meta struct {
 	Shape       string   `json:"shape"`
 	Toolchain   string   `json:"toolchain"`
 	Types       []string `json:"types"`
+	Window      int      `json:"window,omitempty"`   // recvswap only: W, the nodes one call walks
 	WrapArg     string   `json:"wrap_arg,omitempty"` // wrap only: "wide" for -wrap-arg wide
 }
 
@@ -287,7 +288,7 @@ func Generate(o Options) (Program, error) {
 	meta := Meta{API: api, Complete: true, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
 	for _, k := range KnobsOf(o.form()) { // the knobs the shape takes, so the table drives the meta keys too
-		v := o.Knobs.Knob(k.Flag)
+		v := o.knob(k.Flag)
 		switch k.Flag {
 		case "fields":
 			meta.Fields = v
@@ -303,6 +304,8 @@ func Generate(o Options) (Program, error) {
 			}
 		case "levels":
 			meta.Levels = v
+		case "depth":
+			meta.Depth, meta.Window = &v, RecvWindow
 		}
 	}
 	if o.wrapWide() {

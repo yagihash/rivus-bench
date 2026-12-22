@@ -35,6 +35,9 @@ type Shape struct {
 	WithAPI func(m int) Shape
 	// WithKnobs is the table of the same shape for the given size flags (see Knobs). Nil for a shape without them.
 	WithKnobs func(k KnobSet) Shape
+	// OwnSink is the sink at which source src takes a control when it has no other row, a source whose every write a later one kills.
+	// It must be a sink that src does not reach. Nil for a shape in which every source has a row.
+	OwnSink func(n, src int) int
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
@@ -68,7 +71,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide and wrap.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap and recvswap.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -117,6 +120,8 @@ var ShapeTables = []Shape{
 	wide(nil),
 	// wrap (§1.11): see wrap.
 	wrap(nil),
+	// recvswap (§1.12): see recvswap.
+	recvswap(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -188,7 +193,8 @@ func ShapeByName(name string) (Shape, bool) {
 
 // Rows makes the rows of one lane (its name, "int" or "string") without positions: the positives, one control per sink, and the
 // implicit flag of the reach. The control of sink j is the first source after the lowest source that reaches j, in cyclic id
-// order, that does not reach j. A sink that no source reaches (a dry sink) is allowed when a unit holds it: its control is that
+// order, that does not reach j. A source without any of these rows takes one more control, at OwnSink, so that the run of it is
+// compared too. A sink that no source reaches (a dry sink) is allowed when a unit holds it: its control is that
 // unit's first source, or source 0 when the unit has none. The renderer fills Fixture, Func, Source and Sink from its writer; Generate sorts.
 func (s Shape) Rows(n int, lane string) []Flow {
 	reach := s.Reach(n)
@@ -227,6 +233,17 @@ func (s Shape) Rows(n int, lane string) []Flow {
 			if !reaches[[2]int{c, j}] {
 				rows = append(rows, row(lane, c, j, false, false))
 				break
+			}
+		}
+	}
+	if s.OwnSink != nil {
+		held := make([]bool, ns)
+		for _, r := range rows {
+			held[r.SrcID] = true
+		}
+		for src, ok := range held {
+			if !ok {
+				rows = append(rows, row(lane, src, s.OwnSink(n, src), false, false))
 			}
 		}
 	}
@@ -361,4 +378,90 @@ func wrap(k KnobSet) Shape {
 			return
 		},
 		WithKnobs: wrap}
+}
+
+// RecvWindow is W of recvswap: the spine nodes one call of put walks.
+const RecvWindow = 3
+
+// DefaultDepth is the default of -depth: max(2, N/2).
+func DefaultDepth(n int) int { return max(2, n/2) }
+
+// recvStarts are the spine nodes, lo to hi, whose calls cover node j; a call starts at a node below d. The range is empty (lo > hi) for
+// a node that no call reaches.
+func recvStarts(d, j int) (lo, hi int) { return max(0, j-RecvWindow+1), min(j, d-1) }
+
+// recvLastCall is the last of the n calls that covers spine node j, or -1.
+func recvLastCall(n, d, j int) int {
+	last := -1
+	for s, hi := recvStarts(d, j); s <= hi; s++ {
+		last = max(last, s+(n-1-s)/d*d)
+	}
+	return last
+}
+
+// recvBCalls are the calls that cover spine node j and append a source (every third call).
+func recvBCalls(n, d, j int) (calls []int) {
+	for s, hi := recvStarts(d, j); s <= hi; s++ {
+		for k := s; k < n; k += d {
+			if k%3 == 0 {
+				calls = append(calls, k)
+			}
+		}
+	}
+	return
+}
+
+// The source ids of recvswap: the a-sources of the even calls in call order, then the b-sources of every third call.
+func recvASource(k int) int    { return k / 2 }
+func recvBSource(n, k int) int { return (n+1)/2 + k/3 }
+
+// recvswap makes the table of the shape for the size knobs k (nil is the default depth): call i of n is spine[i mod D].put(a, b, W),
+// which writes s = a and appends b to l at W nodes from there down; a is a source when i is even, b when i mod 3 = 0. After all calls,
+// spine node j of D+W has the sinks 3j (s: only the last call that covers it, a strong update), 3j+1 (l: every covering call) and
+// 3j+2 (the s of its side leaf, which is never written: a dry sink). The sinks are in one unit without a source, so a dry one takes
+// source 0 as its control.
+//
+// Some sinks have more than one control: an a-source whose writes later calls all overwrite, and that no other row names, takes a
+// control at the s sink of the first node it wrote, 3(i mod D). It adds a check of that kill and loosens none.
+//
+// Functions are put, build and readout. A renderer adds the drivers and, in every language, splits readout by -per-file spine nodes,
+// each part calling the next, so the functions of the meta also grow with D; every sink id keeps one call site.
+func recvswap(k KnobSet) Shape {
+	depth := func(n int) int { return Options{N: n, Knobs: k}.knob("depth") }
+	sinks := func(n int) int { return 3 * (depth(n) + RecvWindow) }
+	return Shape{Name: "recvswap", Functions: fixed(3), Types: fixed(1), Sinks: sinks,
+		Sources: func(n int) int { return (n+1)/2 + (n+2)/3 },
+		Units: func(n int) (u []Unit) {
+			for i := 0; i < n; i++ {
+				var c Unit
+				if i%2 == 0 {
+					c.Sources = append(c.Sources, recvASource(i))
+				}
+				if i%3 == 0 {
+					c.Sources = append(c.Sources, recvBSource(n, i))
+				}
+				u = append(u, c)
+			}
+			return append(u, Unit{Sinks: ints(0, sinks(n))})
+		},
+		Reach: func(n int) (r []Reach) {
+			d := depth(n)
+			for j := 0; j < d+RecvWindow; j++ {
+				if c := recvLastCall(n, d, j); c >= 0 && c%2 == 0 {
+					r = append(r, Reach{Src: recvASource(c), Sink: 3 * j})
+				}
+				for _, c := range recvBCalls(n, d, j) {
+					r = append(r, Reach{Src: recvBSource(n, c), Sink: 3*j + 1})
+				}
+			}
+			return
+		},
+		OwnSink: func(n, src int) int {
+			k := 2 * src // the call of the source
+			if a := (n + 1) / 2; src >= a {
+				k = 3 * (src - a)
+			}
+			return 3 * (k % depth(n))
+		},
+		WithKnobs: recvswap}
 }
