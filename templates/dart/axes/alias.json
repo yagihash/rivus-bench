@@ -22,15 +22,15 @@
       "flow": [
         "final a = Box{N}({K});",
         "final b = Box{N}({K2});",
-        "final p = a;",
-        "set{N}(p, {SRC});",
+        "final r = a;",
+        "set{N}(r, {SRC});",
         "{SINK}(a.v);"
       ],
       "ctrl": [
         "final a = Box{N}({K});",
         "final b = Box{N}({K2});",
-        "final p = a;",
-        "set{N}(p, {SRC});",
+        "final r = a;",
+        "set{N}(r, {SRC});",
         "{SINK}(b.v);"
       ]
     },
@@ -107,7 +107,7 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
         "b.set(o);",
         "b.o!.val = {SRC};",
@@ -115,9 +115,9 @@
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
-        "b.set(p);",
+        "b.set(r);",
         "b.o!.val = {SRC};",
         "{SINK}(o.val);"
       ]
@@ -146,7 +146,7 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
         "b.set(o);",
         "b.write({SRC});",
@@ -154,9 +154,9 @@
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
-        "b.set(p);",
+        "b.set(r);",
         "b.write({SRC});",
         "{SINK}(o.val);"
       ]
@@ -184,7 +184,7 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
         "b.set(o);",
         "b.inner.o!.val = {SRC};",
@@ -192,9 +192,9 @@
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
-        "b.set(p);",
+        "b.set(r);",
         "b.inner.o!.val = {SRC};",
         "{SINK}(o.val);"
       ]
@@ -218,7 +218,7 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
         "b.add(o);",
         "b.os[0].val = {SRC};",
@@ -226,9 +226,9 @@
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
-        "b.add(p);",
+        "b.add(r);",
         "b.os[0].val = {SRC};",
         "{SINK}(o.val);"
       ]
@@ -252,19 +252,19 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
         "b.set(o);",
-        "b.set(p);",
+        "b.set(r);",
         "b.o!.val = {SRC};",
-        "{SINK}(p.val);"
+        "{SINK}(r.val);"
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
         "b.set(o);",
-        "b.set(p);",
+        "b.set(r);",
         "b.o!.val = {SRC};",
         "{SINK}(o.val);"
       ]
@@ -294,7 +294,7 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
         "b.set(o);",
         "b.o!.val = {SRC};",
@@ -302,9 +302,9 @@
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final r = Obj{N}({K2});",
         "final b = Holder{N}();",
-        "b.set(p);",
+        "b.set(r);",
         "b.o!.val = {SRC};",
         "check{N}(o);"
       ]
@@ -372,14 +372,14 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = pass{N}(o);",
-        "p.val = {SRC};",
+        "final r = pass{N}(o);",
+        "r.val = {SRC};",
         "{SINK}(o.val);"
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = dup{N}(o);",
-        "p.val = {SRC};",
+        "final r = dup{N}(o);",
+        "r.val = {SRC};",
         "{SINK}(o.val);"
       ]
     },
@@ -404,14 +404,14 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = pass{N}(o);",
-        "p.val = {SRC};",
+        "final r = pass{N}(o);",
+        "r.val = {SRC};",
         "{SINK}(o.val);"
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = other{N}(o);",
-        "p.val = {SRC};",
+        "final r = other{N}(o);",
+        "r.val = {SRC};",
         "{SINK}(o.val);"
       ]
     },
@@ -484,14 +484,14 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = pass2{N}(o);",
-        "p.val = {SRC};",
+        "final r = pass2{N}(o);",
+        "r.val = {SRC};",
         "{SINK}(o.val);"
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = dup2{N}(o);",
-        "p.val = {SRC};",
+        "final r = dup2{N}(o);",
+        "r.val = {SRC};",
         "{SINK}(o.val);"
       ]
     },
@@ -522,14 +522,14 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = pass{N}(o);",
-        "p.val = {SRC};",
+        "final r = pass{N}(o);",
+        "r.val = {SRC};",
         "check{N}(o);"
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = dup{N}(o);",
-        "p.val = {SRC};",
+        "final r = dup{N}(o);",
+        "r.val = {SRC};",
         "check{N}(o);"
       ]
     },
@@ -636,9 +636,9 @@
         "final a = Holder{N}();",
         "final b = Holder{N}();",
         "final c = Holder{N}();",
-        "final d = Holder{N}();",
+        "final e = Holder{N}();",
         "link{N}(a, b);",
-        "link{N}(c, d);",
+        "link{N}(c, e);",
         "a.o!.val = {SRC};",
         "{SINK}(b.o!.val);"
       ],
@@ -646,11 +646,11 @@
         "final a = Holder{N}();",
         "final b = Holder{N}();",
         "final c = Holder{N}();",
-        "final d = Holder{N}();",
+        "final e = Holder{N}();",
         "link{N}(a, b);",
-        "link{N}(c, d);",
+        "link{N}(c, e);",
         "a.o!.val = {SRC};",
-        "{SINK}(d.o!.val);"
+        "{SINK}(e.o!.val);"
       ]
     },
     {
@@ -670,15 +670,15 @@
       ],
       "flow": [
         "final (a, b) = twice{N}();",
-        "final (c, d) = twice{N}();",
+        "final (c, e) = twice{N}();",
         "a.val = {SRC};",
         "{SINK}(b.val);"
       ],
       "ctrl": [
         "final (a, b) = twice{N}();",
-        "final (c, d) = twice{N}();",
+        "final (c, e) = twice{N}();",
         "a.val = {SRC};",
-        "{SINK}(d.val);"
+        "{SINK}(e.val);"
       ]
     },
     {
@@ -776,15 +776,15 @@
       ],
       "flow": [
         "final s = build{N}();",
-        "final t = build{N}();",
+        "final r = build{N}();",
         "s.f!({SRC});",
         "{SINK}(s.val);"
       ],
       "ctrl": [
         "final s = build{N}();",
-        "final t = build{N}();",
+        "final r = build{N}();",
         "s.f!({SRC});",
-        "{SINK}(t.val);"
+        "{SINK}(r.val);"
       ]
     },
     {
@@ -904,15 +904,15 @@
       ],
       "flow": [
         "final s = build{N}();",
-        "final t = build{N}();",
+        "final r = build{N}();",
         "s.f!({SRC});",
         "check{N}(s);"
       ],
       "ctrl": [
         "final s = build{N}();",
-        "final t = build{N}();",
+        "final r = build{N}();",
         "s.f!({SRC});",
-        "check{N}(t);"
+        "check{N}(r);"
       ]
     }
   ]

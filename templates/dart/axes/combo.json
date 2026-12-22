@@ -212,14 +212,14 @@
       ],
       "flow": [
         "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
-        "final p = m['j']!;",
-        "p.f = {SRC};",
+        "final r = m['j']!;",
+        "r.f = {SRC};",
         "{SINK}(m['j']!.f);"
       ],
       "ctrl": [
         "final m = {'j': Obj{N}(), 'k': Obj{N}()};",
-        "final p = m['j']!;",
-        "p.f = {SRC};",
+        "final r = m['j']!;",
+        "r.f = {SRC};",
         "{SINK}(m['k']!.f);"
       ]
     },
@@ -275,9 +275,9 @@
         "{SINK}(m['k']!.f);"
       ]
     },
-    {"name": "elem-alias-ref", "decls": ["class Itm{N} {", "  {T} a;", "  {T} b;", "  Itm{N}(this.a, this.b);", "}"], "flow": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final p = xs[0];", "xs[0].a = {SRC};", "{SINK}(p.a);"], "ctrl": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final p = xs[0];", "xs[0].a = {SRC};", "{SINK}(p.b);"]},
-    {"name": "elem-alias-late", "decls": ["class Itm{N} {", "  {T} a;", "  {T} b;", "  Itm{N}(this.a, this.b);", "}"], "flow": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "xs[0].a = {SRC};", "final p = xs[0];", "{SINK}(p.a);"], "ctrl": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "xs[0].a = {SRC};", "final p = xs[1];", "{SINK}(p.a);"]},
-    {"name": "elem-alias-two", "decls": ["class Itm{N} {", "  {T} a;", "  {T} b;", "  Itm{N}(this.a, this.b);", "}"], "flow": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final p = xs[0];", "final q = xs[0];", "p.a = {SRC};", "{SINK}(q.a);"], "ctrl": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final p = xs[0];", "final q = xs[0];", "p.a = {SRC};", "{SINK}(q.b);"]},
-    {"name": "elem-alias-call", "decls": ["class Itm{N} {", "  {T} a;", "  {T} b;", "  Itm{N}(this.a, this.b);", "}", "", "Itm{N} at{N}(List<Itm{N}> xs, int i) {", "  @@PROBE at{N}|at{N}@@", "  return xs[i];", "}"], "flow": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final p = at{N}(xs, 0);", "xs[0].a = {SRC};", "{SINK}(p.a);"], "ctrl": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final p = at{N}(xs, 1);", "xs[0].a = {SRC};", "{SINK}(p.a);"]}
+    {"name": "elem-alias-ref", "decls": ["class Itm{N} {", "  {T} a;", "  {T} b;", "  Itm{N}(this.a, this.b);", "}"], "flow": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final r = xs[0];", "xs[0].a = {SRC};", "{SINK}(r.a);"], "ctrl": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final r = xs[0];", "xs[0].a = {SRC};", "{SINK}(r.b);"]},
+    {"name": "elem-alias-late", "decls": ["class Itm{N} {", "  {T} a;", "  {T} b;", "  Itm{N}(this.a, this.b);", "}"], "flow": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "xs[0].a = {SRC};", "final r = xs[0];", "{SINK}(r.a);"], "ctrl": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "xs[0].a = {SRC};", "final r = xs[1];", "{SINK}(r.a);"]},
+    {"name": "elem-alias-two", "decls": ["class Itm{N} {", "  {T} a;", "  {T} b;", "  Itm{N}(this.a, this.b);", "}"], "flow": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final r = xs[0];", "final q = xs[0];", "r.a = {SRC};", "{SINK}(q.a);"], "ctrl": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final r = xs[0];", "final q = xs[0];", "r.a = {SRC};", "{SINK}(q.b);"]},
+    {"name": "elem-alias-call", "decls": ["class Itm{N} {", "  {T} a;", "  {T} b;", "  Itm{N}(this.a, this.b);", "}", "", "Itm{N} at{N}(List<Itm{N}> xs, int i) {", "  @@PROBE at{N}|at{N}@@", "  return xs[i];", "}"], "flow": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final r = at{N}(xs, 0);", "xs[0].a = {SRC};", "{SINK}(r.a);"], "ctrl": ["final xs = [Itm{N}({K2}, {K}), Itm{N}({K2}, {K})];", "final r = at{N}(xs, 1);", "xs[0].a = {SRC};", "{SINK}(r.a);"]}
   ]
 }

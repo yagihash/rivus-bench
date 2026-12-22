@@ -21,16 +21,16 @@ ObjInt otherInt(ObjInt o) {
 void flow_int() {
   p('fixture.dart:21:6 flow_int');
   final o = ObjInt(20);
-  final p = passInt(o);
-  p.val = source();
+  final r = passInt(o);
+  r.val = source();
   sink(o.val);
 }
 
 void ctrl_int() {
   p('fixture.dart:29:6 ctrl_int');
   final o = ObjInt(20);
-  final p = otherInt(o);
-  p.val = source();
+  final r = otherInt(o);
+  r.val = source();
   sink(o.val);
 }
 
@@ -53,16 +53,16 @@ ObjString otherString(ObjString o) {
 void flow_string() {
   p('fixture.dart:53:6 flow_string');
   final o = ObjString('c20');
-  final p = passString(o);
-  p.val = sourceString();
+  final r = passString(o);
+  r.val = sourceString();
   sinkString(o.val);
 }
 
 void ctrl_string() {
   p('fixture.dart:61:6 ctrl_string');
   final o = ObjString('c20');
-  final p = otherString(o);
-  p.val = sourceString();
+  final r = otherString(o);
+  r.val = sourceString();
   sinkString(o.val);
 }
 

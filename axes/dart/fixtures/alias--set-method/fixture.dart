@@ -24,7 +24,7 @@ class HolderInt {
 void flow_int() {
   p('fixture.dart:24:6 flow_int');
   final o = ObjInt(20);
-  final p = ObjInt(30);
+  final r = ObjInt(30);
   final b = HolderInt();
   b.set(o);
   b.write(source());
@@ -34,9 +34,9 @@ void flow_int() {
 void ctrl_int() {
   p('fixture.dart:34:6 ctrl_int');
   final o = ObjInt(20);
-  final p = ObjInt(30);
+  final r = ObjInt(30);
   final b = HolderInt();
-  b.set(p);
+  b.set(r);
   b.write(source());
   sink(o.val);
 }
@@ -63,7 +63,7 @@ class HolderString {
 void flow_string() {
   p('fixture.dart:63:6 flow_string');
   final o = ObjString('c20');
-  final p = ObjString('c30');
+  final r = ObjString('c30');
   final b = HolderString();
   b.set(o);
   b.write(sourceString());
@@ -73,9 +73,9 @@ void flow_string() {
 void ctrl_string() {
   p('fixture.dart:73:6 ctrl_string');
   final o = ObjString('c20');
-  final p = ObjString('c30');
+  final r = ObjString('c30');
   final b = HolderString();
-  b.set(p);
+  b.set(r);
   b.write(sourceString());
   sinkString(o.val);
 }

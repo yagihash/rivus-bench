@@ -29,12 +29,12 @@ void fixture() {
   // Torn-off constructors, called later: through a variable and by the SDK.
   var f = Box.new;
   var g = Box.named;
-  var p = Pair<int>.new;
+  var r = Pair<int>.new;
   var a = f(1);
   if (d()) {
     a = g(2);
   }
-  var q = p(3);
+  var q = r(3);
   var xs = [5]
       .map(Box.new)
       .toList();

@@ -16,17 +16,17 @@ ItmInt atInt(List<ItmInt> xs, int i) {
 void flow_int() {
   p('fixture.dart:16:6 flow_int');
   final xs = [ItmInt(30, 20), ItmInt(30, 20)];
-  final p = atInt(xs, 0);
+  final r = atInt(xs, 0);
   xs[0].a = source();
-  sink(p.a);
+  sink(r.a);
 }
 
 void ctrl_int() {
   p('fixture.dart:24:6 ctrl_int');
   final xs = [ItmInt(30, 20), ItmInt(30, 20)];
-  final p = atInt(xs, 1);
+  final r = atInt(xs, 1);
   xs[0].a = source();
-  sink(p.a);
+  sink(r.a);
 }
 
 class ItmString {
@@ -43,17 +43,17 @@ ItmString atString(List<ItmString> xs, int i) {
 void flow_string() {
   p('fixture.dart:43:6 flow_string');
   final xs = [ItmString('c30', 'c20'), ItmString('c30', 'c20')];
-  final p = atString(xs, 0);
+  final r = atString(xs, 0);
   xs[0].a = sourceString();
-  sinkString(p.a);
+  sinkString(r.a);
 }
 
 void ctrl_string() {
   p('fixture.dart:51:6 ctrl_string');
   final xs = [ItmString('c30', 'c20'), ItmString('c30', 'c20')];
-  final p = atString(xs, 1);
+  final r = atString(xs, 1);
   xs[0].a = sourceString();
-  sinkString(p.a);
+  sinkString(r.a);
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_int': flow_int, 'ctrl_int': ctrl_int, 'flow_string': flow_string, 'ctrl_string': ctrl_string};

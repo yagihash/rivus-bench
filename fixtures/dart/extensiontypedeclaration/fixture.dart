@@ -69,7 +69,7 @@ void fixture() {
   // Same member name on two on types: the static type of the receiver picks the extension.
   final Sub s = Sub();
   final Box asBox = s;
-  final p = s.thrice();
+  final r = s.thrice();
   final q = asBox.thrice();
   final m = Meters(2);
   final z = m.doubled();

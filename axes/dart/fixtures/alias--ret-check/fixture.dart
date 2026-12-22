@@ -26,16 +26,16 @@ void checkInt(ObjInt o) {
 void flow_int() {
   p('fixture.dart:26:6 flow_int');
   final o = ObjInt(20);
-  final p = passInt(o);
-  p.val = source();
+  final r = passInt(o);
+  r.val = source();
   checkInt(o);
 }
 
 void ctrl_int() {
   p('fixture.dart:34:6 ctrl_int');
   final o = ObjInt(20);
-  final p = dupInt(o);
-  p.val = source();
+  final r = dupInt(o);
+  r.val = source();
   checkInt(o);
 }
 
@@ -63,16 +63,16 @@ void checkString(ObjString o) {
 void flow_string() {
   p('fixture.dart:63:6 flow_string');
   final o = ObjString('c20');
-  final p = passString(o);
-  p.val = sourceString();
+  final r = passString(o);
+  r.val = sourceString();
   checkString(o);
 }
 
 void ctrl_string() {
   p('fixture.dart:71:6 ctrl_string');
   final o = ObjString('c20');
-  final p = dupString(o);
-  p.val = sourceString();
+  final r = dupString(o);
+  r.val = sourceString();
   checkString(o);
 }
 
