@@ -62,3 +62,32 @@ func TestCheckPasses(t *testing.T) {
 		}
 	}
 }
+
+// TestCheckPassesReportsAll is the whole report of one pass list with several faults at once: a missing row, extra flows (one to a
+// sink with no row), a sink that only some passes reach, and a changed control. A sink id that is not written as a plain number
+// ("04") gives its value to the sink, but the pass does not count as one that reached it.
+func TestCheckPassesReportsAll(t *testing.T) {
+	dir := rowsDir(t,
+		Flow{ID: "int-0-1", Type: "int"}, Flow{ID: "int-0-2", Flow: true, Type: "int"},
+		Flow{ID: "int-0-3", Flow: true, Type: "int"}, Flow{ID: "int-0-4", Type: "int"},
+		Flow{ID: "int-1-0", Type: "int"},
+	)
+	ps := passes("int", 0,
+		map[string]int{"0": 1, "1": 5, "2": 7, "4": 3, "9": 1},
+		map[string]int{"0": 2, "1": 6, "2": 7, "04": 3},
+	)
+	want := `the truth and the run differ:
+  control row int-0-1: source 0 changes sink 1
+  control row int-0-4: source 0 changes sink 4
+  int: positive row int-0-2 is not observed in a run
+  int: positive row int-0-3 is not observed in a run
+  int: sink 9 has no row
+  int: source 0 changes sink 0, which has no positive row (a missing row)
+  int: source 0 changes sink 1, which has no positive row (a missing row)
+  int: source 0 changes sink 4, which has no positive row (a missing row)
+  int: source 0 changes sink 9, which has no positive row (a missing row)
+  row int-1-0: source 1 was not run`
+	if err := CheckPasses(dir, ps); err == nil || err.Error() != want {
+		t.Errorf("error %v, want %q", err, want)
+	}
+}
