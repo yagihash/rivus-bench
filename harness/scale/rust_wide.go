@@ -7,7 +7,7 @@ import (
 
 func init() { RegisterShape("rust", "wide", rustWide) }
 
-// rustWide renders wide as goWide does: C = N callers, each building its own value of the structs W0..WD, writing source i into one
+// rustWide renders wide as goWide does: C = N callers, each building its own value of the structs W0..WD, writing source i
 // into K slots, rebuilding the value R times, passing it through H shared hops and sinking the first own slot and the slot after the
 // last. The value is owned and moved through the setter, the rebuild functions and the hops, and borrowed by the getters. The structs,
 // setters, getters, rebuild functions and hops are in wide.rs (rustWideFile, written once

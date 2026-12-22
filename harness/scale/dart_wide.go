@@ -7,7 +7,7 @@ import (
 
 func init() { RegisterShape("dart", "wide", dartWide) }
 
-// dartWide renders wide as goWide does: C = N callers, each building its own value of the classes W0..WD, writing source i into one
+// dartWide renders wide as goWide does: C = N callers, each building its own value of the classes W0..WD, writing source i
 // into K slots, rebuilding the value R times, passing it through H shared hops and sinking the first own slot and the slot after the
 // last. The classes, setters, getters, rebuild functions and hops are
 // in wide.dart (dartWideFile, written once for both lanes); the callers are the units.
