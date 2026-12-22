@@ -77,16 +77,28 @@ func (k Knob) Help() string {
 	return fmt.Sprintf("-shape %s; lang %s (%d to %s; default %s)", strings.Join(k.Shapes, " or "), strings.Join(ls, ", "), k.Min, upTo, def)
 }
 
+// takers names the shapes that take the knob, for the refusal of another shape.
+func (k Knob) takers() string {
+	if slices.Equal(k.Shapes, []string{"wrap", wrapWideForm}) {
+		return "wrap (with or without -wrap-arg wide)"
+	}
+	return strings.Join(k.Shapes, " or ")
+}
+
 // KnobSet is the size flags of one program: the ones that were given. A flag that is not here has its default.
 type KnobSet map[string]int
 
-// Knob is the value of a flag: the given one, or its default. A default that follows N is not known here (see Options.knob).
+// Knob is the value of a flag: the given one, or its default. A default that follows N is not known here: for such a flag that was not
+// given, Knob panics, and the caller must use Options.knob.
 func (k KnobSet) Knob(flag string) int {
 	if v, ok := k[flag]; ok {
 		return v
 	}
 	for _, e := range Knobs {
 		if e.Flag == flag {
+			if e.DefN != nil {
+				panic("knob " + flag + " has a default that follows N: use Options.knob")
+			}
 			return e.Def
 		}
 	}
@@ -162,7 +174,7 @@ func (o Options) validateKnobs() error {
 		case i < 0:
 			return fmt.Errorf("-%s %d: not a size flag", f, v)
 		case !slices.Contains(k.Shapes, o.form()):
-			return fmt.Errorf("-%s %d: only %s takes it", f, v, strings.Join(k.Shapes, " or "))
+			return fmt.Errorf("-%s %d: only %s takes it", f, v, k.takers())
 		case v < k.Min || v > k.Max:
 			return fmt.Errorf("-%s %d: must be from %d to %d", f, v, k.Min, k.Max)
 		case k.DefN != nil && v > o.N:
@@ -180,7 +192,10 @@ func (o Options) validateKnobs() error {
 		}
 	}
 	for _, k := range Knobs {
-		if v := o.Knobs.Knob(k.Flag); k.TimesN > 0 && slices.Contains(k.Shapes, o.form()) && o.N*v > k.TimesN {
+		if k.TimesN == 0 || !slices.Contains(k.Shapes, o.form()) {
+			continue
+		}
+		if v := o.knob(k.Flag); o.N*v > k.TimesN {
 			return fmt.Errorf("-n %d and -%s %d: -n times -%s is %d, at most %d", o.N, k.Flag, v, k.Flag, o.N*v, k.TimesN)
 		}
 	}

@@ -290,8 +290,8 @@ func Generate(o Options) (Program, error) {
 		api, c.LibFuncs = o.APIOrDefault(), o.N
 	}
 	maxN := p.Meta.MaxN // a cap of this language alone, set by its renderer
-	if sh, ok := ShapeByName(o.Shape); ok && sh.MaxN > 0 {
-		maxN = sh.MaxN
+	if sh, ok := ShapeByName(o.Shape); ok && sh.MaxN > 0 && (maxN == 0 || sh.MaxN < maxN) {
+		maxN = sh.MaxN // the lower cap holds
 	}
 	meta := Meta{API: api, Complete: true, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: maxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
