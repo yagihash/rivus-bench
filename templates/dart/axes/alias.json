@@ -490,6 +490,346 @@
         "p.val = {SRC};",
         "check{N}(o);"
       ]
+    },
+    {
+      "name": "new-store-ret",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N}? o;",
+        "}",
+        "",
+        "Obj{N} build{N}(Holder{N} b) {",
+        "  @@PROBE build{N}|build{N}@@",
+        "  final o = Obj{N}({K});",
+        "  b.o = o;",
+        "  return o;",
+        "}"
+      ],
+      "flow": [
+        "final b = Holder{N}();",
+        "final c = Holder{N}();",
+        "final x = build{N}(b);",
+        "final y = build{N}(c);",
+        "b.o!.val = {SRC};",
+        "{SINK}(x.val);"
+      ],
+      "ctrl": [
+        "final b = Holder{N}();",
+        "final c = Holder{N}();",
+        "final x = build{N}(b);",
+        "final y = build{N}(c);",
+        "b.o!.val = {SRC};",
+        "{SINK}(y.val);"
+      ]
+    },
+    {
+      "name": "new-two-args",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N}? o;",
+        "}",
+        "",
+        "void link{N}(Holder{N} a, Holder{N} b) {",
+        "  @@PROBE link{N}|link{N}@@",
+        "  final o = Obj{N}({K});",
+        "  a.o = o;",
+        "  b.o = o;",
+        "}"
+      ],
+      "flow": [
+        "final a = Holder{N}();",
+        "final b = Holder{N}();",
+        "final c = Holder{N}();",
+        "final d = Holder{N}();",
+        "link{N}(a, b);",
+        "link{N}(c, d);",
+        "a.o!.val = {SRC};",
+        "{SINK}(b.o!.val);"
+      ],
+      "ctrl": [
+        "final a = Holder{N}();",
+        "final b = Holder{N}();",
+        "final c = Holder{N}();",
+        "final d = Holder{N}();",
+        "link{N}(a, b);",
+        "link{N}(c, d);",
+        "a.o!.val = {SRC};",
+        "{SINK}(d.o!.val);"
+      ]
+    },
+    {
+      "name": "new-two-res",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "(Obj{N}, Obj{N}) twice{N}() {",
+        "  @@PROBE twice{N}|twice{N}@@",
+        "  final o = Obj{N}({K});",
+        "  return (o, o);",
+        "}"
+      ],
+      "flow": [
+        "final (a, b) = twice{N}();",
+        "final (c, d) = twice{N}();",
+        "a.val = {SRC};",
+        "{SINK}(b.val);"
+      ],
+      "ctrl": [
+        "final (a, b) = twice{N}();",
+        "final (c, d) = twice{N}();",
+        "a.val = {SRC};",
+        "{SINK}(d.val);"
+      ]
+    },
+    {
+      "name": "new-loop",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "void fill{N}(List<Obj{N}> xs, List<Obj{N}> ys) {",
+        "  @@PROBE fill{N}|fill{N}@@",
+        "  for (var i = 0; i < 2; i++) {",
+        "    final o = Obj{N}({K});",
+        "    xs.add(o);",
+        "    ys.add(o);",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final xs = <Obj{N}>[];",
+        "final ys = <Obj{N}>[];",
+        "fill{N}(xs, ys);",
+        "xs[0].val = {SRC};",
+        "{SINK}(ys[0].val);"
+      ],
+      "ctrl": [
+        "final xs = <Obj{N}>[];",
+        "final ys = <Obj{N}>[];",
+        "fill{N}(xs, ys);",
+        "xs[0].val = {SRC};",
+        "{SINK}(ys[1].val);"
+      ]
+    },
+    {
+      "name": "new-closure",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  void Function({T})? f;",
+        "}",
+        "",
+        "Obj{N} register{N}(Holder{N} h) {",
+        "  @@PROBE register{N}|register{N}@@",
+        "  final o = Obj{N}({K});",
+        "  h.f = ({T} x) {",
+        "    @@PROBE func-lit|(@@",
+        "    o.val = x;",
+        "  };",
+        "  return o;",
+        "}"
+      ],
+      "flow": [
+        "final h = Holder{N}();",
+        "final k = Holder{N}();",
+        "final x = register{N}(h);",
+        "final y = register{N}(k);",
+        "h.f!({SRC});",
+        "{SINK}(x.val);"
+      ],
+      "ctrl": [
+        "final h = Holder{N}();",
+        "final k = Holder{N}();",
+        "final x = register{N}(h);",
+        "final y = register{N}(k);",
+        "h.f!({SRC});",
+        "{SINK}(y.val);"
+      ]
+    },
+    {
+      "name": "new-self",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  void Function({T})? f;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "Obj{N} build{N}() {",
+        "  @@PROBE build{N}|build{N}@@",
+        "  final s = Obj{N}({K});",
+        "  s.f = ({T} x) {",
+        "    @@PROBE func-lit|(@@",
+        "    s.val = x;",
+        "  };",
+        "  return s;",
+        "}"
+      ],
+      "flow": [
+        "final s = build{N}();",
+        "final t = build{N}();",
+        "s.f!({SRC});",
+        "{SINK}(s.val);"
+      ],
+      "ctrl": [
+        "final s = build{N}();",
+        "final t = build{N}();",
+        "s.f!({SRC});",
+        "{SINK}(t.val);"
+      ]
+    },
+    {
+      "name": "new-store-ret-check",
+      "sink_in": "decls",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N}? o;",
+        "}",
+        "",
+        "Obj{N} build{N}(Holder{N} b) {",
+        "  @@PROBE build{N}|build{N}@@",
+        "  final o = Obj{N}({K});",
+        "  b.o = o;",
+        "  return o;",
+        "}",
+        "",
+        "void check{N}(Obj{N} o) {",
+        "  @@PROBE check{N}|check{N}@@",
+        "  {SINK}(o.val);",
+        "}"
+      ],
+      "flow": [
+        "final b = Holder{N}();",
+        "final c = Holder{N}();",
+        "final x = build{N}(b);",
+        "final y = build{N}(c);",
+        "b.o!.val = {SRC};",
+        "check{N}(x);"
+      ],
+      "ctrl": [
+        "final b = Holder{N}();",
+        "final c = Holder{N}();",
+        "final x = build{N}(b);",
+        "final y = build{N}(c);",
+        "b.o!.val = {SRC};",
+        "check{N}(y);"
+      ]
+    },
+    {
+      "name": "new-closure-check",
+      "sink_in": "decls",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  void Function({T})? f;",
+        "}",
+        "",
+        "Obj{N} register{N}(Holder{N} h) {",
+        "  @@PROBE register{N}|register{N}@@",
+        "  final o = Obj{N}({K});",
+        "  h.f = ({T} x) {",
+        "    @@PROBE func-lit|(@@",
+        "    o.val = x;",
+        "  };",
+        "  return o;",
+        "}",
+        "",
+        "void check{N}(Obj{N} o) {",
+        "  @@PROBE check{N}|check{N}@@",
+        "  {SINK}(o.val);",
+        "}"
+      ],
+      "flow": [
+        "final h = Holder{N}();",
+        "final k = Holder{N}();",
+        "final x = register{N}(h);",
+        "final y = register{N}(k);",
+        "h.f!({SRC});",
+        "check{N}(x);"
+      ],
+      "ctrl": [
+        "final h = Holder{N}();",
+        "final k = Holder{N}();",
+        "final x = register{N}(h);",
+        "final y = register{N}(k);",
+        "h.f!({SRC});",
+        "check{N}(y);"
+      ]
+    },
+    {
+      "name": "new-self-check",
+      "sink_in": "decls",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  void Function({T})? f;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "Obj{N} build{N}() {",
+        "  @@PROBE build{N}|build{N}@@",
+        "  final s = Obj{N}({K});",
+        "  s.f = ({T} x) {",
+        "    @@PROBE func-lit|(@@",
+        "    s.val = x;",
+        "  };",
+        "  return s;",
+        "}",
+        "",
+        "void check{N}(Obj{N} o) {",
+        "  @@PROBE check{N}|check{N}@@",
+        "  {SINK}(o.val);",
+        "}"
+      ],
+      "flow": [
+        "final s = build{N}();",
+        "final t = build{N}();",
+        "s.f!({SRC});",
+        "check{N}(s);"
+      ],
+      "ctrl": [
+        "final s = build{N}();",
+        "final t = build{N}();",
+        "s.f!({SRC});",
+        "check{N}(t);"
+      ]
     }
   ]
 }
