@@ -33,10 +33,11 @@ func TestShapeCounts(t *testing.T) {
 		"wide": func(n int) c { return c{n + 2*24 + 4 + 1, 3, n, 2 * n, n, 2 * n} },
 		// wrap at the default L=4: N handlers, every third reached; one control per sink
 		"wrap": func(n int) c { return c{3*4 + 1 + 2*n, 1, n, n, (n + 2) / 3, n} },
-		// recvswap at the default D = max(2, N/2): 3 sinks per spine node of D+3; see TestRecvswapRows for the positives
+		// recvswap at the default D = max(2, N/2): 3 sinks per spine node of D+3, and at n=12 one more control for each of the two
+		// killed a-sources; see TestRecvswapRows for the positives
 		"recvswap": func(n int) c {
 			d, pos := DefaultDepth(n), map[int]int{3: 6, 12: 15}[n]
-			return c{3, 1, (n+1)/2 + (n+2)/3, 3 * (d + 3), pos, 3 * (d + 3)}
+			return c{3, 1, (n+1)/2 + (n+2)/3, 3 * (d + 3), pos, 3*(d+3) + map[int]int{12: 2}[n]}
 		},
 	}
 	if len(ShapeTables) != len(want) {
@@ -76,14 +77,17 @@ func TestControlRule(t *testing.T) {
 				if _, reached := lowest[r.SinkID]; r.Flow || r.Implicit || !reached { // a dry sink: TestBigdepRows
 					continue
 				}
+				if reach[[2]int{r.SrcID, r.SinkID}] {
+					t.Errorf("%s: control %s flows", s.Name, r.ID)
+				}
+				if s.OwnSink != nil && r.SinkID == s.OwnSink(n, r.SrcID) { // the control of a killed source: TestRecvswapRows
+					continue
+				}
 				// every source strictly between the lowest reaching one and the control (cyclically) reaches the sink
 				for k := 1; (lowest[r.SinkID]+k)%ns != r.SrcID; k++ {
 					if !reach[[2]int{(lowest[r.SinkID] + k) % ns, r.SinkID}] {
 						t.Fatalf("%s n=%d sink %d: control %d is not the first", s.Name, n, r.SinkID, r.SrcID)
 					}
-				}
-				if reach[[2]int{r.SrcID, r.SinkID}] {
-					t.Errorf("%s: control %s flows", s.Name, r.ID)
 				}
 			}
 		}

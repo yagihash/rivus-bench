@@ -9,7 +9,7 @@ func init() {
 // goRecvswap renders recvswap. tree.go has, for each lane, the type Node, the method put, which rebinds its receiver to kids[0], and
 // build, which makes the spine of D+W nodes (each with the next node and a side leaf that nothing walks). Driver d<f> holds the calls
 // k of file f: spine[k mod D].put(a, b, W). readout.go has the straight-line sinks of the D+W spine nodes, which reach each node by the
-// same rebinding.
+// same rebinding, in functions of -per-file nodes: readout, then readout1 and so on, each calling the next.
 func goRecvswap(o Options) (Program, error) {
 	sh := recvswap(o.Knobs)
 	lanes := goLanes(o)
@@ -55,16 +55,32 @@ func goRecvswap(o Options) (Program, error) {
 		srcs = append(srcs, Source{name, w.Bytes()})
 	}
 
+	parts := goFiles(d+RecvWindow, o.PerFile)
+	readout := func(l Lane, part int) string {
+		if part == 0 {
+			return l.Prefix + "readout"
+		}
+		return fmt.Sprintf("%sreadout%d", l.Prefix, part)
+	}
 	w := &Writer{Indent: "\t"}
 	w.Line("package main")
 	for _, l := range lanes {
-		w.Line("")
-		w.Line(fmt.Sprintf("func %sreadout(n *%s) {", l.Prefix, goRecvType(l)))
-		w.Open()
+		open := func(part int) {
+			w.Line("")
+			w.Line(fmt.Sprintf("func %s(n *%s) {", readout(l, part), goRecvType(l)))
+			w.Open()
+		}
+		open(0)
 		list := l.Prefix + "sum(n.l)"
 		for j := 0; j < d+RecvWindow; j++ {
 			if j > 0 {
 				w.Line("n = n.kids[0]")
+				if part := goFileOf(j, o.PerFile); part != goFileOf(j-1, o.PerFile) {
+					w.Line(readout(l, part) + "(n)")
+					w.Close()
+					w.Line("}")
+					open(part)
+				}
 			}
 			for i, v := range []string{"n.s", list, "n.kids[1].s"} {
 				id := 3*j + i
@@ -89,13 +105,13 @@ func goRecvswap(o Options) (Program, error) {
 	var flows []Flow
 	for _, l := range lanes {
 		for _, r := range sh.Rows(o.N, l.Name) {
-			r.Func = l.Prefix + "readout"
+			r.Func = readout(l, goFileOf(r.SinkID/3, o.PerFile))
 			r.Source, r.Sink = srcPos[l.Name][r.SrcID], sinkPos[l.Name][r.SinkID]
 			flows = append(flows, r)
 		}
 	}
 	nl := len(lanes)
-	c := Counts{Functions: (sh.Functions(o.N) + files) * nl, Types: sh.Types(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl}
+	c := Counts{Functions: (sh.Functions(o.N) + files + parts - 1) * nl, Types: sh.Types(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl}
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
 }
 

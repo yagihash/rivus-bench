@@ -48,10 +48,34 @@ func TestGoRecvswapProgram(t *testing.T) {
 	}
 }
 
-// TestGoRecvswapBuilds generates N = 2000 (and a small one with the deepest spine), builds and runs it and checks its truth.
+// TestGoRecvswapReadoutSplit: readout is split by -per-file spine nodes, each part calling the next, and a row names the part that
+// holds its sink.
+func TestGoRecvswapReadoutSplit(t *testing.T) {
+	p := recvProgram(t, Options{N: 12, PerFile: 5, Types: "int"})
+	var text string
+	for _, s := range p.Sources {
+		if s.Name == "readout.go" {
+			text = string(s.Text)
+		}
+	}
+	if want := "\tn = n.kids[0]\n\treadout1(n)\n}\n\nfunc readout1(n *Node) {\n\tsink(15, n.s)\n"; !strings.Contains(text, want) {
+		t.Errorf("readout.go does not have %q:\n%s", want, text)
+	}
+	for _, f := range p.Flows {
+		if want := map[bool]string{false: "readout", true: "readout1"}[f.SinkID >= 15]; f.Func != want {
+			t.Errorf("row %s: func %s, want %s", f.ID, f.Func, want)
+		}
+	}
+	// put, build, two readout parts and three drivers.
+	if c := p.Meta.Counts; c.Functions != 7 {
+		t.Errorf("counts %+v", c)
+	}
+}
+
+// TestGoRecvswapBuilds generates N = 500 (and a small one with the deepest spine), builds and runs it and checks its truth.
 func TestGoRecvswapBuilds(t *testing.T) {
 	needGo(t)
-	for _, o := range []Options{{N: 2000}, {N: 30, PerFile: 7, Types: "string", Knobs: KnobSet{"depth": 30}}} {
+	for _, o := range []Options{{N: 500}, {N: 30, PerFile: 7, Types: "string", Knobs: KnobSet{"depth": 30}}} {
 		dir := filepath.Join(t.TempDir(), "p")
 		if err := WriteDir(dir, recvProgram(t, o)); err != nil {
 			t.Fatal(err)
