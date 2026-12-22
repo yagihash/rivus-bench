@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc"}
 )
 
 // Limits of -n. A shape may have a lower upper limit (Shape.MaxN).
@@ -72,7 +72,9 @@ type Counts struct {
 
 // Meta is meta.json (keys in alphabetical order, see Flow).
 type Meta struct {
-	API         int      `json:"api,omitempty"` // bigdep only: -api M, the API functions the application calls
+	API         int      `json:"api,omitempty"`      // bigdep only: -api M, the API functions the application calls
+	Calls       int      `json:"calls,omitempty"`    // ctxscc only: -calls K, when not 1
+	Closures    *int     `json:"closures,omitempty"` // ctxscc only: -closures C (a pointer, since 0 is a value)
 	Complete    bool     `json:"complete"`
 	Counts      Counts   `json:"counts"`
 	Depth       *int     `json:"depth,omitempty"`  // wide and wrap -wrap-arg wide: -nest D (a pointer, since 0 is a value); recvswap: -depth D
@@ -192,8 +194,8 @@ func (o Options) Validate() error {
 		switch o.Shape {
 		case "bigdep":
 			return fmt.Errorf("-pkgs %d: bigdep is one application and one dependency, not P packages", o.Pkgs)
-		case "scc":
-			return fmt.Errorf("-pkgs %d: scc is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs)
+		case "scc", "ctxscc":
+			return fmt.Errorf("-pkgs %d: %s is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs, o.Shape)
 		case "chain", "dispatch":
 		default:
 			return fmt.Errorf("-pkgs %d: only chain and dispatch can be split into packages", o.Pkgs)
@@ -314,6 +316,12 @@ func Generate(o Options) (Program, error) {
 			meta.Levels = v
 		case "depth":
 			meta.Depth, meta.Window = &v, RecvWindow
+		case "closures":
+			meta.Closures = &v
+		case "calls":
+			if v > 1 { // left out at the default, as filled
+				meta.Calls = v
+			}
 		}
 	}
 	if o.wrapWide() {

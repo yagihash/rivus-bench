@@ -14,9 +14,10 @@ type Knob struct {
 	Flag          string
 	Min, Def, Max int
 	Shapes        []string
-	UpTo          string // what the help says of the upper end, when it is not Max
-	TimesN        int    // the product rule: -n times the value is at most this; 0 for none
-	// A size that follows N (-depth): DefN is its default in place of Def, DefHelp says it in the help, and the value is at most -n. Such
+	MaxOf         map[string]int // a shape whose upper end is below Max; lookup only
+	UpTo          string         // what the help says of the upper end, when it is not Max
+	TimesN        int            // the product rule: -n times the value is at most this; 0 for none
+	// A size that follows N (-depth, -closures): DefN is its default in place of Def, DefHelp says it in the help, and the value is at most -n. Such
 	// a knob has no n3-min program.
 	DefN    func(n int) int
 	DefHelp string
@@ -37,14 +38,17 @@ var wideForms = []string{"wide", wrapWideForm}
 
 // Knobs are the per-shape size flags. The caps are provisional: they limit code size, and a change is a one-number edit.
 var Knobs = []Knob{
-	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: wideForms},  // scalar fields per level type
+	// wide: scalar fields per level type; ctxscc: the fields of the context that carry values
+	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: []string{"wide", wrapWideForm, "ctxscc"}, MaxOf: map[string]int{"ctxscc": CtxsccMaxFields}},
 	{Flag: "nest", Min: 0, Def: 2, Max: 64, Shapes: wideForms},     // nesting levels below the top type
 	{Flag: "hops", Min: 1, Def: 4, Max: 100000, Shapes: wideForms}, // shared pass-through functions the value travels
 	{Flag: "rebuild", Min: 0, Def: 0, Max: 64, Shapes: wideForms},  // times the value is rebuilt field by field before the hops
 	{Flag: "filled", Min: 1, Def: 1, Max: MaxSlots - 1, Shapes: wideForms, // slots a caller writes its source into
 		UpTo: "S-1, S = (nest+1)*fields", TimesN: maxFills},
-	{Flag: "levels", Min: 1, Def: 4, Max: 1000, Shapes: []string{"wrap", wrapWideForm}},                                     // wrappers a request passes before its handler
-	{Flag: "depth", Min: 2, Max: MaxN, Shapes: []string{"recvswap"}, DefN: DefaultDepth, DefHelp: "max(2, N/2)", UpTo: "N"}, // spine length
+	{Flag: "levels", Min: 1, Def: 4, Max: 1000, Shapes: []string{"wrap", wrapWideForm}},                                       // wrappers a request passes before its handler
+	{Flag: "depth", Min: 2, Max: MaxN, Shapes: []string{"recvswap"}, DefN: DefaultDepth, DefHelp: "max(2, N/2)", UpTo: "N"},   // spine length
+	{Flag: "closures", Min: 0, Max: CtxsccMaxN, Shapes: []string{"ctxscc"}, DefN: DefaultClosures, DefHelp: "N/2", UpTo: "N"}, // ring edges made through a closure
+	{Flag: "calls", Min: 1, Def: 1, Max: 8, Shapes: []string{"ctxscc"}},                                                       // calls into the group per function
 }
 
 // Help is the text of the knob's flag: the shapes that take it, the languages that have those shapes, its range and default, and its
@@ -64,6 +68,11 @@ func (k Knob) Help() string {
 	if upTo == "" {
 		upTo = strconv.Itoa(k.Max)
 	}
+	for _, form := range k.Shapes {
+		if v, ok := k.MaxOf[form]; ok {
+			upTo += fmt.Sprintf(", %d for %s", v, form)
+		}
+	}
 	if k.TimesN > 0 {
 		upTo += fmt.Sprintf("; -n times -%s at most %d", k.Flag, k.TimesN)
 	}
@@ -75,6 +84,14 @@ func (k Knob) Help() string {
 		ls = []string{"none yet"}
 	}
 	return fmt.Sprintf("-shape %s; lang %s (%d to %s; default %s)", strings.Join(k.Shapes, " or "), strings.Join(ls, ", "), k.Min, upTo, def)
+}
+
+// maxFor is the upper end of the knob for the shape (or form).
+func (k Knob) maxFor(form string) int {
+	if v, ok := k.MaxOf[form]; ok {
+		return v
+	}
+	return k.Max
 }
 
 // takers names the shapes that take the knob, for the refusal of another shape.
@@ -175,8 +192,8 @@ func (o Options) validateKnobs() error {
 			return fmt.Errorf("-%s %d: not a size flag", f, v)
 		case !slices.Contains(k.Shapes, o.form()):
 			return fmt.Errorf("-%s %d: only %s takes it", f, v, k.takers())
-		case v < k.Min || v > k.Max:
-			return fmt.Errorf("-%s %d: must be from %d to %d", f, v, k.Min, k.Max)
+		case v < k.Min || v > k.maxFor(o.form()):
+			return fmt.Errorf("-%s %d: must be from %d to %d", f, v, k.Min, k.maxFor(o.form()))
 		case k.DefN != nil && v > o.N:
 			return fmt.Errorf("-%s %d: must be from %d to -n %d", f, v, k.Min, o.N)
 		}
