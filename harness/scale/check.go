@@ -88,12 +88,18 @@ func CheckPasses(dir string, passes []Pass) error {
 			ctl[k] = append(ctl[k], r)
 		}
 	}
-	vals := map[ls]map[int]map[string]bool{} // lane/source -> sink -> distinct recorded values
+	// What each lane/source reached, built in one walk over the passes: a rescan of the passes for each sink would grow with the
+	// product of the two.
+	type reached struct {
+		vals   map[string]bool // distinct recorded values
+		passes int             // passes that reached the sink under its plain id
+	}
+	got := map[ls]map[int]*reached{}
 	passN := map[ls]int{}
 	for _, p := range passes {
 		k := ls{p.Lane, p.Src}
-		if vals[k] == nil {
-			vals[k] = map[int]map[string]bool{}
+		if got[k] == nil {
+			got[k] = map[int]*reached{}
 		}
 		passN[k]++
 		for sj, v := range p.Sinks {
@@ -101,14 +107,19 @@ func CheckPasses(dir string, passes []Pass) error {
 			if err != nil {
 				return fmt.Errorf("sink id %q", sj)
 			}
-			if vals[k][j] == nil {
-				vals[k][j] = map[string]bool{}
+			r := got[k][j]
+			if r == nil {
+				r = &reached{vals: map[string]bool{}}
+				got[k][j] = r
 			}
-			vals[k][j][string(v)] = true
+			r.vals[string(v)] = true
+			if sj == strconv.Itoa(j) {
+				r.passes++
+			}
 		}
 	}
 	var keys []ls
-	for k := range vals {
+	for k := range got {
 		keys = append(keys, k)
 	}
 	sort.Slice(keys, func(i, j int) bool {
@@ -120,20 +131,10 @@ func CheckPasses(dir string, passes []Pass) error {
 	var errs []string
 	for _, k := range keys {
 		changed := map[int]bool{}
-		for j, vs := range vals[k] {
-			n := len(vs)
-			if len(passes) > 0 && passN[k] > 0 {
-				seen := 0
-				for _, p := range passes {
-					if p.Lane == k.lane && p.Src == k.src {
-						if _, ok := p.Sinks[strconv.Itoa(j)]; ok {
-							seen++
-						}
-					}
-				}
-				if seen < passN[k] { // null in some pass is a value of its own
-					n++
-				}
+		for j, r := range got[k] {
+			n := len(r.vals)
+			if r.passes < passN[k] { // null in some pass is a value of its own
+				n++
 			}
 			if n > 1 {
 				changed[j] = true
@@ -163,7 +164,7 @@ func CheckPasses(dir string, passes []Pass) error {
 	}
 	for _, r := range rows {
 		s, _, _ := idParts(r.ID)
-		if _, ok := vals[ls{r.Type, s}]; !ok {
+		if _, ok := got[ls{r.Type, s}]; !ok {
 			errs = append(errs, fmt.Sprintf("row %s: source %d was not run", r.ID, s))
 		}
 	}
