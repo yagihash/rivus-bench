@@ -144,8 +144,8 @@ timed_take() {
   return "$rc"
 }
 
-# `scale_smoke <lang> <build-fn>`: the smoke build: every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
-# generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
+# `scale_smoke <lang> <build-fn>`: the smoke build: every shape at N = 1000 (int lane), ctxscc also with -calls 2, and chain and dispatch at
+# -n 1000 -pkgs 100, are generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
 # <build-fn> is a function of the calling script, called as `<build-fn> <name> <smoke dir>` inside the generated directory.
 # bigdep has a dependency of its own (biglib), which `_smoke_deps` prepares first: Go needs nothing (a `replace` of go.mod); Dart needs the
 # package config of the path package; Rust needs the rlib, which `--extern` adds to the `rustc` that <build-fn> calls.
@@ -172,11 +172,14 @@ scale_smoke() {
     shift
     "$smoke/harness" gen-scale -lang "$lang" -n 1000 -type int -out "$smoke/$name" "$@" && (cd "$smoke/$name" && _smoke_deps "$name" && "$build" "$name" "$smoke")
   }
-  for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk; do
+  for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk ctxscc; do
     _smoke_one "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
     pids+=($!)
     names+=("$shape")
   done
+  _smoke_one ctxscc-k2 -shape ctxscc -calls 2 >"$smoke/ctxscc-k2.log" 2>&1 &
+  pids+=($!)
+  names+=("ctxscc-k2")
   for shape in chain dispatch; do
     _smoke_one "$shape-p100" -shape "$shape" -pkgs 100 >"$smoke/$shape-p100.log" 2>&1 &
     pids+=($!)
