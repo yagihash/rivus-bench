@@ -1,7 +1,6 @@
 package scale
 
 import (
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -79,9 +78,7 @@ func TestRustHooksParts(t *testing.T) {
 // TestRustHooksBuilds builds and runs programs that are not committed and checks their truth: short stirring functions, and more units
 // than one part holds.
 func TestRustHooksBuilds(t *testing.T) {
-	if _, err := exec.LookPath("rustc"); err != nil {
-		t.Skip("rustc not on PATH")
-	}
+	rustEnvOK(t)
 	for _, o := range []Options{
 		{N: 12, PerFile: 5, Knobs: KnobSet{"places": 40, "per-func": 3}},
 		{N: 101, Types: "string", Knobs: KnobSet{"places": 201, "per-func": 1}},
