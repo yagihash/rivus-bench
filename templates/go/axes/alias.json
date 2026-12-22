@@ -267,6 +267,155 @@
         "b.o.val = {SRC}",
         "check{N}(o)"
       ]
+    },
+    {
+      "name": "ret-arg",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "func pass{N}(o *obj{N}) *obj{N} {",
+        "\treturn o",
+        "}",
+        "",
+        "func dup{N}(o *obj{N}) *obj{N} {",
+        "\tc := *o",
+        "\treturn &c",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := pass{N}(o)",
+        "p.val = {SRC}",
+        "{SINK}(o.val)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := dup{N}(o)",
+        "p.val = {SRC}",
+        "{SINK}(o.val)"
+      ]
+    },
+    {
+      "name": "ret-other",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "func pass{N}(o *obj{N}) *obj{N} {",
+        "\treturn o",
+        "}",
+        "",
+        "func other{N}(o *obj{N}) *obj{N} {",
+        "\treturn &obj{N}{val: o.val}",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := pass{N}(o)",
+        "p.val = {SRC}",
+        "{SINK}(o.val)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := other{N}(o)",
+        "p.val = {SRC}",
+        "{SINK}(o.val)"
+      ]
+    },
+    {
+      "name": "ret-get",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ o *obj{N} }",
+        "",
+        "func (b *holder{N}) get() *obj{N} {",
+        "\treturn b.o",
+        "}",
+        "",
+        "func (b *holder{N}) snapshot() *obj{N} {",
+        "\tc := *b.o",
+        "\treturn &c",
+        "}"
+      ],
+      "flow": [
+        "b := &holder{N}{o: &obj{N}{val: {K}}}",
+        "q := b.get()",
+        "q.val = {SRC}",
+        "{SINK}(b.o.val)"
+      ],
+      "ctrl": [
+        "b := &holder{N}{o: &obj{N}{val: {K}}}",
+        "q := b.snapshot()",
+        "q.val = {SRC}",
+        "{SINK}(b.o.val)"
+      ]
+    },
+    {
+      "name": "ret-chain",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "func pass{N}(o *obj{N}) *obj{N} {",
+        "\treturn o",
+        "}",
+        "",
+        "func pass2{N}(o *obj{N}) *obj{N} {",
+        "\treturn pass{N}(o)",
+        "}",
+        "",
+        "func dup{N}(o *obj{N}) *obj{N} {",
+        "\tc := *o",
+        "\treturn &c",
+        "}",
+        "",
+        "func dup2{N}(o *obj{N}) *obj{N} {",
+        "\treturn dup{N}(o)",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := pass2{N}(o)",
+        "p.val = {SRC}",
+        "{SINK}(o.val)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := dup2{N}(o)",
+        "p.val = {SRC}",
+        "{SINK}(o.val)"
+      ]
+    },
+    {
+      "name": "ret-check",
+      "sink_in": "decls",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "func pass{N}(o *obj{N}) *obj{N} {",
+        "\treturn o",
+        "}",
+        "",
+        "func dup{N}(o *obj{N}) *obj{N} {",
+        "\tc := *o",
+        "\treturn &c",
+        "}",
+        "",
+        "func check{N}(o *obj{N}) {",
+        "\t{SINK}(o.val)",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := pass{N}(o)",
+        "p.val = {SRC}",
+        "check{N}(o)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := dup{N}(o)",
+        "p.val = {SRC}",
+        "check{N}(o)"
+      ]
     }
   ]
 }

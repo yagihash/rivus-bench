@@ -317,6 +317,182 @@
         "b.o.as_ref().unwrap().borrow_mut().val = {SRC};",
         "check_{L}(&o);"
       ]
+    },
+    {
+      "name": "ret-arg",
+      "decls": [
+        "#[derive(Clone)]",
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "fn pass_{L}(o: &mut Obj{N}) -> &mut Obj{N} {",
+        "    @@PROBE pass_{L}|pass_{L}@@",
+        "    o",
+        "}",
+        "",
+        "fn dup_{L}(o: &Obj{N}) -> Obj{N} {",
+        "    @@PROBE dup_{L}|dup_{L}@@",
+        "    o.clone()",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { val: {K} };",
+        "let p = pass_{L}(&mut o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { val: {K} };",
+        "let mut p = dup_{L}(&mut o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val.clone());"
+      ]
+    },
+    {
+      "name": "ret-other",
+      "decls": [
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "fn pass_{L}(o: &mut Obj{N}) -> &mut Obj{N} {",
+        "    @@PROBE pass_{L}|pass_{L}@@",
+        "    o",
+        "}",
+        "",
+        "fn other_{L}(o: &Obj{N}) -> Obj{N} {",
+        "    @@PROBE other_{L}|other_{L}@@",
+        "    Obj{N} { val: o.val.clone() }",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { val: {K} };",
+        "let p = pass_{L}(&mut o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { val: {K} };",
+        "let mut p = other_{L}(&mut o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val.clone());"
+      ]
+    },
+    {
+      "name": "ret-get",
+      "decls": [
+        "#[derive(Clone)]",
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "struct Holder{N} {",
+        "    o: Obj{N},",
+        "}",
+        "",
+        "impl Holder{N} {",
+        "    fn get(&mut self) -> &mut Obj{N} {",
+        "        @@PROBE get|get@@",
+        "        &mut self.o",
+        "    }",
+        "",
+        "    fn snapshot(&mut self) -> Obj{N} {",
+        "        @@PROBE snapshot|snapshot@@",
+        "        self.o.clone()",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut b = Holder{N} { o: Obj{N} { val: {K} } };",
+        "let q = b.get();",
+        "q.val = {SRC};",
+        "{SINK}(b.o.val.clone());"
+      ],
+      "ctrl": [
+        "let mut b = Holder{N} { o: Obj{N} { val: {K} } };",
+        "let mut q = b.snapshot();",
+        "q.val = {SRC};",
+        "{SINK}(b.o.val.clone());"
+      ]
+    },
+    {
+      "name": "ret-chain",
+      "decls": [
+        "#[derive(Clone)]",
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "fn pass_{L}(o: &mut Obj{N}) -> &mut Obj{N} {",
+        "    @@PROBE pass_{L}|pass_{L}@@",
+        "    o",
+        "}",
+        "",
+        "fn pass2_{L}(o: &mut Obj{N}) -> &mut Obj{N} {",
+        "    @@PROBE pass2_{L}|pass2_{L}@@",
+        "    pass_{L}(o)",
+        "}",
+        "",
+        "fn dup_{L}(o: &Obj{N}) -> Obj{N} {",
+        "    @@PROBE dup_{L}|dup_{L}@@",
+        "    o.clone()",
+        "}",
+        "",
+        "fn dup2_{L}(o: &Obj{N}) -> Obj{N} {",
+        "    @@PROBE dup2_{L}|dup2_{L}@@",
+        "    dup_{L}(o)",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { val: {K} };",
+        "let p = pass2_{L}(&mut o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { val: {K} };",
+        "let mut p = dup2_{L}(&mut o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val.clone());"
+      ]
+    },
+    {
+      "name": "ret-check",
+      "sink_in": "decls",
+      "decls": [
+        "#[derive(Clone)]",
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "fn pass_{L}(o: &mut Obj{N}) -> &mut Obj{N} {",
+        "    @@PROBE pass_{L}|pass_{L}@@",
+        "    o",
+        "}",
+        "",
+        "fn dup_{L}(o: &Obj{N}) -> Obj{N} {",
+        "    @@PROBE dup_{L}|dup_{L}@@",
+        "    o.clone()",
+        "}",
+        "",
+        "fn check_{L}(o: &Obj{N}) {",
+        "    @@PROBE check_{L}|check_{L}@@",
+        "    {SINK}(o.val.clone());",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { val: {K} };",
+        "let p = pass_{L}(&mut o);",
+        "p.val = {SRC};",
+        "check_{L}(&o);"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { val: {K} };",
+        "let mut p = dup_{L}(&mut o);",
+        "p.val = {SRC};",
+        "check_{L}(&o);"
+      ]
     }
   ]
 }

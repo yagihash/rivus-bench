@@ -308,6 +308,188 @@
         "b.o!.val = {SRC};",
         "check{N}(o);"
       ]
+    },
+    {
+      "name": "ret-arg",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "Obj{N} pass{N}(Obj{N} o) {",
+        "  @@PROBE pass{N}|pass{N}@@",
+        "  return o;",
+        "}",
+        "",
+        "Obj{N} dup{N}(Obj{N} o) {",
+        "  @@PROBE dup{N}|dup{N}@@",
+        "  return Obj{N}(o.val);",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = pass{N}(o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = dup{N}(o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
+      "name": "ret-other",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "Obj{N} pass{N}(Obj{N} o) {",
+        "  @@PROBE pass{N}|pass{N}@@",
+        "  return o;",
+        "}",
+        "",
+        "Obj{N} other{N}(Obj{N} o) {",
+        "  @@PROBE other{N}|other{N}@@",
+        "  return Obj{N}(o.val);",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = pass{N}(o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = other{N}(o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
+      "name": "ret-get",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N} o;",
+        "",
+        "  Holder{N}(this.o);",
+        "",
+        "  Obj{N} current() {",
+        "    @@PROBE current|current@@",
+        "    return o;",
+        "  }",
+        "",
+        "  Obj{N} snapshot() {",
+        "    @@PROBE snapshot|snapshot@@",
+        "    return Obj{N}(o.val);",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final b = Holder{N}(Obj{N}({K}));",
+        "final q = b.current();",
+        "q.val = {SRC};",
+        "{SINK}(b.o.val);"
+      ],
+      "ctrl": [
+        "final b = Holder{N}(Obj{N}({K}));",
+        "final q = b.snapshot();",
+        "q.val = {SRC};",
+        "{SINK}(b.o.val);"
+      ]
+    },
+    {
+      "name": "ret-chain",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "Obj{N} pass{N}(Obj{N} o) {",
+        "  @@PROBE pass{N}|pass{N}@@",
+        "  return o;",
+        "}",
+        "",
+        "Obj{N} pass2{N}(Obj{N} o) {",
+        "  @@PROBE pass2{N}|pass2{N}@@",
+        "  return pass{N}(o);",
+        "}",
+        "",
+        "Obj{N} dup{N}(Obj{N} o) {",
+        "  @@PROBE dup{N}|dup{N}@@",
+        "  return Obj{N}(o.val);",
+        "}",
+        "",
+        "Obj{N} dup2{N}(Obj{N} o) {",
+        "  @@PROBE dup2{N}|dup2{N}@@",
+        "  return dup{N}(o);",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = pass2{N}(o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = dup2{N}(o);",
+        "p.val = {SRC};",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
+      "name": "ret-check",
+      "sink_in": "decls",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "Obj{N} pass{N}(Obj{N} o) {",
+        "  @@PROBE pass{N}|pass{N}@@",
+        "  return o;",
+        "}",
+        "",
+        "Obj{N} dup{N}(Obj{N} o) {",
+        "  @@PROBE dup{N}|dup{N}@@",
+        "  return Obj{N}(o.val);",
+        "}",
+        "",
+        "void check{N}(Obj{N} o) {",
+        "  @@PROBE check{N}|check{N}@@",
+        "  {SINK}(o.val);",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = pass{N}(o);",
+        "p.val = {SRC};",
+        "check{N}(o);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = dup{N}(o);",
+        "p.val = {SRC};",
+        "check{N}(o);"
+      ]
     }
   ]
 }

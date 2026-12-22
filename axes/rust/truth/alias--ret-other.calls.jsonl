@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:14:4 other_int","fixture":"alias--ret-other","implicit":false,"site":"fixture.rs:30:17"}
+{"callee":"fixture.rs:39:4 pass_string","fixture":"alias--ret-other","implicit":false,"site":"fixture.rs:52:13"}
+{"callee":"fixture.rs:44:4 other_string","fixture":"alias--ret-other","implicit":false,"site":"fixture.rs:60:17"}
+{"callee":"fixture.rs:9:4 pass_int","fixture":"alias--ret-other","implicit":false,"site":"fixture.rs:22:13"}

@@ -1,0 +1,8 @@
+{"callee":"fixture.rs:10:4 pass_int","fixture":"alias--ret-chain","implicit":false,"site":"fixture.rs:17:5"}
+{"callee":"fixture.rs:15:4 pass2_int","fixture":"alias--ret-chain","implicit":false,"site":"fixture.rs:33:13"}
+{"callee":"fixture.rs:20:4 dup_int","fixture":"alias--ret-chain","implicit":false,"site":"fixture.rs:27:5"}
+{"callee":"fixture.rs:25:4 dup2_int","fixture":"alias--ret-chain","implicit":false,"site":"fixture.rs:41:17"}
+{"callee":"fixture.rs:51:4 pass_string","fixture":"alias--ret-chain","implicit":false,"site":"fixture.rs:58:5"}
+{"callee":"fixture.rs:56:4 pass2_string","fixture":"alias--ret-chain","implicit":false,"site":"fixture.rs:74:13"}
+{"callee":"fixture.rs:61:4 dup_string","fixture":"alias--ret-chain","implicit":false,"site":"fixture.rs:68:5"}
+{"callee":"fixture.rs:66:4 dup2_string","fixture":"alias--ret-chain","implicit":false,"site":"fixture.rs:82:17"}
