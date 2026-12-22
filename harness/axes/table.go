@@ -211,8 +211,13 @@ func lookupVariants() []string {
 // and reads the object by its first name (set-field; -method: the write is a method too; -nested: the holder keeps it in a nested field;
 // -elem: in a list; -replace: a second call replaces the object before the write; -check: the sink is in a function that reads the object,
 // sink_in: decls). The control gives the method the other object, or for replace reads the one that was replaced.
+//
+// ret-<shape>: a function returns its argument, or a method a field, as it is, and the caller writes through the result (ret-arg; -other: as
+// arg, with a control that gets a new object; -get: a method returns the field; -chain: through two functions; -check: the sink is in a
+// function that reads the object, sink_in: decls). The control calls a function that returns a copy, or for other a new object.
 func aliasVariants() []string {
-	return []string{"local", "call", "held", "field", "set-field", "set-method", "set-nested", "set-elem", "set-replace", "set-check"}
+	return []string{"local", "call", "held", "field", "set-field", "set-method", "set-nested", "set-elem", "set-replace", "set-check",
+		"ret-arg", "ret-other", "ret-get", "ret-chain", "ret-check"}
 }
 
 // dynVariants are the variants of the dyn axis (DYN-a): a method called on an interface value that went through a std container, whose

@@ -1,0 +1,4 @@
+{"callee":"fixture.go:13:6 dupInt","fixture":"alias--ret-arg","implicit":false,"site":"fixture.go:27:7"}
+{"callee":"fixture.go:34:6 passString","fixture":"alias--ret-arg","implicit":false,"site":"fixture.go:45:7"}
+{"callee":"fixture.go:38:6 dupString","fixture":"alias--ret-arg","implicit":false,"site":"fixture.go:52:7"}
+{"callee":"fixture.go:9:6 passInt","fixture":"alias--ret-arg","implicit":false,"site":"fixture.go:20:7"}

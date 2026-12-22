@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:4 pass_int","fixture":"alias--ret-arg","implicit":false,"site":"fixture.rs:23:13"}
+{"callee":"fixture.rs:15:4 dup_int","fixture":"alias--ret-arg","implicit":false,"site":"fixture.rs:31:17"}
+{"callee":"fixture.rs:41:4 pass_string","fixture":"alias--ret-arg","implicit":false,"site":"fixture.rs:54:13"}
+{"callee":"fixture.rs:46:4 dup_string","fixture":"alias--ret-arg","implicit":false,"site":"fixture.rs:62:17"}
