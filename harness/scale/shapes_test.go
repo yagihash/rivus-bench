@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 )
 
 func shape(t *testing.T, name string) Shape {
@@ -262,6 +263,19 @@ func TestDrySinkOfUnitWithoutSource(t *testing.T) {
 	}
 	if got != [2]int{1, 0} {
 		t.Errorf("controls %v", got)
+	}
+}
+
+// Rows of a shape with dry sinks is linear in N: a quadratic one takes minutes at this size.
+func TestRowsLinearWithDrySinks(t *testing.T) {
+	s, _ := ShapeByName("wrap")
+	start := time.Now()
+	rows := s.Rows(100000, "int")
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("Rows(100000) took %v", d)
+	}
+	if len(rows) == 0 {
+		t.Error("no rows")
 	}
 }
 
