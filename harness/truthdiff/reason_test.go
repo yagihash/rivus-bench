@@ -3,6 +3,7 @@ package truthdiff
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -303,5 +304,76 @@ func TestExecGitLogEmptyBody(t *testing.T) {
 	cs, err := ExecGitLog{Dir: dir}.Log("HEAD~1", "HEAD", "f")
 	if err != nil || len(cs) != 1 || cs[0].Subject != "fix: only a subject" {
 		t.Fatalf("%+v %v", cs, err)
+	}
+}
+
+// The rows of a scale program belong to the pull request that changed their file, so an entry of
+// release/reasons.json that names a PR matches only that change.
+func TestPerfRowsAreTiedToTheirPR(t *testing.T) {
+	dir := t.TempDir()
+	run := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false"}, args...)...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+	}
+	prog := filepath.Join(dir, "perf", "go", "wrap", "n3")
+	if err := os.MkdirAll(prog, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	commit := func(tag, types, line, msg string) {
+		t.Helper()
+		for name, data := range map[string]string{
+			"meta.json":  `{"types":` + types + "}\n",
+			"flow.jsonl": `{"id":"a","sink":"u.go:` + line + `:1"}` + "\n",
+		} {
+			if err := os.WriteFile(filepath.Join(prog, name), []byte(data), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		run("add", "perf")
+		run("commit", "-q", "-m", msg)
+		run("tag", tag)
+	}
+	run("init", "-q", "-b", "main")
+	commit("v0", "1", "1", "base")
+	merge := func(tag, types, line, pr, title string) {
+		t.Helper()
+		run("checkout", "-q", "-b", tag+"-pr")
+		commit(tag+"-head", types, line, title)
+		run("checkout", "-q", "main")
+		run("merge", "-q", "--no-ff", "-m", "Merge pull request #"+pr+" from x/y", "-m", title, tag+"-pr")
+		run("tag", tag)
+	}
+	merge("v1", "2", "2", "7", "fix: one")
+	merge("v2", "3", "3", "8", "feat: two")
+
+	entry := []Override{{PR: 7, Kind: "perf-meta", Lang: "go", Fixture: "wrap/n3", Class: ToolchainUpdate}}
+	for _, tc := range []struct {
+		old, new   string
+		pr         int
+		meta, flow string
+	}{
+		{"v0", "v1", 7, ToolchainUpdate, TemplateFix},
+		{"v1", "v2", 8, MethodChange, MethodChange},
+	} {
+		changes := []Change{
+			{Kind: "perf-meta", Lang: "go", Fixture: "wrap/n3", Key: "go/wrap/n3", Class: Fields},
+			{Kind: "perf-flow", Lang: "go", Fixture: "wrap/n3", Key: "go/wrap/n3/a", Class: Fields},
+		}
+		err := Classify(changes, Context{
+			Old: GitTree{Ref: tc.old, Dir: dir}, New: GitTree{Ref: tc.new, Dir: dir},
+			OldRef: tc.old, NewRef: tc.new, Git: ExecGitLog{Dir: dir}, Overrides: entry,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, want := range []string{tc.meta, tc.flow} {
+			if c := changes[i]; c.PR != tc.pr || c.Reason != want {
+				t.Errorf("%s..%s %s: %s #%d, want %s #%d", tc.old, tc.new, c.Kind, c.Reason, c.PR, want, tc.pr)
+			}
+		}
 	}
 }
