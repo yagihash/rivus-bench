@@ -336,7 +336,7 @@
       ],
       "flow": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final q = Obj{N}({K2});",
         "final b = Holder{N}();",
         "b.current = o;",
         "b.write({SRC});",
@@ -344,9 +344,9 @@
       ],
       "ctrl": [
         "final o = Obj{N}({K});",
-        "final p = Obj{N}({K2});",
+        "final q = Obj{N}({K2});",
         "final b = Holder{N}();",
-        "b.current = p;",
+        "b.current = q;",
         "b.write({SRC});",
         "{SINK}(o.val);"
       ]
