@@ -17,8 +17,8 @@ void flow_int() {
   p('fixture.dart:16:6 flow_int');
   final a = BoxInt(20);
   final b = BoxInt(30);
-  final p = a;
-  setInt(p, source());
+  final r = a;
+  setInt(r, source());
   sink(a.v);
 }
 
@@ -26,8 +26,8 @@ void ctrl_int() {
   p('fixture.dart:25:6 ctrl_int');
   final a = BoxInt(20);
   final b = BoxInt(30);
-  final p = a;
-  setInt(p, source());
+  final r = a;
+  setInt(r, source());
   sink(b.v);
 }
 
@@ -46,8 +46,8 @@ void flow_string() {
   p('fixture.dart:45:6 flow_string');
   final a = BoxString('c20');
   final b = BoxString('c30');
-  final p = a;
-  setString(p, sourceString());
+  final r = a;
+  setString(r, sourceString());
   sinkString(a.v);
 }
 
@@ -55,8 +55,8 @@ void ctrl_string() {
   p('fixture.dart:54:6 ctrl_string');
   final a = BoxString('c20');
   final b = BoxString('c30');
-  final p = a;
-  setString(p, sourceString());
+  final r = a;
+  setString(r, sourceString());
   sinkString(b.v);
 }
 

@@ -17,7 +17,7 @@ class ObjInt {
 void flow_int() {
   p('fixture.dart:17:6 flow_int');
   final (a, b) = twiceInt();
-  final (c, d) = twiceInt();
+  final (c, e) = twiceInt();
   a.val = source();
   sink(b.val);
 }
@@ -25,9 +25,9 @@ void flow_int() {
 void ctrl_int() {
   p('fixture.dart:25:6 ctrl_int');
   final (a, b) = twiceInt();
-  final (c, d) = twiceInt();
+  final (c, e) = twiceInt();
   a.val = source();
-  sink(d.val);
+  sink(e.val);
 }
 
 class ObjString {
@@ -45,7 +45,7 @@ class ObjString {
 void flow_string() {
   p('fixture.dart:45:6 flow_string');
   final (a, b) = twiceString();
-  final (c, d) = twiceString();
+  final (c, e) = twiceString();
   a.val = sourceString();
   sinkString(b.val);
 }
@@ -53,9 +53,9 @@ void flow_string() {
 void ctrl_string() {
   p('fixture.dart:53:6 ctrl_string');
   final (a, b) = twiceString();
-  final (c, d) = twiceString();
+  final (c, e) = twiceString();
   a.val = sourceString();
-  sinkString(d.val);
+  sinkString(e.val);
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_int': flow_int, 'ctrl_int': ctrl_int, 'flow_string': flow_string, 'ctrl_string': ctrl_string};

@@ -44,7 +44,15 @@ func runAxes(cmd, lang, root, only string, twice bool, stdout, stderr *os.File) 
 		return 2
 	}
 	if cmd == "check-grammar" {
-		if errs := axes.CheckTruth(root, lang); len(errs) > 0 {
+		errs := axes.CheckTruth(root, lang)
+		if lang == "dart" {
+			tables, err := axes.Load(axes.TablesDir(root, lang))
+			if err != nil {
+				errs = append(errs, err.Error())
+			}
+			errs = append(errs, checkAxesProbeShadow(tables)...)
+		}
+		if len(errs) > 0 {
 			fmt.Fprintf(stderr, "%s\ncheck-grammar %s -set axes: %d problem(s)\n", joinLines(errs), lang, len(errs))
 			return 1
 		}

@@ -24,9 +24,9 @@ void flow_int() {
   final a = HolderInt();
   final b = HolderInt();
   final c = HolderInt();
-  final d = HolderInt();
+  final e = HolderInt();
   linkInt(a, b);
-  linkInt(c, d);
+  linkInt(c, e);
   a.o!.val = source();
   sink(b.o!.val);
 }
@@ -36,11 +36,11 @@ void ctrl_int() {
   final a = HolderInt();
   final b = HolderInt();
   final c = HolderInt();
-  final d = HolderInt();
+  final e = HolderInt();
   linkInt(a, b);
-  linkInt(c, d);
+  linkInt(c, e);
   a.o!.val = source();
-  sink(d.o!.val);
+  sink(e.o!.val);
 }
 
 class ObjString {
@@ -65,9 +65,9 @@ void flow_string() {
   final a = HolderString();
   final b = HolderString();
   final c = HolderString();
-  final d = HolderString();
+  final e = HolderString();
   linkString(a, b);
-  linkString(c, d);
+  linkString(c, e);
   a.o!.val = sourceString();
   sinkString(b.o!.val);
 }
@@ -77,11 +77,11 @@ void ctrl_string() {
   final a = HolderString();
   final b = HolderString();
   final c = HolderString();
-  final d = HolderString();
+  final e = HolderString();
   linkString(a, b);
-  linkString(c, d);
+  linkString(c, e);
   a.o!.val = sourceString();
-  sinkString(d.o!.val);
+  sinkString(e.o!.val);
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_int': flow_int, 'ctrl_int': ctrl_int, 'flow_string': flow_string, 'ctrl_string': ctrl_string};

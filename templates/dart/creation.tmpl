@@ -67,11 +67,11 @@ class Pair<T> {
 void fixture() {
   {{probe "fixture"}}
   t(1);
-  var p = Pair<int>(1);
+  var q = Pair<int>(1);
   if (d()) {
-    p = new Pair<int>.of(2);
+    q = new Pair<int>.of(2);
   } else {
-    p = Pair<int>.of(3);
+    q = Pair<int>.of(3);
   }
   t(9);
 }
@@ -133,12 +133,12 @@ void fixture() {
   // Torn-off constructors, called later: through a variable and by the SDK.
   var f = Box.new;
   var g = Box.named;
-  var p = Pair<int>.new;
+  var r = Pair<int>.new;
   var a = f(1);
   if (d()) {
     a = g(2);
   }
-  var q = p(3);
+  var q = r(3);
   var xs = [5]
       .map(Box.new)
       .toList();

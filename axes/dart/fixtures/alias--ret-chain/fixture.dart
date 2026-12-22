@@ -31,16 +31,16 @@ ObjInt dup2Int(ObjInt o) {
 void flow_int() {
   p('fixture.dart:31:6 flow_int');
   final o = ObjInt(20);
-  final p = pass2Int(o);
-  p.val = source();
+  final r = pass2Int(o);
+  r.val = source();
   sink(o.val);
 }
 
 void ctrl_int() {
   p('fixture.dart:39:6 ctrl_int');
   final o = ObjInt(20);
-  final p = dup2Int(o);
-  p.val = source();
+  final r = dup2Int(o);
+  r.val = source();
   sink(o.val);
 }
 
@@ -73,16 +73,16 @@ ObjString dup2String(ObjString o) {
 void flow_string() {
   p('fixture.dart:73:6 flow_string');
   final o = ObjString('c20');
-  final p = pass2String(o);
-  p.val = sourceString();
+  final r = pass2String(o);
+  r.val = sourceString();
   sinkString(o.val);
 }
 
 void ctrl_string() {
   p('fixture.dart:81:6 ctrl_string');
   final o = ObjString('c20');
-  final p = dup2String(o);
-  p.val = sourceString();
+  final r = dup2String(o);
+  r.val = sourceString();
   sinkString(o.val);
 }
 

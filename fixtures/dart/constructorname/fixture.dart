@@ -19,11 +19,11 @@ class Pair<T> {
 void fixture() {
   p('fixture.dart:19:6 fixture');
   t(1);
-  var p = Pair<int>(1);
+  var q = Pair<int>(1);
   if (d()) {
-    p = new Pair<int>.of(2);
+    q = new Pair<int>.of(2);
   } else {
-    p = Pair<int>.of(3);
+    q = Pair<int>.of(3);
   }
   t(9);
 }

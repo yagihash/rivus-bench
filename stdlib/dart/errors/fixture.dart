@@ -28,8 +28,8 @@ void ctrl_1_exception_tostring() {
 void flow_exception_prefix() {
   p('fixture.dart:28:6 flow_exception_prefix');
   var s = sourceString();
-  var p = s.substring(0, s.length ~/ 2);
-  var e = Exception(p);
+  var q = s.substring(0, s.length ~/ 2);
+  var e = Exception(q);
   var r = e.toString();
   sinkString(r);
 }
@@ -37,8 +37,8 @@ void flow_exception_prefix() {
 void ctrl_1_exception_prefix() {
   p('fixture.dart:37:6 ctrl_1_exception_prefix');
   var s = "c10";
-  var p = s.substring(0, s.length ~/ 2);
-  var e = Exception(p);
+  var q = s.substring(0, s.length ~/ 2);
+  var e = Exception(q);
   var r = e.toString();
   sinkString(r);
 }

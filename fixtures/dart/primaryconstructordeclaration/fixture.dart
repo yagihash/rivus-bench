@@ -20,11 +20,11 @@ class P(final int x, var int y) {
 void fixture() {
   p('fixture.dart:20:6 fixture');
   t(1);
-  var p = P(1, 2);
+  var q = P(1, 2);
   if (d()) {
-    p.y = 5;
+    q.y = 5;
   }
-  var s = p.sum();
+  var s = q.sum();
   t(9);
 }
 

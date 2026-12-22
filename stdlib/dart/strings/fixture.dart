@@ -229,10 +229,10 @@ void flow_create_temp_prefix() {
   p('fixture.dart:228:6 flow_create_temp_prefix');
   var s = sourceString();
   var d = Directory.systemTemp.createTempSync(s);
-  var p = d.path;
+  var q = d.path;
   d.deleteSync();
-  var i = p.lastIndexOf('/');
-  var b = p.substring(i + 1);
+  var i = q.lastIndexOf('/');
+  var b = q.substring(i + 1);
   // Directory.createTempSync appends 6 random characters to the prefix; cut them off, or the sink differs in every run
   if (b.length != s.length + 6) {
     throw StateError('Directory.createTempSync: the name is not <prefix> + 6 characters any more: $b');
@@ -245,10 +245,10 @@ void ctrl_1_create_temp_prefix() {
   p('fixture.dart:244:6 ctrl_1_create_temp_prefix');
   var s = "c10";
   var d = Directory.systemTemp.createTempSync(s);
-  var p = d.path;
+  var q = d.path;
   d.deleteSync();
-  var i = p.lastIndexOf('/');
-  var b = p.substring(i + 1);
+  var i = q.lastIndexOf('/');
+  var b = q.substring(i + 1);
   // Directory.createTempSync appends 6 random characters to the prefix; cut them off, or the sink differs in every run
   if (b.length != s.length + 6) {
     throw StateError('Directory.createTempSync: the name is not <prefix> + 6 characters any more: $b');
@@ -263,10 +263,10 @@ void flow_create_temp_contents() {
   var d = Directory.systemTemp.createTempSync('f');
   var f = File('${d.path}/a.txt');
   f.writeAsStringSync(s);
-  var p = d.path;
+  var q = d.path;
   d.deleteSync(recursive: true);
-  var i = p.lastIndexOf('/');
-  var b = p.substring(i + 1);
+  var i = q.lastIndexOf('/');
+  var b = q.substring(i + 1);
   // Directory.createTempSync appends 6 random characters to the prefix; cut them off, or the sink differs in every run
   if (b.length != 7) {
     throw StateError('Directory.createTempSync: the name is not f + 6 characters any more: $b');
@@ -281,10 +281,10 @@ void ctrl_1_create_temp_contents() {
   var d = Directory.systemTemp.createTempSync('f');
   var f = File('${d.path}/a.txt');
   f.writeAsStringSync(s);
-  var p = d.path;
+  var q = d.path;
   d.deleteSync(recursive: true);
-  var i = p.lastIndexOf('/');
-  var b = p.substring(i + 1);
+  var i = q.lastIndexOf('/');
+  var b = q.substring(i + 1);
   // Directory.createTempSync appends 6 random characters to the prefix; cut them off, or the sink differs in every run
   if (b.length != 7) {
     throw StateError('Directory.createTempSync: the name is not f + 6 characters any more: $b');
@@ -299,10 +299,10 @@ void flow_file_path_name() {
   var d = Directory.systemTemp.createTempSync('f');
   var f = File('${d.path}/n_$s');
   f.writeAsStringSync('x');
-  var p = f.path;
+  var q = f.path;
   d.deleteSync(recursive: true);
-  var i = p.lastIndexOf('/');
-  var r = p.substring(i + 3);
+  var i = q.lastIndexOf('/');
+  var r = q.substring(i + 3);
   sinkString(r);
 }
 
@@ -312,10 +312,10 @@ void ctrl_1_file_path_name() {
   var d = Directory.systemTemp.createTempSync('f');
   var f = File('${d.path}/n_$s');
   f.writeAsStringSync('x');
-  var p = f.path;
+  var q = f.path;
   d.deleteSync(recursive: true);
-  var i = p.lastIndexOf('/');
-  var r = p.substring(i + 3);
+  var i = q.lastIndexOf('/');
+  var r = q.substring(i + 3);
   sinkString(r);
 }
 

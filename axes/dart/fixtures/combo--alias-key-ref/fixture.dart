@@ -9,16 +9,16 @@ class ObjInt {
 void flow_int() {
   p('fixture.dart:9:6 flow_int');
   final m = {'j': ObjInt(), 'k': ObjInt()};
-  final p = m['j']!;
-  p.f = source();
+  final r = m['j']!;
+  r.f = source();
   sink(m['j']!.f);
 }
 
 void ctrl_int() {
   p('fixture.dart:17:6 ctrl_int');
   final m = {'j': ObjInt(), 'k': ObjInt()};
-  final p = m['j']!;
-  p.f = source();
+  final r = m['j']!;
+  r.f = source();
   sink(m['k']!.f);
 }
 
@@ -29,16 +29,16 @@ class ObjString {
 void flow_string() {
   p('fixture.dart:29:6 flow_string');
   final m = {'j': ObjString(), 'k': ObjString()};
-  final p = m['j']!;
-  p.f = sourceString();
+  final r = m['j']!;
+  r.f = sourceString();
   sinkString(m['j']!.f);
 }
 
 void ctrl_string() {
   p('fixture.dart:37:6 ctrl_string');
   final m = {'j': ObjString(), 'k': ObjString()};
-  final p = m['j']!;
-  p.f = sourceString();
+  final r = m['j']!;
+  r.f = sourceString();
   sinkString(m['k']!.f);
 }
 

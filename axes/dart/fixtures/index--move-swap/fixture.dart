@@ -11,14 +11,14 @@ class ItmInt {
 void flow_int() {
   p('fixture.dart:11:6 flow_int');
   final xs = [ItmInt(source(), 20), ItmInt(30, 20)];
-  final t = xs[0]; xs[0] = xs[1]; xs[1] = t;
+  final r = xs[0]; xs[0] = xs[1]; xs[1] = r;
   sink(xs[1].a);
 }
 
 void ctrl_int() {
   p('fixture.dart:18:6 ctrl_int');
   final xs = [ItmInt(source(), 20), ItmInt(30, 20)];
-  final t = xs[0]; xs[0] = xs[1]; xs[1] = t;
+  final r = xs[0]; xs[0] = xs[1]; xs[1] = r;
   sink(xs[0].a);
 }
 
@@ -31,14 +31,14 @@ class ItmString {
 void flow_string() {
   p('fixture.dart:31:6 flow_string');
   final xs = [ItmString(sourceString(), 'c20'), ItmString('c30', 'c20')];
-  final t = xs[0]; xs[0] = xs[1]; xs[1] = t;
+  final r = xs[0]; xs[0] = xs[1]; xs[1] = r;
   sinkString(xs[1].a);
 }
 
 void ctrl_string() {
   p('fixture.dart:38:6 ctrl_string');
   final xs = [ItmString(sourceString(), 'c20'), ItmString('c30', 'c20')];
-  final t = xs[0]; xs[0] = xs[1]; xs[1] = t;
+  final r = xs[0]; xs[0] = xs[1]; xs[1] = r;
   sinkString(xs[0].a);
 }
 
