@@ -368,6 +368,15 @@ const (
 // WrapKind is the kind of handler i.
 func WrapKind(i int) int { return i % 3 }
 
+// wrapWideSlot is the slot that handler i of the overlap of wrap with the wide value reads: the first one unit i filled, or for a
+// WrapConst handler the one after the last it filled, which nothing wrote.
+func wrapWideSlot(ws WideSize, i int) int {
+	if WrapKind(i) == WrapConst {
+		return (i%ws.Slots() + ws.Filled) % ws.Slots()
+	}
+	return i % ws.Slots()
+}
+
 // wrap makes the table of the shape for the size knobs k (nil is the defaults): N handlers, each behind a chain of L = levels wrappers.
 // Unit i calls the chain around handler i with source i. Only a WrapPass handler is reached; the other two sinks are dry, so the constant
 // and the dropped request are real non-flows, found by the run. Functions: L wrappers, L builders of the whole chain, L builders of the

@@ -73,14 +73,11 @@ func rustWrapWide(ws WideSize) rustWrapArg {
 			return rustWideFill(w, l, ws, i, chain)
 		},
 		take: func(w *Writer, l Lane, kind, i int) Pos {
-			slot := i % ws.Slots()
-			if kind == WrapConst {
-				slot = (slot + ws.Filled) % ws.Slots()
-			} else {
+			if kind != WrapConst {
 				rustWidePass(w, l, ws)
 			}
 			sink := w.Tok(l.Sink + "(")
-			w.Tok(fmt.Sprintf("%d, %s%sget_%d(&w));", i, ampOf(l), l.Prefix, slot))
+			w.Tok(fmt.Sprintf("%d, %s%sget_%d(&w));", i, ampOf(l), l.Prefix, wrapWideSlot(ws, i)))
 			w.End()
 			return sink
 		},
