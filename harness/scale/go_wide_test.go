@@ -8,15 +8,6 @@ import (
 	"testing"
 )
 
-func wideProgram(t *testing.T, n int, k KnobSet) Program {
-	t.Helper()
-	p, err := GenerateChecked(Options{Lang: "go", Shape: "wide", N: n, Knobs: k, PerFile: 5, Root: repoRoot(t)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return p
-}
-
 // TestWideKnobTable: the table drives the refusals, and a flag that a shape does not take is refused.
 func TestWideKnobTable(t *testing.T) {
 	for _, c := range []struct {
@@ -130,16 +121,6 @@ func TestGoWideRebuildFilled(t *testing.T) {
 	}
 	if m := wideProgram(t, 3, KnobSet{"rebuild": 0, "filled": 1}).Meta; m.Rebuild != 0 || m.Filled != 0 {
 		t.Errorf("defaults are not written: %+v", m)
-	}
-}
-
-// sameWideCounts checks that another language's program has the counts of the Go one; files and lines differ by language.
-func sameWideCounts(t *testing.T, got, goProg Program) {
-	t.Helper()
-	g, w := got.Meta.Counts, goProg.Meta.Counts
-	g.Files, g.Lines, w.Files, w.Lines = 0, 0, 0, 0
-	if g != w {
-		t.Errorf("counts: %+v, go %+v", g, w)
 	}
 }
 

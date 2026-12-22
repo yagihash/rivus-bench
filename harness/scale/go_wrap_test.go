@@ -2,24 +2,9 @@ package scale
 
 import (
 	"go/format"
-	"os/exec"
 	"strings"
 	"testing"
 )
-
-func wrapProgram(t *testing.T, n int, k KnobSet) Program {
-	t.Helper()
-	return wrapArgProgram(t, n, k, "")
-}
-
-func wrapArgProgram(t *testing.T, n int, k KnobSet, arg string) Program {
-	t.Helper()
-	p, err := GenerateChecked(Options{Lang: "go", Shape: "wrap", N: n, Knobs: k, WrapArg: arg, PerFile: 5, Root: repoRoot(t)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return p
-}
 
 // TestWrapKnobs: -levels has its range, only wrap takes it, and wrap takes no knob of wide.
 func TestWrapKnobs(t *testing.T) {
@@ -221,24 +206,5 @@ func TestWrapWideRebuildFilledCheck(t *testing.T) {
 			}
 			checkWrapWideRebuildFilled(t, c.lang, c.tool)
 		})
-	}
-}
-
-func checkWrapWideRebuildFilled(t *testing.T, lang, tool string) {
-	t.Helper()
-	if _, err := exec.LookPath(tool); err != nil {
-		t.Skipf("%s is not on PATH", tool)
-	}
-	p, err := GenerateChecked(Options{Lang: lang, Shape: "wrap", WrapArg: "wide", N: 3,
-		Knobs: KnobSet{"rebuild": 1, "filled": 2}, Root: repoRoot(t)})
-	if err != nil {
-		t.Fatal(err)
-	}
-	dir := t.TempDir()
-	if err := WriteDir(dir, p); err != nil {
-		t.Fatal(err)
-	}
-	if err := CheckDir(dir); err != nil {
-		t.Error(err)
 	}
 }

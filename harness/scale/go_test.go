@@ -1,7 +1,6 @@
 package scale
 
 import (
-	"fmt"
 	"go/format"
 	"os"
 	"os/exec"
@@ -103,26 +102,6 @@ func TestGoCanonicalAndPositions(t *testing.T) {
 			checkAt(t, files, f.Source, map[string]string{"int": "source(", "string": "sourceString("}[f.Type])
 			checkAt(t, files, f.Sink, map[string]string{"int": "sink(", "string": "sinkString("}[f.Type])
 		}
-	}
-}
-
-// checkAt checks that file:line:col points at tok.
-func checkAt(t *testing.T, files map[string]string, at, tok string) {
-	t.Helper()
-	p := strings.Split(at, ":")
-	if len(p) != 3 {
-		t.Fatalf("position %q", at)
-	}
-	var line, col int
-	if _, err := fmt.Sscan(p[1], &line); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := fmt.Sscan(p[2], &col); err != nil {
-		t.Fatal(err)
-	}
-	l := strings.Split(files[p[0]], "\n")
-	if line < 1 || line > len(l) || col < 1 || !strings.HasPrefix(l[line-1][col-1:], tok) {
-		t.Errorf("%s does not point at %s", at, tok)
 	}
 }
 

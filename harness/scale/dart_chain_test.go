@@ -6,16 +6,6 @@ import (
 	"testing"
 )
 
-func dartShape(t *testing.T, shape string, o Options) Program {
-	t.Helper()
-	o.Lang, o.Shape, o.Root = "dart", shape, repoRoot(t)
-	p, err := GenerateChecked(o)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return p
-}
-
 // TestDartChainText is the sketch at N = 3, both lanes.
 func TestDartChainText(t *testing.T) {
 	p := dartShape(t, "chain", Options{N: 3})
