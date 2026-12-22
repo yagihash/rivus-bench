@@ -416,6 +416,285 @@
         "p.val = {SRC}",
         "check{N}(o)"
       ]
+    },
+    {
+      "name": "new-store-ret",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ o *obj{N} }",
+        "",
+        "func build{N}(b *holder{N}) *obj{N} {",
+        "\to := &obj{N}{val: {K}}",
+        "\tb.o = o",
+        "\treturn o",
+        "}"
+      ],
+      "flow": [
+        "var b, c holder{N}",
+        "x := build{N}(&b)",
+        "y := build{N}(&c)",
+        "_, _ = x, y",
+        "b.o.val = {SRC}",
+        "{SINK}(x.val)"
+      ],
+      "ctrl": [
+        "var b, c holder{N}",
+        "x := build{N}(&b)",
+        "y := build{N}(&c)",
+        "_, _ = x, y",
+        "b.o.val = {SRC}",
+        "{SINK}(y.val)"
+      ]
+    },
+    {
+      "name": "new-two-args",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ o *obj{N} }",
+        "",
+        "func link{N}(a, b *holder{N}) {",
+        "\to := &obj{N}{val: {K}}",
+        "\ta.o = o",
+        "\tb.o = o",
+        "}"
+      ],
+      "flow": [
+        "var a, b, c, d holder{N}",
+        "link{N}(&a, &b)",
+        "link{N}(&c, &d)",
+        "a.o.val = {SRC}",
+        "{SINK}(b.o.val)"
+      ],
+      "ctrl": [
+        "var a, b, c, d holder{N}",
+        "link{N}(&a, &b)",
+        "link{N}(&c, &d)",
+        "a.o.val = {SRC}",
+        "{SINK}(d.o.val)"
+      ]
+    },
+    {
+      "name": "new-two-res",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "func twice{N}() (*obj{N}, *obj{N}) {",
+        "\to := &obj{N}{val: {K}}",
+        "\treturn o, o",
+        "}"
+      ],
+      "flow": [
+        "a, b := twice{N}()",
+        "c, d := twice{N}()",
+        "_, _, _ = b, c, d",
+        "a.val = {SRC}",
+        "{SINK}(b.val)"
+      ],
+      "ctrl": [
+        "a, b := twice{N}()",
+        "c, d := twice{N}()",
+        "_, _, _ = b, c, d",
+        "a.val = {SRC}",
+        "{SINK}(d.val)"
+      ]
+    },
+    {
+      "name": "new-loop",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "func fill{N}() (xs, ys []*obj{N}) {",
+        "\tfor i := 0; i < 2; i++ {",
+        "\t\to := &obj{N}{val: {K}}",
+        "\t\txs = append(xs, o)",
+        "\t\tys = append(ys, o)",
+        "\t}",
+        "\treturn xs, ys",
+        "}"
+      ],
+      "flow": [
+        "xs, ys := fill{N}()",
+        "xs[0].val = {SRC}",
+        "{SINK}(ys[0].val)"
+      ],
+      "ctrl": [
+        "xs, ys := fill{N}()",
+        "xs[0].val = {SRC}",
+        "{SINK}(ys[1].val)"
+      ]
+    },
+    {
+      "name": "new-closure",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ f func({T}) }",
+        "",
+        "func register{N}(h *holder{N}) *obj{N} {",
+        "\to := &obj{N}{val: {K}}",
+        "\th.f = func(x {T}) {",
+        "\t\to.val = x",
+        "\t}",
+        "\treturn o",
+        "}"
+      ],
+      "flow": [
+        "var h, k holder{N}",
+        "x := register{N}(&h)",
+        "y := register{N}(&k)",
+        "_, _ = x, y",
+        "h.f({SRC})",
+        "{SINK}(x.val)"
+      ],
+      "ctrl": [
+        "var h, k holder{N}",
+        "x := register{N}(&h)",
+        "y := register{N}(&k)",
+        "_, _ = x, y",
+        "h.f({SRC})",
+        "{SINK}(y.val)"
+      ]
+    },
+    {
+      "name": "new-self",
+      "decls": [
+        "type obj{N} struct {",
+        "\tval {T}",
+        "\tf   func({T})",
+        "}",
+        "",
+        "func build{N}() *obj{N} {",
+        "\ts := &obj{N}{val: {K}}",
+        "\ts.f = func(x {T}) {",
+        "\t\ts.val = x",
+        "\t}",
+        "\treturn s",
+        "}"
+      ],
+      "flow": [
+        "s := build{N}()",
+        "t := build{N}()",
+        "_ = t",
+        "s.f({SRC})",
+        "{SINK}(s.val)"
+      ],
+      "ctrl": [
+        "s := build{N}()",
+        "t := build{N}()",
+        "_ = t",
+        "s.f({SRC})",
+        "{SINK}(t.val)"
+      ]
+    },
+    {
+      "name": "new-store-ret-check",
+      "sink_in": "decls",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ o *obj{N} }",
+        "",
+        "func build{N}(b *holder{N}) *obj{N} {",
+        "\to := &obj{N}{val: {K}}",
+        "\tb.o = o",
+        "\treturn o",
+        "}",
+        "",
+        "func check{N}(o *obj{N}) {",
+        "\t{SINK}(o.val)",
+        "}"
+      ],
+      "flow": [
+        "var b, c holder{N}",
+        "x := build{N}(&b)",
+        "y := build{N}(&c)",
+        "_, _ = x, y",
+        "b.o.val = {SRC}",
+        "check{N}(x)"
+      ],
+      "ctrl": [
+        "var b, c holder{N}",
+        "x := build{N}(&b)",
+        "y := build{N}(&c)",
+        "_, _ = x, y",
+        "b.o.val = {SRC}",
+        "check{N}(y)"
+      ]
+    },
+    {
+      "name": "new-closure-check",
+      "sink_in": "decls",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ f func({T}) }",
+        "",
+        "func register{N}(h *holder{N}) *obj{N} {",
+        "\to := &obj{N}{val: {K}}",
+        "\th.f = func(x {T}) {",
+        "\t\to.val = x",
+        "\t}",
+        "\treturn o",
+        "}",
+        "",
+        "func check{N}(o *obj{N}) {",
+        "\t{SINK}(o.val)",
+        "}"
+      ],
+      "flow": [
+        "var h, k holder{N}",
+        "x := register{N}(&h)",
+        "y := register{N}(&k)",
+        "_, _ = x, y",
+        "h.f({SRC})",
+        "check{N}(x)"
+      ],
+      "ctrl": [
+        "var h, k holder{N}",
+        "x := register{N}(&h)",
+        "y := register{N}(&k)",
+        "_, _ = x, y",
+        "h.f({SRC})",
+        "check{N}(y)"
+      ]
+    },
+    {
+      "name": "new-self-check",
+      "sink_in": "decls",
+      "decls": [
+        "type obj{N} struct {",
+        "\tval {T}",
+        "\tf   func({T})",
+        "}",
+        "",
+        "func build{N}() *obj{N} {",
+        "\ts := &obj{N}{val: {K}}",
+        "\ts.f = func(x {T}) {",
+        "\t\ts.val = x",
+        "\t}",
+        "\treturn s",
+        "}",
+        "",
+        "func check{N}(o *obj{N}) {",
+        "\t{SINK}(o.val)",
+        "}"
+      ],
+      "flow": [
+        "s := build{N}()",
+        "t := build{N}()",
+        "_ = t",
+        "s.f({SRC})",
+        "check{N}(s)"
+      ],
+      "ctrl": [
+        "s := build{N}()",
+        "t := build{N}()",
+        "_ = t",
+        "s.f({SRC})",
+        "check{N}(t)"
+      ]
     }
   ]
 }

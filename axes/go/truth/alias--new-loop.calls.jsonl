@@ -1,0 +1,4 @@
+{"callee":"fixture.go:32:6 fillString","fixture":"alias--new-loop","implicit":false,"site":"fixture.go:42:12"}
+{"callee":"fixture.go:32:6 fillString","fixture":"alias--new-loop","implicit":false,"site":"fixture.go:48:12"}
+{"callee":"fixture.go:9:6 fillInt","fixture":"alias--new-loop","implicit":false,"site":"fixture.go:19:12"}
+{"callee":"fixture.go:9:6 fillInt","fixture":"alias--new-loop","implicit":false,"site":"fixture.go:25:12"}
