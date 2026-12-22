@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.55.1](https://github.com/yagihash/rivus-bench/compare/v0.55.0...v0.55.1) - 2026-12-22
+
+### Other changes
+- perf: make gen-scale linear in N for shapes with dry sinks by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/964
+- docs: SPEC §5/§9 and doc comments for bigdep, wide and wrap by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/966
+
 ## [v0.55.0](https://github.com/yagihash/rivus-bench/compare/v0.54.0...v0.55.0) - 2026-12-21
 
 ### Features
