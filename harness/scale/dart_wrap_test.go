@@ -53,3 +53,6 @@ func TestDartWrapSeries(t *testing.T) {
 		}
 	}
 }
+
+// TestDartWrapWideRebuildFilledCheck is the Dart case of TestWrapWideRebuildFilledCheck.
+func TestDartWrapWideRebuildFilledCheck(t *testing.T) { checkWrapWideRebuildFilled(t, "dart", "dart") }
