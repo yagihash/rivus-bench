@@ -29,7 +29,8 @@ const wrapWideForm = "wrap -wrap-arg wide"
 const MaxSlots = 8192
 
 // maxFills caps -n times -filled, the lines (per lane) that write the filled slots. A caller is about 8 lines, so this is what -n at its
-// cap, MaxN, already makes; -n and -filled together make no larger program than -n alone.
+// cap, MaxN, already makes; the fill lines come on top of the caller lines, so a program within the cap is about twice that of -n at MaxN
+// at most.
 const maxFills = 8 * MaxN
 
 var wideForms = []string{"wide", wrapWideForm}
