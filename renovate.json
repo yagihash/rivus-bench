@@ -39,6 +39,12 @@
       "description": "The pub version ranges are kept on purpose (users run the Dart fixtures with their own SDK); pubspec.lock holds the exact analyzer, so update only the lock file.",
       "matchManagers": ["pub"],
       "rangeStrategy": "update-lockfile"
+    },
+    {
+      "description": "Only the dev-time tool grammar/dart uses analyzer, and its updates must keep coming as PRs in the \"dart sdk and analyzer\" group (Renovate reads no locked version for pub, so update-lockfile skips in-range releases); the SDK ranges stay.",
+      "matchManagers": ["pub"],
+      "matchPackageNames": ["analyzer"],
+      "rangeStrategy": "bump"
     }
   ]
 }
