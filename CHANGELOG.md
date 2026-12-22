@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.58.0](https://github.com/yagihash/rivus-bench/compare/v0.57.0...v0.58.0) - 2026-12-22
+
+### Features
+- feat: hooks for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/998
+- feat: hooks for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/999
+- feat: hooks for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1000
+### Other changes
+- test(scale): check the overlap with -rebuild/-filled, narrow a skip by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/994
+- refactor(scale): one function for the overlap handler's slot by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/996
+- feat: hooks shape table and knobs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/997
+- docs: SPEC §9 for hooks by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1001
+
 ## [v0.57.0](https://github.com/yagihash/rivus-bench/compare/v0.56.0...v0.57.0) - 2026-12-22
 
 ### Features
