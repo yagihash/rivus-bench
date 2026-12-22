@@ -1,7 +1,6 @@
 package scale
 
 import (
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -49,9 +48,7 @@ func TestRustTreewalkProgram(t *testing.T) {
 
 // TestRustTreewalkBuilds generates sizes that are not committed, builds and runs them and checks their truth.
 func TestRustTreewalkBuilds(t *testing.T) {
-	if _, err := exec.LookPath("rustc"); err != nil {
-		t.Skip("rustc not on PATH")
-	}
+	rustEnvOK(t)
 	for _, n := range []int{50, 100, 300} {
 		dir := filepath.Join(t.TempDir(), "p")
 		if err := WriteDir(dir, rustTreeProgram(t, Options{N: n, PerFile: 25})); err != nil {

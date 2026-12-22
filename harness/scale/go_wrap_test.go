@@ -215,7 +215,12 @@ func TestWrapWideOtherLangs(t *testing.T) {
 // TestDartWrapWideRebuildFilledCheck, so that the `-run Dart` of scripts/ci/dart.sh picks it.
 func TestWrapWideRebuildFilledCheck(t *testing.T) {
 	for _, c := range []struct{ lang, tool string }{{"go", "go"}, {"rust", "rustc"}} {
-		t.Run(c.lang, func(t *testing.T) { checkWrapWideRebuildFilled(t, c.lang, c.tool) })
+		t.Run(c.lang, func(t *testing.T) {
+			if c.lang == "rust" {
+				rustEnvOK(t)
+			}
+			checkWrapWideRebuildFilled(t, c.lang, c.tool)
+		})
 	}
 }
 

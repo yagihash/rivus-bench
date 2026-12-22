@@ -135,13 +135,16 @@ func TestTreewalkScale(t *testing.T) {
 			t.Errorf("%s -pkgs 2: %v", lang, err)
 		}
 	}
-	var dirs []string
+	dirs := map[string][]string{}
 	for _, tg := range Committed(repoRoot(t)) {
-		if tg.Opts.Lang == "go" && tg.Opts.Shape == "treewalk" {
-			dirs = append(dirs, tg.Dir)
+		if tg.Opts.Shape == "treewalk" {
+			dirs[tg.Opts.Lang] = append(dirs[tg.Opts.Lang], tg.Dir)
 		}
 	}
-	if got := strings.Join(dirs, " "); got != "perf/go/treewalk/n12 perf/go/treewalk/n25 perf/go/treewalk/n3" {
-		t.Errorf("Committed = %s", got)
+	for _, lang := range Langs {
+		d := "perf/" + lang + "/treewalk/"
+		if got, want := strings.Join(dirs[lang], " "), d+"n12 "+d+"n25 "+d+"n3"; got != want {
+			t.Errorf("%s: Committed = %s, want %s", lang, got, want)
+		}
 	}
 }

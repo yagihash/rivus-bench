@@ -166,15 +166,18 @@ func TestHooksRows(t *testing.T) {
 			t.Fatalf("%s: %v", c.name, err)
 		}
 	}
-	// a sink at which OwnSink gives a control is one that its source does not reach
+	// a source that reaches nothing takes its control at OwnSink, which has to be a sink of the program
 	for _, n := range []int{3, 12, 40} {
 		reaching := map[int]bool{}
 		for _, r := range s.Reach(n) {
 			reaching[r.Src] = true
 		}
 		for src := range s.Sources(n) {
-			if !reaching[src] && slices.Contains(s.Reach(n), Reach{Src: src, Sink: s.OwnSink(n, src)}) {
-				t.Errorf("N=%d: source %d reaches its own sink %d", n, src, s.OwnSink(n, src))
+			if reaching[src] {
+				continue
+			}
+			if sink := s.OwnSink(n, src); sink < 0 || sink >= s.Sinks(n) {
+				t.Errorf("N=%d: source %d takes its control at sink %d of %d", n, src, sink, s.Sinks(n))
 			}
 		}
 	}

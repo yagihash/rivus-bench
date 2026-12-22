@@ -2,7 +2,6 @@ package scale
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -71,9 +70,7 @@ func TestRustRecvswapSplit(t *testing.T) {
 // TestRustRecvswapBuilds generates N = 500 (and a small one with the deepest spine), builds and runs it and checks its truth.
 // RECVSWAP_N sets another size for a manual run.
 func TestRustRecvswapBuilds(t *testing.T) {
-	if _, err := exec.LookPath("rustc"); err != nil {
-		t.Skip("rustc not on PATH")
-	}
+	rustEnvOK(t)
 	n := 500
 	if v, err := strconv.Atoi(os.Getenv("RECVSWAP_N")); err == nil {
 		n = v

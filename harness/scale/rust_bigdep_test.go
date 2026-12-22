@@ -66,9 +66,7 @@ func TestRustBigdepLibrary(t *testing.T) {
 
 // TestRustBigdepBuilds generates N = 2000 (and a small one with an option), builds and runs it and checks its truth.
 func TestRustBigdepBuilds(t *testing.T) {
-	if _, err := exec.LookPath("rustc"); err != nil {
-		t.Skip("rustc is not on PATH")
-	}
+	rustEnvOK(t)
 	for _, c := range []struct {
 		n, api int
 		typ    string
@@ -91,6 +89,7 @@ func TestRustBigdepCargo(t *testing.T) {
 	if _, err := exec.LookPath("cargo"); err != nil {
 		t.Skip("cargo is not on PATH")
 	}
+	rustEnvOK(t)
 	dir := filepath.Join(t.TempDir(), "p")
 	if err := WriteDir(dir, rustBigdepProgram(t, 3, 0, "both")); err != nil {
 		t.Fatal(err)

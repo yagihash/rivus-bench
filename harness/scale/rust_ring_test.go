@@ -1,7 +1,6 @@
 package scale
 
 import (
-	"os/exec"
 	"strings"
 	"testing"
 )
@@ -88,9 +87,7 @@ func TestRustRingPerFile5(t *testing.T) {
 }
 
 func TestRustRingCheckPasses(t *testing.T) {
-	if _, err := exec.LookPath("rustc"); err != nil {
-		t.Skip("rustc not on PATH")
-	}
+	rustEnvOK(t)
 	for _, shape := range []string{"chain", "scc"} {
 		dir := t.TempDir()
 		if err := WriteDir(dir, rustShape(t, shape, Options{N: 5, PerFile: 2})); err != nil {
