@@ -1391,26 +1391,8 @@ jobs:
       - name: Run the Rust stdlib checks (shard ${{ matrix.shard }} of 2)
         run: ./scripts/ci/rust.sh stdlib ${{ matrix.shard }} 2
 
-  # Warn-only: the size of the pull request's code diff (without tests, fixtures, truth and docs) over 250 lines. It never fails, so it is not
-  # in ci-ok's needs. The checkout of a pull request is the merge commit; two commits give HEAD^1, the base.
-  pr-size:
-    if: github.event_name == 'pull_request'
-    runs-on: ${{ vars.PUMI_SMALL_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 5
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-
-      - name: Sum the code diff
-        run: ./scripts/ci/pr-size.sh
-
-  # The one check that a ruleset requires. Every job above is in `needs`, except `pr-size` (warn-only, on purpose): it fails when one of them failed or was cancelled, and passes
-  # when they passed or were skipped (no workflow changed). A job added above has to be added here, unless it is warn-only like `pr-size`.
+  # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
+  # when they passed or were skipped (no workflow changed). A job added above has to be added here.
   ci-ok:
     if: always()
     needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, axes-go, axes-dart, axes-rust, codegen-go, codegen-dart, codegen-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, combos-dyn-go, combos-dyn-dart, combos-dyn-rust, combos-nest-go, combos-nest-dart, combos-nest-rust, combos-try-go, combos-try-dart, combos-try-rust, stdlib-go, stdlib-dart, stdlib-rust]
