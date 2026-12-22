@@ -66,10 +66,10 @@ func runAxes(cmd, lang, root, only string, twice bool, stdout, stderr *os.File) 
 	if err == nil {
 		err = axes.WriteTruth(root, lang, files)
 	}
-	if err == nil && len(globs) == 0 {
+	if err == nil {
 		var meta []byte
 		if meta, err = axes.Meta(root, lang); err == nil {
-			err = os.WriteFile(axes.MetaPath(root, lang), meta, 0o644)
+			err = writeSetMeta(stderr, lang, axes.MetaPath(root, lang), len(globs) == 0, meta)
 		}
 	}
 	if err != nil {
