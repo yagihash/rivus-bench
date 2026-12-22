@@ -119,7 +119,8 @@ func rustExp(l Lane, i int) string {
 }
 
 // rustAPI is the library function of API function i for a lane: pass, store and callback carry x, the three others do not. The
-// constant k is the library's own value; the depth of a chain and the length of the store vary with i.
+// constant k is the library's own value; the depth of a chain and the length of the store vary with i. The helper of pass and
+// callback is a nested fn id: a real function that Counts.Functions does not count.
 func rustAPI(l Lane, i int) string {
 	t, name, d := l.Type, rustExp(l, i), i/len(APIKinds)%3+1
 	k := fmt.Sprint(10 + i%90)

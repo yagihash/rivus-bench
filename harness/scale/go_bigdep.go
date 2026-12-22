@@ -103,7 +103,8 @@ func goBigdep(o Options) (Program, error) {
 var apiNames = []string{"Pass", "Store", "Cb", "Drop", "StoreOther", "CbConst"}
 
 // goAPI is the library function of API function i for a lane: pass, store and callback carry x, the three others do not. The
-// constant k is the library's own value; the depth of a chain and the length of the store vary with i.
+// constant k is the library's own value; the depth of a chain and the length of the store vary with i. The helpers of pass and
+// callback are one function literal, id, at every N, so Counts.Functions does not count them.
 func goAPI(l Lane, i int) string {
 	t, name, d := l.Type, goExp(l, apiNames[i%len(APIKinds)], i), i/len(APIKinds)%3+1
 	k := fmt.Sprint(10 + i%90)
