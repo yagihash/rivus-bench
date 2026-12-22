@@ -1,6 +1,9 @@
 package scale
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // The language-neutral tables of the shapes (the packages form reuses chain and dispatch).
 // A shape is a short "meaning table": how many sources, sinks, functions and types a size N has, which sinks each unit holds, and
@@ -73,7 +76,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap and treewalk.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk and ctxscc.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -126,6 +129,8 @@ var ShapeTables = []Shape{
 	recvswap(nil),
 	// treewalk: see treewalk.
 	treewalk(),
+	// ctxscc: see ctxscc.
+	ctxscc(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -542,4 +547,95 @@ func treewalk() Shape {
 			}
 			return
 		}}
+}
+
+// The caps of ctxscc: -n (the run time of a language's deepest form) and -fields (run and check time grow with its powers).
+const (
+	CtxsccMaxN      = 3000
+	CtxsccMaxFields = 64
+)
+
+// DefaultClosures is the default of -closures: N/2.
+func DefaultClosures(n int) int { return n / 2 }
+
+// ctxSplit cuts the F value fields of ctxscc into the a fields of the cycle and the b fields of the chain.
+func ctxSplit(f int) (a, b int) { a = (f + 1) / 2; return a, f - a }
+
+// ctxWrite adds all of the set in field From to the set in field To. A field's id is its sink id: a0..a(F-1) are 0..F-1, w is F
+// and spare, which nothing writes, is F+1.
+type ctxWrite struct{ From, To int }
+
+// ctxWriteList are the writes for F fields: the cycle a0->a1->...->a(a-1)->a0 (none for a = 1, where it is a write of a0 to itself),
+// the bridge a0->a(a+b/2), the chain a(a)->...->a(F-1), and w->a(a).
+func ctxWriteList(f int) (ws []ctxWrite) {
+	a, b := ctxSplit(f)
+	if a > 1 {
+		for i := range a {
+			ws = append(ws, ctxWrite{i, (i + 1) % a})
+		}
+	}
+	ws = append(ws, ctxWrite{0, a + b/2})
+	for i := a; i < f-1; i++ {
+		ws = append(ws, ctxWrite{i, i + 1})
+	}
+	return append(ws, ctxWrite{f, a})
+}
+
+// ctxWrites are the writes of each of the n functions, in the order the function makes them: the list, reversed (so a value needs
+// several rounds to get through), dealt round-robin. With more functions than writes, the writes are repeated, so every function
+// writes.
+func ctxWrites(n, f int) [][]ctxWrite {
+	list := ctxWriteList(f)
+	slices.Reverse(list)
+	out := make([][]ctxWrite, n)
+	for j := range max(n, len(list)) {
+		out[j%n] = append(out[j%n], list[j%len(list)])
+	}
+	return out
+}
+
+// ctxClosureEdge says that the ring call of function i, to function (i+1)%n, is made from a closure that the loop helper runs.
+// Exactly c of the n ring calls are, evenly spaced. It changes how a call is made, never whether it exists.
+func ctxClosureEdge(n, c, i int) bool { return (i+1)*c/n > i*c/n }
+
+// ctxExtraCalls are the functions that function i of n calls besides its ring call at -calls k, all directly. None at k = 1. Above
+// that function 0 is the hub: it calls every other function once, and every other function calls it k-1 times. A renderer puts them
+// under the same `if n > 0` as the ring call and passes n - N (N a literal), so the callee writes and stops: run time stays linear.
+func ctxExtraCalls(n, k, i int) []int {
+	switch {
+	case k < 2:
+		return nil
+	case i == 0:
+		return ints(1, n)
+	}
+	return make([]int, k-1) // k-1 times function 0
+}
+
+// ctxscc makes the table of the shape for the size knobs k (nil is the defaults): N functions in one ring share one context with F
+// set-valued fields, w and spare, and each copies some fields into others (ctxWrites). The driver puts source j into a_j (j < F) and
+// source F into w, replaces w with a literal, runs the ring F rounds, which is enough for every value to reach every field it can, and
+// then records field j at sink j. So a source of the cycle reaches the cycle and, over the bridge, the chain from a(a+b/2); a source of
+// the chain reaches the fields from its own on; source F, overwritten, reaches nothing. N, -closures and -calls do not change it.
+//
+// Functions are the N of the ring and the loop helper; a renderer adds the constructor and the driver. The type is the context.
+func ctxscc(k KnobSet) Shape {
+	f := k.Knob("fields")
+	return Shape{Name: "ctxscc", MaxN: CtxsccMaxN, Functions: plus(1), Types: fixed(1), Sources: fixed(f + 1), Sinks: fixed(f + 2),
+		Units: func(int) []Unit { return []Unit{{Sinks: ints(0, f+2)}} },
+		Reach: func(int) (r []Reach) {
+			a, b := ctxSplit(f)
+			for src := range f {
+				var sinks []int
+				if src < a {
+					sinks = append(ints(0, a), ints(a+b/2, f)...)
+				} else {
+					sinks = ints(src, f)
+				}
+				for _, j := range sinks {
+					r = append(r, Reach{Src: src, Sink: j})
+				}
+			}
+			return
+		},
+		WithKnobs: ctxscc}
 }
