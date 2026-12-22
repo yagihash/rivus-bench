@@ -76,6 +76,197 @@
         "*p = {SRC}",
         "{SINK}(s.b)"
       ]
+    },
+    {
+      "name": "set-field",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ o *obj{N} }",
+        "",
+        "func (b *holder{N}) set(o *obj{N}) {",
+        "\tb.o = o",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.set(o)",
+        "b.o.val = {SRC}",
+        "{SINK}(o.val)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.set(p)",
+        "b.o.val = {SRC}",
+        "{SINK}(o.val)"
+      ]
+    },
+    {
+      "name": "set-method",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ o *obj{N} }",
+        "",
+        "func (b *holder{N}) set(o *obj{N}) {",
+        "\tb.o = o",
+        "}",
+        "",
+        "func (b *holder{N}) write(v {T}) {",
+        "\tb.o.val = v",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.set(o)",
+        "b.write({SRC})",
+        "{SINK}(o.val)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.set(p)",
+        "b.write({SRC})",
+        "{SINK}(o.val)"
+      ]
+    },
+    {
+      "name": "set-nested",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type inner{N} struct{ o *obj{N} }",
+        "",
+        "type holder{N} struct{ in inner{N} }",
+        "",
+        "func (b *holder{N}) set(o *obj{N}) {",
+        "\tb.in.o = o",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.set(o)",
+        "b.in.o.val = {SRC}",
+        "{SINK}(o.val)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.set(p)",
+        "b.in.o.val = {SRC}",
+        "{SINK}(o.val)"
+      ]
+    },
+    {
+      "name": "set-elem",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ os []*obj{N} }",
+        "",
+        "func (b *holder{N}) add(o *obj{N}) {",
+        "\tb.os = append(b.os, o)",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.add(o)",
+        "b.os[0].val = {SRC}",
+        "{SINK}(o.val)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.add(p)",
+        "b.os[0].val = {SRC}",
+        "{SINK}(o.val)"
+      ]
+    },
+    {
+      "name": "set-replace",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ o *obj{N} }",
+        "",
+        "func (b *holder{N}) set(o *obj{N}) {",
+        "\tb.o = o",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "var b holder{N}",
+        "b.set(o)",
+        "b.set(p)",
+        "b.o.val = {SRC}",
+        "{SINK}(p.val)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "var b holder{N}",
+        "b.set(o)",
+        "b.set(p)",
+        "b.o.val = {SRC}",
+        "{SINK}(o.val)"
+      ]
+    },
+    {
+      "name": "set-check",
+      "sink_in": "decls",
+      "decls": [
+        "type obj{N} struct{ val {T} }",
+        "",
+        "type holder{N} struct{ o *obj{N} }",
+        "",
+        "func (b *holder{N}) set(o *obj{N}) {",
+        "\tb.o = o",
+        "}",
+        "",
+        "func check{N}(o *obj{N}) {",
+        "\t{SINK}(o.val)",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.set(o)",
+        "b.o.val = {SRC}",
+        "check{N}(o)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{val: {K}}",
+        "p := &obj{N}{val: {K2}}",
+        "_ = p",
+        "var b holder{N}",
+        "b.set(p)",
+        "b.o.val = {SRC}",
+        "check{N}(o)"
+      ]
     }
   ]
 }

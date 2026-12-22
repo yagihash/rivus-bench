@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:14:8 add","fixture":"alias--set-elem","implicit":false,"site":"fixture.rs:26:7"}
+{"callee":"fixture.rs:14:8 add","fixture":"alias--set-elem","implicit":false,"site":"fixture.rs:37:7"}
+{"callee":"fixture.rs:51:8 add","fixture":"alias--set-elem","implicit":false,"site":"fixture.rs:63:7"}
+{"callee":"fixture.rs:51:8 add","fixture":"alias--set-elem","implicit":false,"site":"fixture.rs:74:7"}

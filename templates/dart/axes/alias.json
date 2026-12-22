@@ -87,6 +87,227 @@
         "h.inner.v = {SRC};",
         "{SINK}(b.v);"
       ]
+    },
+    {
+      "name": "set-field",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N}? o;",
+        "",
+        "  void set(Obj{N} x) {",
+        "    @@PROBE Holder{N}.set|set@@",
+        "    o = x;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(o);",
+        "b.o!.val = {SRC};",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(p);",
+        "b.o!.val = {SRC};",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
+      "name": "set-method",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N}? o;",
+        "",
+        "  void set(Obj{N} x) {",
+        "    @@PROBE Holder{N}.set|set@@",
+        "    o = x;",
+        "  }",
+        "",
+        "  void write({T} v) {",
+        "    @@PROBE Holder{N}.write|write@@",
+        "    o!.val = v;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(o);",
+        "b.write({SRC});",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(p);",
+        "b.write({SRC});",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
+      "name": "set-nested",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Inner{N} {",
+        "  Obj{N}? o;",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  final inner = Inner{N}();",
+        "",
+        "  void set(Obj{N} x) {",
+        "    @@PROBE Holder{N}.set|set@@",
+        "    inner.o = x;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(o);",
+        "b.inner.o!.val = {SRC};",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(p);",
+        "b.inner.o!.val = {SRC};",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
+      "name": "set-elem",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  final os = <Obj{N}>[];",
+        "",
+        "  void add(Obj{N} x) {",
+        "    @@PROBE Holder{N}.add|add@@",
+        "    os.add(x);",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.add(o);",
+        "b.os[0].val = {SRC};",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.add(p);",
+        "b.os[0].val = {SRC};",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
+      "name": "set-replace",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N}? o;",
+        "",
+        "  void set(Obj{N} x) {",
+        "    @@PROBE Holder{N}.set|set@@",
+        "    o = x;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(o);",
+        "b.set(p);",
+        "b.o!.val = {SRC};",
+        "{SINK}(p.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(o);",
+        "b.set(p);",
+        "b.o!.val = {SRC};",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
+      "name": "set-check",
+      "sink_in": "decls",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N}? o;",
+        "",
+        "  void set(Obj{N} x) {",
+        "    @@PROBE Holder{N}.set|set@@",
+        "    o = x;",
+        "  }",
+        "}",
+        "",
+        "void check{N}(Obj{N} o) {",
+        "  @@PROBE check{N}|check{N}@@",
+        "  {SINK}(o.val);",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(o);",
+        "b.o!.val = {SRC};",
+        "check{N}(o);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.set(p);",
+        "b.o!.val = {SRC};",
+        "check{N}(o);"
+      ]
     }
   ]
 }

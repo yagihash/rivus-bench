@@ -1,0 +1,8 @@
+{"callee":"fixture.rs:14:8 set","fixture":"alias--set-method","implicit":false,"site":"fixture.rs:31:7"}
+{"callee":"fixture.rs:14:8 set","fixture":"alias--set-method","implicit":false,"site":"fixture.rs:42:7"}
+{"callee":"fixture.rs:19:8 write","fixture":"alias--set-method","implicit":false,"site":"fixture.rs:32:7"}
+{"callee":"fixture.rs:19:8 write","fixture":"alias--set-method","implicit":false,"site":"fixture.rs:43:7"}
+{"callee":"fixture.rs:56:8 set","fixture":"alias--set-method","implicit":false,"site":"fixture.rs:73:7"}
+{"callee":"fixture.rs:56:8 set","fixture":"alias--set-method","implicit":false,"site":"fixture.rs:84:7"}
+{"callee":"fixture.rs:61:8 write","fixture":"alias--set-method","implicit":false,"site":"fixture.rs:74:7"}
+{"callee":"fixture.rs:61:8 write","fixture":"alias--set-method","implicit":false,"site":"fixture.rs:85:7"}
