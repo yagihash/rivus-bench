@@ -203,6 +203,7 @@ func Classify(changes []Change, ctx Context) error {
 // paths are the files a change comes from, as git pathspecs (nil when unknown):
 //   - a truth row: its truth file;
 //   - a row of a scale program (perf-meta, perf-flow): its meta.json or flow.jsonl;
+//   - an added or removed scale program (perf): its directory;
 //   - a bodiless row: the Dart list of bodiless constructors;
 //   - a coverage row: it is built from the table files of its syntax kind (templates/<lang>/rows,
 //     meaning and the template) and from the truth it lists, so any of those, and the fixture
@@ -272,6 +273,8 @@ func (c Change) paths() []string {
 		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + ".*"}
 	}
 	switch c.Kind {
+	case "perf": // an added or removed scale program: its whole directory
+		return []string{"perf/" + c.Lang + "/" + c.Fixture}
 	case "perf-meta": // Fixture is "<shape>/<size>"
 		return []string{"perf/" + c.Lang + "/" + c.Fixture + "/meta.json"}
 	case "perf-flow":

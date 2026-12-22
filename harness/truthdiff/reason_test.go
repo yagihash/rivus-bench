@@ -377,3 +377,23 @@ func TestPerfRowsAreTiedToTheirPR(t *testing.T) {
 		}
 	}
 }
+
+// An added or removed scale program belongs to the pull request that changed its directory.
+func TestAddedAndRemovedPerfProgramsAreTiedToTheirPR(t *testing.T) {
+	g := fakeGit{log: map[string][]Commit{
+		"perf/go/wrap/n3":  {mergeCommit("a", 7, "feat: add")},
+		"perf/go/wrap/n12": {mergeCommit("r", 8, "fix: remove")},
+	}}
+	for _, tc := range []struct {
+		c    Change
+		pr   int
+		want string
+	}{
+		{Change{Kind: "perf", Lang: "go", Fixture: "wrap/n3", Key: "go/wrap/n3", Class: Added}, 7, NewProgram},
+		{Change{Kind: "perf", Lang: "go", Fixture: "wrap/n12", Key: "go/wrap/n12", Class: Removed}, 8, TemplateFix},
+	} {
+		if got := classify(t, tc.c, Context{Git: g}); got.PR != tc.pr || got.Reason != tc.want {
+			t.Errorf("%s: %s #%d, want %s #%d", tc.c.Class, got.Reason, got.PR, tc.want, tc.pr)
+		}
+	}
+}
