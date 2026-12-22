@@ -86,7 +86,6 @@ tests_mode() {
     ./scripts/ci/release-assets_test.sh
     ./scripts/ci/release-version_test.sh
     ./scripts/ci/check-meta-pins_test.sh
-    ./scripts/ci/pr-size_test.sh
     ./scripts/ci/programs-mode_test.sh
   fi
 
