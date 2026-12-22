@@ -1,5 +1,27 @@
 # Changelog
 
+## [v0.57.0](https://github.com/yagihash/rivus-bench/compare/v0.56.0...v0.57.0) - 2026-12-22
+
+### Features
+- feat: treewalk for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/980
+- feat: treewalk for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/981
+- feat: treewalk for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/983
+- feat: ctxscc for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/990
+### Bug Fixes
+- fix(truthdiff): tie perf-meta rows to their pull request by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/984
+- fix(scale): knob default, language cap, sink id and knob message by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/988
+### Other changes
+- chore(.claude): drop the PR size rule by @yagihash in https://github.com/yagihash/rivus-bench/pull/967
+- feat: treewalk shape table, cap 1000, committed sizes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/978
+- chore(renovate): reword the pub update-lockfile rule's description by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/982
+- docs: SPEC §9 for treewalk by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/985
+- ci: build every scale shape in the N = 1000 smoke by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/986
+- docs: SPEC §9 wording fixes for wide, wrap and recvswap by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/987
+- feat: ctxscc shape table and -closures knob by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/989
+- feat: ctxscc for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/991
+- feat: ctxscc for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/992
+- docs: SPEC §9 for ctxscc by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/993
+
 ## [v0.56.0](https://github.com/yagihash/rivus-bench/compare/v0.55.1...v0.56.0) - 2026-12-22
 
 ### Features
