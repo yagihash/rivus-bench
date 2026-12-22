@@ -269,6 +269,10 @@
       ]
     },
     {
+      "name": "set-setter",
+      "n_a": "n/a: Go has no setter: no property syntax calls a function (the plain method is alias--set-field)"
+    },
+    {
       "name": "ret-arg",
       "decls": [
         "type obj{N} struct{ val {T} }",
@@ -416,6 +420,10 @@
         "p.val = {SRC}",
         "check{N}(o)"
       ]
+    },
+    {
+      "name": "ret-getter",
+      "n_a": "n/a: Go has no getter: no property syntax calls a function (the plain method is alias--ret-get)"
     },
     {
       "name": "new-store-ret",

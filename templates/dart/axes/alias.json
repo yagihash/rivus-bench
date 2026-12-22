@@ -310,6 +310,48 @@
       ]
     },
     {
+      "name": "set-setter",
+      "implicit_calls": [
+        "setter"
+      ],
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  Obj{N}? _o;",
+        "",
+        "  set current(Obj{N} x) {",
+        "    @@PROBE Holder{N}.current|current@@",
+        "    _o = x;",
+        "  }",
+        "",
+        "  void write({T} v) {",
+        "    @@PROBE Holder{N}.write|write@@",
+        "    _o!.val = v;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.current = o;",
+        "b.write({SRC});",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final p = Obj{N}({K2});",
+        "final b = Holder{N}();",
+        "b.current = p;",
+        "b.write({SRC});",
+        "{SINK}(o.val);"
+      ]
+    },
+    {
       "name": "ret-arg",
       "decls": [
         "class Obj{N} {",
@@ -489,6 +531,48 @@
         "final p = dup{N}(o);",
         "p.val = {SRC};",
         "check{N}(o);"
+      ]
+    },
+    {
+      "name": "ret-getter",
+      "implicit_calls": [
+        "getter"
+      ],
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Holder{N} {",
+        "  final Obj{N} _o;",
+        "",
+        "  Holder{N}(this._o);",
+        "",
+        "  Obj{N} get current {",
+        "    @@PROBE Holder{N}.current|current@@",
+        "    return _o;",
+        "  }",
+        "",
+        "  Obj{N} get snapshot {",
+        "    @@PROBE Holder{N}.snapshot|snapshot@@",
+        "    return Obj{N}(_o.val);",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final b = Holder{N}(o);",
+        "final q = b.current;",
+        "q.val = {SRC};",
+        "{SINK}(o.val);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final b = Holder{N}(o);",
+        "final q = b.snapshot;",
+        "q.val = {SRC};",
+        "{SINK}(o.val);"
       ]
     },
     {
