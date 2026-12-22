@@ -68,14 +68,11 @@ func goWrapWide(ws WideSize) goWrapArg {
 			return goWideFill(w, l, ws, i, chain)
 		},
 		take: func(w *Writer, l Lane, kind, i int) Pos {
-			slot := i % ws.Slots()
-			if kind == WrapConst {
-				slot = (slot + ws.Filled) % ws.Slots()
-			} else {
+			if kind != WrapConst {
 				goWidePass(w, l, ws)
 			}
 			sink := w.Tok(l.Sink + "(")
-			w.Tok(fmt.Sprintf("%d, %sget_%d(w))", i, l.Prefix, slot))
+			w.Tok(fmt.Sprintf("%d, %sget_%d(w))", i, l.Prefix, wrapWideSlot(ws, i)))
 			w.End()
 			return sink
 		},
