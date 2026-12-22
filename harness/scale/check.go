@@ -92,7 +92,7 @@ func CheckPasses(dir string, passes []Pass) error {
 	// product of the two.
 	type reached struct {
 		vals   map[string]bool // distinct recorded values
-		passes int             // passes that reached the sink under its plain id
+		passes int             // passes that reached the sink
 	}
 	got := map[ls]map[int]*reached{}
 	passN := map[ls]int{}
@@ -104,7 +104,7 @@ func CheckPasses(dir string, passes []Pass) error {
 		passN[k]++
 		for sj, v := range p.Sinks {
 			j, err := strconv.Atoi(sj)
-			if err != nil {
+			if err != nil || sj != strconv.Itoa(j) { // "04" is not an id of the support file
 				return fmt.Errorf("sink id %q", sj)
 			}
 			r := got[k][j]
@@ -113,9 +113,7 @@ func CheckPasses(dir string, passes []Pass) error {
 				got[k][j] = r
 			}
 			r.vals[string(v)] = true
-			if sj == strconv.Itoa(j) {
-				r.passes++
-			}
+			r.passes++
 		}
 	}
 	var keys []ls

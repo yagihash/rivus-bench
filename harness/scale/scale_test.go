@@ -264,3 +264,36 @@ func TestBigdepScaleMeta(t *testing.T) {
 		t.Error("api above n generated")
 	}
 }
+
+// TestKnobDefaultFollowsN: the size of a knob whose default follows N is not known without N, so asking the set for it panics.
+func TestKnobDefaultFollowsN(t *testing.T) {
+	if v := (KnobSet{"depth": 7}).Knob("depth"); v != 7 {
+		t.Errorf("given depth = %d", v)
+	}
+	if v := (Options{N: 12}).knob("depth"); v != DefaultDepth(12) {
+		t.Errorf("default depth = %d", v)
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("Knob(depth) without a value did not panic")
+		}
+	}()
+	KnobSet(nil).Knob("depth")
+}
+
+// TestMaxNTakesTheLowerCap: max_n is the lower of the shape's cap and the one the renderer set for its language.
+func TestMaxNTakesTheLowerCap(t *testing.T) {
+	fake(t, false)
+	lang := 0
+	RegisterShape("go", "treewalk", func(o Options) (Program, error) { return Program{Meta: Meta{MaxN: lang}}, nil })
+	for _, c := range []struct{ lang, want int }{{0, TreewalkMaxN}, {TreewalkMaxN / 2, TreewalkMaxN / 2}, {TreewalkMaxN * 2, TreewalkMaxN}} {
+		lang = c.lang
+		p, err := Generate(Options{Lang: "go", Shape: "treewalk", N: 3, Root: repoRoot(t)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p.Meta.MaxN != c.want {
+			t.Errorf("language cap %d: max_n %d, want %d", c.lang, p.Meta.MaxN, c.want)
+		}
+	}
+}
