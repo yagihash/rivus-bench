@@ -70,7 +70,7 @@ func rustCtxscc(o Options) (Program, error) {
 				w.Line(fmt.Sprintf("pub fn %sf%d(c: &mut %sCtx, n: i64) {", p, i, p))
 				w.Open()
 				for _, wr := range writes[i] {
-					w.Line(fmt.Sprintf("c.%s.extend(c.%s.iter().cloned());", goCtxField(fields, wr.To), goCtxField(fields, wr.From)))
+					w.Line(fmt.Sprintf("c.%s.extend(c.%s.iter().cloned());", ctxFieldName(fields, wr.To), ctxFieldName(fields, wr.From)))
 				}
 				w.Line("if n > 0 {")
 				w.Open()
@@ -114,7 +114,7 @@ func rustCtxscc(o Options) (Program, error) {
 }
 
 // rustCtxFile is ctx.rs of n functions and f value fields, and the positions of the sources and the sinks
-// of each lane, by id. The fields are named as in Go (goCtxField).
+// of each lane, by id. The fields are named by ctxFieldName.
 func rustCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map[string]map[int]string) {
 	const name = "ctx.rs"
 	srcPos, sinkPos := map[string]map[int]string{}, map[string]map[int]string{}
@@ -141,7 +141,7 @@ func rustCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map
 		w.Line(fmt.Sprintf("pub struct %sCtx {", p))
 		w.Open()
 		for j := range f + 2 {
-			w.Line(fmt.Sprintf("pub %s: %s,", goCtxField(f, j), set))
+			w.Line(fmt.Sprintf("pub %s: %s,", ctxFieldName(f, j), set))
 		}
 		w.Close()
 		w.Line("}")
@@ -164,7 +164,7 @@ func rustCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map
 		block(fmt.Sprintf("pub fn %sdrive()", p), func() {
 			w.Line(fmt.Sprintf("let mut c = %sCtx::default();", p))
 			for j := range f + 1 {
-				w.Tok(fmt.Sprintf("c.%s.insert(", goCtxField(f, j)))
+				w.Tok(fmt.Sprintf("c.%s.insert(", ctxFieldName(f, j)))
 				srcPos[l.Name][j] = w.Tok(l.Source + "(").At(name)
 				w.Tok(fmt.Sprintf("%d));", j))
 				w.End()
@@ -175,7 +175,7 @@ func rustCtxFile(lanes []Lane, n, f int) (Source, map[string]map[int]string, map
 			w.Line("}")
 			for j := range f + 2 {
 				sinkPos[l.Name][j] = w.Tok(l.Sink + "(").At(name)
-				w.Tok(fmt.Sprintf("%d, %s%s(&c.%s));", j, amp, read, goCtxField(f, j)))
+				w.Tok(fmt.Sprintf("%d, %s%s(&c.%s));", j, amp, read, ctxFieldName(f, j)))
 				w.End()
 			}
 		})

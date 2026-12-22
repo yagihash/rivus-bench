@@ -95,7 +95,7 @@ func (k Knob) Help() string {
 	if len(ls) == 0 {
 		ls = []string{"none yet"}
 	}
-	return fmt.Sprintf("-shape %s; lang %s (%d to %s; default %s)", strings.Join(k.Shapes, " or "), strings.Join(ls, ", "), k.Min, upTo, def)
+	return fmt.Sprintf("-shape %s; lang %s (%d to %s; default %s)", k.takers(), strings.Join(ls, ", "), k.Min, upTo, def)
 }
 
 // defFor is the default of the knob for the shape (or form), for a default that does not follow N.
@@ -114,7 +114,7 @@ func (k Knob) maxFor(form string) int {
 	return k.Max
 }
 
-// takers names the shapes that take the knob, for the refusal of another shape.
+// takers names the shapes that take the knob, for the help and the refusal of another shape.
 func (k Knob) takers() string {
 	if slices.Equal(k.Shapes, []string{"wrap", wrapWideForm}) {
 		return "wrap (with or without -wrap-arg wide)"

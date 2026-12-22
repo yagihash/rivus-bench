@@ -78,7 +78,7 @@ type Meta struct {
 	Complete    bool     `json:"complete"`
 	Counts      Counts   `json:"counts"`
 	Depth       *int     `json:"depth,omitempty"`  // wide and wrap -wrap-arg wide: -nest D, as of hooks (a pointer, since 0 is a value); recvswap: -depth D
-	Fields      int      `json:"fields,omitempty"` // wide and wrap -wrap-arg wide: -fields F
+	Fields      int      `json:"fields,omitempty"` // wide, wrap -wrap-arg wide and ctxscc: -fields F
 	Filled      int      `json:"filled,omitempty"` // wide and wrap -wrap-arg wide: -filled K, when not 1
 	FlowSources []int    `json:"flow_sources"`
 	Hops        int      `json:"hops,omitempty"` // wide and wrap -wrap-arg wide: -hops H
