@@ -46,6 +46,8 @@ func TestShapeCounts(t *testing.T) {
 		},
 		// ctxscc at the default F=8: N functions and the loop helper, 9 sources, 10 sinks; see ctxscc_test.go
 		"ctxscc": func(n int) c { return c{n + 1, 1, 9, 10, 34, 10} },
+		// hooks: N factories and four methods, the hub and N object types; N+2 sources; see hooks_test.go
+		"hooks": func(n int) c { return c{n + 4, n + 1, n + 2, 2 * n, n, 2 * n} },
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
@@ -342,7 +344,7 @@ func legacyRows(s Shape, n int, lane string) []Flow {
 
 func TestOldShapesRowsUnchanged(t *testing.T) {
 	for _, s := range ShapeTables {
-		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" || s.Name == "ctxscc" { // shapes with dry sinks came later
+		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" || s.Name == "ctxscc" || s.Name == "hooks" { // shapes with dry sinks came later
 			continue
 		}
 		for _, n := range []int{3, 12, 50} {

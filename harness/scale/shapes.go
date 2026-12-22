@@ -76,7 +76,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk and ctxscc.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc and hooks.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -131,6 +131,8 @@ var ShapeTables = []Shape{
 	treewalk(),
 	// ctxscc: see ctxscc.
 	ctxscc(nil),
+	// hooks: see hooks.
+	hooks(),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -648,4 +650,104 @@ func ctxscc(k KnobSet) Shape {
 			return
 		},
 		WithKnobs: ctxscc}
+}
+
+// The program of hooks: a hub holds a list of N closures, closure i made by the factory of unit i, which writes its argument into a
+// deep field of object i. The owner's methods are add, fire(i, x), swap(a, b) and all(x). The driver, in this order:
+//
+//  1. vals[i] = source(i), and builds object i and adds its closure.
+//  2. x := source(N+1), then the stirring calls of hookStir with x.
+//  3. swap(3m, 3m+1) for every even m with 3m+1 < N.
+//  4. fire(i, vals[i]) for i = 2, 5, 8, ...: every one is overwritten by the next step.
+//  5. all(source(N)).
+//  6. fire(i, vals[i]) for every other i.
+//
+// Then it records the written field of object i at sink i and its spare field, which nothing writes, at sink N+i. The loops of steps
+// 3, 4 and 6 are loops of the program, so these four places are the only calls of the owner's methods besides the stirring and add:
+// the calling places depend on -places alone. The per-unit statements are in part functions of hookPart units.
+
+// hookPart is the number of units of one part function, and the most calls one function of the tree above the parts makes.
+const hookPart = 100
+
+// hookOp is the owner's method a stirring call runs.
+type hookOp int
+
+const (
+	hookSwap hookOp = iota // swap(A, B)
+	hookFire               // fire(A, x)
+	hookAll                // all(x)
+)
+
+// hookCall is one stirring call, with the literal indices it takes.
+type hookCall struct {
+	Op   hookOp
+	A, B int
+}
+
+// hookStir are the p calls of the stirring phase, in order, which a renderer cuts into functions of -per-func calls. Block k of four
+// is swap(a, b), fire(a, x), swap(a, b), all(x) with a = k%n and b = (k+1)%n; the calls of an incomplete last block are all
+// fire(a, x), so that the swaps cancel in pairs.
+func hookStir(n, p int) []hookCall {
+	calls := make([]hookCall, p)
+	for i := range calls {
+		k := i / 4
+		a, b := k%n, (k+1)%n
+		c := hookCall{Op: hookFire, A: a}
+		if k < p/4 {
+			switch i % 4 {
+			case 0, 2:
+				c = hookCall{Op: hookSwap, A: a, B: b}
+			case 3:
+				c = hookCall{Op: hookAll}
+			}
+		}
+		calls[i] = c
+	}
+	return calls
+}
+
+// hookOverwritten says that closure i is fired in step 4, before all(source(N)), and not in step 6.
+func hookOverwritten(i int) bool { return i%3 == 2 }
+
+// hookPartner is the position that the closure of object i has after the swaps of step 3, which is also the object whose closure is
+// at position i.
+func hookPartner(n, i int) int {
+	if m := i / 3; m%2 == 0 && 3*m+1 < n && i%3 < 2 {
+		return 3*m + 1 - i%3
+	}
+	return i
+}
+
+// hooks makes the table of the shape. Source i (below N) reaches the sink of the object whose closure is at position i when step 6
+// fires it; the overwritten ones reach nothing. Source N, the value of all, reaches the sinks of the overwritten positions. Source
+// N+1, the stirring value, is always overwritten and reaches nothing. The spare sinks are dry. No size flag changes this.
+//
+// Functions are the N factories and the four methods of the hub; a renderer adds the drivers and the parts. The types are the hub
+// and the type of each object.
+func hooks() Shape {
+	return Shape{Name: "hooks", Functions: plus(4), Types: plus(1), Sources: plus(2),
+		Sinks: func(n int) int { return 2 * n },
+		Units: func(n int) (u []Unit) {
+			for i := range n {
+				u = append(u, Unit{Sources: []int{i}, Sinks: []int{i, n + i}})
+			}
+			return
+		},
+		Reach: func(n int) (r []Reach) {
+			for i := range n {
+				if hookOverwritten(i) {
+					r = append(r, Reach{Src: n, Sink: i})
+				} else {
+					r = append(r, Reach{Src: i, Sink: hookPartner(n, i)})
+				}
+			}
+			return
+		},
+		// Asked only for a source without a row: one that reaches nothing, an overwritten one or N+1.
+		OwnSink: func(n, src int) int {
+			if src < n {
+				return src
+			}
+			return 0
+		}}
 }
