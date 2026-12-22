@@ -66,10 +66,10 @@ func runCodegen(cmd, lang, root, only string, twice bool, stdout, stderr *os.Fil
 	if err == nil {
 		err = codegen.WriteTruth(root, lang, files)
 	}
-	if err == nil && len(globs) == 0 {
+	if err == nil {
 		var meta []byte
 		if meta, err = codegen.Meta(root, lang); err == nil {
-			err = os.WriteFile(codegen.MetaPath(root, lang), meta, 0o644)
+			err = writeSetMeta(stderr, lang, codegen.MetaPath(root, lang), len(globs) == 0, meta)
 		}
 	}
 	if err != nil {
