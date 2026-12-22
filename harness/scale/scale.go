@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks"}
 )
 
 // Limits of -n. A shape may have a lower upper limit (Shape.MaxN).
@@ -77,7 +77,7 @@ type Meta struct {
 	Closures    *int     `json:"closures,omitempty"` // ctxscc only: -closures C (a pointer, since 0 is a value)
 	Complete    bool     `json:"complete"`
 	Counts      Counts   `json:"counts"`
-	Depth       *int     `json:"depth,omitempty"`  // wide and wrap -wrap-arg wide: -nest D (a pointer, since 0 is a value); recvswap: -depth D
+	Depth       *int     `json:"depth,omitempty"`  // wide and wrap -wrap-arg wide: -nest D, as of hooks (a pointer, since 0 is a value); recvswap: -depth D
 	Fields      int      `json:"fields,omitempty"` // wide and wrap -wrap-arg wide: -fields F
 	Filled      int      `json:"filled,omitempty"` // wide and wrap -wrap-arg wide: -filled K, when not 1
 	FlowSources []int    `json:"flow_sources"`
@@ -88,8 +88,10 @@ type Meta struct {
 	MaxN        int      `json:"max_n,omitempty"`  // the largest N the language builds (a cap), 0 for none
 	N           int      `json:"n"`
 	PerFile     int      `json:"per_file"`
-	Pkgs        int      `json:"pkgs,omitempty"`    // -pkgs P, only when the program is split (P > 1)
-	Rebuild     int      `json:"rebuild,omitempty"` // wide and wrap -wrap-arg wide: -rebuild R
+	PerFunc     int      `json:"per_func,omitempty"` // hooks only: -per-func Q, when not 100
+	Pkgs        int      `json:"pkgs,omitempty"`     // -pkgs P, only when the program is split (P > 1)
+	Places      int      `json:"places,omitempty"`   // hooks only: -places P
+	Rebuild     int      `json:"rebuild,omitempty"`  // wide and wrap -wrap-arg wide: -rebuild R
 	Schema      int      `json:"schema"`
 	Shape       string   `json:"shape"`
 	Toolchain   string   `json:"toolchain"`
@@ -321,6 +323,12 @@ func Generate(o Options) (Program, error) {
 		case "calls":
 			if v > 1 { // left out at the default, as filled
 				meta.Calls = v
+			}
+		case "places":
+			meta.Places = v
+		case "per-func":
+			if v != k.Def { // left out at the default
+				meta.PerFunc = v
 			}
 		}
 	}
