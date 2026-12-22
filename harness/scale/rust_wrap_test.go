@@ -6,16 +6,6 @@ import (
 	"testing"
 )
 
-func rustWrapProgram(t *testing.T, o Options) Program {
-	t.Helper()
-	o.Lang, o.Shape, o.Root = "rust", "wrap", repoRoot(t)
-	p, err := GenerateChecked(o)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return p
-}
-
 // TestRustWrapText: a handler and its unit, and the cut chain has drop at level L/2 and passes the empty request on.
 func TestRustWrapText(t *testing.T) {
 	p := rustWrapProgram(t, Options{N: 3, Knobs: KnobSet{"levels": 1}})

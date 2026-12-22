@@ -16,15 +16,6 @@ func dartGen(t *testing.T, o Options) Program {
 	return p
 }
 
-func srcText(p Program, name string) string {
-	for _, s := range p.Sources {
-		if s.Name == name {
-			return string(s.Text)
-		}
-	}
-	return ""
-}
-
 func TestDartLanes(t *testing.T) {
 	for _, c := range []struct {
 		l                         Lane
