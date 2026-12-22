@@ -1,5 +1,18 @@
 # Changelog
 
+## [v0.56.0](https://github.com/yagihash/rivus-bench/compare/v0.55.1...v0.56.0) - 2026-12-22
+
+### Features
+- feat: recvswap shape table, -depth option and meta fields by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/968
+- feat: recvswap shape of the scale generator for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/975
+- feat: recvswap for Rust, with its committed n3 and n12 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/976
+### Other changes
+- ci: remove the warn-only pr-size job and its script by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/970
+- perf(scale): count the passes once in CheckPasses by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/973
+- chore(renovate): keep pub ranges instead of pinning them by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/972
+- feat: recvswap shape of the scale generator for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/974
+- docs: SPEC §9 for the recvswap scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/977
+
 ## [v0.55.1](https://github.com/yagihash/rivus-bench/compare/v0.55.0...v0.55.1) - 2026-12-22
 
 ### Other changes
