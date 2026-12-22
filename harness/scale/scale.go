@@ -24,10 +24,10 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk"}
 )
 
-// Limits of -n.
+// Limits of -n. A shape may have a lower upper limit (Shape.MaxN).
 const (
 	MinN = 3
 	MaxN = 100000
@@ -160,8 +160,12 @@ func (o Options) Validate() error {
 	if !slices.Contains(Shapes, o.Shape) {
 		return fmt.Errorf("unknown shape %q (%s)", o.Shape, strings.Join(Shapes, ", "))
 	}
-	if o.N < MinN || o.N > MaxN {
-		return fmt.Errorf("-n %d: must be from %d to %d", o.N, MinN, MaxN)
+	maxN := MaxN
+	if sh, ok := ShapeByName(o.Shape); ok && sh.MaxN > 0 {
+		maxN = sh.MaxN
+	}
+	if o.N < MinN || o.N > maxN {
+		return fmt.Errorf("-n %d: must be from %d to %d", o.N, MinN, maxN)
 	}
 	if !slices.Contains([]string{"int", "string", "both"}, o.Types) {
 		return fmt.Errorf("-type %q: int, string or both", o.Types)
@@ -285,7 +289,11 @@ func Generate(o Options) (Program, error) {
 	if sh, ok := ShapeByName(o.Shape); ok && sh.WithAPI != nil {
 		api, c.LibFuncs = o.APIOrDefault(), o.N
 	}
-	meta := Meta{API: api, Complete: true, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
+	maxN := p.Meta.MaxN // a cap of this language alone, set by its renderer
+	if sh, ok := ShapeByName(o.Shape); ok && sh.MaxN > 0 {
+		maxN = sh.MaxN
+	}
+	meta := Meta{API: api, Complete: true, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: maxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
 	for _, k := range KnobsOf(o.form()) { // the knobs the shape takes, so the table drives the meta keys too
 		v := o.knob(k.Flag)
@@ -475,7 +483,7 @@ type Target struct {
 }
 
 // Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild, the
-// packages programs of the shapes that registered -pkgs and the n12-wide program of wrap (-wrap-arg wide), sorted by Dir.
+// packages programs of the shapes that registered -pkgs, the n12-wide program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
 	for k := range renderers {
@@ -497,6 +505,9 @@ func Committed(root string) []Target {
 		if k.shape == "wrap" {
 			add("n12-wide", 12, 5, 1, nil)
 			ts[len(ts)-1].Opts.WrapArg = "wide"
+		}
+		if k.shape == "treewalk" { // its tree is shallow below this size
+			add("n25", 25, 25, 1, nil)
 		}
 		if m := MinKnobs(k.shape); m != nil { // every knob at its minimum, to exercise the knob table
 			add("n3-min", 3, 250, 1, m)
