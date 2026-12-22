@@ -38,6 +38,8 @@ type Shape struct {
 	// OwnSink is the sink at which source src takes a control when it has no other row, a source whose every write a later one kills.
 	// It must be a sink that src does not reach. Nil for a shape in which every source has a row.
 	OwnSink func(n, src int) int
+	// MaxN is the largest -n of the shape in every language, below the general MaxN; 0 for none. It is written as max_n.
+	MaxN int
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
@@ -71,7 +73,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap and recvswap.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap and treewalk.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -122,6 +124,8 @@ var ShapeTables = []Shape{
 	wrap(nil),
 	// recvswap (§1.12): see recvswap.
 	recvswap(nil),
+	// treewalk: see treewalk.
+	treewalk(),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -464,4 +468,78 @@ func recvswap(k KnobSet) Shape {
 			return 3 * (k % depth(n))
 		},
 		WithKnobs: recvswap}
+}
+
+// TreewalkMaxN is the cap of treewalk: its positive rows grow as N squared.
+const TreewalkMaxN = 1000
+
+// treeDead says that kind i of n records a constant instead of the walked value, so its sink is dry, and that its source is not used.
+func treeDead(n, i int) bool { return i%10 == 9 || i == n-1 }
+
+// treeHasSource says that kind i of n calls source: the live kinds (even and not dead) and the dead ones.
+func treeHasSource(n, i int) bool { return i%2 == 0 || treeDead(n, i) }
+
+// treePreorder are the kinds in the order walk visits them: depth first from part 0, child 2i+1 before child 2i+2. The reference to
+// the parent meets a part that is already done, so it adds nothing to the order.
+func treePreorder(n int) []int {
+	order := make([]int, 0, n)
+	var walk func(i int)
+	walk = func(i int) {
+		if i < n {
+			order = append(order, i)
+			walk(2*i + 1)
+			walk(2*i + 2)
+		}
+	}
+	walk(0)
+	return order
+}
+
+// treeUnits are the kinds 0 to n-1: kind i holds sink i and, when it calls source, the next source id.
+func treeUnits(n int) (u []Unit) {
+	src := 0
+	for i := range n {
+		c := Unit{Sinks: []int{i}}
+		if treeHasSource(n, i) {
+			c.Sources = []int{src}
+			src++
+		}
+		u = append(u, c)
+	}
+	return
+}
+
+// treewalk makes the table of the shape: N kinds of one interface, part i with the references to parts 2i+1, 2i+2 (below N) and to its
+// parent, and one walk from part 0 that visits each part once. walk adds the kind's k to the value, records it at sink i, passes the
+// kind's references to a callback that walks them with the value, and returns it. k is a source in a live kind and a constant in the
+// others, so the source of a live kind reaches its own sink and every sink walked after it, except the dead ones. A dead kind takes
+// its source into a field that nothing reads: that source reaches nothing, and is the control of the kind's dry sink.
+//
+// Each kind has three functions (each, walk, link); a renderer adds the driver. The types are the interface and the N kinds.
+func treewalk() Shape {
+	return Shape{Name: "treewalk", MaxN: TreewalkMaxN,
+		Functions: func(n int) int { return 3 * n }, Types: plus(1), Sinks: plus(0),
+		Sources: func(n int) (k int) {
+			for i := range n {
+				if treeHasSource(n, i) {
+					k++
+				}
+			}
+			return
+		},
+		Units: treeUnits,
+		Reach: func(n int) (r []Reach) {
+			units, order := treeUnits(n), treePreorder(n)
+			for at, j := range order {
+				if treeDead(n, j) || !treeHasSource(n, j) {
+					continue
+				}
+				for _, i := range order[at:] {
+					if !treeDead(n, i) {
+						r = append(r, Reach{Src: units[j].Sources[0], Sink: i})
+					}
+				}
+			}
+			return
+		}}
 }

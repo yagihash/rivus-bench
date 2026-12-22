@@ -39,6 +39,11 @@ func TestShapeCounts(t *testing.T) {
 			d, pos := DefaultDepth(n), map[int]int{3: 6, 12: 15}[n]
 			return c{3, 1, (n+1)/2 + (n+2)/3, 3 * (d + 3), pos, 3*(d+3) + map[int]int{12: 2}[n]}
 		},
+		// treewalk: N kinds with three functions each; a source in the even kinds and in the dead last one (N=12 also has dead
+		// kind 9); see TestTreewalkRows for the positives
+		"treewalk": func(n int) c {
+			return c{3 * n, n + 1, map[int]int{3: 2, 12: 8}[n], n, map[int]int{3: 2, 12: 29}[n], n}
+		},
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
@@ -316,7 +321,7 @@ func legacyRows(s Shape, n int, lane string) []Flow {
 
 func TestOldShapesRowsUnchanged(t *testing.T) {
 	for _, s := range ShapeTables {
-		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" { // shapes with dry sinks came later
+		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" { // shapes with dry sinks came later
 			continue
 		}
 		for _, n := range []int{3, 12, 50} {
