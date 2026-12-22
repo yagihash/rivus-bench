@@ -33,6 +33,11 @@ func TestShapeCounts(t *testing.T) {
 		"wide": func(n int) c { return c{n + 2*24 + 4 + 1, 3, n, 2 * n, n, 2 * n} },
 		// wrap at the default L=4: N handlers, every third reached; one control per sink
 		"wrap": func(n int) c { return c{3*4 + 1 + 2*n, 1, n, n, (n + 2) / 3, n} },
+		// recvswap at the default D = max(2, N/2): 3 sinks per spine node of D+3; see TestRecvswapRows for the positives
+		"recvswap": func(n int) c {
+			d, pos := DefaultDepth(n), map[int]int{3: 6, 12: 15}[n]
+			return c{3, 1, (n+1)/2 + (n+2)/3, 3 * (d + 3), pos, 3 * (d + 3)}
+		},
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
@@ -307,7 +312,7 @@ func legacyRows(s Shape, n int, lane string) []Flow {
 
 func TestOldShapesRowsUnchanged(t *testing.T) {
 	for _, s := range ShapeTables {
-		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" { // shapes with dry sinks came later
+		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" { // shapes with dry sinks came later
 			continue
 		}
 		for _, n := range []int{3, 12, 50} {
