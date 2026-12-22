@@ -1,0 +1,4 @@
+{"callee":"fixture.go:13:21 holderInt.set","fixture":"alias--set-nested","implicit":false,"site":"fixture.go:22:2"}
+{"callee":"fixture.go:13:21 holderInt.set","fixture":"alias--set-nested","implicit":false,"site":"fixture.go:32:2"}
+{"callee":"fixture.go:43:24 holderString.set","fixture":"alias--set-nested","implicit":false,"site":"fixture.go:52:2"}
+{"callee":"fixture.go:43:24 holderString.set","fixture":"alias--set-nested","implicit":false,"site":"fixture.go:62:2"}

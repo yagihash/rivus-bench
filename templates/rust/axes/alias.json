@@ -80,6 +80,243 @@
         "*p = {SRC};",
         "{SINK}(s.b.clone());"
       ]
+    },
+    {
+      "name": "set-field",
+      "decls": [
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "struct Holder{N} {",
+        "    o: Option<std::rc::Rc<std::cell::RefCell<Obj{N}>>>,",
+        "}",
+        "",
+        "impl Holder{N} {",
+        "    fn set(&mut self, o: std::rc::Rc<std::cell::RefCell<Obj{N}>>) {",
+        "        @@PROBE set|set@@",
+        "        self.o = Some(o);",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { o: None };",
+        "b.set(o.clone());",
+        "b.o.as_ref().unwrap().borrow_mut().val = {SRC};",
+        "{SINK}(o.borrow().val.clone());"
+      ],
+      "ctrl": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { o: None };",
+        "b.set(p.clone());",
+        "b.o.as_ref().unwrap().borrow_mut().val = {SRC};",
+        "{SINK}(o.borrow().val.clone());"
+      ]
+    },
+    {
+      "name": "set-method",
+      "decls": [
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "struct Holder{N} {",
+        "    o: Option<std::rc::Rc<std::cell::RefCell<Obj{N}>>>,",
+        "}",
+        "",
+        "impl Holder{N} {",
+        "    fn set(&mut self, o: std::rc::Rc<std::cell::RefCell<Obj{N}>>) {",
+        "        @@PROBE set|set@@",
+        "        self.o = Some(o);",
+        "    }",
+        "",
+        "    fn write(&self, v: {T}) {",
+        "        @@PROBE write|write@@",
+        "        self.o.as_ref().unwrap().borrow_mut().val = v;",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { o: None };",
+        "b.set(o.clone());",
+        "b.write({SRC});",
+        "{SINK}(o.borrow().val.clone());"
+      ],
+      "ctrl": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { o: None };",
+        "b.set(p.clone());",
+        "b.write({SRC});",
+        "{SINK}(o.borrow().val.clone());"
+      ]
+    },
+    {
+      "name": "set-nested",
+      "decls": [
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "struct Inner{N} {",
+        "    o: Option<std::rc::Rc<std::cell::RefCell<Obj{N}>>>,",
+        "}",
+        "",
+        "struct Holder{N} {",
+        "    inner: Inner{N},",
+        "}",
+        "",
+        "impl Holder{N} {",
+        "    fn set(&mut self, o: std::rc::Rc<std::cell::RefCell<Obj{N}>>) {",
+        "        @@PROBE set|set@@",
+        "        self.inner.o = Some(o);",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { inner: Inner{N} { o: None } };",
+        "b.set(o.clone());",
+        "b.inner.o.as_ref().unwrap().borrow_mut().val = {SRC};",
+        "{SINK}(o.borrow().val.clone());"
+      ],
+      "ctrl": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { inner: Inner{N} { o: None } };",
+        "b.set(p.clone());",
+        "b.inner.o.as_ref().unwrap().borrow_mut().val = {SRC};",
+        "{SINK}(o.borrow().val.clone());"
+      ]
+    },
+    {
+      "name": "set-elem",
+      "decls": [
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "struct Holder{N} {",
+        "    os: Vec<std::rc::Rc<std::cell::RefCell<Obj{N}>>>,",
+        "}",
+        "",
+        "impl Holder{N} {",
+        "    fn add(&mut self, o: std::rc::Rc<std::cell::RefCell<Obj{N}>>) {",
+        "        @@PROBE add|add@@",
+        "        self.os.push(o);",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { os: Vec::new() };",
+        "b.add(o.clone());",
+        "b.os[0].borrow_mut().val = {SRC};",
+        "{SINK}(o.borrow().val.clone());"
+      ],
+      "ctrl": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { os: Vec::new() };",
+        "b.add(p.clone());",
+        "b.os[0].borrow_mut().val = {SRC};",
+        "{SINK}(o.borrow().val.clone());"
+      ]
+    },
+    {
+      "name": "set-replace",
+      "decls": [
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "struct Holder{N} {",
+        "    o: Option<std::rc::Rc<std::cell::RefCell<Obj{N}>>>,",
+        "}",
+        "",
+        "impl Holder{N} {",
+        "    fn set(&mut self, o: std::rc::Rc<std::cell::RefCell<Obj{N}>>) {",
+        "        @@PROBE set|set@@",
+        "        self.o = Some(o);",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let mut b = Holder{N} { o: None };",
+        "b.set(o.clone());",
+        "b.set(p.clone());",
+        "b.o.as_ref().unwrap().borrow_mut().val = {SRC};",
+        "{SINK}(p.borrow().val.clone());"
+      ],
+      "ctrl": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let mut b = Holder{N} { o: None };",
+        "b.set(o.clone());",
+        "b.set(p.clone());",
+        "b.o.as_ref().unwrap().borrow_mut().val = {SRC};",
+        "{SINK}(o.borrow().val.clone());"
+      ]
+    },
+    {
+      "name": "set-check",
+      "sink_in": "decls",
+      "decls": [
+        "struct Obj{N} {",
+        "    val: {T},",
+        "}",
+        "",
+        "struct Holder{N} {",
+        "    o: Option<std::rc::Rc<std::cell::RefCell<Obj{N}>>>,",
+        "}",
+        "",
+        "impl Holder{N} {",
+        "    fn set(&mut self, o: std::rc::Rc<std::cell::RefCell<Obj{N}>>) {",
+        "        @@PROBE set|set@@",
+        "        self.o = Some(o);",
+        "    }",
+        "}",
+        "",
+        "fn check_{L}(o: &std::rc::Rc<std::cell::RefCell<Obj{N}>>) {",
+        "    @@PROBE check_{L}|check_{L}@@",
+        "    {SINK}(o.borrow().val.clone());",
+        "}"
+      ],
+      "flow": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { o: None };",
+        "b.set(o.clone());",
+        "b.o.as_ref().unwrap().borrow_mut().val = {SRC};",
+        "check_{L}(&o);"
+      ],
+      "ctrl": [
+        "let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K} }));",
+        "let p = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { val: {K2} }));",
+        "let _ = &p;",
+        "let mut b = Holder{N} { o: None };",
+        "b.set(p.clone());",
+        "b.o.as_ref().unwrap().borrow_mut().val = {SRC};",
+        "check_{L}(&o);"
+      ]
     }
   ]
 }

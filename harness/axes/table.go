@@ -206,8 +206,13 @@ func lookupVariants() []string {
 // local that is written through (local); the reference passed into a call (call); the reference kept in a container (held); and a
 // reference to a field (field). The control writes through the alias of one variable and reads the other. Dart has no reference to a value, so
 // its local is n/a and the others alias an object.
+//
+// set-<shape>: the second name is made inside a called function: a method of a holder keeps the object, the caller writes through the holder
+// and reads the object by its first name (set-field; -method: the write is a method too; -nested: the holder keeps it in a nested field;
+// -elem: in a list; -replace: a second call replaces the object before the write; -check: the sink is in a function that reads the object,
+// sink_in: decls). The control gives the method the other object, or for replace reads the one that was replaced.
 func aliasVariants() []string {
-	return []string{"local", "call", "held", "field"}
+	return []string{"local", "call", "held", "field", "set-field", "set-method", "set-nested", "set-elem", "set-replace", "set-check"}
 }
 
 // dynVariants are the variants of the dyn axis (DYN-a): a method called on an interface value that went through a std container, whose

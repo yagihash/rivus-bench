@@ -1,0 +1,4 @@
+{"callee":"fixture.go:11:21 holderInt.add","fixture":"alias--set-elem","implicit":false,"site":"fixture.go:20:2"}
+{"callee":"fixture.go:11:21 holderInt.add","fixture":"alias--set-elem","implicit":false,"site":"fixture.go:30:2"}
+{"callee":"fixture.go:39:24 holderString.add","fixture":"alias--set-elem","implicit":false,"site":"fixture.go:48:2"}
+{"callee":"fixture.go:39:24 holderString.add","fixture":"alias--set-elem","implicit":false,"site":"fixture.go:58:2"}
