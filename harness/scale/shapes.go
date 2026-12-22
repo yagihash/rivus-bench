@@ -35,6 +35,9 @@ type Shape struct {
 	WithAPI func(m int) Shape
 	// WithKnobs is the table of the same shape for the given size flags (see Knobs). Nil for a shape without them.
 	WithKnobs func(k KnobSet) Shape
+	// OwnSink is the sink at which source src takes a control when it has no other row, a source whose every write a later one kills.
+	// It must be a sink that src does not reach. Nil for a shape in which every source has a row.
+	OwnSink func(n, src int) int
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
@@ -190,7 +193,8 @@ func ShapeByName(name string) (Shape, bool) {
 
 // Rows makes the rows of one lane (its name, "int" or "string") without positions: the positives, one control per sink, and the
 // implicit flag of the reach. The control of sink j is the first source after the lowest source that reaches j, in cyclic id
-// order, that does not reach j. A sink that no source reaches (a dry sink) is allowed when a unit holds it: its control is that
+// order, that does not reach j. A source without any of these rows takes one more control, at OwnSink, so that the run of it is
+// compared too. A sink that no source reaches (a dry sink) is allowed when a unit holds it: its control is that
 // unit's first source, or source 0 when the unit has none. The renderer fills Fixture, Func, Source and Sink from its writer; Generate sorts.
 func (s Shape) Rows(n int, lane string) []Flow {
 	reach := s.Reach(n)
@@ -229,6 +233,17 @@ func (s Shape) Rows(n int, lane string) []Flow {
 			if !reaches[[2]int{c, j}] {
 				rows = append(rows, row(lane, c, j, false, false))
 				break
+			}
+		}
+	}
+	if s.OwnSink != nil {
+		held := make([]bool, ns)
+		for _, r := range rows {
+			held[r.SrcID] = true
+		}
+		for src, ok := range held {
+			if !ok {
+				rows = append(rows, row(lane, src, s.OwnSink(n, src), false, false))
 			}
 		}
 	}
@@ -404,7 +419,13 @@ func recvBSource(n, k int) int { return (n+1)/2 + k/3 }
 // which writes s = a and appends b to l at W nodes from there down; a is a source when i is even, b when i mod 3 = 0. After all calls,
 // spine node j of D+W has the sinks 3j (s: only the last call that covers it, a strong update), 3j+1 (l: every covering call) and
 // 3j+2 (the s of its side leaf, which is never written: a dry sink). The sinks are in one unit without a source, so a dry one takes
-// source 0 as its control. Functions are put, build and readout; the drivers, which depend on -per-file, are the renderer's to add.
+// source 0 as its control.
+//
+// Some sinks have more than one control: an a-source whose writes later calls all overwrite, and that no other row names, takes a
+// control at the s sink of the first node it wrote, 3(i mod D). It adds a check of that kill and loosens none.
+//
+// Functions are put, build and readout. A renderer adds the drivers and, in every language, splits readout by -per-file spine nodes,
+// each part calling the next, so the functions of the meta also grow with D; every sink id keeps one call site.
 func recvswap(k KnobSet) Shape {
 	depth := func(n int) int { return Options{N: n, Knobs: k}.knob("depth") }
 	sinks := func(n int) int { return 3 * (depth(n) + RecvWindow) }
@@ -434,6 +455,13 @@ func recvswap(k KnobSet) Shape {
 				}
 			}
 			return
+		},
+		OwnSink: func(n, src int) int {
+			k := 2 * src // the call of the source
+			if a := (n + 1) / 2; src >= a {
+				k = 3 * (src - a)
+			}
+			return 3 * (k % depth(n))
 		},
 		WithKnobs: recvswap}
 }

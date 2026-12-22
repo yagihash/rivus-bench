@@ -54,13 +54,16 @@ func recvRun(n, d int) map[[2]int]bool {
 }
 
 // TestRecvswapRows: at several (N, D) the positives are exactly what the simulated program carries, and every sink, dry ones too, has one
-// control that does not flow.
+// control that does not flow. Every source has a row; one that would have none takes a second control at the s sink of the first
+// node it wrote.
 func TestRecvswapRows(t *testing.T) {
 	for _, c := range []struct{ n, d int }{{3, 2}, {3, 3}, {12, 2}, {12, 6}, {12, 12}, {50, 7}, {101, 50}} {
 		s := shape(t, "recvswap").WithKnobs(KnobSet{"depth": c.d})
 		want := recvRun(c.n, c.d)
 		got, controls := map[[2]int]bool{}, map[int]int{}
+		rows := map[int]int{} // source id -> rows
 		for _, r := range s.Rows(c.n, "int") {
+			rows[r.SrcID]++
 			if r.Flow {
 				got[[2]int{r.SrcID, r.SinkID}] = true
 				continue
@@ -81,9 +84,28 @@ func TestRecvswapRows(t *testing.T) {
 		if len(controls) != 3*(c.d+3) {
 			t.Errorf("n=%d d=%d: %d sinks have a control", c.n, c.d, len(controls))
 		}
+		for src := range s.Sources(c.n) {
+			if rows[src] == 0 {
+				t.Errorf("n=%d d=%d: source %d has no row", c.n, c.d, src)
+			}
+		}
+		extra := 0
 		for j, k := range controls {
-			if k != 1 {
+			extra += k - 1
+			if k != 1 && j%3 != 0 {
 				t.Errorf("n=%d d=%d sink %d: %d controls", c.n, c.d, j, k)
+			}
+		}
+		// Of 12 calls on 6 nodes, a-sources 1 and 2 (calls 2 and 4) are all overwritten and control no other sink.
+		if c.n == 12 && c.d == 6 {
+			var own []string
+			for _, r := range s.Rows(c.n, "int") {
+				if !r.Flow && (r.SrcID == 1 || r.SrcID == 2) {
+					own = append(own, r.ID)
+				}
+			}
+			if !slices.Equal(own, []string{"int-1-6", "int-2-12"}) || extra != 2 {
+				t.Errorf("n=12 d=6: controls of the killed sources %v, %d extra", own, extra)
 			}
 		}
 		var held []int
