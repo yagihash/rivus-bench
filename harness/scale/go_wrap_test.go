@@ -211,25 +211,29 @@ func TestWrapWideOtherLangs(t *testing.T) {
 	}
 }
 
-// TestWrapWideRebuildFilledCheck: the overlap with -rebuild and -filled above their defaults passes check-scale.
+// TestWrapWideRebuildFilledCheck: the overlap with -rebuild and -filled above their defaults passes check-scale. The Dart case is
+// TestDartWrapWideRebuildFilledCheck, so that the `-run Dart` of scripts/ci/dart.sh picks it.
 func TestWrapWideRebuildFilledCheck(t *testing.T) {
-	for _, c := range []struct{ lang, tool string }{{"go", "go"}, {"dart", "dart"}, {"rust", "rustc"}} {
-		t.Run(c.lang, func(t *testing.T) {
-			if _, err := exec.LookPath(c.tool); err != nil {
-				t.Skipf("%s is not on PATH", c.tool)
-			}
-			p, err := GenerateChecked(Options{Lang: c.lang, Shape: "wrap", WrapArg: "wide", N: 3,
-				Knobs: KnobSet{"rebuild": 1, "filled": 2}, Root: repoRoot(t)})
-			if err != nil {
-				t.Fatal(err)
-			}
-			dir := t.TempDir()
-			if err := WriteDir(dir, p); err != nil {
-				t.Fatal(err)
-			}
-			if err := CheckDir(dir); err != nil {
-				t.Error(err)
-			}
-		})
+	for _, c := range []struct{ lang, tool string }{{"go", "go"}, {"rust", "rustc"}} {
+		t.Run(c.lang, func(t *testing.T) { checkWrapWideRebuildFilled(t, c.lang, c.tool) })
+	}
+}
+
+func checkWrapWideRebuildFilled(t *testing.T, lang, tool string) {
+	t.Helper()
+	if _, err := exec.LookPath(tool); err != nil {
+		t.Skipf("%s is not on PATH", tool)
+	}
+	p, err := GenerateChecked(Options{Lang: lang, Shape: "wrap", WrapArg: "wide", N: 3,
+		Knobs: KnobSet{"rebuild": 1, "filled": 2}, Root: repoRoot(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := WriteDir(dir, p); err != nil {
+		t.Fatal(err)
+	}
+	if err := CheckDir(dir); err != nil {
+		t.Error(err)
 	}
 }

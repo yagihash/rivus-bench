@@ -86,6 +86,11 @@ if run_part tests; then
   group "Test the Dart runtime and truth"
   go test ./harness/rt/dart
   go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
+
+  # The harness/scale tests that need dart, picked by name: a new one gets in only with `Dart` in the name of its top-level test
+  # (func TestDart...). -v so that the log shows each one ran and none skipped.
+  group "Test the Dart scale renderers"
+  go test -v ./harness/scale -run Dart
 fi
 
 if run_part static; then
