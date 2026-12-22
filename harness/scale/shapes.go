@@ -617,7 +617,8 @@ func ctxExtraCalls(n, k, i int) []int {
 // then records field j at sink j. So a source of the cycle reaches the cycle and, over the bridge, the chain from a(a+b/2); a source of
 // the chain reaches the fields from its own on; source F, overwritten, reaches nothing. N, -closures and -calls do not change it.
 //
-// Functions are the N of the ring and the loop helper; a renderer adds the constructor and the driver. The type is the context.
+// Functions are the N of the ring and the loop helper; a renderer adds the constructor, the driver and what reads a set. The type is
+// the context.
 func ctxscc(k KnobSet) Shape {
 	f := k.Knob("fields")
 	return Shape{Name: "ctxscc", MaxN: CtxsccMaxN, Functions: plus(1), Types: fixed(1), Sources: fixed(f + 1), Sinks: fixed(f + 2),

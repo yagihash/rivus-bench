@@ -490,8 +490,9 @@ type Target struct {
 	Opts Options
 }
 
-// Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild, the
-// packages programs of the shapes that registered -pkgs, the n12-wide program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir.
+// Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild,
+// n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, the packages programs of the shapes that registered -pkgs, the n12-wide
+// program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
 	for k := range renderers {
@@ -509,6 +510,10 @@ func Committed(root string) []Target {
 		}
 		if slices.ContainsFunc(KnobsOf(k.shape), func(e Knob) bool { return e.Flag == "rebuild" }) {
 			add("n12-rk", 12, 5, 1, KnobSet{"rebuild": 2, "filled": 3})
+		}
+		if k.shape == "ctxscc" {
+			add("n12-c0", 12, 5, 1, KnobSet{"closures": 0}) // direct calls only
+			add("n12-k2", 12, 5, 1, KnobSet{"calls": 2})    // a hub
 		}
 		if k.shape == "wrap" {
 			add("n12-wide", 12, 5, 1, nil)

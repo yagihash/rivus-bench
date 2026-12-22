@@ -1,0 +1,31 @@
+package main
+
+import "maps"
+
+func f10(c *Ctx, n int) {
+	maps.Copy(c.a7, c.a6)
+	if n > 0 {
+		f11(c, n-1)
+	}
+}
+
+func f11(c *Ctx, n int) {
+	maps.Copy(c.a6, c.a5)
+	if n > 0 {
+		f0(c, n-1)
+	}
+}
+
+func s_f10(c *s_Ctx, n int) {
+	maps.Copy(c.a7, c.a6)
+	if n > 0 {
+		s_f11(c, n-1)
+	}
+}
+
+func s_f11(c *s_Ctx, n int) {
+	maps.Copy(c.a6, c.a5)
+	if n > 0 {
+		s_f0(c, n-1)
+	}
+}
