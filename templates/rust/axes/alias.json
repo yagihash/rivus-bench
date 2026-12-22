@@ -319,6 +319,10 @@
       ]
     },
     {
+      "name": "set-setter",
+      "n_a": "n/a: Rust has no setter: no property syntax calls a function (the plain method is alias--set-field)"
+    },
+    {
       "name": "ret-arg",
       "decls": [
         "#[derive(Clone)]",
@@ -493,6 +497,10 @@
         "p.val = {SRC};",
         "check_{L}(&o);"
       ]
+    },
+    {
+      "name": "ret-getter",
+      "n_a": "n/a: Rust has no getter: no property syntax calls a function (the plain method is alias--ret-get)"
     },
     {
       "name": "new-store-ret",

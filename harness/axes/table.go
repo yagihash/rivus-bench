@@ -210,19 +210,21 @@ func lookupVariants() []string {
 // set-<shape>: the second name is made inside a called function: a method of a holder keeps the object, the caller writes through the holder
 // and reads the object by its first name (set-field; -method: the write is a method too; -nested: the holder keeps it in a nested field;
 // -elem: in a list; -replace: a second call replaces the object before the write; -check: the sink is in a function that reads the object,
-// sink_in: decls). The control gives the method the other object, or for replace reads the one that was replaced.
+// sink_in: decls; -setter: the method is a setter, called by an assignment). The control gives the method the other object, or for replace
+// reads the one that was replaced.
 //
 // ret-<shape>: a function returns its argument, or a method a field, as it is, and the caller writes through the result (ret-arg; -other: as
 // arg, with a control that gets a new object; -get: a method returns the field; -chain: through two functions; -check: the sink is in a
-// function that reads the object, sink_in: decls). The control calls a function that returns a copy, or for other a new object.
+// function that reads the object, sink_in: decls; -getter: a getter returns the field). The control calls a function that returns a copy, or for other a new object.
+// set-setter and ret-getter are Dart only: Go and Rust have no property syntax that calls a function, so theirs are n/a.
 //
 // new-<shape>: a called function makes one object and lets it out in two places; the caller writes through one and reads the other
 // (new-store-ret: a holder and the return value; -two-args: two arguments; -two-res: two results; -loop: two lists, in a loop;
 // -closure: a registered closure that captures it and the return value; -self: the object's own closure captures it; -check: the sink is
 // in a function that reads the object, sink_in: decls). The control reads the object that another call, or another round, made.
 func aliasVariants() []string {
-	return []string{"local", "call", "held", "field", "set-field", "set-method", "set-nested", "set-elem", "set-replace", "set-check",
-		"ret-arg", "ret-other", "ret-get", "ret-chain", "ret-check",
+	return []string{"local", "call", "held", "field", "set-field", "set-method", "set-nested", "set-elem", "set-replace", "set-check", "set-setter",
+		"ret-arg", "ret-other", "ret-get", "ret-chain", "ret-check", "ret-getter",
 		"new-store-ret", "new-two-args", "new-two-res", "new-loop", "new-closure", "new-self", "new-store-ret-check",
 		"new-closure-check", "new-self-check"}
 }
