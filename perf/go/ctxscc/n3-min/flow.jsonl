@@ -1,0 +1,14 @@
+{"fixture":"ctxscc-n3","flow":true,"func":"drive","id":"int-0-0","implicit":false,"sink":"ctx.go:48:2","source":"ctx.go:41:7","type":"int"}
+{"fixture":"ctxscc-n3","flow":true,"func":"drive","id":"int-0-1","implicit":false,"sink":"ctx.go:49:2","source":"ctx.go:41:7","type":"int"}
+{"fixture":"ctxscc-n3","flow":false,"func":"drive","id":"int-0-2","implicit":false,"sink":"ctx.go:50:2","source":"ctx.go:41:7","type":"int"}
+{"fixture":"ctxscc-n3","flow":false,"func":"drive","id":"int-0-3","implicit":false,"sink":"ctx.go:51:2","source":"ctx.go:41:7","type":"int"}
+{"fixture":"ctxscc-n3","flow":false,"func":"drive","id":"int-1-0","implicit":false,"sink":"ctx.go:48:2","source":"ctx.go:42:7","type":"int"}
+{"fixture":"ctxscc-n3","flow":true,"func":"drive","id":"int-1-1","implicit":false,"sink":"ctx.go:49:2","source":"ctx.go:42:7","type":"int"}
+{"fixture":"ctxscc-n3","flow":false,"func":"drive","id":"int-2-1","implicit":false,"sink":"ctx.go:49:2","source":"ctx.go:43:6","type":"int"}
+{"fixture":"ctxscc-n3","flow":true,"func":"s_drive","id":"string-0-0","implicit":false,"sink":"ctx.go:89:2","source":"ctx.go:82:7","type":"string"}
+{"fixture":"ctxscc-n3","flow":true,"func":"s_drive","id":"string-0-1","implicit":false,"sink":"ctx.go:90:2","source":"ctx.go:82:7","type":"string"}
+{"fixture":"ctxscc-n3","flow":false,"func":"s_drive","id":"string-0-2","implicit":false,"sink":"ctx.go:91:2","source":"ctx.go:82:7","type":"string"}
+{"fixture":"ctxscc-n3","flow":false,"func":"s_drive","id":"string-0-3","implicit":false,"sink":"ctx.go:92:2","source":"ctx.go:82:7","type":"string"}
+{"fixture":"ctxscc-n3","flow":false,"func":"s_drive","id":"string-1-0","implicit":false,"sink":"ctx.go:89:2","source":"ctx.go:83:7","type":"string"}
+{"fixture":"ctxscc-n3","flow":true,"func":"s_drive","id":"string-1-1","implicit":false,"sink":"ctx.go:90:2","source":"ctx.go:83:7","type":"string"}
+{"fixture":"ctxscc-n3","flow":false,"func":"s_drive","id":"string-2-1","implicit":false,"sink":"ctx.go:90:2","source":"ctx.go:84:6","type":"string"}
