@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.58.1](https://github.com/yagihash/rivus-bench/compare/v0.58.0...v0.58.1) - 2026-12-22
+
+### Bug Fixes
+- fix(truthdiff): tie added and removed scale programs to their pull request by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1005
+### Other changes
+- ci: run the Dart tests of harness/scale, check the smoke shape list by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1002
+- test(scale): close three gaps in the scale tests by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1004
+- refactor(scale): one place for dry slot, ctx field name, knob shapes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1006
+- docs: SPEC §9 and §5, the Rust stack for hooks -nest and perf sizes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1007
+
 ## [v0.58.0](https://github.com/yagihash/rivus-bench/compare/v0.57.0...v0.58.0) - 2026-12-22
 
 ### Features
