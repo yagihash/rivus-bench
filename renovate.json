@@ -36,7 +36,7 @@
       "groupName": "dart sdk and analyzer"
     },
     {
-      "description": "The pub version ranges are kept on purpose (users run the Dart fixtures with their own SDK); pubspec.lock holds the exact analyzer, so update only the lock file.",
+      "description": "The SDK range and pub ranges other than analyzer (see the next rule) are kept on purpose (users run the Dart fixtures with their own SDK), so update only the lock file.",
       "matchManagers": ["pub"],
       "rangeStrategy": "update-lockfile"
     },
