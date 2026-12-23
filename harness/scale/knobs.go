@@ -15,6 +15,7 @@ type Knob struct {
 	Min, Def, Max int
 	Shapes        []string
 	MaxOf         map[string]int // a shape whose upper end is below Max; lookup only
+	MinOf         map[string]int // a shape whose lower end is not Min; lookup only
 	DefOf         map[string]int // a shape whose default is not Def; lookup only
 	UpTo          string         // what the help says of the upper end, when it is not Max
 	TimesN        int            // the product rule: -n times the value is at most this; 0 for none
@@ -42,8 +43,9 @@ const MaxPlaces = 20000
 
 // Knobs are the per-shape size flags. The caps are provisional: they limit code size, and a change is a one-number edit.
 var Knobs = []Knob{
-	// wide: scalar fields per level type; ctxscc: the fields of the context that carry values
-	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: []string{"wide", wrapWideForm, "ctxscc"}, MaxOf: map[string]int{"ctxscc": CtxsccMaxFields}},
+	// wide: scalar fields per level type; ctxscc: the fields of the context that carry values; recclosure: the fields read and captured
+	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: []string{"wide", wrapWideForm, "ctxscc", "recclosure"}, MaxOf: map[string]int{"ctxscc": CtxsccMaxFields},
+		MinOf: map[string]int{"recclosure": 1}, DefOf: map[string]int{"recclosure": 4}},
 	// wide: nesting levels below the top type; hooks: levels of the written field
 	{Flag: "nest", Min: 0, Def: 2, Max: 64, Shapes: append(slices.Clone(wideForms), "hooks"), DefOf: map[string]int{"hooks": 3}},
 	{Flag: "hops", Min: 1, Def: 4, Max: 100000, Shapes: wideForms}, // shared pass-through functions the value travels
@@ -80,6 +82,11 @@ func (k Knob) Help() string {
 			upTo += fmt.Sprintf(", %d for %s", v, form)
 		}
 	}
+	for _, form := range k.Shapes {
+		if v, ok := k.MinOf[form]; ok {
+			upTo += fmt.Sprintf(", from %d for %s", v, form)
+		}
+	}
 	if k.TimesN > 0 {
 		upTo += fmt.Sprintf("; -n times -%s at most %d", k.Flag, k.TimesN)
 	}
@@ -104,6 +111,14 @@ func (k Knob) defFor(form string) int {
 		return v
 	}
 	return k.Def
+}
+
+// minFor is the lower end of the knob for the shape (or form).
+func (k Knob) minFor(form string) int {
+	if v, ok := k.MinOf[form]; ok {
+		return v
+	}
+	return k.Min
 }
 
 // maxFor is the upper end of the knob for the shape (or form).
@@ -189,7 +204,7 @@ func MinKnobs(shape string) KnobSet {
 		if m == nil {
 			m = KnobSet{}
 		}
-		m[k.Flag] = k.Min
+		m[k.Flag] = k.minFor(shape)
 	}
 	return m
 }
@@ -216,10 +231,10 @@ func (o Options) validateKnobs() error {
 			return fmt.Errorf("-%s %d: not a size flag", f, v)
 		case !slices.Contains(k.Shapes, o.form()):
 			return fmt.Errorf("-%s %d: only %s takes it", f, v, k.takers())
-		case v < k.Min || v > k.maxFor(o.form()):
-			return fmt.Errorf("-%s %d: must be from %d to %d", f, v, k.Min, k.maxFor(o.form()))
+		case v < k.minFor(o.form()) || v > k.maxFor(o.form()):
+			return fmt.Errorf("-%s %d: must be from %d to %d", f, v, k.minFor(o.form()), k.maxFor(o.form()))
 		case k.DefN != nil && v > o.N:
-			return fmt.Errorf("-%s %d: must be from %d to -n %d", f, v, k.Min, o.N)
+			return fmt.Errorf("-%s %d: must be from %d to -n %d", f, v, k.minFor(o.form()), o.N)
 		}
 	}
 	if o.Shape == "wide" || o.wrapWide() {

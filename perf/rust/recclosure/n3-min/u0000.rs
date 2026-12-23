@@ -1,0 +1,217 @@
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use crate::bench::{sink, source, sink_string, source_string};
+
+#[derive(Default)]
+pub struct Node0 {
+    a0: i64,
+    next: Option<Rc<RefCell<Node0>>>,
+    later: Option<Box<dyn Fn()>>,
+}
+
+impl Node0 {
+    fn read(this: &Rc<RefCell<Node0>>, other: &Rc<RefCell<Node0>>, left: i64) -> i64 {
+        let a0 = this.borrow().a0;
+        let nx = this.borrow().next.clone();
+        let to = Rc::clone(other);
+        let me = Rc::clone(this);
+        other.borrow_mut().later = Some(Box::new(move || {
+            to.borrow_mut().a0 = a0;
+            me.borrow_mut().next = nx.clone();
+        }));
+        if left > 0 {
+            Node0::read(other, &Rc::new(RefCell::new(Node0::default())), left - 1);
+        }
+        a0
+    }
+}
+
+pub fn u0() {
+    let k = source(0);
+    let n = Rc::new(RefCell::new(Node0::default()));
+    n.borrow_mut().a0 = k;
+    let j = source(1);
+    let m = Rc::new(RefCell::new(Node0::default()));
+    m.borrow_mut().a0 = j;
+    n.borrow_mut().next = Some(Rc::clone(&m));
+    sink(0, Node0::read(&n, &n, 2));
+}
+
+#[derive(Default)]
+pub struct s_Node0 {
+    a0: String,
+    next: Option<Rc<RefCell<s_Node0>>>,
+    later: Option<Box<dyn Fn()>>,
+}
+
+impl s_Node0 {
+    fn read(this: &Rc<RefCell<s_Node0>>, other: &Rc<RefCell<s_Node0>>, left: i64) -> String {
+        let a0 = this.borrow().a0.clone();
+        let nx = this.borrow().next.clone();
+        let to = Rc::clone(other);
+        let me = Rc::clone(this);
+        let out = a0.clone();
+        other.borrow_mut().later = Some(Box::new(move || {
+            to.borrow_mut().a0 = a0.clone();
+            me.borrow_mut().next = nx.clone();
+        }));
+        if left > 0 {
+            s_Node0::read(other, &Rc::new(RefCell::new(s_Node0::default())), left - 1);
+        }
+        out
+    }
+}
+
+pub fn s_u0() {
+    let k = source_string(0);
+    let n = Rc::new(RefCell::new(s_Node0::default()));
+    n.borrow_mut().a0 = k.clone();
+    let j = source_string(1);
+    let m = Rc::new(RefCell::new(s_Node0::default()));
+    m.borrow_mut().a0 = j.clone();
+    n.borrow_mut().next = Some(Rc::clone(&m));
+    sink_string(0, &s_Node0::read(&n, &n, 2));
+}
+
+#[derive(Default)]
+pub struct Node1 {
+    a0: i64,
+    next: Option<Rc<RefCell<Node1>>>,
+    later: Option<Box<dyn Fn()>>,
+}
+
+impl Node1 {
+    fn read(this: &Rc<RefCell<Node1>>, other: &Rc<RefCell<Node1>>, left: i64) -> i64 {
+        let a0 = this.borrow().a0;
+        let nx = this.borrow().next.clone();
+        let to = Rc::clone(other);
+        let me = Rc::clone(this);
+        other.borrow_mut().later = Some(Box::new(move || {
+            to.borrow_mut().a0 = a0;
+            me.borrow_mut().next = nx.clone();
+        }));
+        if left > 0 {
+            Node1::read(other, &Rc::new(RefCell::new(Node1::default())), left - 1);
+        }
+        a0
+    }
+}
+
+pub fn u1() {
+    let k = source(2);
+    let n = Rc::new(RefCell::new(Node1::default()));
+    n.borrow_mut().a0 = k;
+    let j = source(3);
+    let m = Rc::new(RefCell::new(Node1::default()));
+    m.borrow_mut().a0 = j;
+    n.borrow_mut().next = Some(Rc::clone(&m));
+    sink(1, Node1::read(&n, &n, 2));
+}
+
+#[derive(Default)]
+pub struct s_Node1 {
+    a0: String,
+    next: Option<Rc<RefCell<s_Node1>>>,
+    later: Option<Box<dyn Fn()>>,
+}
+
+impl s_Node1 {
+    fn read(this: &Rc<RefCell<s_Node1>>, other: &Rc<RefCell<s_Node1>>, left: i64) -> String {
+        let a0 = this.borrow().a0.clone();
+        let nx = this.borrow().next.clone();
+        let to = Rc::clone(other);
+        let me = Rc::clone(this);
+        let out = a0.clone();
+        other.borrow_mut().later = Some(Box::new(move || {
+            to.borrow_mut().a0 = a0.clone();
+            me.borrow_mut().next = nx.clone();
+        }));
+        if left > 0 {
+            s_Node1::read(other, &Rc::new(RefCell::new(s_Node1::default())), left - 1);
+        }
+        out
+    }
+}
+
+pub fn s_u1() {
+    let k = source_string(2);
+    let n = Rc::new(RefCell::new(s_Node1::default()));
+    n.borrow_mut().a0 = k.clone();
+    let j = source_string(3);
+    let m = Rc::new(RefCell::new(s_Node1::default()));
+    m.borrow_mut().a0 = j.clone();
+    n.borrow_mut().next = Some(Rc::clone(&m));
+    sink_string(1, &s_Node1::read(&n, &n, 2));
+}
+
+#[derive(Default)]
+pub struct Node2 {
+    a0: i64,
+    next: Option<Rc<RefCell<Node2>>>,
+    later: Option<Box<dyn Fn()>>,
+}
+
+impl Node2 {
+    fn read(this: &Rc<RefCell<Node2>>, other: &Rc<RefCell<Node2>>, left: i64) -> i64 {
+        let a0 = this.borrow().a0;
+        let nx = this.borrow().next.clone();
+        let to = Rc::clone(other);
+        let me = Rc::clone(this);
+        other.borrow_mut().later = Some(Box::new(move || {
+            to.borrow_mut().a0 = a0;
+            me.borrow_mut().next = nx.clone();
+        }));
+        if left > 0 {
+            Node2::read(other, &Rc::new(RefCell::new(Node2::default())), left - 1);
+        }
+        a0
+    }
+}
+
+pub fn u2() {
+    let k = source(4);
+    let n = Rc::new(RefCell::new(Node2::default()));
+    n.borrow_mut().a0 = k;
+    let j = source(5);
+    let m = Rc::new(RefCell::new(Node2::default()));
+    m.borrow_mut().a0 = j;
+    n.borrow_mut().next = Some(Rc::clone(&m));
+    sink(2, Node2::read(&n, &n, 2));
+}
+
+#[derive(Default)]
+pub struct s_Node2 {
+    a0: String,
+    next: Option<Rc<RefCell<s_Node2>>>,
+    later: Option<Box<dyn Fn()>>,
+}
+
+impl s_Node2 {
+    fn read(this: &Rc<RefCell<s_Node2>>, other: &Rc<RefCell<s_Node2>>, left: i64) -> String {
+        let a0 = this.borrow().a0.clone();
+        let nx = this.borrow().next.clone();
+        let to = Rc::clone(other);
+        let me = Rc::clone(this);
+        let out = a0.clone();
+        other.borrow_mut().later = Some(Box::new(move || {
+            to.borrow_mut().a0 = a0.clone();
+            me.borrow_mut().next = nx.clone();
+        }));
+        if left > 0 {
+            s_Node2::read(other, &Rc::new(RefCell::new(s_Node2::default())), left - 1);
+        }
+        out
+    }
+}
+
+pub fn s_u2() {
+    let k = source_string(4);
+    let n = Rc::new(RefCell::new(s_Node2::default()));
+    n.borrow_mut().a0 = k.clone();
+    let j = source_string(5);
+    let m = Rc::new(RefCell::new(s_Node2::default()));
+    m.borrow_mut().a0 = j.clone();
+    n.borrow_mut().next = Some(Rc::clone(&m));
+    sink_string(2, &s_Node2::read(&n, &n, 2));
+}

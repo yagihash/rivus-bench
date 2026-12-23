@@ -76,7 +76,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc and hooks.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks and recclosure.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -133,6 +133,8 @@ var ShapeTables = []Shape{
 	ctxscc(nil),
 	// hooks: see hooks.
 	hooks(),
+	// recclosure: see recclosure.
+	recclosure(),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -763,5 +765,28 @@ func hooks() Shape {
 				return src
 			}
 			return 0
+		}}
+}
+
+// recclosure: N independent copies, each with its own type and its own method read, which at every level of a recursion reads the
+// fields of its receiver, stores a closure over them and over the receiver's next in its argument, calls itself on the argument with
+// a new object, and returns the first field. The closure is never called, and it is stored before the recursive call, on every path.
+// Source 2i goes into all the fields of copy i's object n, source 2i+1 into those of the object m that n.next holds, and sink i
+// records n.read(n, 2): source 2i reaches sink i, and source 2i+1 reaches nothing. -fields (F) changes what is read and captured,
+// not the table. Functions are the copy's unit and its read.
+func recclosure() Shape {
+	return Shape{Name: "recclosure",
+		Functions: func(n int) int { return 2 * n }, Types: plus(0), Sources: func(n int) int { return 2 * n }, Sinks: plus(0),
+		Units: func(n int) (u []Unit) {
+			for i := range n {
+				u = append(u, Unit{Sources: []int{2 * i, 2*i + 1}, Sinks: []int{i}})
+			}
+			return
+		},
+		Reach: func(n int) (r []Reach) {
+			for i := range n {
+				r = append(r, Reach{Src: 2 * i, Sink: i})
+			}
+			return
 		}}
 }
