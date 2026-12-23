@@ -41,6 +41,8 @@ var Plan = []PlanAxis{
 	{Axis: "alias", Variants: aliasVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "dyn", Variants: dynVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "hostdep", Variants: hostdepVariants(), Langs: []string{"dart"}},
+	{Axis: "throwstd", Variants: []string{"parse-int", "parse-json", "parse-date", "parse-uri", "future-error"}, Langs: []string{"dart"}},
+	{Axis: "throwdep", Variants: throwdepVariants(), Langs: []string{"dart"}},
 }
 
 // PlanAxis is one axis of Plan.
@@ -419,4 +421,12 @@ func validateVariant(axis string, v Variant) []string {
 // yet, so they have no cells.
 func hostdepVariants() []string {
 	return []string{"direct", "arg", "async", "relay", "iface", "field"}
+}
+
+// throwdepVariants are the variants of the throwdep axis: a value reaches the caller inside an exception that a function of the hosted
+// dependency throws. It throws the argument it was given (field), lets the throw of a closure of the fixture through (callback), or
+// throws after it has suspended (async). The throwstd axis is the same for exceptions of std. Go and Rust have the throwdep shape too and
+// have no table yet, so they have no cells.
+func throwdepVariants() []string {
+	return []string{"field", "callback", "async"}
 }

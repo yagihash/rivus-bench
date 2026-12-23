@@ -1,0 +1,38 @@
+{
+  "axis": "throwstd",
+  "variants": [
+    {
+      "name": "parse-int",
+      "imports": ["dart:convert"],
+      "decls": ["{T} read{N}(String s) {", "  @@PROBE read{N}|read{N}@@", "  return s.contains('!') ? jsonDecode(s.split('!')[1].split('\\n')[0]) as {T} : {K2};", "}"],
+      "flow": ["final v = {SRC};", "try {", "  int.parse('!${jsonEncode(v)}');", "} on FormatException catch (e) {", "  final got = e.source as String;", "  {SINK}(read{N}(got));", "}"],
+      "ctrl": ["final v = {SRC};", "try {", "  int.parse('!${jsonEncode(v)}');", "} on FormatException catch (e) {", "  final got = e.message;", "  {SINK}(read{N}(got));", "}"]
+    },
+    {
+      "name": "parse-json",
+      "imports": ["dart:convert"],
+      "decls": ["{T} read{N}(String s) {", "  @@PROBE read{N}|read{N}@@", "  return s.contains('!') ? jsonDecode(s.split('!')[1].split('\\n')[0]) as {T} : {K2};", "}"],
+      "flow": ["final v = {SRC};", "try {", "  jsonDecode('!${jsonEncode(v)}');", "} on FormatException catch (e) {", "  final got = '$e';", "  {SINK}(read{N}(got));", "}"],
+      "ctrl": ["final v = {SRC};", "try {", "  jsonDecode('!${jsonEncode(v)}');", "} on FormatException catch (e) {", "  final got = e.message;", "  {SINK}(read{N}(got));", "}"]
+    },
+    {
+      "name": "parse-date",
+      "imports": ["dart:convert"],
+      "decls": ["{T} read{N}(String s) {", "  @@PROBE read{N}|read{N}@@", "  return s.contains('!') ? jsonDecode(s.split('!')[1].split('\\n')[0]) as {T} : {K2};", "}"],
+      "flow": ["final v = {SRC};", "try {", "  DateTime.parse('!${jsonEncode(v)}');", "} on FormatException catch (e) {", "  final got = e.source as String;", "  {SINK}(read{N}(got));", "}"],
+      "ctrl": ["final v = {SRC};", "try {", "  DateTime.parse('!${jsonEncode(v)}');", "} on FormatException catch (e) {", "  final got = e.message;", "  {SINK}(read{N}(got));", "}"]
+    },
+    {
+      "name": "parse-uri",
+      "imports": ["dart:convert"],
+      "decls": ["{T} read{N}(String s) {", "  @@PROBE read{N}|read{N}@@", "  return s.contains('!') ? jsonDecode(s.split('!')[1].split('\\n')[0]) as {T} : {K2};", "}"],
+      "flow": ["final v = {SRC};", "try {", "  Uri.parse('http://h:!${jsonEncode(v)}');", "} on FormatException catch (e) {", "  final got = '$e';", "  {SINK}(read{N}(got));", "}"],
+      "ctrl": ["final v = {SRC};", "try {", "  Uri.parse('http://h:!${jsonEncode(v)}');", "} on FormatException catch (e) {", "  final got = e.message;", "  {SINK}(read{N}(got));", "}"]
+    },
+    {
+      "name": "future-error",
+      "flow": ["final v = {SRC};", "try {", "  await Future<{T}>.error(v);", "} on Object catch (e) {", "  {SINK}(e as {T});", "}"],
+      "ctrl": ["final v = {SRC};", "try {", "  await Future<{T}>.error({K});", "} on Object catch (e) {", "  {SINK}(e as {T});", "}"]
+    }
+  ]
+}

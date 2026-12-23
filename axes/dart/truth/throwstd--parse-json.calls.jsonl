@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:33:8 readString","fixture":"throwstd--parse-json","implicit":false,"site":"fixture.dart:45:16"}
+{"callee":"fixture.dart:33:8 readString","fixture":"throwstd--parse-json","implicit":false,"site":"fixture.dart:56:16"}
+{"callee":"fixture.dart:6:5 readInt","fixture":"throwstd--parse-json","implicit":false,"site":"fixture.dart:18:10"}
+{"callee":"fixture.dart:6:5 readInt","fixture":"throwstd--parse-json","implicit":false,"site":"fixture.dart:29:10"}
