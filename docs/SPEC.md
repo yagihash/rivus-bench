@@ -690,7 +690,7 @@ Each G28 axis is one mechanism per fixture: a fixture passes through exactly one
 - `field`: a function (Dart: a static method) returns the object, and the field is written and read; the control reads the second shared object.
 - `method`: a method stores the value and another returns it; the control reads from a new object that a factory function makes.
 - `func`: one function stores and another loads, with no object in the caller's hands; the control loads the other slot (Rust: two `thread_local!` cells through `with`, `implicit_calls`: `std-callback`).
-- `first-use`: the object is made at its first use (each function resets the cache first); the control reads the other field (Rust: `get_or_insert_with`, `std-callback`). Go writes the first use as a nil check; `sync.Once` is not covered yet.
+- `first-use`: the object is made at its first use (each function resets the cache first, so that every run takes the first use); the control reads the other field (Rust: `get_or_insert_with`, `std-callback`). Go writes the first use as a nil check; `sync.Once` is not covered yet. Nor is Rust's initializer closure: `field`, `method` and `child` give `LazyLock::new` and `OnceLock::get_or_init` `Default::default`. `once.Do` and such a closure, with its probe, run once per process, which the take's isolation check accepts only in a `fresh_process` fixture, and an axes variant cannot be one yet.
 - `child`: the shared object returns one of two child objects; the control takes the other.
 - `getter` (Dart; `implicit_calls`: `getter`): a static getter returns the object; the control's getter returns the second one.
 - `factory` (Dart): a factory constructor returns the shared object; the control's named factory makes a new one.
