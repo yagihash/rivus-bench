@@ -1,0 +1,4 @@
+{"axis":"throwdep","fixture":"throwdep--async","flow":false,"func":"ctrl_int","id":"int--ctrl","implicit":false,"pair":"throwdep--async--int","sink":"fixture.dart:24:5","source":"fixture.dart:19:16","type":"int","variant":"async"}
+{"axis":"throwdep","fixture":"throwdep--async","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"throwdep--async--string","sink":"fixture.dart:46:5","source":"fixture.dart:41:16","type":"string","variant":"async"}
+{"axis":"throwdep","fixture":"throwdep--async","flow":true,"func":"flow_int","id":"int--flow","implicit":false,"pair":"throwdep--async--int","sink":"fixture.dart:13:5","source":"fixture.dart:8:16","type":"int","variant":"async"}
+{"axis":"throwdep","fixture":"throwdep--async","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"throwdep--async--string","sink":"fixture.dart:35:5","source":"fixture.dart:30:16","type":"string","variant":"async"}

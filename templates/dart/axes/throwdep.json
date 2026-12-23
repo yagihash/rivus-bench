@@ -1,0 +1,24 @@
+{
+  "axis": "throwdep",
+  "variants": [
+    {
+      "name": "field",
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "final other = {K};", "try {", "  refuse(held);", "} on DepError catch (e) {", "  {SINK}(e.value as {T});", "}"],
+      "ctrl": ["final held = {SRC};", "final other = {K};", "try {", "  refuse(other);", "} on DepError catch (e) {", "  {SINK}(e.value as {T});", "}"]
+    },
+    {
+      "name": "callback",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "final other = {K};", "try {", "  run(() => (@@EPROBE func-lit|() =>@@, throw DepError(held)).$2);", "} on DepError catch (e) {", "  {SINK}(e.value as {T});", "}"],
+      "ctrl": ["final held = {SRC};", "final other = {K};", "try {", "  run(() => (@@EPROBE func-lit|() =>@@, throw DepError(other)).$2);", "} on DepError catch (e) {", "  {SINK}(e.value as {T});", "}"]
+    },
+    {
+      "name": "async",
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "final other = {K};", "try {", "  await fetchLater(held);", "} on DepError catch (e) {", "  {SINK}(e.value as {T});", "}"],
+      "ctrl": ["final held = {SRC};", "final other = {K};", "try {", "  await fetchLater(other);", "} on DepError catch (e) {", "  {SINK}(e.value as {T});", "}"]
+    }
+  ]
+}
