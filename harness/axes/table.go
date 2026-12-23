@@ -44,6 +44,7 @@ var Plan = []PlanAxis{
 	{Axis: "hostdep", Variants: hostdepVariants(), Langs: []string{"dart"}},
 	{Axis: "throwstd", Variants: []string{"parse-int", "parse-json", "parse-date", "parse-uri", "future-error"}, Langs: []string{"dart"}},
 	{Axis: "throwdep", Variants: throwdepVariants(), Langs: []string{"dart"}},
+	{Axis: "stream", Variants: streamVariants(), Langs: []string{"dart"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -51,6 +52,14 @@ var Plan = []PlanAxis{
 // function and no constructor), stream and promise share a global channel or one-shot.
 func sharedVariants() []string {
 	return []string{"field", "method", "func", "first-use", "child", "getter", "factory", "stream", "promise"}
+}
+
+// streamVariants are the ways one value is taken out of a Stream without await for, Dart only (Go and Rust have no Stream in their
+// standard library): first, first-where (a predicate of the program picks it), to-list (the list is indexed) and bounded (first, on a
+// stream whose element type is a bounded type parameter). The stream holds one object with a field from outside and a constant one; the
+// control reads the constant.
+func streamVariants() []string {
+	return []string{"first", "first-where", "to-list", "bounded"}
 }
 
 // PlanAxis is one axis of Plan.

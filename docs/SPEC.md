@@ -122,7 +122,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 - `tostring`: `site` is the interpolated literal; `via: std`, `via_syntax: interpolation`.
 - `std-callback`: a fixture function the SDK calls (`List.forEach`, a comparator); `via: std`, `via_entry` the SDK method.
 - `dep-callback`: a closure of the fixture that a function of a hosted pub dependency calls (`axes/`, §11); `site` is the fixture's call that entered the dependency (for a stored closure the later `kept.fire()`, not the constructor that stored it). When the dependency calls the closure after it has suspended (`hostdep--async`), `site` is instead the `await` where the fixture function waits, not the call. The row has no `via`.
-- `sync-star-iterate`: the body of a `sync*` generator run by a `for-in` (`via: std`, `via_syntax: sync-star-iteration`). `await-for`: an `async*` body run by `await for`. `yield-star`: an `async*` body run by `yield*`. `await-std`: an `async*` body started by an SDK stream consumer (`via: std`, `via_entry: Stream.toList`). Calling a generator is not an edge; the consumer's is. `yield*` of an iterable or stream held in a variable (a parameter, a local, a field) follows the same rule as `yield* g(v)`: the site is where the body runs, not where the generator was called (for `async*`, the outer `yield*`; for `sync*`, the consumer of the outer iterable: the for-in or the SDK consumer).
+- `sync-star-iterate`: the body of a `sync*` generator run by a `for-in` (`via: std`, `via_syntax: sync-star-iteration`). `await-for`: an `async*` body run by `await for`. `yield-star`: an `async*` body run by `yield*`. `await-std`: an `async*` body started by an SDK stream consumer (`via: std`, `via_entry: Stream.toList`), or a closure of the fixture that an SDK stream consumer calls while the function is suspended at its `await` (the predicate of `Stream.firstWhere`, `stream--first-where` in §11); `site` is that `await`. Calling a generator is not an edge; the consumer's is. `yield*` of an iterable or stream held in a variable (a parameter, a local, a field) follows the same rule as `yield* g(v)`: the site is where the body runs, not where the generator was called (for `async*`, the outer `yield*`; for `sync*`, the consumer of the outer iterable: the for-in or the SDK consumer).
 - `super-ctor`: the implicit `super()` of a generative constructor; `site` and `stmt` are the constructor's name in its declaration (or the class name).
 - `redirect-ctor`: the target of a redirecting factory; `site` is the creation expression.
 
@@ -644,7 +644,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, and Dart's has `hostdep`, `throwstd` and `throwdep`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, and Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -736,6 +736,15 @@ Each G28 axis is one mechanism per fixture: a fixture passes through exactly one
 
 Go and Rust have the `throwdep` shape too and do not have the axis yet, so they have no cells for it, and it is not `n/a`.
 
+**`stream` (Dart).** One value is taken out of a `Stream` without `await for`. The stream (`Stream.fromIterable`) holds one object with a field `val` from outside and a constant field `fixed`; the flow reads `val` and the control `fixed`. A tool that does not model what a `Stream` of the standard library hands out loses the flow, or reports the control. The variants are:
+
+- `first`: `await s.first`.
+- `first-where`: `await s.firstWhere(..)` with a predicate of the program (`implicit_calls`: `await-std`).
+- `to-list`: `await s.toList()`, and the first element of the list.
+- `bounded`: `first` in a generic function whose element type is a bounded type parameter (`E extends` the class of the object).
+
+Go and Rust have no `Stream` in their standard library, so they have no cells for the axis, and it is not `n/a`.
+
 **`sink_in: decls`.** A variant of the axes (§11) may say `"sink_in": "decls"` when the shape's sink sits in a method that the flow function reaches, as in `dyn` (a method of an implementation called through an interface value), and the pair would otherwise have to be bent to hold the sink call itself. The rules of the exception are under "The one exception" below; a variant that can keep its sink call in the pair function does not use it.
 
 **`lookup` and `also_axes`.** The `lookup` axis and the `also_axes: ["lookup"]` mark of §8 are separate measures. The axis fixtures of `axes/` isolate each lookup mechanism in one small program; the mark says that a row of a program (`programs/`) needs lookup besides its own axis. Marking a program control does not add an axes fixture, and an axes fixture does not set the mark.
@@ -761,8 +770,9 @@ Go and Rust have the `throwdep` shape too and do not have the axis yet, so they 
 | `hostdep` | — | 6 | — |
 | `throwstd` | — | 5 | — |
 | `throwdep` | — | 3 | — |
-| cells | 218 | 232 | 218 |
-| fixtures | 195 | 217 | 210 |
+| `stream` | — | 4 | — |
+| cells | 218 | 236 | 218 |
+| fixtures | 195 | 221 | 210 |
 | `n/a` cells | 23 | 15 | 8 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types. The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

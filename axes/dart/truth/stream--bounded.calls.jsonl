@@ -1,0 +1,8 @@
+{"callee":"fixture.dart:11:11 takeInt","fixture":"stream--bounded","implicit":false,"site":"fixture.dart:19:19"}
+{"callee":"fixture.dart:11:11 takeInt","fixture":"stream--bounded","implicit":false,"site":"fixture.dart:26:19"}
+{"callee":"fixture.dart:33:3 MsgString","derived":"static","fixture":"stream--bounded","implicit":false,"site":"fixture.dart:43:52"}
+{"callee":"fixture.dart:33:3 MsgString","derived":"static","fixture":"stream--bounded","implicit":false,"site":"fixture.dart:50:52"}
+{"callee":"fixture.dart:36:11 takeString","fixture":"stream--bounded","implicit":false,"site":"fixture.dart:44:19"}
+{"callee":"fixture.dart:36:11 takeString","fixture":"stream--bounded","implicit":false,"site":"fixture.dart:51:19"}
+{"callee":"fixture.dart:8:3 MsgInt","derived":"static","fixture":"stream--bounded","implicit":false,"site":"fixture.dart:18:49"}
+{"callee":"fixture.dart:8:3 MsgInt","derived":"static","fixture":"stream--bounded","implicit":false,"site":"fixture.dart:25:49"}

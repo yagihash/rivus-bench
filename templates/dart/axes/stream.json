@@ -1,0 +1,93 @@
+{
+  "axis": "stream",
+  "variants": [
+    {
+      "name": "first",
+      "decls": [
+        "class Msg{N} {",
+        "  final {T} val;",
+        "  final {T} fixed;",
+        "  Msg{N}(this.val, this.fixed);",
+        "}"
+      ],
+      "flow": [
+        "final Stream<Msg{N}> s = Stream.fromIterable([Msg{N}({SRC}, {K})]);",
+        "final m = await s.first;",
+        "{SINK}(m.val);"
+      ],
+      "ctrl": [
+        "final Stream<Msg{N}> s = Stream.fromIterable([Msg{N}({SRC}, {K})]);",
+        "final m = await s.first;",
+        "{SINK}(m.fixed);"
+      ]
+    },
+    {
+      "name": "first-where",
+      "implicit_calls": [
+        "await-std"
+      ],
+      "decls": [
+        "class Msg{N} {",
+        "  final {T} val;",
+        "  final {T} fixed;",
+        "  Msg{N}(this.val, this.fixed);",
+        "}"
+      ],
+      "flow": [
+        "final Stream<Msg{N}> s = Stream.fromIterable([Msg{N}({SRC}, {K})]);",
+        "final m = await s.firstWhere((x) => (@@EPROBE func-lit|(x) =>@@, true).$2);",
+        "{SINK}(m.val);"
+      ],
+      "ctrl": [
+        "final Stream<Msg{N}> s = Stream.fromIterable([Msg{N}({SRC}, {K})]);",
+        "final m = await s.firstWhere((x) => (@@EPROBE func-lit|(x) =>@@, true).$2);",
+        "{SINK}(m.fixed);"
+      ]
+    },
+    {
+      "name": "to-list",
+      "decls": [
+        "class Msg{N} {",
+        "  final {T} val;",
+        "  final {T} fixed;",
+        "  Msg{N}(this.val, this.fixed);",
+        "}"
+      ],
+      "flow": [
+        "final Stream<Msg{N}> s = Stream.fromIterable([Msg{N}({SRC}, {K})]);",
+        "final all = await s.toList();",
+        "{SINK}(all[0].val);"
+      ],
+      "ctrl": [
+        "final Stream<Msg{N}> s = Stream.fromIterable([Msg{N}({SRC}, {K})]);",
+        "final all = await s.toList();",
+        "{SINK}(all[0].fixed);"
+      ]
+    },
+    {
+      "name": "bounded",
+      "decls": [
+        "class Msg{N} {",
+        "  final {T} val;",
+        "  final {T} fixed;",
+        "  Msg{N}(this.val, this.fixed);",
+        "}",
+        "",
+        "Future<E> take{N}<E extends Msg{N}>(Stream<E> s) async {",
+        "  @@PROBE take{N}|take{N}@@",
+        "  return await s.first;",
+        "}"
+      ],
+      "flow": [
+        "final Stream<Msg{N}> s = Stream.fromIterable([Msg{N}({SRC}, {K})]);",
+        "final m = await take{N}(s);",
+        "{SINK}(m.val);"
+      ],
+      "ctrl": [
+        "final Stream<Msg{N}> s = Stream.fromIterable([Msg{N}({SRC}, {K})]);",
+        "final m = await take{N}(s);",
+        "{SINK}(m.fixed);"
+      ]
+    }
+  ]
+}
