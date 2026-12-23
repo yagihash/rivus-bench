@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.63.0](https://github.com/yagihash/rivus-bench/compare/v0.62.0...v0.63.0) - 2026-12-23
+
+### Features
+- feat(axes): add the shared axis (Go, Dart, Rust) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1027
+### Other changes
+- test: fail in CI, not skip, when a toolchain is missing by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1025
+
 ## [v0.62.0](https://github.com/yagihash/rivus-bench/compare/v0.61.0...v0.62.0) - 2026-12-23
 
 ### Features
