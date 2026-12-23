@@ -1,0 +1,47 @@
+{
+  "axis": "hostdep",
+  "variants": [
+    {
+      "name": "direct",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "final other = {K};", "{SINK}(run(() => (@@EPROBE func-lit|() =>@@, held).$2));"],
+      "ctrl": ["final held = {SRC};", "final other = {K};", "{SINK}(run(() => (@@EPROBE func-lit|() =>@@, other).$2));"]
+    },
+    {
+      "name": "arg",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "final other = {K};", "{SINK}(startSpan((span) => (@@EPROBE func-lit|(span) =>@@, held).$2));"],
+      "ctrl": ["final held = {SRC};", "final other = {K};", "{SINK}(startSpan((span) => (@@EPROBE func-lit|(span) =>@@, other).$2));"]
+    },
+    {
+      "name": "async",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "final other = {K};", "{SINK}(await later(() async => (@@EPROBE func-lit|() async =>@@, held).$2));"],
+      "ctrl": ["final held = {SRC};", "final other = {K};", "{SINK}(await later(() async => (@@EPROBE func-lit|() async =>@@, other).$2));"]
+    },
+    {
+      "name": "relay",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "{SINK}(relay(() {", "  @@PROBE func-lit|()@@", "  final seen = held;", "  return seen;", "}));"],
+      "ctrl": ["final held = {SRC};", "{SINK}(relay(() {", "  @@PROBE func-lit|()@@", "  final seen = held;", "  return {K2};", "}));"]
+    },
+    {
+      "name": "iface",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "final other = {K};", "final got = runner().go(() => (@@EPROBE func-lit|() =>@@, held).$2);", "{SINK}(got);"],
+      "ctrl": ["final held = {SRC};", "final other = {K};", "final got = runner().go(() => (@@EPROBE func-lit|() =>@@, held).$2);", "{SINK}(other);"]
+    },
+    {
+      "name": "field",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/rb_hostdep.dart"],
+      "flow": ["final held = {SRC};", "final other = {K};", "final kept = Keeper(() => (@@EPROBE func-lit|() =>@@, held).$2);", "{SINK}(kept.fire());"],
+      "ctrl": ["final held = {SRC};", "final other = {K};", "final kept = Keeper(() => (@@EPROBE func-lit|() =>@@, other).$2);", "{SINK}(kept.fire());"]
+    }
+  ]
+}

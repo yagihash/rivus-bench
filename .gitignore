@@ -2,3 +2,5 @@ COVERAGE.md
 /fixtures/rust/*/target/
 /fixtures/rust/*/Cargo.lock
 /templates/**/.claude/
+/harness/rt/dart-pubcache/active_roots/
+/axes/dart/.dart_tool/
