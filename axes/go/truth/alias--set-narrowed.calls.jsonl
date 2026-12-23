@@ -1,0 +1,4 @@
+{"callee":"fixture.go:29:6 markString","fixture":"alias--set-narrowed","implicit":false,"site":"fixture.go:37:2"}
+{"callee":"fixture.go:29:6 markString","fixture":"alias--set-narrowed","implicit":false,"site":"fixture.go:43:2"}
+{"callee":"fixture.go:9:6 markInt","fixture":"alias--set-narrowed","implicit":false,"site":"fixture.go:17:2"}
+{"callee":"fixture.go:9:6 markInt","fixture":"alias--set-narrowed","implicit":false,"site":"fixture.go:23:2"}

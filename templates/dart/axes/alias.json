@@ -914,6 +914,150 @@
         "s.f!({SRC});",
         "check{N}(r);"
       ]
+    },
+    {
+      "name": "held-generic",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Two{N}<E> {",
+        "  final E first;",
+        "  final E second;",
+        "",
+        "  Two{N}(this.first, this.second);",
+        "}"
+      ],
+      "flow": [
+        "final a = Obj{N}({K});",
+        "final b = Obj{N}({K2});",
+        "final h = Two{N}<Obj{N}>(a, b);",
+        "h.first.val = {SRC};",
+        "{SINK}(a.val);"
+      ],
+      "ctrl": [
+        "final a = Obj{N}({K});",
+        "final b = Obj{N}({K2});",
+        "final h = Two{N}<Obj{N}>(a, b);",
+        "h.first.val = {SRC};",
+        "{SINK}(b.val);"
+      ]
+    },
+    {
+      "name": "held-static",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "class Reg{N} {",
+        "  static Obj{N}? one;",
+        "  static Obj{N}? two;",
+        "}"
+      ],
+      "flow": [
+        "final a = Obj{N}({K});",
+        "final b = Obj{N}({K2});",
+        "Reg{N}.one = a;",
+        "Reg{N}.two = b;",
+        "Reg{N}.one!.val = {SRC};",
+        "{SINK}(a.val);"
+      ],
+      "ctrl": [
+        "final a = Obj{N}({K});",
+        "final b = Obj{N}({K2});",
+        "Reg{N}.one = a;",
+        "Reg{N}.two = b;",
+        "Reg{N}.one!.val = {SRC};",
+        "{SINK}(b.val);"
+      ]
+    },
+    {
+      "name": "held-global-list",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "final list{N} = <Obj{N}>[];"
+      ],
+      "flow": [
+        "final a = Obj{N}({K});",
+        "final b = Obj{N}({K2});",
+        "list{N}..clear()..add(a)..add(b);",
+        "list{N}[0].val = {SRC};",
+        "{SINK}(a.val);"
+      ],
+      "ctrl": [
+        "final a = Obj{N}({K});",
+        "final b = Obj{N}({K2});",
+        "list{N}..clear()..add(a)..add(b);",
+        "list{N}[0].val = {SRC};",
+        "{SINK}(b.val);"
+      ]
+    },
+    {
+      "name": "held-global-map",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "",
+        "  Obj{N}(this.val);",
+        "}",
+        "",
+        "final map{N} = <String, Obj{N}>{};"
+      ],
+      "flow": [
+        "final a = Obj{N}({K});",
+        "final b = Obj{N}({K2});",
+        "map{N}['one'] = a;",
+        "map{N}['two'] = b;",
+        "map{N}['one']!.val = {SRC};",
+        "{SINK}(a.val);"
+      ],
+      "ctrl": [
+        "final a = Obj{N}({K});",
+        "final b = Obj{N}({K2});",
+        "map{N}['one'] = a;",
+        "map{N}['two'] = b;",
+        "map{N}['one']!.val = {SRC};",
+        "{SINK}(b.val);"
+      ]
+    },
+    {
+      "name": "set-narrowed",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} val;",
+        "  {T} rest;",
+        "",
+        "  Obj{N}(this.val, this.rest);",
+        "}",
+        "",
+        "void mark{N}<E>(E x, {T} v) {",
+        "  @@PROBE mark{N}|mark{N}@@",
+        "  if (x is Obj{N}) {",
+        "    x.val = v;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final a = Obj{N}({K}, {K2});",
+        "mark{N}(a, {SRC});",
+        "{SINK}(a.val);"
+      ],
+      "ctrl": [
+        "final a = Obj{N}({K}, {K2});",
+        "mark{N}(a, {SRC});",
+        "{SINK}(a.rest);"
+      ]
     }
   ]
 }
