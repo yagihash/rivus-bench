@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.60.0](https://github.com/yagihash/rivus-bench/compare/v0.59.0...v0.60.0) - 2026-12-22
+
+### Features
+- feat(axes): alias through a real Dart setter and getter by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1015
+### Bug Fixes
+- fix: make committed Dart fixtures compile when a local hid the probe by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1016
+### Other changes
+- test(scale): fail on a broken rustc link in CI; share cross-language helpers by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1012
+- fix(axes): write the variant list of _meta.json on a take with -only by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1014
+
 ## [v0.59.0](https://github.com/yagihash/rivus-bench/compare/v0.58.1...v0.59.0) - 2026-12-22
 
 ### Features
