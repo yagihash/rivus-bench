@@ -22,8 +22,7 @@ func goBigdep(o Options) (Program, error) {
 	if err != nil {
 		return Program{}, err
 	}
-	lib := Source{"biglib/go.mod", []byte(strings.Replace(string(mod.Text), "scalebench", "biglib", 1))}
-	mod.Text = append(mod.Text, "\nrequire biglib v0.0.0\n\nreplace biglib => ./biglib\n"...)
+	mod, lib := goReplaced(mod, "biglib")
 	srcs := []Source{{"bench.go", []byte(goBench)}, mod, lib}
 	filler := o.N - m
 	libFiles := (o.N + o.PerFile - 1) / o.PerFile
@@ -97,6 +96,14 @@ func goBigdep(o Options) (Program, error) {
 	// functions: the filler, then each lane's variant of the M API functions and the M units; the library is shared by the lanes
 	c := Counts{Functions: filler + 2*m*nl, Types: sh.Types(o.N), Sources: m * nl, Sinks: m * nl, LibFiles: libFiles + 1}
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
+}
+
+// goReplaced makes name a module of its own, in the directory of that name, that the root module requires by `replace`: it returns
+// the root go.mod and the dependency's.
+func goReplaced(root Source, name string) (Source, Source) {
+	dep := Source{name + "/go.mod", []byte(strings.Replace(string(root.Text), "scalebench", name, 1))}
+	root.Text = append(root.Text, fmt.Sprintf("\nrequire %[1]s v0.0.0\n\nreplace %[1]s => ./%[1]s\n", name)...)
+	return root, dep
 }
 
 // apiNames are the Go names of the API kinds, in the order of APIKinds.

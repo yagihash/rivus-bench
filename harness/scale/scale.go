@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep"}
 )
 
 // Limits of -n. A shape may have a lower upper limit (Shape.MaxN).
@@ -59,8 +59,8 @@ type Counts struct {
 	Files       int `json:"files"`
 	Functions   int `json:"functions"`
 	ImportEdges int `json:"import_edges,omitempty"`      // -pkgs only: imports between the packages (see Shape.Pkgs)
-	LibFiles    int `json:"library_files,omitempty"`     // bigdep only: the files of biglib/
-	LibFuncs    int `json:"library_functions,omitempty"` // bigdep only: the N functions of biglib/ (Functions is the library and the application)
+	LibFiles    int `json:"library_files,omitempty"`     // bigdep and wrapdep only: the files of the dependency
+	LibFuncs    int `json:"library_functions,omitempty"` // bigdep and wrapdep only: the functions of the dependency, which Functions includes
 	Lines       int `json:"lines"`
 	Packages    int `json:"packages,omitempty"` // -pkgs only: the packages the units are split into, and the api package of dispatch
 	Rows        int `json:"rows"`
@@ -70,35 +70,43 @@ type Counts struct {
 	Types       int `json:"types"`
 }
 
+// Dependency is where the dependency of a program is, in meta.json.
+type Dependency struct {
+	App  string `json:"app,omitempty"` // the application's directory, when it is not the whole program (Dart)
+	Dir  string `json:"dir"`           // Kind "pub-cache": what PUB_CACHE names; else the directory of the dependency
+	Kind string `json:"kind"`          // "module" (Go), "crate" (Rust) or "pub-cache" (Dart)
+}
+
 // Meta is meta.json (keys in alphabetical order, see Flow).
 type Meta struct {
-	API         int      `json:"api,omitempty"`      // bigdep only: -api M, the API functions the application calls
-	Calls       int      `json:"calls,omitempty"`    // ctxscc only: -calls K, when not 1
-	Closures    *int     `json:"closures,omitempty"` // ctxscc only: -closures C (a pointer, since 0 is a value)
-	Complete    bool     `json:"complete"`
-	Counts      Counts   `json:"counts"`
-	Depth       *int     `json:"depth,omitempty"`  // wide and wrap -wrap-arg wide: -nest D, as of hooks (a pointer, since 0 is a value); recvswap: -depth D
-	Fields      int      `json:"fields,omitempty"` // wide, wrap -wrap-arg wide, ctxscc and recclosure: -fields F
-	Filled      int      `json:"filled,omitempty"` // wide and wrap -wrap-arg wide: -filled K, when not 1
-	FlowSources []int    `json:"flow_sources"`
-	Hops        int      `json:"hops,omitempty"` // wide and wrap -wrap-arg wide: -hops H
-	Lang        string   `json:"lang"`
-	LangVersion string   `json:"lang_version"`
-	Levels      int      `json:"levels,omitempty"` // wrap only: -levels L
-	MaxN        int      `json:"max_n,omitempty"`  // the largest N the language builds (a cap), 0 for none
-	N           int      `json:"n"`
-	PerFile     int      `json:"per_file"`
-	PerFunc     int      `json:"per_func,omitempty"`  // hooks only: -per-func Q, when not 100
-	Pkgs        int      `json:"pkgs,omitempty"`      // -pkgs P, only when the program is split (P > 1)
-	Places      int      `json:"places,omitempty"`    // hooks only: -places P
-	Rebuild     int      `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
-	RunMaxN     int      `json:"run_max_n,omitempty"` // the largest N at which the program may be run, 0 for no limit
-	Schema      int      `json:"schema"`
-	Shape       string   `json:"shape"`
-	Toolchain   string   `json:"toolchain"`
-	Types       []string `json:"types"`
-	Window      int      `json:"window,omitempty"`   // recvswap only: W, the nodes one call walks
-	WrapArg     string   `json:"wrap_arg,omitempty"` // wrap only: "wide" for -wrap-arg wide
+	API         int         `json:"api,omitempty"`      // bigdep only: -api M, the API functions the application calls
+	Calls       int         `json:"calls,omitempty"`    // ctxscc only: -calls K, when not 1
+	Closures    *int        `json:"closures,omitempty"` // ctxscc only: -closures C (a pointer, since 0 is a value)
+	Complete    bool        `json:"complete"`
+	Counts      Counts      `json:"counts"`
+	Dependency  *Dependency `json:"dependency,omitempty"` // wrapdep only
+	Depth       *int        `json:"depth,omitempty"`      // wide and wrap -wrap-arg wide: -nest D, as of hooks (a pointer, since 0 is a value); recvswap: -depth D
+	Fields      int         `json:"fields,omitempty"`     // wide, wrap -wrap-arg wide, ctxscc and recclosure: -fields F
+	Filled      int         `json:"filled,omitempty"`     // wide and wrap -wrap-arg wide: -filled K, when not 1
+	FlowSources []int       `json:"flow_sources"`
+	Hops        int         `json:"hops,omitempty"` // wide and wrap -wrap-arg wide: -hops H
+	Lang        string      `json:"lang"`
+	LangVersion string      `json:"lang_version"`
+	Levels      int         `json:"levels,omitempty"` // wrap only: -levels L
+	MaxN        int         `json:"max_n,omitempty"`  // the largest N the language builds (a cap), 0 for none
+	N           int         `json:"n"`
+	PerFile     int         `json:"per_file"`
+	PerFunc     int         `json:"per_func,omitempty"`  // hooks only: -per-func Q, when not 100
+	Pkgs        int         `json:"pkgs,omitempty"`      // -pkgs P, only when the program is split (P > 1)
+	Places      int         `json:"places,omitempty"`    // hooks only: -places P
+	Rebuild     int         `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
+	RunMaxN     int         `json:"run_max_n,omitempty"` // the largest N at which the program may be run, 0 for no limit
+	Schema      int         `json:"schema"`
+	Shape       string      `json:"shape"`
+	Toolchain   string      `json:"toolchain"`
+	Types       []string    `json:"types"`
+	Window      int         `json:"window,omitempty"`   // recvswap only: W, the nodes one call walks
+	WrapArg     string      `json:"wrap_arg,omitempty"` // wrap only: "wide" for -wrap-arg wide
 }
 
 // Program is one generated directory: the named sources, the truth and its meta.
@@ -195,8 +203,8 @@ func (o Options) Validate() error {
 	}
 	if o.Pkgs > 1 {
 		switch o.Shape {
-		case "bigdep":
-			return fmt.Errorf("-pkgs %d: bigdep is one application and one dependency, not P packages", o.Pkgs)
+		case "bigdep", "wrapdep":
+			return fmt.Errorf("-pkgs %d: %s is one application and one dependency, not P packages", o.Pkgs, o.Shape)
 		case "scc", "ctxscc":
 			return fmt.Errorf("-pkgs %d: %s is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs, o.Shape)
 		case "chain", "dispatch":
@@ -340,6 +348,7 @@ func Generate(o Options) (Program, error) {
 		meta.WrapArg = o.WrapArg
 	}
 	meta.Counts = c
+	meta.Dependency = p.Meta.Dependency // set by the renderer: it is a matter of the language
 	p.Meta = meta
 	return p, nil
 }

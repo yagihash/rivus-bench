@@ -52,6 +52,8 @@ func TestShapeCounts(t *testing.T) {
 		"recclosure": func(n int) c { return c{2 * n, n, 2 * n, n, n, n} },
 		// twice: f0..fn and the entry u0; source 0 reaches the sink and source 1 is its control; see twice_test.go
 		"twice": func(n int) c { return c{n + 2, 0, 2, 1, 1, 1} },
+		// wrapdep: wrap0..wrapN and the entry u0; source 0 reaches sink 0, and sink 1 (the constant) is its control; see wrapdep_test.go
+		"wrapdep": func(n int) c { return c{n + 2, 0, 1, 2, 1, 1} },
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
@@ -348,7 +350,7 @@ func legacyRows(s Shape, n int, lane string) []Flow {
 
 func TestOldShapesRowsUnchanged(t *testing.T) {
 	for _, s := range ShapeTables {
-		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" || s.Name == "ctxscc" || s.Name == "hooks" { // shapes with dry sinks came later
+		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" || s.Name == "ctxscc" || s.Name == "hooks" || s.Name == "wrapdep" { // shapes with dry sinks came later
 			continue
 		}
 		for _, n := range []int{3, 12, 50} {
