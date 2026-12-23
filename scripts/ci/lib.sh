@@ -388,6 +388,17 @@ programs_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set programs --no-todo
 }
 
+# The command SPEC §11 gives a user of axes/dart: the committed lock and the committed pub cache resolve it, with no network. It runs on a
+# temporary copy with the same relative layout, so the tree stays as it is.
+check_axes_dart_pub_get() (
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/axes-pub.XXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  git ls-files -z -co --exclude-standard -- axes/dart/pubspec.yaml axes/dart/pubspec.lock harness/rt/dart harness/rt/dart-pubcache |
+    tar -cf - --null -T - | tar -xf - -C "$tmp"
+  cd "$tmp/axes/dart"
+  PUB_CACHE="$PWD/../../harness/rt/dart-pubcache" dart pub get --offline --enforce-lockfile
+)
+
 # `axes_mode <lang>`: the `axes-<lang>` job (G24): the generated fixtures of axes/<lang> are compared with the commit, then the truth is taken
 # twice and each take is compared with the commit (so the two takes are equal to each other and to the commit), then the set is checked.
 # The log says the seconds of each part ("axes <lang> take N: S s"). Nothing to do while the language has no templates/<lang>/axes.
@@ -400,6 +411,8 @@ axes_mode() {
   if [ "$lang" = dart ]; then
     group "dart pub get"
     (cd grammar/dart && dart pub get)
+    group "Resolve axes/dart with the committed pub cache"
+    check_axes_dart_pub_get
   fi
   group "Check the axes files ($lang)"
   "$HARNESS" gen-axes -lang "$lang"

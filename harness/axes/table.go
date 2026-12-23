@@ -40,6 +40,7 @@ var Plan = []PlanAxis{
 	{Axis: "lookup", Variants: lookupVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "alias", Variants: aliasVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "dyn", Variants: dynVariants(), Langs: []string{"go", "dart", "rust"}},
+	{Axis: "hostdep", Variants: hostdepVariants(), Langs: []string{"dart"}},
 }
 
 // PlanAxis is one axis of Plan.
@@ -409,4 +410,13 @@ func validateVariant(axis string, v Variant) []string {
 		bad("ctrl differs from flow in %d lines, not 1", diff)
 	}
 	return errs
+}
+
+// hostdepVariants are the variants of the hostdep axis: a closure of the fixture that captures a value is passed to a function of a hosted
+// pub dependency (truth.DartPubCache), which calls it and hands back its result. The dependency runs it at once (direct), with an argument
+// of its own (arg), after an await (async), through a second function of its own (relay: the captured value is read and the control returns
+// a constant), behind an interface (iface) or later, from an object that keeps it (field). Go and Rust have the shape too and have no table
+// yet, so they have no cells.
+func hostdepVariants() []string {
+	return []string{"direct", "arg", "async", "relay", "iface", "field"}
 }

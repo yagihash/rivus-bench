@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:10:23 func-lit","fixture":"hostdep--field","implicit":true,"kind":"dep-callback","site":"fixture.dart:11:13"}
+{"callee":"fixture.dart:18:23 func-lit","fixture":"hostdep--field","implicit":true,"kind":"dep-callback","site":"fixture.dart:19:13"}
+{"callee":"fixture.dart:26:23 func-lit","fixture":"hostdep--field","implicit":true,"kind":"dep-callback","site":"fixture.dart:27:19"}
+{"callee":"fixture.dart:34:23 func-lit","fixture":"hostdep--field","implicit":true,"kind":"dep-callback","site":"fixture.dart:35:19"}

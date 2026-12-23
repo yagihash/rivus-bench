@@ -47,6 +47,9 @@ var dartConstructs = map[string]dartConstruct{
 	"std-callback": func(text string, e dartEdge) bool {
 		return e.Via == "std" && !(e.ForIn && e.SyncStar) && sdkCallRe.MatchString(text)
 	},
+	// dep-callback: a function of the fixture that the hosted dependency of the hostdep axis calls; the site is the call in the
+	// fixture that entered the dependency, and the runtime says who called (via "dep")
+	"dep-callback": func(_ string, e dartEdge) bool { return e.Stmt == 0 && e.Via == "dep" },
 	// the callee ran in the lazy initializer of a `late` variable, a top-level variable or a static field: the run says so (Stmt), the
 	// site is the read that triggered it (§2.3)
 	"lazy-init": func(_ string, e dartEdge) bool { return e.Stmt != 0 },
@@ -570,8 +573,10 @@ func dartBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]
 	}
 	lv := strings.Join(strings.SplitN(strings.TrimPrefix(gen.DartSDK, "^"), ".", 3)[:2], ".")
 	cfg := fmt.Sprintf(`{"configVersion":2,"packages":[{"name":"rivus_bench_rt","rootUri":%q,"packageUri":"lib/","languageVersion":%q},`+
-		`{"name":"rivus_bench_dart_fixtures","rootUri":"../","packageUri":"lib/","languageVersion":%q}]}`,
-		(&url.URL{Scheme: "file", Path: filepath.ToSlash(filepath.Join(abs, "rt", "dart"))}).String(), lv, lv) // escaped: a path with a space or `%` stays a URI
+		`{"name":"rivus_bench_dart_fixtures","rootUri":"../","packageUri":"lib/","languageVersion":%q},`+
+		`{"name":"rb_hostdep","rootUri":%q,"packageUri":"lib/","languageVersion":%q}]}`,
+		fileURI(filepath.Join(abs, "rt", "dart")), lv, lv,
+		fileURI(filepath.Join(abs, strings.TrimPrefix(DartPubCache, "harness/"), "hosted", "example.invalid", "rb_hostdep-1.0.0")), lv)
 	if err := os.MkdirAll(filepath.Join(dir, "fixtures", "dart", ".dart_tool"), 0o755); err != nil {
 		return "", err
 	}
@@ -579,6 +584,15 @@ func dartBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]
 		return "", err
 	}
 	return dartCompile(filepath.Join(tmp, id+".dill"), filepath.Join(fx, "main.dart"))
+}
+
+// DartPubCache is the pub cache of the hosted dependencies of the Dart fixtures, below the repository root (docs/SPEC.md §11). It is
+// outside axes/dart, so that a tool with that directory as its application does not count the dependency as the project's code.
+const DartPubCache = "harness/rt/dart-pubcache"
+
+// fileURI is the file: URI of path, escaped, so that a path with a space or `%` stays a URI.
+func fileURI(path string) string {
+	return (&url.URL{Scheme: "file", Path: filepath.ToSlash(path)}).String()
 }
 
 // dartCompile compiles main to the kernel file dill (the package config is found next to it).

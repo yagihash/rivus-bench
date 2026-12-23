@@ -1,0 +1,12 @@
+# For a tool that reads axes/dart as one application (docs/SPEC.md §11): the fixtures import the runtime and, for the hostdep axis, a
+# hosted dependency whose pub cache is committed outside this directory.
+name: rivus_bench_axes_dart
+publish_to: none
+environment:
+  sdk: ^3.14.0
+dependencies:
+  rb_hostdep:
+    hosted: https://example.invalid
+    version: 1.0.0
+  rivus_bench_rt:
+    path: ../../harness/rt/dart

@@ -1,0 +1,5 @@
+name: rb_hostdep
+version: 1.0.0
+description: The hosted dependency of the Dart `hostdep` axis (docs/SPEC.md §11). Written here; it is not published anywhere.
+environment:
+  sdk: ^3.14.0

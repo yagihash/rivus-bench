@@ -53,6 +53,9 @@
 //     (List.forEach, List.sort, toList on a mapped iterable), or the body of a `sync*` generator consumed by an
 //     SDK function (o.toList(), `via_entry: "Iterable.toList"`). `site` is the call of the SDK function in the
 //     fixture, `via: "std"`, `via_entry` is that SDK function; no `stmt`.
+//   - dep-callback: a fixture function that the hosted dependency rb_hostdep calls (axis hostdep). `site` is the call that
+//     entered the dependency in the fixture, `via: "dep"`; no `stmt`. It is `dep` only when the frame just above the
+//     function is in the dependency: if std stands between the two, it is `std`, which dep-callback does not claim.
 //   - sync-star-iterate: the body of a `sync*` generator, which runs when a for-in asks the iterator for its
 //     first element. `site` is the iterable of the loop, `via: "std"`, no `via_entry` (the source calls no API)
 //     and `via_syntax: "sync-star-iteration"`; no `stmt`.
@@ -115,6 +118,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+/// The URI prefix of the frames of the hosted dependency (harness/rt/dart-pubcache).
+const _depPrefix = 'package:rb_hostdep/';
 
 /// The number of d() calls above which a run is aborted with an error.
 const int maxD = 8;
@@ -266,7 +272,7 @@ String normalize(String name) {
 ///
 /// frames[0] is p, frames[1] the callee, frames[2] the caller. If the caller is
 /// in the fixture file it is the site. Otherwise the site is the first fixture
-/// frame above it, with via "std". The frames below it are VM internals: the
+/// frame above it, with via "std", or "dep" (the hosted dependency called the callee). The frames below it are VM internals: the
 /// harness takes via_entry from the source, never from them (§2.3). With no fixture frame at all (the driver
 /// calls the entry) the call is recorded with file "" and line/col 0.
 /// It opens an activation and returns its number, which the function passes to [pe] when
@@ -312,7 +318,8 @@ int p(String callee) {
         c['file'] = fr[i].rel!;
         c['line'] = fr[i].line;
         c['col'] = fr[i].col;
-        c['via'] = 'std';
+        // 'dep' when the frame just above the callee is in the hosted dependency of the hostdep axis: it called the callee itself.
+        c['via'] = fr[2].file.startsWith(_depPrefix) ? 'dep' : 'std';
         break;
       }
     }

@@ -17,7 +17,8 @@ check_dart_compiles() (
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/dart-compile.XXXXXX")
   trap 'rm -rf "$tmp"' EXIT
   trees=(fixtures axes combos stdlib codegen)
-  git ls-files -z -co --exclude-standard -- "${trees[@]/%//dart/*.dart}" harness/rt/dart/lib |
+  dep=harness/rt/dart-pubcache/hosted/example.invalid/rb_hostdep-1.0.0
+  git ls-files -z -co --exclude-standard -- "${trees[@]/%//dart/*.dart}" harness/rt/dart/lib "$dep/lib" |
     tar -cf - --null -T - | tar -xf - -C "$tmp"
   find "$tmp/combos/dart/xmod" -path '*/app/*.dart' -exec perl -pi -e "s{'package:xmod_lib/}{'../lib/lib/}" {} +
   lang=$(sed -n 's/^  sdk: \^\([0-9]*\.[0-9]*\).*/\1/p' harness/rt/dart/pubspec.yaml)
@@ -25,6 +26,7 @@ check_dart_compiles() (
   cat >"$tmp/.dart_tool/package_config.json" <<JSON
 {"configVersion":2,"packages":[
 {"name":"rivus_bench_rt","rootUri":"../harness/rt/dart","packageUri":"lib/","languageVersion":"$lang"},
+{"name":"rb_hostdep","rootUri":"../$dep","packageUri":"lib/","languageVersion":"$lang"},
 {"name":"committed","rootUri":"../","languageVersion":"$lang"}]}
 JSON
   cd "$tmp"

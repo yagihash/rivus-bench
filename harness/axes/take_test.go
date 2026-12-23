@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -147,8 +148,48 @@ func TestMeta(t *testing.T) {
 	if err := json.Unmarshal(b, &m); err != nil {
 		t.Fatal(err)
 	}
-	if m["toolchain"] != "go1.27.5" || m["contexts"] != nil || len(m["axes"].(map[string]any)) != len(Plan) {
+	if m["toolchain"] != "go1.27.5" || m["contexts"] != nil || len(m["axes"].(map[string]any)) != len(PlanFor("go")) {
 		t.Errorf("%s", b)
+	}
+	if m["pub_cache"] != nil {
+		t.Errorf("go has no pub cache: %s", b)
+	}
+}
+
+// Every committed Dart fixture that imports the hosted dependency belongs to an axis that _meta.json's pub_cache names, and the directory
+// it names holds the dependency.
+func TestMetaPubCache(t *testing.T) {
+	root := filepath.Join("..", "..")
+	b, err := Meta(root, "dart")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m struct {
+		PubCache struct {
+			Dir  string   `json:"dir"`
+			Axes []string `json:"axes"`
+		} `json:"pub_cache"`
+	}
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	lib := filepath.Join(root, m.PubCache.Dir, "hosted", "example.invalid", "rb_hostdep-1.0.0", "lib", "rb_hostdep.dart")
+	if _, err := os.Stat(lib); err != nil {
+		t.Error(err)
+	}
+	files, err := filepath.Glob(filepath.Join(root, "axes", "dart", "fixtures", "*", "*.dart"))
+	if err != nil || len(files) == 0 {
+		t.Fatal(files, err)
+	}
+	for _, f := range files {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		axis, _, _ := strings.Cut(filepath.Base(filepath.Dir(f)), "--")
+		if strings.Contains(string(src), "'package:rb_hostdep/") && !slices.Contains(m.PubCache.Axes, axis) {
+			t.Errorf("%s needs the pub cache, and pub_cache.axes does not name %s", f, axis)
+		}
 	}
 }
 

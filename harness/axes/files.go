@@ -64,6 +64,9 @@ func Meta(root, lang string) ([]byte, error) {
 		axes[p.Axis] = p.Variants
 	}
 	m["axes"], m["types"] = axes, Types
+	if lang == "dart" { // the fixtures that import a hosted dependency, and the pub cache that has it (docs/SPEC.md §11)
+		m["pub_cache"] = map[string]any{"dir": truth.DartPubCache, "axes": []string{"hostdep"}}
+	}
 	return truth.Canon(m)
 }
 
