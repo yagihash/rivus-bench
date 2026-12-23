@@ -126,6 +126,11 @@ if run_part tests; then
   # (func TestDart...). -v so that the log shows each one ran and none skipped.
   group "Test the Dart scale renderers"
   go test -v ./harness/scale -run Dart
+
+  # The tests of the program take that need dart, picked by name as above. -v for the same reason. They generate and take their own
+  # testdata programs and no program of programs/dart, so no holdout.
+  group "Test the Dart program take"
+  go test -v ./harness/programs ./harness/programs/darttake -run Dart
 fi
 
 if run_part static; then

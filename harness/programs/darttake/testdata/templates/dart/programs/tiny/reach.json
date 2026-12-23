@@ -1,7 +1,7 @@
 {
   "implicit_calls": ["tostring"],
   "scenarios": ["req-ok", "req-ow"],
-  "uses": {"kinds": [], "ctxs": ["call", "closure", "return"]},
+  "uses": {"kinds": ["ClassDeclaration", "FunctionDeclaration", "IfStatement"], "ctxs": ["call", "closure", "return"]},
   "layers": {"svc": "arg-param", "clo": "closure-call", "dead": "arg-param"},
   "reach": [
     {"scenario": "req-ok", "from": "r-id", "to": "k-out", "reached": true, "via": ["svc", "clo"], "ctxs": ["return", "call", "closure"]},
