@@ -703,6 +703,120 @@
         "s.f({SRC})",
         "check{N}(t)"
       ]
+    },
+    {
+      "name": "held-generic",
+      "decls": [
+        "type obj{N} struct{ v {T} }",
+        "",
+        "type two{N}[E any] struct{ first, second E }"
+      ],
+      "flow": [
+        "a := &obj{N}{v: {K}}",
+        "b := &obj{N}{v: {K2}}",
+        "h := two{N}[*obj{N}]{a, b}",
+        "h.first.v = {SRC}",
+        "{SINK}(a.v)"
+      ],
+      "ctrl": [
+        "a := &obj{N}{v: {K}}",
+        "b := &obj{N}{v: {K2}}",
+        "h := two{N}[*obj{N}]{a, b}",
+        "h.first.v = {SRC}",
+        "{SINK}(b.v)"
+      ]
+    },
+    {
+      "name": "held-static",
+      "decls": [
+        "type obj{N} struct{ v {T} }",
+        "",
+        "var one{N}, two{N} *obj{N}"
+      ],
+      "flow": [
+        "a := &obj{N}{v: {K}}",
+        "b := &obj{N}{v: {K2}}",
+        "one{N} = a",
+        "two{N} = b",
+        "one{N}.v = {SRC}",
+        "{SINK}(a.v)"
+      ],
+      "ctrl": [
+        "a := &obj{N}{v: {K}}",
+        "b := &obj{N}{v: {K2}}",
+        "one{N} = a",
+        "two{N} = b",
+        "one{N}.v = {SRC}",
+        "{SINK}(b.v)"
+      ]
+    },
+    {
+      "name": "held-global-list",
+      "decls": [
+        "type obj{N} struct{ v {T} }",
+        "",
+        "var list{N} []*obj{N}"
+      ],
+      "flow": [
+        "a := &obj{N}{v: {K}}",
+        "b := &obj{N}{v: {K2}}",
+        "list{N} = append(list{N}[:0], a, b)",
+        "list{N}[0].v = {SRC}",
+        "{SINK}(a.v)"
+      ],
+      "ctrl": [
+        "a := &obj{N}{v: {K}}",
+        "b := &obj{N}{v: {K2}}",
+        "list{N} = append(list{N}[:0], a, b)",
+        "list{N}[0].v = {SRC}",
+        "{SINK}(b.v)"
+      ]
+    },
+    {
+      "name": "held-global-map",
+      "decls": [
+        "type obj{N} struct{ v {T} }",
+        "",
+        "var map{N} = map[string]*obj{N}{}"
+      ],
+      "flow": [
+        "a := &obj{N}{v: {K}}",
+        "b := &obj{N}{v: {K2}}",
+        "map{N}[\"one\"] = a",
+        "map{N}[\"two\"] = b",
+        "map{N}[\"one\"].v = {SRC}",
+        "{SINK}(a.v)"
+      ],
+      "ctrl": [
+        "a := &obj{N}{v: {K}}",
+        "b := &obj{N}{v: {K2}}",
+        "map{N}[\"one\"] = a",
+        "map{N}[\"two\"] = b",
+        "map{N}[\"one\"].v = {SRC}",
+        "{SINK}(b.v)"
+      ]
+    },
+    {
+      "name": "set-narrowed",
+      "decls": [
+        "type obj{N} struct{ val, rest {T} }",
+        "",
+        "func mark{N}[E any](x E, v {T}) {",
+        "\tif b, ok := any(x).(*obj{N}); ok {",
+        "\t\tb.val = v",
+        "\t}",
+        "}"
+      ],
+      "flow": [
+        "a := &obj{N}{val: {K}, rest: {K2}}",
+        "mark{N}(a, {SRC})",
+        "{SINK}(a.val)"
+      ],
+      "ctrl": [
+        "a := &obj{N}{val: {K}, rest: {K2}}",
+        "mark{N}(a, {SRC})",
+        "{SINK}(a.rest)"
+      ]
     }
   ]
 }

@@ -671,7 +671,7 @@ Each G28 axis is one mechanism per fixture: a fixture passes through exactly one
   - `rd-N`: a shallow write and a deep read path, e.g. `f.files[i].Content.ID[j]`, N = 3 to 5.
 - **`combo`** (20 variants): two mechanisms on purpose. `elem-field-key`, `-val`, `-mapkey` and `-mapval` (the key side against the value side of a tuple or a map entry); `elem-field-cap-field` (an element that holds a closure that captures a value with a field); `inst-field` (the same field of two values); `alias-elem-*` (a write through a reference held by an element: `index`, `for`, `pop`, `into-iter`, `iter-mut`, `box`); `alias-key-*` (the same by a map entry: `direct`, `ref`, `values`, `iter`); `elem-alias-*` (the reverse: an element is written, then read through another reference to the same element: `ref` takes the reference first and writes by index, `late` takes it after the write, `two` writes through one reference and reads through another, `call` gets the reference from a function; the control reads the other field, or the reference to another element; Go and Rust use a pointer or reference, Dart's objects are references, and where Rust cannot write while a reference is held, `ref` and `two` hold the elements as `Rc<RefCell<..>>`). In Go the `mapkey` and `mapval` variants write `_, _ = k, v` after the range clause: the compiler rejects an unused variable, so the line is there for the language, not to hide a use from a tool.
 - **`lookup`** (9 variants): a selection by a key comparison, each through one mechanism: `scan`, `find`, `map`, `miss` (the not-found side), `fifo` (append, then read at `pos++`), `pred-find`, `pred-filter`, `pred-named` (a std function that takes a predicate, over a table of constant key and value pairs: `slices.IndexFunc`, `firstWhere` / `where(..).toList()`, `Iterator::find` / `filter(..).collect()`; the closure captures the source and only compares it with the key (`!=`, so it always finds the first element); the flow holds the source in a table value, the control holds constants; `pred-named` calls a named function from the closure; Go's `pred-filter` is `n/a`: its std has no filter over a slice) and `constkey` (a set and a get with a constant key over `slots[i].v`).
-- **`alias`** (26 variants): two names for one storage location, each through one mechanism: a reference to a local `local`, one passed into a call `call`, one kept in a container `held`, a reference to a field `field`. In the seven `set-*` the second name is made inside a called function: a method of `B` keeps the object `o`, the caller writes through `b` and reads `o` (Rust: the objects are `Rc<RefCell<..>>`; only `set-setter` is `n/a` there and in Go):
+- **`alias`** (31 variants): two names for one storage location, each through one mechanism: a reference to a local `local`, one passed into a call `call`, one kept in a container `held`, a reference to a field `field`. In the seven `set-*` the second name is made inside a called function: a method of `B` keeps the object `o`, the caller writes through `b` and reads `o` (Rust: the objects are `Rc<RefCell<..>>`; only `set-setter` is `n/a` there and in Go):
   - `set-field`: the method sets a field; the control gives it another object.
   - `set-method`: as `set-field`, and the write is a method of `B` too; the control as above.
   - `set-nested`: the method sets a nested field; the control as above.
@@ -696,6 +696,14 @@ Each G28 axis is one mechanism per fixture: a fixture passes through exactly one
   - `new-closure`: it registers a closure that captures the object, and returns the object; the caller writes through the closure.
   - `new-self`: the new object holds a closure that captures the object (Rust: the closure holds a `Weak` to it, so nothing leaks).
   - `new-store-ret-check`, `new-closure-check`, `new-self-check`: as the variant without `-check`, with the sink in `check(o)` (`sink_in: decls`).
+
+  In the four `held-*` two objects `a` and `b` are put into another place, a field of the object is written through that place and read from `a`; the control reads `b`. A static variable and a global container are the same ones in the flow and the control, so each function overwrites every slot (the list is cleared or replaced) before it writes through them, and nothing carries over from an earlier run (Rust: the objects are `Arc<Mutex<..>>`, in `held-generic` `Rc<RefCell<..>>`):
+  - `held-generic`: the fields of a generic type, whose type is its type parameter.
+  - `held-static`: two static variables (Go: package variables; Dart: `static` fields; Rust: `static Mutex<..>`).
+  - `held-global-list`: the first element of a global list.
+  - `held-global-map`: the value of a key of a global map.
+
+  `set-narrowed`: a generic function takes the object as a value of its type parameter, narrows it to the concrete type (Go: a type assertion on `any(x)`; Dart: `is`; Rust: `Any::downcast_mut`) and writes one field; the control reads the other field of the same object.
 
 **Names.** Variant names match `^[a-z][a-z0-9-]*$`, so they may hold digits and hyphens. The fixture is `<axis>--<variant>` (for example `depth--elfld-3`) and its coverage id is `<lang>-axis-<axis>--<variant>`.
 
@@ -747,14 +755,14 @@ Go and Rust have the `throwdep` shape too and do not have the axis yet, so they 
 | `depth` | 31 | 31 | 31 |
 | `combo` | 20 | 20 | 20 |
 | `lookup` | 9 | 9 | 9 |
-| `alias` | 26 | 26 | 26 |
+| `alias` | 31 | 31 | 31 |
 | `dyn` | 12 | 12 | 12 |
 | `shared` | 9 | 9 | 9 |
 | `hostdep` | — | 6 | — |
 | `throwstd` | — | 5 | — |
 | `throwdep` | — | 3 | — |
-| cells | 213 | 227 | 213 |
-| fixtures | 190 | 212 | 205 |
+| cells | 218 | 232 | 218 |
+| fixtures | 195 | 217 | 210 |
 | `n/a` cells | 23 | 15 | 8 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types. The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

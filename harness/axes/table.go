@@ -240,6 +240,11 @@ func lookupVariants() []string {
 // ret-<shape>: a function returns its argument, or a method a field, as it is, and the caller writes through the result (ret-arg; -other: as
 // arg, with a control that gets a new object; -get: a method returns the field; -chain: through two functions; -check: the sink is in a
 // function that reads the object, sink_in: decls; -getter: a getter returns the field). The control calls a function that returns a copy, or for other a new object.
+// held-<place>: an object is put into another place (generic: a field whose type is a type parameter; static: a static variable;
+// global-list, global-map: an element of a global container), its field is written through that place and read from the original variable.
+// The statics and global containers are shared by the flow and the control, so each function overwrites every slot before it writes.
+// set-narrowed: a generic function narrows its argument of a type parameter to a concrete type and writes a field.
+//
 // set-setter and ret-getter are Dart only: Go and Rust have no property syntax that calls a function, so theirs are n/a.
 //
 // new-<shape>: a called function makes one object and lets it out in two places; the caller writes through one and reads the other
@@ -250,7 +255,8 @@ func aliasVariants() []string {
 	return []string{"local", "call", "held", "field", "set-field", "set-method", "set-nested", "set-elem", "set-replace", "set-check", "set-setter",
 		"ret-arg", "ret-other", "ret-get", "ret-chain", "ret-check", "ret-getter",
 		"new-store-ret", "new-two-args", "new-two-res", "new-loop", "new-closure", "new-self", "new-store-ret-check",
-		"new-closure-check", "new-self-check"}
+		"new-closure-check", "new-self-check",
+		"held-generic", "held-static", "held-global-list", "held-global-map", "set-narrowed"}
 }
 
 // dynVariants are the variants of the dyn axis (DYN-a): a method called on an interface value that went through a std container, whose
