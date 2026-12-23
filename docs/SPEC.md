@@ -740,7 +740,7 @@ Each G28 axis is one mechanism per fixture: a fixture passes through exactly one
 
 `getter` and `factory` are `n/a` in Go and Rust: no property syntax calls a function and there is no constructor, so a function that returns the shared object is `shared--field`.
 
-**`hostdep` (Dart).** A closure of the project that captures a value is passed to a function of a **hosted pub dependency**, which calls it and returns its result. A tool that does not model what an unread dependency does with a callback loses the flow, or reports the control. The dependency is `rb_hostdep` 1.0.0, hosted at `https://example.invalid`, written for this repository and committed as a pub cache under `harness/rt/dart-pubcache/`, outside `axes/dart`, so that a tool that opens `axes/dart` as one application does not count it as the project's own code. The variants are `direct` (the closure is called and its result returned), `arg` (the dependency passes the closure an argument), `async` (called after an `await`), `relay` (handed on to a second function of the dependency; the closure reads the capture in both, and the control returns a constant), `iface` (through an interface whose implementation is the dependency's) and `field` (stored in an object of the dependency and called by a later method). Each body has one `dep-callback` edge (§3). Go and Rust have the shape too and do not have the axis yet, so they have no cells for it, and it is not `n/a`.
+**`hostdep` (Dart).** A closure of the project that captures a value is passed to a function of a **hosted pub dependency**, which calls it and returns its result. A tool that does not model what an unread dependency does with a callback loses the flow, or reports the control. The dependency is `rb_hostdep` 1.0.0, hosted at `https://example.invalid`, written for this repository and committed as a pub cache under `harness/rt/dart-pubcache/`, outside `axes/dart`, so that a tool that opens `axes/dart` as one application does not count it as the project's own code. The variants are `direct` (the closure is called and its result returned), `arg` (the dependency passes the closure an argument), `async` (called after an `await`), `relay` (handed on to a second function of the dependency; the closure reads the capture in both, and the control returns a constant), `iface` (through an interface whose implementation is the dependency's) `field` (stored in an object of the dependency and called by a later method), and `wrap` and `wrap-twice` (the dependency puts the function it got in a closure of its own, once or twice, before another function calls it; these two are in the dependency's second library, `wrap.dart`). Each body has one `dep-callback` edge (§3). Go and Rust have the shape too and do not have the axis yet, so they have no cells for it, and it is not `n/a`.
 
 - **The cache.** `axes/dart/_meta.json` has `pub_cache`: `{"axes": ["hostdep", "throwdep"], "dir": "harness/rt/dart-pubcache"}`, the cache directory relative to the repository root and the axes whose fixtures need it. To resolve the packages: `cd axes/dart && PUB_CACHE="$PWD/../../harness/rt/dart-pubcache" dart pub get --offline --enforce-lockfile`. An analysis of those fixtures needs `PUB_CACHE` set to the absolute path of that directory when it runs, not only for `pub get`.
 
@@ -782,12 +782,12 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 | `alias` | 31 | 31 | 31 |
 | `dyn` | 12 | 12 | 12 |
 | `shared` | 9 | 9 | 9 |
-| `hostdep` | — | 6 | — |
+| `hostdep` | — | 8 | — |
 | `throwstd` | — | 5 | — |
 | `throwdep` | — | 3 | — |
 | `stream` | — | 4 | — |
-| cells | 218 | 236 | 218 |
-| fixtures | 195 | 221 | 210 |
+| cells | 218 | 238 | 218 |
+| fixtures | 195 | 223 | 210 |
 | `n/a` cells | 23 | 15 | 8 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types. The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
