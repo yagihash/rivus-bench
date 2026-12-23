@@ -48,7 +48,8 @@ var dartConstructs = map[string]dartConstruct{
 		return e.Via == "std" && !(e.ForIn && e.SyncStar) && sdkCallRe.MatchString(text)
 	},
 	// dep-callback: a function of the fixture that the hosted dependency of the hostdep axis calls; the site is the call in the
-	// fixture that entered the dependency, and the runtime says who called (via "dep")
+	// fixture that entered the dependency, or, when the dependency calls the closure after it has suspended (hostdep--async), the `await`
+	// where the fixture function waits (SPEC §3); the runtime says who called (via "dep")
 	"dep-callback": func(_ string, e dartEdge) bool { return e.Stmt == 0 && e.Via == "dep" },
 	// the callee ran in the lazy initializer of a `late` variable, a top-level variable or a static field: the run says so (Stmt), the
 	// site is the read that triggered it (§2.3)

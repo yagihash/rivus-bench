@@ -242,8 +242,6 @@ func TestResolveDartCallOfFunctionValue(t *testing.T) {
 	}
 }
 
-// A constructor called through a redirect has the site of the
-// creation expression, the name of the constructor (after the dot of a named one).
 func TestResolveDartDepCallback(t *testing.T) {
 	src := []byte("void flow() {\n  run(() => held);\n}\n")
 	cb := Edge{Line: 2, Col: 3, Callee: "fixture.dart:2:7 func-lit", Via: "dep"}
@@ -260,6 +258,8 @@ func TestResolveDartDepCallback(t *testing.T) {
 	}
 }
 
+// A constructor called through a redirect has the site of the
+// creation expression, the name of the constructor (after the dot of a named one).
 func TestResolveDartRedirectCtor(t *testing.T) {
 	const src = "void f() {\n  var a = Dot(1);\n  a = Dot.big(2);\n  a.n;\n}\n"
 	for _, e := range []Edge{{Line: 2, Col: 11, Callee: "fixture.dart:9:3 Dot._"}, {Line: 3, Col: 11, Callee: "fixture.dart:9:3 Dot.named"}} {

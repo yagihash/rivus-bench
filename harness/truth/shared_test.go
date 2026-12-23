@@ -81,13 +81,19 @@ func dartFlowRoot(t *testing.T, meaning string) string {
 	return root
 }
 
-// needCargo skips the test without cargo. It uses the toolchain called `stable` whatever rust-toolchain.toml says: the
-// tests of the packages run at once (go test ./...), and rustup installing the pinned components in two of them
-// at the same time fails. The toolchain a truth is taken with is the one in its _meta.json (TestTakeRustMatchesCommitted).
+// needCargo skips the test without cargo. When the environment variable CI is set, a skip would go unnoticed (CI runs
+// without -v), so the test fails instead, as rustEnvOK of harness/scale does. It uses the toolchain called `stable`
+// whatever rust-toolchain.toml says: the tests of the packages run at once (go test ./...), and rustup installing the
+// pinned components in two of them at the same time fails. The toolchain a truth is taken with is the one in its
+// _meta.json (TestTakeRustMatchesCommitted).
 func needCargo(t *testing.T) {
 	t.Helper()
 	if _, err := exec.LookPath("cargo"); err != nil {
-		t.Skip("cargo is not on PATH")
+		skip := t.Skipf
+		if os.Getenv("CI") != "" {
+			skip = t.Fatalf
+		}
+		skip("cargo is not on PATH: %v", err)
 	}
 	if os.Getenv("RUSTUP_TOOLCHAIN") == "" {
 		t.Setenv("RUSTUP_TOOLCHAIN", "stable")
