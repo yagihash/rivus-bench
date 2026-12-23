@@ -42,6 +42,20 @@
       "imports": ["package:rb_hostdep/rb_hostdep.dart"],
       "flow": ["final held = {SRC};", "final other = {K};", "final kept = Keeper(() => (@@EPROBE func-lit|() =>@@, held).$2);", "{SINK}(kept.fire());"],
       "ctrl": ["final held = {SRC};", "final other = {K};", "final kept = Keeper(() => (@@EPROBE func-lit|() =>@@, other).$2);", "{SINK}(kept.fire());"]
+    },
+    {
+      "name": "wrap",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/wrap.dart"],
+      "flow": ["final held = {SRC};", "{SINK}(wrapped(() => (@@EPROBE func-lit|() =>@@, held).$2));"],
+      "ctrl": ["final held = {SRC};", "{SINK}(wrapped(() => (@@EPROBE func-lit|() =>@@, {K}).$2));"]
+    },
+    {
+      "name": "wrap-twice",
+      "implicit_calls": ["dep-callback"],
+      "imports": ["package:rb_hostdep/wrap.dart"],
+      "flow": ["final held = {SRC};", "{SINK}(wrappedTwice(() => (@@EPROBE func-lit|() =>@@, held).$2));"],
+      "ctrl": ["final held = {SRC};", "{SINK}(wrappedTwice(() => (@@EPROBE func-lit|() =>@@, {K}).$2));"]
     }
   ]
 }
