@@ -11,6 +11,8 @@ import (
 	"testing"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // bad returns why r is not allowed, or "".
@@ -87,7 +89,7 @@ func TestScan(t *testing.T) {
 func TestNoHiddenUnicode(t *testing.T) {
 	out, err := exec.Command("git", "-C", "../..", "ls-files", "-z").Output()
 	if err != nil {
-		t.Skipf("git ls-files: %v", err)
+		testtool.Unavailable(t, "git ls-files: %v", err)
 	}
 	read := 0
 	for _, name := range strings.Split(strings.TrimRight(string(out), "\x00"), "\x00") {

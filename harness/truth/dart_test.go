@@ -452,7 +452,7 @@ func TestDartSiteAfterExpressionBody(t *testing.T) {
 func TestDartBodilessCtorsMatchCommitted(t *testing.T) {
 	testtool.Need(t, "dart")
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
-		t.Skip("run `dart pub get` in grammar/dart first")
+		testtool.Unavailable(t, "run `dart pub get` in grammar/dart first: %v", err)
 	}
 	got, err := DartBodilessCtors("../..")
 	if err != nil {
@@ -477,7 +477,7 @@ func TestDartBodilessCtorsMatchCommitted(t *testing.T) {
 func TestDartBodilessCtorsPrimaryAndMixinApplication(t *testing.T) {
 	testtool.Need(t, "dart")
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
-		t.Skip("run `dart pub get` in grammar/dart first")
+		testtool.Unavailable(t, "run `dart pub get` in grammar/dart first: %v", err)
 	}
 	abs, err := filepath.Abs("../..")
 	if err != nil {
@@ -517,7 +517,7 @@ func dartScratchRoot(t *testing.T, src string) string {
 	t.Helper()
 	testtool.Need(t, "dart")
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
-		t.Skip("run `dart pub get` in grammar/dart first")
+		testtool.Unavailable(t, "run `dart pub get` in grammar/dart first: %v", err)
 	}
 	abs, err := filepath.Abs("../..")
 	if err != nil {
@@ -658,7 +658,7 @@ func TestDartDerivedCallsMatchCommitted(t *testing.T) {
 	root := "../.."
 	testtool.Need(t, "dart")
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
-		t.Skip("run `dart pub get` in grammar/dart first")
+		testtool.Unavailable(t, "run `dart pub get` in grammar/dart first: %v", err)
 	}
 	derived, err := DartDerivedCalls(root)
 	if err != nil {

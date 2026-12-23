@@ -10,6 +10,7 @@ import (
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 const repoRoot = "../.."
@@ -152,7 +153,7 @@ func TestCheckFindsProblems(t *testing.T) {
 func TestNotImportedByTruth(t *testing.T) {
 	out, err := exec.Command("go", "list", "-deps", "github.com/yagihash/rivus-bench/harness/truth").Output()
 	if err != nil {
-		t.Skip("go list:", err)
+		testtool.Unavailable(t, "go list: %v", err)
 	}
 	if strings.Contains(string(out), "harness/combos") {
 		t.Error("harness/truth imports harness/combos: the Rust shared input hash would change")

@@ -13,6 +13,7 @@ import (
 	"github.com/yagihash/rivus-bench/grammar/rust/lexical"
 	"github.com/yagihash/rivus-bench/harness/combos"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func TestGolden(t *testing.T) {
@@ -382,7 +383,7 @@ func copyTree(src, dst string) error {
 func TestOutsideTruthDeps(t *testing.T) {
 	out, err := exec.Command("go", "list", "-deps", "github.com/yagihash/rivus-bench/harness/truth").Output()
 	if err != nil {
-		t.Skipf("go list: %v", err)
+		testtool.Unavailable(t, "go list: %v", err)
 	}
 	for _, p := range strings.Fields(string(out)) {
 		if strings.HasSuffix(p, "/harness/coverage") || strings.HasSuffix(p, "/harness/combos") {

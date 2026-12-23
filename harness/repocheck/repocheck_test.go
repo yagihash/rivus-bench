@@ -14,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // root is the repository root: the test runs in harness/repocheck.
@@ -159,7 +161,7 @@ var docAllowed = map[string]string{
 func TestDocPathsResolve(t *testing.T) {
 	out, err := exec.Command("git", "-C", root, "ls-files", "-z").Output()
 	if err != nil {
-		t.Skip("git is not available:", err)
+		testtool.Unavailable(t, "git ls-files: %v", err)
 	}
 	for _, f := range strings.Split(strings.TrimRight(string(out), "\x00"), "\x00") {
 		switch filepath.Ext(f) {

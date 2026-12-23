@@ -2,11 +2,12 @@ package programs
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func TestExpand(t *testing.T) {
@@ -106,9 +107,7 @@ func TestKindsAndTree(t *testing.T) {
 
 // TestDartKindsBatch: one lister process serves several programs, and each program is still checked on its own text.
 func TestDartKindsBatch(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("no dart")
-	}
+	testtool.Need(t, "dart")
 	jobs := []*kindsJob{
 		{"a", []string{"ForStatement", "WhileStatement"}, map[string][]byte{"a.dart": []byte("void f() { for (;;) {} }\n")}},
 		{"b", []string{"WhileStatement"}, map[string][]byte{"b.dart": []byte("void g() { while (true) {} }\n")}},

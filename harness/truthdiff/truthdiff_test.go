@@ -119,7 +119,7 @@ func TestNoTruthImport(t *testing.T) {
 	// Direct imports only: harness/coverage (the coverage kind) needs it itself.
 	out, err := exec.Command("go", "list", "-f", `{{join .Imports " "}}`, ".").Output()
 	if err != nil {
-		t.Skipf("go list: %v", err)
+		testtool.Unavailable(t, "go list: %v", err)
 	}
 	for _, l := range strings.Fields(string(out)) {
 		if strings.HasSuffix(l, "/harness/truth") || strings.Contains(l, "/harness/truth/") {
