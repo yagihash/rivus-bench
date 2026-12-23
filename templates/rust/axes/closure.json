@@ -40,6 +40,66 @@
       "name": "chain-local-3",
       "flow": ["let v = {SRC};", "let k = {K};", "let u = {K2};", "let mut fin: Box<dyn Fn() -> {T}> = Box::new(move || {", "    @@PROBE closure||@@", "    v.clone()", "});", "let g: std::rc::Rc<dyn Fn() -> {T}> = std::rc::Rc::new(move || {", "    @@PROBE closure||@@", "    u.clone()", "});", "let f1 = fin;", "let g1 = g.clone();", "fin = Box::new(move || {", "    @@PROBE closure||@@", "    g1();", "    f1()", "});", "let f2 = fin;", "let g2 = g.clone();", "fin = Box::new(move || {", "    @@PROBE closure||@@", "    g2();", "    f2()", "});", "{SINK}(fin());"],
       "ctrl": ["let v = {SRC};", "let k = {K};", "let u = {K2};", "let mut fin: Box<dyn Fn() -> {T}> = Box::new(move || {", "    @@PROBE closure||@@", "    k.clone()", "});", "let g: std::rc::Rc<dyn Fn() -> {T}> = std::rc::Rc::new(move || {", "    @@PROBE closure||@@", "    u.clone()", "});", "let f1 = fin;", "let g1 = g.clone();", "fin = Box::new(move || {", "    @@PROBE closure||@@", "    g1();", "    f1()", "});", "let f2 = fin;", "let g2 = g.clone();", "fin = Box::new(move || {", "    @@PROBE closure||@@", "    g2();", "    f2()", "});", "{SINK}(fin());"]
+    },
+    {
+      "name": "write-self-direct",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "impl Obj{N} {", "    fn run(&mut self, a: {T}) {", "        @@PROBE run|run@@", "        let mut f = |x| {", "            @@PROBE closure||@@", "            self.s = x;", "        };", "        f(a);", "    }", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "{SINK}(o.w.clone());"]
+    },
+    {
+      "name": "write-self-arg",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "fn each_{L}(a: {T}, mut f: impl FnMut({T})) {", "    @@PROBE each_{L}|each_{L}@@", "    f(a);", "}", "", "impl Obj{N} {", "    fn run(&mut self, a: {T}) {", "        @@PROBE run|run@@", "        each_{L}(a, |x| {", "            @@PROBE closure||@@", "            self.s = x;", "        });", "    }", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "q.run({K});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "q.run({K});", "{SINK}(q.s.clone());"]
+    },
+    {
+      "name": "write-self-ret",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "impl Obj{N} {", "    fn setter(&mut self) -> impl FnMut({T}) + '_ {", "        @@PROBE setter|setter@@", "        move |x| {", "            @@PROBE closure||@@", "            self.s = x;", "        }", "    }", "", "    fn run(&mut self, a: {T}) {", "        @@PROBE run|run@@", "        let mut f = self.setter();", "        f(a);", "    }", "", "    fn keep(&mut self, a: {T}) {", "        @@PROBE keep|keep@@", "        let _f = self.setter();", "    }", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "o.keep({SRC});", "{SINK}(o.s.clone());"]
+    },
+    {
+      "name": "write-self-field",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "struct Holder{N}<'a> {", "    f: Box<dyn FnMut({T}) + 'a>,", "}", "", "impl Obj{N} {", "    fn run(&mut self, a: {T}) {", "        @@PROBE run|run@@", "        let mut h = Holder{N} {", "            f: Box::new(|x| {", "                @@PROBE closure||@@", "                self.s = x;", "            }),", "        };", "        (h.f)(a);", "    }", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "q.run({K});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "q.run({K});", "{SINK}(q.s.clone());"]
+    },
+    {
+      "name": "write-self-list",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "impl Obj{N} {", "    fn run(&mut self, a: {T}) {", "        @@PROBE run|run@@", "        let mut fs: Vec<Box<dyn FnMut({T}) + '_>> = vec![Box::new(|x| {", "            @@PROBE closure||@@", "            self.s = x;", "        })];", "        fs[0](a);", "    }", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "o.run({SRC});", "{SINK}(o.w.clone());"]
+    },
+    {
+      "name": "write-obj-direct",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "fn run_{L}(o: &mut Obj{N}, a: {T}) {", "    @@PROBE run_{L}|run_{L}@@", "    let mut f = |x| {", "        @@PROBE closure||@@", "        o.s = x;", "    };", "    f(a);", "}", "", "fn keep_{L}(o: &mut Obj{N}, a: {T}) {", "    @@PROBE keep_{L}|keep_{L}@@", "    let _f = |x: {T}| {", "        @@PROBE closure||@@", "        o.s = x;", "    };", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "run_{L}(&mut o, {SRC});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "keep_{L}(&mut o, {SRC});", "{SINK}(o.s.clone());"]
+    },
+    {
+      "name": "write-obj-arg",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "fn each_{L}(a: {T}, mut f: impl FnMut({T})) {", "    @@PROBE each_{L}|each_{L}@@", "    f(a);", "}", "", "fn run_{L}(o: &mut Obj{N}, a: {T}) {", "    @@PROBE run_{L}|run_{L}@@", "    each_{L}(a, |x| {", "        @@PROBE closure||@@", "        o.s = x;", "    });", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "run_{L}(&mut o, {SRC});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "run_{L}(&mut o, {SRC});", "{SINK}(o.w.clone());"]
+    },
+    {
+      "name": "write-obj-ret",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "fn setter_{L}(o: &mut Obj{N}) -> impl FnMut({T}) + '_ {", "    @@PROBE setter_{L}|setter_{L}@@", "    move |x| {", "        @@PROBE closure||@@", "        o.s = x;", "    }", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "{", "    let mut f = setter_{L}(&mut o);", "    let mut g = setter_{L}(&mut q);", "    f({SRC});", "    g({K});", "}", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "{", "    let mut f = setter_{L}(&mut o);", "    let mut g = setter_{L}(&mut q);", "    f({SRC});", "    g({K});", "}", "{SINK}(q.s.clone());"]
+    },
+    {
+      "name": "write-obj-field",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "struct Holder{N}<'a> {", "    f: Box<dyn FnMut({T}) + 'a>,", "}", "", "fn run_{L}(o: &mut Obj{N}, a: {T}) {", "    @@PROBE run_{L}|run_{L}@@", "    let mut h = Holder{N} {", "        f: Box::new(|x| {", "            @@PROBE closure||@@", "            o.s = x;", "        }),", "    };", "    (h.f)(a);", "}", "", "fn keep_{L}(o: &mut Obj{N}, a: {T}) {", "    @@PROBE keep_{L}|keep_{L}@@", "    let _h = Holder{N} {", "        f: Box::new(|x| {", "            @@PROBE closure||@@", "            o.s = x;", "        }),", "    };", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "run_{L}(&mut o, {SRC});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "keep_{L}(&mut o, {SRC});", "{SINK}(o.s.clone());"]
+    },
+    {
+      "name": "write-obj-list",
+      "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "fn run_{L}(o: &mut Obj{N}, a: {T}) {", "    @@PROBE run_{L}|run_{L}@@", "    let mut fs: Vec<Box<dyn FnMut({T}) + '_>> = vec![Box::new(|x| {", "        @@PROBE closure||@@", "        o.s = x;", "    })];", "    fs[0](a);", "}"],
+      "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "run_{L}(&mut o, {SRC});", "run_{L}(&mut q, {K});", "{SINK}(o.s.clone());"],
+      "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "run_{L}(&mut o, {SRC});", "run_{L}(&mut q, {K});", "{SINK}(q.s.clone());"]
     }
   ]
 }

@@ -1,0 +1,10 @@
+{"callee":"fixture.go:11:18 objInt.run","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:21:2"}
+{"callee":"fixture.go:11:18 objInt.run","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:22:2"}
+{"callee":"fixture.go:11:18 objInt.run","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:29:2"}
+{"callee":"fixture.go:11:18 objInt.run","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:30:2"}
+{"callee":"fixture.go:12:21 func-lit","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:15:2"}
+{"callee":"fixture.go:38:21 objString.run","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:48:2"}
+{"callee":"fixture.go:38:21 objString.run","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:49:2"}
+{"callee":"fixture.go:38:21 objString.run","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:56:2"}
+{"callee":"fixture.go:38:21 objString.run","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:57:2"}
+{"callee":"fixture.go:39:24 func-lit","fixture":"closure--write-self-field","implicit":false,"site":"fixture.go:42:2"}

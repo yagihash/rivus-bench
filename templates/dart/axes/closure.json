@@ -40,6 +40,66 @@
       "name": "chain-local-3",
       "flow": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "{T} Function() fin = () {", "  @@PROBE func-lit|()@@", "  return v;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = fin;", "fin = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "final f2 = fin;", "fin = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f2();", "};", "{SINK}(fin());"],
       "ctrl": ["final v = {SRC};", "final k = {K};", "final u = {K2};", "{T} Function() fin = () {", "  @@PROBE func-lit|()@@", "  return k;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return u;", "};", "final f1 = fin;", "fin = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f1();", "};", "final f2 = fin;", "fin = () {", "  @@PROBE func-lit|()@@", "  g();", "  return f2();", "};", "{SINK}(fin());"]
+    },
+    {
+      "name": "write-self-direct",
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "", "  void run({T} a) {", "    @@PROBE Obj{N}.run|run@@", "    final f = (x) {", "      @@PROBE func-lit|(x)@@", "      s = x;", "    };", "    f(a);", "  }", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "o.run({SRC});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "o.run({SRC});", "{SINK}(o.w);"]
+    },
+    {
+      "name": "write-self-arg",
+      "decls": ["void each{N}({T} a, void Function({T}) f) {", "  @@PROBE each{N}|each{N}@@", "  f(a);", "}", "", "class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "", "  void run({T} a) {", "    @@PROBE Obj{N}.run|run@@", "    each{N}(a, (x) {", "      @@PROBE func-lit|(x)@@", "      s = x;", "    });", "  }", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "o.run({SRC});", "q.run({K});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "o.run({SRC});", "q.run({K});", "{SINK}(q.s);"]
+    },
+    {
+      "name": "write-self-ret",
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "", "  void Function({T}) setter() {", "    @@PROBE Obj{N}.setter|setter@@", "    return (x) {", "      @@PROBE func-lit|(x)@@", "      s = x;", "    };", "  }", "", "  void run({T} a) {", "    @@PROBE Obj{N}.run|run@@", "    final f = setter();", "    f(a);", "  }", "", "  void keep({T} a) {", "    @@PROBE Obj{N}.keep|keep@@", "    setter();", "  }", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "o.run({SRC});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "o.keep({SRC});", "{SINK}(o.s);"]
+    },
+    {
+      "name": "write-self-field",
+      "decls": ["class Holder{N} {", "  void Function({T}) f;", "", "  Holder{N}(this.f);", "}", "", "class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "", "  void run({T} a) {", "    @@PROBE Obj{N}.run|run@@", "    final h = Holder{N}((x) {", "      @@PROBE func-lit|(x)@@", "      s = x;", "    });", "    h.f(a);", "  }", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "o.run({SRC});", "q.run({K});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "o.run({SRC});", "q.run({K});", "{SINK}(q.s);"]
+    },
+    {
+      "name": "write-self-list",
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "", "  void run({T} a) {", "    @@PROBE Obj{N}.run|run@@", "    final fs = <void Function({T})>[(x) {", "      @@PROBE func-lit|(x)@@", "      s = x;", "    }];", "    fs[0](a);", "  }", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "o.run({SRC});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "o.run({SRC});", "{SINK}(o.w);"]
+    },
+    {
+      "name": "write-obj-direct",
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "}", "", "void run{N}(Obj{N} o, {T} a) {", "  @@PROBE run{N}|run{N}@@", "  final f = (x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  };", "  f(a);", "}", "", "void keep{N}(Obj{N} o, {T} a) {", "  @@PROBE keep{N}|keep{N}@@", "  final f = (x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  };", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "run{N}(o, {SRC});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "keep{N}(o, {SRC});", "{SINK}(o.s);"]
+    },
+    {
+      "name": "write-obj-arg",
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "}", "", "void each{N}({T} a, void Function({T}) f) {", "  @@PROBE each{N}|each{N}@@", "  f(a);", "}", "", "void run{N}(Obj{N} o, {T} a) {", "  @@PROBE run{N}|run{N}@@", "  each{N}(a, (x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  });", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "run{N}(o, {SRC});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "run{N}(o, {SRC});", "{SINK}(o.w);"]
+    },
+    {
+      "name": "write-obj-ret",
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "}", "", "void Function({T}) setter{N}(Obj{N} o) {", "  @@PROBE setter{N}|setter{N}@@", "  return (x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  };", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "final f = setter{N}(o);", "final g = setter{N}(q);", "f({SRC});", "g({K});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "final f = setter{N}(o);", "final g = setter{N}(q);", "f({SRC});", "g({K});", "{SINK}(q.s);"]
+    },
+    {
+      "name": "write-obj-field",
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "}", "", "class Holder{N} {", "  void Function({T}) f;", "", "  Holder{N}(this.f);", "}", "", "void run{N}(Obj{N} o, {T} a) {", "  @@PROBE run{N}|run{N}@@", "  final h = Holder{N}((x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  });", "  h.f(a);", "}", "", "void keep{N}(Obj{N} o, {T} a) {", "  @@PROBE keep{N}|keep{N}@@", "  final h = Holder{N}((x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  });", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "run{N}(o, {SRC});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "keep{N}(o, {SRC});", "{SINK}(o.s);"]
+    },
+    {
+      "name": "write-obj-list",
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "}", "", "void run{N}(Obj{N} o, {T} a) {", "  @@PROBE run{N}|run{N}@@", "  final fs = <void Function({T})>[(x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  }];", "  fs[0](a);", "}"],
+      "flow": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "run{N}(o, {SRC});", "run{N}(q, {K});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "run{N}(o, {SRC});", "run{N}(q, {K});", "{SINK}(q.s);"]
     }
   ]
 }

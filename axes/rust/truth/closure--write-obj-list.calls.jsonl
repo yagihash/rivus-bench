@@ -1,0 +1,10 @@
+{"callee":"fixture.rs:10:4 run_int","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:23:5"}
+{"callee":"fixture.rs:10:4 run_int","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:24:5"}
+{"callee":"fixture.rs:10:4 run_int","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:32:5"}
+{"callee":"fixture.rs:10:4 run_int","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:33:5"}
+{"callee":"fixture.rs:12:63 closure","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:16:5"}
+{"callee":"fixture.rs:42:4 run_string","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:55:5"}
+{"callee":"fixture.rs:42:4 run_string","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:56:5"}
+{"callee":"fixture.rs:42:4 run_string","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:64:5"}
+{"callee":"fixture.rs:42:4 run_string","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:65:5"}
+{"callee":"fixture.rs:44:66 closure","fixture":"closure--write-obj-list","implicit":false,"site":"fixture.rs:48:5"}

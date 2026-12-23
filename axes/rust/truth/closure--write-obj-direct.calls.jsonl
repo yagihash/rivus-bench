@@ -1,0 +1,6 @@
+{"callee":"fixture.rs:10:4 run_int","fixture":"closure--write-obj-direct","implicit":false,"site":"fixture.rs:30:5"}
+{"callee":"fixture.rs:12:17 closure","fixture":"closure--write-obj-direct","implicit":false,"site":"fixture.rs:16:5"}
+{"callee":"fixture.rs:19:4 keep_int","fixture":"closure--write-obj-direct","implicit":false,"site":"fixture.rs:37:5"}
+{"callee":"fixture.rs:46:4 run_string","fixture":"closure--write-obj-direct","implicit":false,"site":"fixture.rs:66:5"}
+{"callee":"fixture.rs:48:17 closure","fixture":"closure--write-obj-direct","implicit":false,"site":"fixture.rs:52:5"}
+{"callee":"fixture.rs:55:4 keep_string","fixture":"closure--write-obj-direct","implicit":false,"site":"fixture.rs:73:5"}
