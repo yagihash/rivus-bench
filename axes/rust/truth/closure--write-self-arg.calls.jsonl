@@ -1,0 +1,12 @@
+{"callee":"fixture.rs:10:4 each_int","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:18:9"}
+{"callee":"fixture.rs:16:8 run","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:29:7"}
+{"callee":"fixture.rs:16:8 run","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:30:7"}
+{"callee":"fixture.rs:16:8 run","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:38:7"}
+{"callee":"fixture.rs:16:8 run","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:39:7"}
+{"callee":"fixture.rs:18:21 closure","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:12:5"}
+{"callee":"fixture.rs:48:4 each_string","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:56:9"}
+{"callee":"fixture.rs:54:8 run","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:67:7"}
+{"callee":"fixture.rs:54:8 run","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:68:7"}
+{"callee":"fixture.rs:54:8 run","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:76:7"}
+{"callee":"fixture.rs:54:8 run","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:77:7"}
+{"callee":"fixture.rs:56:24 closure","fixture":"closure--write-self-arg","implicit":false,"site":"fixture.rs:50:5"}

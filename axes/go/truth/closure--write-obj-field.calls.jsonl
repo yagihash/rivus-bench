@@ -1,0 +1,6 @@
+{"callee":"fixture.go:11:6 runInt","fixture":"closure--write-obj-field","implicit":false,"site":"fixture.go:27:2"}
+{"callee":"fixture.go:12:21 func-lit","fixture":"closure--write-obj-field","implicit":false,"site":"fixture.go:15:2"}
+{"callee":"fixture.go:18:6 keepInt","fixture":"closure--write-obj-field","implicit":false,"site":"fixture.go:33:2"}
+{"callee":"fixture.go:41:6 runString","fixture":"closure--write-obj-field","implicit":false,"site":"fixture.go:57:2"}
+{"callee":"fixture.go:42:24 func-lit","fixture":"closure--write-obj-field","implicit":false,"site":"fixture.go:45:2"}
+{"callee":"fixture.go:48:6 keepString","fixture":"closure--write-obj-field","implicit":false,"site":"fixture.go:63:2"}

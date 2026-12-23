@@ -40,6 +40,66 @@
       "name": "chain-local-3",
       "flow": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "fin := func() {T} {", "\treturn v", "}", "g := func() {T} {", "\treturn u", "}", "f1 := fin", "fin = func() {T} {", "\tg()", "\treturn f1()", "}", "f2 := fin", "fin = func() {T} {", "\tg()", "\treturn f2()", "}", "{SINK}(fin())"],
       "ctrl": ["v, k, u := {SRC}, {K}, {K2}", "_, _, _ = v, k, u", "fin := func() {T} {", "\treturn k", "}", "g := func() {T} {", "\treturn u", "}", "f1 := fin", "fin = func() {T} {", "\tg()", "\treturn f1()", "}", "f2 := fin", "fin = func() {T} {", "\tg()", "\treturn f2()", "}", "{SINK}(fin())"]
+    },
+    {
+      "name": "write-self-direct",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "func (o *obj{N}) run(a {T}) {", "\tf := func(x {T}) {", "\t\to.s = x", "\t}", "\tf(a)", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "{SINK}(o.w)"]
+    },
+    {
+      "name": "write-self-arg",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "func each{N}(a {T}, f func({T})) {", "\tf(a)", "}", "", "func (o *obj{N}) run(a {T}) {", "\teach{N}(a, func(x {T}) {", "\t\to.s = x", "\t})", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "q.run({K})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "q.run({K})", "{SINK}(q.s)"]
+    },
+    {
+      "name": "write-self-ret",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "func (o *obj{N}) setter() func({T}) {", "\treturn func(x {T}) {", "\t\to.s = x", "\t}", "}", "", "func (o *obj{N}) run(a {T}) {", "\tf := o.setter()", "\tf(a)", "}", "", "func (o *obj{N}) keep(a {T}) {", "\t_ = o.setter()", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "o.keep({SRC})", "{SINK}(o.s)"]
+    },
+    {
+      "name": "write-self-field",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "type holder{N} struct{ f func({T}) }", "", "func (o *obj{N}) run(a {T}) {", "\th := &holder{N}{f: func(x {T}) {", "\t\to.s = x", "\t}}", "\th.f(a)", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "q.run({K})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "q.run({K})", "{SINK}(q.s)"]
+    },
+    {
+      "name": "write-self-list",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "func (o *obj{N}) run(a {T}) {", "\tfs := []func({T}){func(x {T}) {", "\t\to.s = x", "\t}}", "\tfs[0](a)", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "o.run({SRC})", "{SINK}(o.w)"]
+    },
+    {
+      "name": "write-obj-direct",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "func run{N}(o *obj{N}, a {T}) {", "\tf := func(x {T}) {", "\t\to.s = x", "\t}", "\tf(a)", "}", "", "func keep{N}(o *obj{N}, a {T}) {", "\tf := func(x {T}) {", "\t\to.s = x", "\t}", "\t_ = f", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "run{N}(o, {SRC})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "keep{N}(o, {SRC})", "{SINK}(o.s)"]
+    },
+    {
+      "name": "write-obj-arg",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "func each{N}(a {T}, f func({T})) {", "\tf(a)", "}", "", "func run{N}(o *obj{N}, a {T}) {", "\teach{N}(a, func(x {T}) {", "\t\to.s = x", "\t})", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "run{N}(o, {SRC})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "run{N}(o, {SRC})", "{SINK}(o.w)"]
+    },
+    {
+      "name": "write-obj-ret",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "func setter{N}(o *obj{N}) func({T}) {", "\treturn func(x {T}) {", "\t\to.s = x", "\t}", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "f := setter{N}(o)", "g := setter{N}(q)", "f({SRC})", "g({K})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "f := setter{N}(o)", "g := setter{N}(q)", "f({SRC})", "g({K})", "{SINK}(q.s)"]
+    },
+    {
+      "name": "write-obj-field",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "type holder{N} struct{ f func({T}) }", "", "func run{N}(o *obj{N}, a {T}) {", "\th := &holder{N}{f: func(x {T}) {", "\t\to.s = x", "\t}}", "\th.f(a)", "}", "", "func keep{N}(o *obj{N}, a {T}) {", "\th := &holder{N}{f: func(x {T}) {", "\t\to.s = x", "\t}}", "\t_ = h", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "run{N}(o, {SRC})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "keep{N}(o, {SRC})", "{SINK}(o.s)"]
+    },
+    {
+      "name": "write-obj-list",
+      "decls": ["type obj{N} struct{ s, w {T} }", "", "func run{N}(o *obj{N}, a {T}) {", "\tfs := []func({T}){func(x {T}) {", "\t\to.s = x", "\t}}", "\tfs[0](a)", "}"],
+      "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "run{N}(o, {SRC})", "run{N}(q, {K})", "{SINK}(o.s)"],
+      "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "run{N}(o, {SRC})", "run{N}(q, {K})", "{SINK}(q.s)"]
     }
   ]
 }

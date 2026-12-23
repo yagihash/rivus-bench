@@ -1,0 +1,10 @@
+{"callee":"fixture.go:10:9 func-lit","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:17:2"}
+{"callee":"fixture.go:15:18 objInt.run","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:26:2"}
+{"callee":"fixture.go:20:18 objInt.keep","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:32:2"}
+{"callee":"fixture.go:38:21 objString.setter","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:45:7"}
+{"callee":"fixture.go:38:21 objString.setter","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:50:6"}
+{"callee":"fixture.go:39:9 func-lit","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:46:2"}
+{"callee":"fixture.go:44:21 objString.run","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:55:2"}
+{"callee":"fixture.go:49:21 objString.keep","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:61:2"}
+{"callee":"fixture.go:9:18 objInt.setter","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:16:7"}
+{"callee":"fixture.go:9:18 objInt.setter","fixture":"closure--write-self-ret","implicit":false,"site":"fixture.go:21:6"}

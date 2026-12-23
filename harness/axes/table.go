@@ -155,8 +155,15 @@ func fieldVariants() []string {
 // then the previous one, the way cleanup functions are stacked (chain-2, -3, -5: that many closures in the chain; chain-fn-3: a function
 // does the chaining; chain-local-3: a local variable holds the function value instead of a field). The flow's innermost closure captures
 // the source and the control's captures a constant.
+//
+// The write-* variants have a closure that writes a field of an object outside of it, a field of the method's receiver (self) or of an
+// object the function got as a parameter (obj): called where it was made (direct), by a function it is passed to (arg), by the caller of
+// the function that returns it (ret), through a holder's field (field) or out of a list (list). The controls read another field or
+// another object, or call a sister function that does not call the closure.
 func closureVariants() []string {
-	return []string{"local", "call", "chain-2", "chain-3", "chain-5", "chain-fn-3", "chain-local-3"}
+	return []string{"local", "call", "chain-2", "chain-3", "chain-5", "chain-fn-3", "chain-local-3",
+		"write-self-direct", "write-self-arg", "write-self-ret", "write-self-field", "write-self-list",
+		"write-obj-direct", "write-obj-arg", "write-obj-ret", "write-obj-field", "write-obj-list"}
 }
 
 // depthVariants are the variants of the depth axis: the field chains of depth 1 to 5, a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g
