@@ -75,7 +75,7 @@ var langs = map[string]lang{"go": {
 }}
 
 func fill(lines []string, s TypeSlots) []string {
-	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2)
+	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{U}", strings.ToUpper(s.L), "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2)
 	out := make([]string, len(lines))
 	for i, l := range lines {
 		out[i] = r.Replace(l)

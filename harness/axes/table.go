@@ -301,7 +301,7 @@ type Table struct {
 // lines; any other has Flow and Ctrl.
 //
 // The lines are the body of the functions flow_<type> and ctrl_<type>; Decls are the declarations the body uses (a type, a helper
-// function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {L} its lower-case name (int, string), {SRC} and {SINK} the source and the sink
+// function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {L} its lower-case name (int, string), {U} its upper-case name (INT, STRING, for a Rust static), {SRC} and {SINK} the source and the sink
 // of the type, {K} and {K2} two constants of the type. Each body has exactly one {SRC} and one {SINK} (a variant with SinkIn: the {SINK} is in Decls, see decls.go, and the bodies have none), and Ctrl differs from Flow in
 // exactly one line. ImplicitCalls lists the implicit-call kinds (docs/SPEC.md §3) that the variant's calls may have; the other variants have
 // none, and the take fails on an implicit call that no listed kind claims. Rust's async variants list async-poll: the executor's poll of an
@@ -361,7 +361,7 @@ var (
 )
 
 // slots are the slots of a body; a line with another one is wrong.
-var slots = map[string]bool{"{T}": true, "{N}": true, "{L}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true}
+var slots = map[string]bool{"{T}": true, "{N}": true, "{L}": true, "{U}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true}
 
 // Validate checks the tables of lang against its plan (PlanFor): a known axis that lang has (a table of another axis would make fixtures
 // and truth but no coverage cell), the variants of the plan in its order, and the shape of each pair. All problems are returned, in the
