@@ -1,10 +1,11 @@
 package scale
 
 import (
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func dartTreeProgram(t *testing.T, o Options) Program {
@@ -47,9 +48,7 @@ func TestDartTreewalkProgram(t *testing.T) {
 
 // TestDartTreewalkBuilds generates sizes that are not committed, builds and runs them and checks their truth.
 func TestDartTreewalkBuilds(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart not on PATH")
-	}
+	testtool.Need(t, "dart")
 	for _, n := range []int{50, 100, 300} {
 		dir := filepath.Join(t.TempDir(), "p")
 		if err := WriteDir(dir, dartTreeProgram(t, Options{N: n, PerFile: 25})); err != nil {

@@ -2,11 +2,12 @@ package scale
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func dartRecvProgram(t *testing.T, o Options) Program {
@@ -67,9 +68,7 @@ func TestDartRecvswapReadoutSplit(t *testing.T) {
 // TestDartRecvswapBuilds generates N = 500 (and a small one with the deepest spine), builds and runs it and checks its truth.
 // RECVSWAP_N sets another size for a manual run.
 func TestDartRecvswapBuilds(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart not on PATH")
-	}
+	testtool.Need(t, "dart")
 	n := 500
 	if v, err := strconv.Atoi(os.Getenv("RECVSWAP_N")); err == nil {
 		n = v

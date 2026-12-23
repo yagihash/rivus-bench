@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // memTree reads each prefix list of its tree once, so tests that diff the
@@ -62,9 +64,7 @@ func (o onlyLang) Files(prefixes ...string) ([]File, error) {
 // commitTree makes a git repository of the files below dir, with one commit.
 func commitTree(t *testing.T, dir string) {
 	t.Helper()
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("no git")
-	}
+	testtool.Need(t, "git")
 	for _, args := range [][]string{{"init", "-q"}, {"add", "."}, {"commit", "-q", "-m", "x"}} {
 		cmd := exec.Command("git", args...)
 		cmd.Dir = dir

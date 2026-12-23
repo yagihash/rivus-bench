@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func tree(t *testing.T, files map[string]string) Tree {
@@ -91,9 +93,7 @@ func TestOwnTruthIsDeterministic(t *testing.T) {
 }
 
 func TestGitTree(t *testing.T) {
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("no git")
-	}
+	testtool.Need(t, "git")
 	root := t.TempDir()
 	run := func(args ...string) {
 		cmd := exec.Command("git", args...)

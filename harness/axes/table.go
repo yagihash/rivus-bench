@@ -424,9 +424,9 @@ func hostdepVariants() []string {
 }
 
 // throwdepVariants are the variants of the throwdep axis: a value reaches the caller inside an exception that a function of the hosted
-// dependency throws. It throws the argument it was given (field), lets the throw of a closure of the fixture through (callback), or
-// throws after it has suspended (async). The throwstd axis is the same for exceptions of std. Go and Rust have the throwdep shape too and
-// have no table yet, so they have no cells.
+// dependency throws or lets through. It throws the argument it was given (field), lets the throw of a closure of the fixture through
+// (callback), or throws after it has suspended (async). The throwstd axis is the same for exceptions of std. Go and Rust have the
+// throwdep shape too and have no table yet, so they have no cells.
 func throwdepVariants() []string {
 	return []string{"field", "callback", "async"}
 }

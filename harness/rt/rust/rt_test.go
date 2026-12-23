@@ -9,15 +9,15 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // cargo runs `cargo <args>` in this directory with its caches and build output under the
 // test's temporary directory (the default ~/.cargo is not readable in the sandbox).
 func cargo(t *testing.T, args ...string) (string, error) {
 	t.Helper()
-	if _, err := exec.LookPath("cargo"); err != nil {
-		t.Skip("cargo is not on PATH")
-	}
+	testtool.Need(t, "cargo")
 	tmp := os.Getenv("TMPDIR")
 	if tmp == "" {
 		tmp = os.TempDir()

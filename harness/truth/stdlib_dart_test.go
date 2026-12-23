@@ -2,20 +2,18 @@ package truth
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // stdlibDartRoot is stdlibRoot for Dart: testdata/stdlib/dart/strings.json as templates/dart/stdlib/strings.json (edited by edit), generated.
 func stdlibDartRoot(t *testing.T, edit func(string) string) string {
 	t.Helper()
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	root := t.TempDir()
 	put := func(name string, b []byte) {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755); err != nil {

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 type out struct {
@@ -57,9 +59,7 @@ func run(t *testing.T, args ...string) (string, out) {
 }
 
 func TestDriver(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	raw, o := run(t)
 	if raw2, _ := run(t); raw != raw2 {
 		t.Fatalf("output differs between two runs:\n%s\n%s", raw, raw2)
@@ -111,9 +111,7 @@ func TestDriver(t *testing.T) {
 }
 
 func TestAsyncAndSeq(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	_, o := run(t, "--async")
 	if len(o.Runs) != 4 || !reflect.DeepEqual(o.Runs[0].Marks, []int{9, 1, 3, 4}) {
 		t.Fatalf("async: %+v", o.Runs)
@@ -128,9 +126,7 @@ func TestAsyncAndSeq(t *testing.T) {
 }
 
 func TestLateRecords(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	for _, flag := range []string{"--late", "--late-error"} {
 		for _, extra := range [][]string{nil, {"--seq", "0,0"}} {
 			cmd := exec.Command("dart", append([]string{"run", "testdata/fixture.dart", flag}, extra...)...)
@@ -146,9 +142,7 @@ func TestLateRecords(t *testing.T) {
 }
 
 func TestStrings(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	raw, _ := run(t, "--strings", "--seq", "")
 	if !strings.Contains(raw, `"stringSinks":["src-1"]`) || !strings.Contains(raw, `"sinks":[5]`) {
 		t.Errorf("seq: %s", raw)

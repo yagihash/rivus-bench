@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -14,6 +13,7 @@ import (
 
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 const dartSrc = `void f() {
@@ -86,9 +86,7 @@ func TestDartFixtureModes(t *testing.T) {
 
 // TestTakeDartAssert takes the truth of a fixture whose assert changes the control flow.
 func TestTakeDartAssert(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	root := t.TempDir()
 	put := func(name, content string) {
 		p := filepath.Join(root, name)
@@ -123,9 +121,7 @@ func TestTakeDartAssert(t *testing.T) {
 
 // TestTakeDartMatchesCommitted takes the committed Dart truth again, twice.
 func TestTakeDartMatchesCommitted(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	root := filepath.Join("..", "..")
 	a, err := Take(root, DartLang)
 	if err != nil {
@@ -454,9 +450,7 @@ func TestDartSiteAfterExpressionBody(t *testing.T) {
 
 // The list of constructors without a body is read from the committed fixtures; the file in truth/dart is the same.
 func TestDartBodilessCtorsMatchCommitted(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("no dart")
-	}
+	testtool.Need(t, "dart")
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
 		t.Skip("run `dart pub get` in grammar/dart first")
 	}
@@ -481,9 +475,7 @@ func TestDartBodilessCtorsMatchCommitted(t *testing.T) {
 // The `primary` path (a bodiless primary constructor) and the forwarding constructors of a mixin application
 // are not in any committed fixture; a small source pins them, so that an analyzer upgrade cannot break them unseen.
 func TestDartBodilessCtorsPrimaryAndMixinApplication(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("no dart")
-	}
+	testtool.Need(t, "dart")
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
 		t.Skip("run `dart pub get` in grammar/dart first")
 	}
@@ -523,9 +515,7 @@ func TestDartBodilessCtorsPrimaryAndMixinApplication(t *testing.T) {
 // dartScratchRoot is a root with grammar/dart (linked) and one fixture, x, of the given source.
 func dartScratchRoot(t *testing.T, src string) string {
 	t.Helper()
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("no dart")
-	}
+	testtool.Need(t, "dart")
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
 		t.Skip("run `dart pub get` in grammar/dart first")
 	}
@@ -666,9 +656,7 @@ func TestDartMergeDerivedCalls(t *testing.T) {
 // The derived rows of the committed truth are what the source gives now, and none has another `derived` value.
 func TestDartDerivedCallsMatchCommitted(t *testing.T) {
 	root := "../.."
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("no dart")
-	}
+	testtool.Need(t, "dart")
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
 		t.Skip("run `dart pub get` in grammar/dart first")
 	}

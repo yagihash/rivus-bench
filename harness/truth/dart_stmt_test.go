@@ -2,18 +2,17 @@ package truth
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // takeDart takes the truth of one Dart fixture (fixture.dart) whose row lists kinds.
 func takeDart(t *testing.T, fixture, kinds string) (string, error) {
 	t.Helper()
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	root := t.TempDir()
 	put := func(name, content string) {
 		p := filepath.Join(root, name)

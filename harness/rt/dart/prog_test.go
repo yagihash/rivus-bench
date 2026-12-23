@@ -7,6 +7,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 type progRun struct {
@@ -36,9 +38,7 @@ func sinks(r progRun) (out []string) {
 }
 
 func TestProgPass(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	so, se, err := runProg(t, "--flows", "-1,6")
 	if err != nil {
 		t.Fatalf("%v: %s", err, se)

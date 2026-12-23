@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func TestWriterPositions(t *testing.T) {
@@ -186,9 +188,7 @@ func TestWriteDir(t *testing.T) {
 // TestTruthDoesNotImportScale: harness/truth must never import harness/scale, or the Rust shared input hash would change with the
 // scale generator (docs/SPEC.md §6).
 func TestTruthDoesNotImportScale(t *testing.T) {
-	if _, err := exec.LookPath("go"); err != nil {
-		t.Skip("go not on PATH")
-	}
+	testtool.Need(t, "go")
 	cmd := exec.Command("go", "list", "-deps", "github.com/yagihash/rivus-bench/harness/truth")
 	cmd.Dir = repoRoot(t)
 	b, err := cmd.Output()

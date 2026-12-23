@@ -1,9 +1,10 @@
 package scale
 
 import (
-	"os/exec"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func dartGen(t *testing.T, o Options) Program {
@@ -77,9 +78,7 @@ func TestDartSplitAtPerFile5(t *testing.T) {
 }
 
 func TestDartCheckPasses(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart not on PATH")
-	}
+	testtool.Need(t, "dart")
 	dir := t.TempDir()
 	p := dartGen(t, Options{N: 3})
 	if err := WriteDir(dir, p); err != nil {

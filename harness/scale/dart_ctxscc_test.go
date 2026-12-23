@@ -1,10 +1,11 @@
 package scale
 
 import (
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func dartCtxProgram(t *testing.T, o Options) Program {
@@ -52,9 +53,7 @@ func TestDartCtxsccProgram(t *testing.T) {
 // TestDartCtxsccBuilds builds and runs programs that are not committed and checks their truth: every ring edge through a closure,
 // and the largest -calls.
 func TestDartCtxsccBuilds(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart not on PATH")
-	}
+	testtool.Need(t, "dart")
 	for _, o := range []Options{
 		{N: 12, PerFile: 5, Knobs: KnobSet{"closures": 12}},
 		{N: 12, PerFile: 5, Knobs: KnobSet{"calls": 8}},

@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func rustBigdepProgram(t *testing.T, n, api int, typ string) Program {
@@ -86,9 +88,7 @@ func TestRustBigdepBuilds(t *testing.T) {
 
 // TestRustBigdepCargo: the user's path, `cargo build --offline` of a copy of the program, builds the path crate and the application.
 func TestRustBigdepCargo(t *testing.T) {
-	if _, err := exec.LookPath("cargo"); err != nil {
-		t.Skip("cargo is not on PATH")
-	}
+	testtool.Need(t, "cargo")
 	rustEnvOK(t)
 	dir := filepath.Join(t.TempDir(), "p")
 	if err := WriteDir(dir, rustBigdepProgram(t, 3, 0, "both")); err != nil {
