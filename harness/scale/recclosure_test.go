@@ -134,6 +134,27 @@ func TestRecclosureFields(t *testing.T) {
 	}
 }
 
+// TestRecclosureProductCap: -n times -fields is at most 400000, which the default -fields meets at -n 100000; wide has no such cap.
+func TestRecclosureProductCap(t *testing.T) {
+	for _, c := range []struct {
+		shape  string
+		n      int
+		knobs  KnobSet
+		refuse string
+	}{
+		{"recclosure", MaxN, nil, ""},
+		{"recclosure", 50000, KnobSet{"fields": 8}, ""},
+		{"recclosure", 50001, KnobSet{"fields": 8}, "-n times -fields is 400008, at most 400000"},
+		{"recclosure", MaxN, KnobSet{"fields": 5}, "-n times -fields is 500000, at most 400000"},
+		{"wide", MaxN, KnobSet{"fields": 5}, ""},
+	} {
+		err := (Options{Lang: "go", Shape: c.shape, N: c.n, Knobs: c.knobs}).Validate()
+		if c.refuse == "" && err != nil || c.refuse != "" && (err == nil || !strings.Contains(err.Error(), c.refuse)) {
+			t.Errorf("%s -n %d %v: error %v, want %q", c.shape, c.n, c.knobs, err, c.refuse)
+		}
+	}
+}
+
 // TestRecclosureBuilds: the sizes that are not committed build and pass the check: both lanes split over files with one field and
 // with many.
 func TestRecclosureBuilds(t *testing.T) {

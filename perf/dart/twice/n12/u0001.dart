@@ -1,4 +1,3 @@
-import 'bench.dart';
 import 'u0000.dart';
 
 int f5(int s) {

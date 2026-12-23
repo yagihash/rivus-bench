@@ -30,7 +30,9 @@ func renderRustTwice(o Options) (Program, error) {
 		}
 		for i := lo; i <= o.N && i < lo+o.PerFile; i++ {
 			for _, l := range lanes {
-				w.Line("")
+				if w.Lines() > 0 { // no blank line at the top of a file
+					w.Line("")
+				}
 				w.Line(fmt.Sprintf("pub fn %sf%d(s: %s) -> %s {", l.Prefix, i, l.Type, l.Type))
 				w.Open()
 				if i == 0 {

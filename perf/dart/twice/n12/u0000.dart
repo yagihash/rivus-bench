@@ -1,5 +1,3 @@
-import 'bench.dart';
-
 int f0(int s) {
   return s;
 }

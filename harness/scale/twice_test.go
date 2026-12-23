@@ -107,32 +107,41 @@ func TestTwiceTableIsTaken(t *testing.T) {
 	}
 }
 
-// TestTwiceRunMaxN: the check refuses a program above run_max_n and says why, without running it, and accepts one at run_max_n.
+// TestTwiceRunMaxN: the check refuses a program above run_max_n and says why, without running it, and accepts one at run_max_n, in Go
+// and in Rust, where the run is the slowest.
 func TestTwiceRunMaxN(t *testing.T) {
-	write := func(n int) string {
-		p, err := Generate(Options{Lang: "go", Shape: "twice", N: n, Root: repoRoot(t)})
-		if err != nil {
-			t.Fatal(err)
-		}
-		dir := t.TempDir()
-		if err := WriteDir(dir, p); err != nil {
-			t.Fatal(err)
-		}
-		return dir
-	}
-	needGo(t)
-	err := CheckDir(write(25))
-	for _, want := range []string{"-n 25 is above run_max_n 24", "run time", "static analysis only"} {
-		if err == nil || !strings.Contains(err.Error(), want) {
-			t.Errorf("error %v, want %q", err, want)
-		}
-	}
-	dir := write(24)
-	meta, err := os.ReadFile(filepath.Join(dir, "meta.json"))
-	if err != nil || !strings.Contains(string(meta), `"run_max_n":24`) {
-		t.Errorf("meta.json (%v):\n%s", err, meta)
-	}
-	if err := CheckDir(dir); err != nil {
-		t.Errorf("-n 24: %v", err)
+	for _, lang := range []string{"go", "rust"} {
+		t.Run(lang, func(t *testing.T) {
+			if lang == "go" {
+				needGo(t)
+			} else {
+				rustEnvOK(t)
+			}
+			write := func(n int) string {
+				p, err := Generate(Options{Lang: lang, Shape: "twice", N: n, Root: repoRoot(t)})
+				if err != nil {
+					t.Fatal(err)
+				}
+				dir := t.TempDir()
+				if err := WriteDir(dir, p); err != nil {
+					t.Fatal(err)
+				}
+				return dir
+			}
+			err := CheckDir(write(twiceRunMaxN + 1))
+			for _, want := range []string{"-n 25 is above run_max_n 24", "run time", "static analysis only"} {
+				if err == nil || !strings.Contains(err.Error(), want) {
+					t.Errorf("error %v, want %q", err, want)
+				}
+			}
+			dir := write(twiceRunMaxN)
+			meta, err := os.ReadFile(filepath.Join(dir, "meta.json"))
+			if err != nil || !strings.Contains(string(meta), `"run_max_n":24`) {
+				t.Errorf("meta.json (%v):\n%s", err, meta)
+			}
+			if err := CheckDir(dir); err != nil {
+				t.Errorf("-n %d: %v", twiceRunMaxN, err)
+			}
+		})
 	}
 }
