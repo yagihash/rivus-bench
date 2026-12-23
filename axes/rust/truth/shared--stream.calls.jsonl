@@ -1,0 +1,8 @@
+{"callee":"fixture.rs:14:4 open_int","fixture":"shared--stream","implicit":false,"site":"fixture.rs:26:5"}
+{"callee":"fixture.rs:14:4 open_int","fixture":"shared--stream","implicit":false,"site":"fixture.rs:41:5"}
+{"callee":"fixture.rs:28:37 closure","fixture":"shared--stream","implicit":true,"kind":"thread-spawn","site":"fixture.rs:28:13"}
+{"callee":"fixture.rs:43:37 closure","fixture":"shared--stream","implicit":true,"kind":"thread-spawn","site":"fixture.rs:43:13"}
+{"callee":"fixture.rs:63:4 open_string","fixture":"shared--stream","implicit":false,"site":"fixture.rs:75:5"}
+{"callee":"fixture.rs:63:4 open_string","fixture":"shared--stream","implicit":false,"site":"fixture.rs:90:5"}
+{"callee":"fixture.rs:77:37 closure","fixture":"shared--stream","implicit":true,"kind":"thread-spawn","site":"fixture.rs:77:13"}
+{"callee":"fixture.rs:92:37 closure","fixture":"shared--stream","implicit":true,"kind":"thread-spawn","site":"fixture.rs:92:13"}

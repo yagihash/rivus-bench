@@ -1,0 +1,203 @@
+{
+  "axis": "shared",
+  "variants": [
+    {
+      "name": "field",
+      "decls": [
+        "type reg{N} struct{ v {T} }",
+        "",
+        "var one{N}Reg, two{N}Reg = &reg{N}{v: {K}}, &reg{N}{v: {K2}}",
+        "",
+        "func get{N}() *reg{N} {",
+        "\treturn one{N}Reg",
+        "}",
+        "",
+        "func other{N}() *reg{N} {",
+        "\treturn two{N}Reg",
+        "}"
+      ],
+      "flow": [
+        "get{N}().v = {SRC}",
+        "{SINK}(get{N}().v)"
+      ],
+      "ctrl": [
+        "get{N}().v = {SRC}",
+        "{SINK}(other{N}().v)"
+      ]
+    },
+    {
+      "name": "method",
+      "decls": [
+        "type reg{N} struct{ v {T} }",
+        "",
+        "func (r *reg{N}) set(v {T}) {",
+        "\tr.v = v",
+        "}",
+        "",
+        "func (r *reg{N}) get() {T} {",
+        "\treturn r.v",
+        "}",
+        "",
+        "var shared{N}Reg = &reg{N}{v: {K}}",
+        "",
+        "func shared{N}() *reg{N} {",
+        "\treturn shared{N}Reg",
+        "}",
+        "",
+        "func fresh{N}() *reg{N} {",
+        "\treturn &reg{N}{v: {K2}}",
+        "}"
+      ],
+      "flow": [
+        "shared{N}().set({SRC})",
+        "{SINK}(shared{N}().get())"
+      ],
+      "ctrl": [
+        "shared{N}().set({SRC})",
+        "{SINK}(fresh{N}().get())"
+      ]
+    },
+    {
+      "name": "func",
+      "decls": [
+        "type reg{N} struct{ a, b {T} }",
+        "",
+        "var reg{N}Var = reg{N}{a: {K}, b: {K2}}",
+        "",
+        "func store{N}(v {T}) {",
+        "\treg{N}Var.a = v",
+        "}",
+        "",
+        "func loadA{N}() {T} {",
+        "\treturn reg{N}Var.a",
+        "}",
+        "",
+        "func loadB{N}() {T} {",
+        "\treturn reg{N}Var.b",
+        "}"
+      ],
+      "flow": [
+        "store{N}({SRC})",
+        "{SINK}(loadA{N}())"
+      ],
+      "ctrl": [
+        "store{N}({SRC})",
+        "{SINK}(loadB{N}())"
+      ]
+    },
+    {
+      "name": "first-use",
+      "decls": [
+        "type reg{N} struct{ v, w {T} }",
+        "",
+        "var cache{N} *reg{N}",
+        "",
+        "func one{N}() *reg{N} {",
+        "\tif cache{N} == nil {",
+        "\t\tcache{N} = &reg{N}{v: {K}, w: {K2}}",
+        "\t}",
+        "\treturn cache{N}",
+        "}"
+      ],
+      "flow": [
+        "cache{N} = nil",
+        "one{N}().v = {SRC}",
+        "{SINK}(one{N}().v)"
+      ],
+      "ctrl": [
+        "cache{N} = nil",
+        "one{N}().v = {SRC}",
+        "{SINK}(one{N}().w)"
+      ]
+    },
+    {
+      "name": "child",
+      "decls": [
+        "type leaf{N} struct{ v {T} }",
+        "",
+        "type reg{N} struct{ l, r *leaf{N} }",
+        "",
+        "func (g *reg{N}) left() *leaf{N} {",
+        "\treturn g.l",
+        "}",
+        "",
+        "func (g *reg{N}) right() *leaf{N} {",
+        "\treturn g.r",
+        "}",
+        "",
+        "var one{N}Reg = &reg{N}{l: &leaf{N}{v: {K}}, r: &leaf{N}{v: {K2}}}",
+        "",
+        "func one{N}() *reg{N} {",
+        "\treturn one{N}Reg",
+        "}"
+      ],
+      "flow": [
+        "one{N}().left().v = {SRC}",
+        "{SINK}(one{N}().left().v)"
+      ],
+      "ctrl": [
+        "one{N}().left().v = {SRC}",
+        "{SINK}(one{N}().right().v)"
+      ]
+    },
+    {
+      "name": "getter",
+      "n_a": "n/a: no property syntax calls a function: a function that returns the shared object is shared--field"
+    },
+    {
+      "name": "factory",
+      "n_a": "n/a: no constructor: a function that returns the shared object is shared--field"
+    },
+    {
+      "name": "stream",
+      "implicit_calls": [
+        "go"
+      ],
+      "decls": [
+        "var a{N}Ch, b{N}Ch chan {T}"
+      ],
+      "flow": [
+        "a{N}Ch, b{N}Ch = make(chan {T}), make(chan {T})",
+        "s := {SRC}",
+        "go func() {",
+        "\ta{N}Ch <- s",
+        "\tb{N}Ch <- {K}",
+        "}()",
+        "x := <-a{N}Ch",
+        "y := <-b{N}Ch",
+        "_, _ = x, y",
+        "{SINK}(x)"
+      ],
+      "ctrl": [
+        "a{N}Ch, b{N}Ch = make(chan {T}), make(chan {T})",
+        "s := {SRC}",
+        "go func() {",
+        "\ta{N}Ch <- s",
+        "\tb{N}Ch <- {K}",
+        "}()",
+        "x := <-a{N}Ch",
+        "y := <-b{N}Ch",
+        "_, _ = x, y",
+        "{SINK}(y)"
+      ]
+    },
+    {
+      "name": "promise",
+      "decls": [
+        "var a{N}Ch, b{N}Ch chan {T}"
+      ],
+      "flow": [
+        "a{N}Ch, b{N}Ch = make(chan {T}, 1), make(chan {T}, 1)",
+        "a{N}Ch <- {SRC}",
+        "b{N}Ch <- {K}",
+        "{SINK}(<-a{N}Ch)"
+      ],
+      "ctrl": [
+        "a{N}Ch, b{N}Ch = make(chan {T}, 1), make(chan {T}, 1)",
+        "a{N}Ch <- {SRC}",
+        "b{N}Ch <- {K}",
+        "{SINK}(<-b{N}Ch)"
+      ]
+    }
+  ]
+}

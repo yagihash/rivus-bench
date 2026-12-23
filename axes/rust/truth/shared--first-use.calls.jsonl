@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:13:4 new_int","fixture":"shared--first-use","implicit":true,"kind":"std-callback","site":"fixture.rs:21:31"}
+{"callee":"fixture.rs:13:4 new_int","fixture":"shared--first-use","implicit":true,"kind":"std-callback","site":"fixture.rs:28:31"}
+{"callee":"fixture.rs:40:4 new_string","fixture":"shared--first-use","implicit":true,"kind":"std-callback","site":"fixture.rs:48:34"}
+{"callee":"fixture.rs:40:4 new_string","fixture":"shared--first-use","implicit":true,"kind":"std-callback","site":"fixture.rs:55:34"}

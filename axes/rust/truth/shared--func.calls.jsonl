@@ -1,0 +1,14 @@
+{"callee":"fixture.rs:12:4 store_int","fixture":"shared--func","implicit":false,"site":"fixture.rs:38:5"}
+{"callee":"fixture.rs:12:4 store_int","fixture":"shared--func","implicit":false,"site":"fixture.rs:44:5"}
+{"callee":"fixture.rs:14:16 closure","fixture":"shared--func","implicit":true,"kind":"std-callback","site":"fixture.rs:14:11"}
+{"callee":"fixture.rs:20:4 load_a_int","fixture":"shared--func","implicit":false,"site":"fixture.rs:39:10"}
+{"callee":"fixture.rs:22:16 closure","fixture":"shared--func","implicit":true,"kind":"std-callback","site":"fixture.rs:22:11"}
+{"callee":"fixture.rs:28:4 load_b_int","fixture":"shared--func","implicit":false,"site":"fixture.rs:45:10"}
+{"callee":"fixture.rs:30:16 closure","fixture":"shared--func","implicit":true,"kind":"std-callback","site":"fixture.rs:30:11"}
+{"callee":"fixture.rs:55:4 store_string","fixture":"shared--func","implicit":false,"site":"fixture.rs:81:5"}
+{"callee":"fixture.rs:55:4 store_string","fixture":"shared--func","implicit":false,"site":"fixture.rs:87:5"}
+{"callee":"fixture.rs:57:19 closure","fixture":"shared--func","implicit":true,"kind":"std-callback","site":"fixture.rs:57:14"}
+{"callee":"fixture.rs:63:4 load_a_string","fixture":"shared--func","implicit":false,"site":"fixture.rs:82:17"}
+{"callee":"fixture.rs:65:19 closure","fixture":"shared--func","implicit":true,"kind":"std-callback","site":"fixture.rs:65:14"}
+{"callee":"fixture.rs:71:4 load_b_string","fixture":"shared--func","implicit":false,"site":"fixture.rs:88:17"}
+{"callee":"fixture.rs:73:19 closure","fixture":"shared--func","implicit":true,"kind":"std-callback","site":"fixture.rs:73:14"}

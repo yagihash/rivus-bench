@@ -1,0 +1,290 @@
+{
+  "axis": "shared",
+  "variants": [
+    {
+      "name": "field",
+      "decls": [
+        "class Reg{N} {",
+        "  {T} v;",
+        "  Reg{N}(this.v);",
+        "  static final _one = Reg{N}({K});",
+        "  static final _two = Reg{N}({K2});",
+        "  static Reg{N} one() {",
+        "    @@PROBE Reg{N}.one|one@@",
+        "    return _one;",
+        "  }",
+        "",
+        "  static Reg{N} two() {",
+        "    @@PROBE Reg{N}.two|two@@",
+        "    return _two;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "Reg{N}.one().v = {SRC};",
+        "{SINK}(Reg{N}.one().v);"
+      ],
+      "ctrl": [
+        "Reg{N}.one().v = {SRC};",
+        "{SINK}(Reg{N}.two().v);"
+      ]
+    },
+    {
+      "name": "method",
+      "decls": [
+        "class Reg{N} {",
+        "  {T} _v;",
+        "  Reg{N}(this._v);",
+        "  void set({T} v) {",
+        "    @@PROBE Reg{N}.set|set@@",
+        "    _v = v;",
+        "  }",
+        "",
+        "  {T} get() {",
+        "    @@PROBE Reg{N}.get|get@@",
+        "    return _v;",
+        "  }",
+        "}",
+        "",
+        "final _shared{N} = Reg{N}({K});",
+        "",
+        "Reg{N} shared{N}() {",
+        "  @@PROBE shared{N}|shared{N}@@",
+        "  return _shared{N};",
+        "}",
+        "",
+        "Reg{N} fresh{N}() {",
+        "  @@PROBE fresh{N}|fresh{N}@@",
+        "  return Reg{N}({K2});",
+        "}"
+      ],
+      "flow": [
+        "shared{N}().set({SRC});",
+        "{SINK}(shared{N}().get());"
+      ],
+      "ctrl": [
+        "shared{N}().set({SRC});",
+        "{SINK}(fresh{N}().get());"
+      ]
+    },
+    {
+      "name": "func",
+      "decls": [
+        "class Reg{N} {",
+        "  {T} a, b;",
+        "  Reg{N}(this.a, this.b);",
+        "}",
+        "",
+        "final _reg{N} = Reg{N}({K}, {K2});",
+        "",
+        "void store{N}({T} v) {",
+        "  @@PROBE store{N}|store{N}@@",
+        "  _reg{N}.a = v;",
+        "}",
+        "",
+        "{T} loadA{N}() {",
+        "  @@PROBE loadA{N}|loadA{N}@@",
+        "  return _reg{N}.a;",
+        "}",
+        "",
+        "{T} loadB{N}() {",
+        "  @@PROBE loadB{N}|loadB{N}@@",
+        "  return _reg{N}.b;",
+        "}"
+      ],
+      "flow": [
+        "store{N}({SRC});",
+        "{SINK}(loadA{N}());"
+      ],
+      "ctrl": [
+        "store{N}({SRC});",
+        "{SINK}(loadB{N}());"
+      ]
+    },
+    {
+      "name": "first-use",
+      "decls": [
+        "class Reg{N} {",
+        "  {T} v, w;",
+        "  Reg{N}(this.v, this.w);",
+        "}",
+        "",
+        "Reg{N}? _cache{N};",
+        "",
+        "Reg{N} make{N}() {",
+        "  @@PROBE make{N}|make{N}@@",
+        "  return Reg{N}({K}, {K2});",
+        "}",
+        "",
+        "Reg{N} one{N}() {",
+        "  @@PROBE one{N}|one{N}@@",
+        "  return _cache{N} ??= make{N}();",
+        "}"
+      ],
+      "flow": [
+        "_cache{N} = null;",
+        "one{N}().v = {SRC};",
+        "{SINK}(one{N}().v);"
+      ],
+      "ctrl": [
+        "_cache{N} = null;",
+        "one{N}().v = {SRC};",
+        "{SINK}(one{N}().w);"
+      ]
+    },
+    {
+      "name": "child",
+      "decls": [
+        "class Leaf{N} {",
+        "  {T} v;",
+        "  Leaf{N}(this.v);",
+        "}",
+        "",
+        "class Reg{N} {",
+        "  final Leaf{N} l, r;",
+        "  Reg{N}(this.l, this.r);",
+        "  static Reg{N}? _one;",
+        "  static Reg{N} one() {",
+        "    @@PROBE Reg{N}.one|one@@",
+        "    return _one ??= Reg{N}(Leaf{N}({K}), Leaf{N}({K2}));",
+        "  }",
+        "",
+        "  Leaf{N} left() {",
+        "    @@PROBE Reg{N}.left|left@@",
+        "    return l;",
+        "  }",
+        "",
+        "  Leaf{N} right() {",
+        "    @@PROBE Reg{N}.right|right@@",
+        "    return r;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "Reg{N}.one().left().v = {SRC};",
+        "{SINK}(Reg{N}.one().left().v);"
+      ],
+      "ctrl": [
+        "Reg{N}.one().left().v = {SRC};",
+        "{SINK}(Reg{N}.one().right().v);"
+      ]
+    },
+    {
+      "name": "getter",
+      "implicit_calls": [
+        "getter"
+      ],
+      "decls": [
+        "class Reg{N} {",
+        "  {T} v;",
+        "  Reg{N}(this.v);",
+        "  static final _one = Reg{N}({K});",
+        "  static final _two = Reg{N}({K2});",
+        "  static Reg{N} get one {",
+        "    @@PROBE Reg{N}.one|one@@",
+        "    return _one;",
+        "  }",
+        "",
+        "  static Reg{N} get two {",
+        "    @@PROBE Reg{N}.two|two@@",
+        "    return _two;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "Reg{N}.one.v = {SRC};",
+        "{SINK}(Reg{N}.one.v);"
+      ],
+      "ctrl": [
+        "Reg{N}.one.v = {SRC};",
+        "{SINK}(Reg{N}.two.v);"
+      ]
+    },
+    {
+      "name": "factory",
+      "decls": [
+        "class Reg{N} {",
+        "  {T} v;",
+        "  Reg{N}._(this.v);",
+        "  static final _one = Reg{N}._({K});",
+        "  factory Reg{N}() {",
+        "    @@PROBE Reg{N}|Reg{N}@@",
+        "    return _one;",
+        "  }",
+        "",
+        "  factory Reg{N}.fresh() {",
+        "    @@PROBE Reg{N}.fresh|fresh@@",
+        "    return Reg{N}._({K2});",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "Reg{N}().v = {SRC};",
+        "{SINK}(Reg{N}().v);"
+      ],
+      "ctrl": [
+        "Reg{N}().v = {SRC};",
+        "{SINK}(Reg{N}.fresh().v);"
+      ]
+    },
+    {
+      "name": "stream",
+      "implicit_calls": [
+        "std-callback"
+      ],
+      "imports": [
+        "dart:async"
+      ],
+      "decls": [
+        "final StreamController<{T}> a{N} = StreamController<{T}>.broadcast(sync: true);",
+        "final StreamController<{T}> b{N} = StreamController<{T}>.broadcast(sync: true);"
+      ],
+      "flow": [
+        "late {T} got;",
+        "final sub = a{N}.stream.listen((v) {",
+        "  @@PROBE func-lit|(v)@@",
+        "  got = v;",
+        "});",
+        "a{N}.add({SRC});",
+        "b{N}.add({K});",
+        "await sub.cancel();",
+        "{SINK}(got);"
+      ],
+      "ctrl": [
+        "late {T} got;",
+        "final sub = b{N}.stream.listen((v) {",
+        "  @@PROBE func-lit|(v)@@",
+        "  got = v;",
+        "});",
+        "a{N}.add({SRC});",
+        "b{N}.add({K});",
+        "await sub.cancel();",
+        "{SINK}(got);"
+      ]
+    },
+    {
+      "name": "promise",
+      "imports": [
+        "dart:async"
+      ],
+      "decls": [
+        "late Completer<{T}> a{N};",
+        "late Completer<{T}> b{N};"
+      ],
+      "flow": [
+        "a{N} = Completer<{T}>();",
+        "b{N} = Completer<{T}>();",
+        "a{N}.complete({SRC});",
+        "b{N}.complete({K});",
+        "{SINK}(await a{N}.future);"
+      ],
+      "ctrl": [
+        "a{N} = Completer<{T}>();",
+        "b{N} = Completer<{T}>();",
+        "a{N}.complete({SRC});",
+        "b{N}.complete({K});",
+        "{SINK}(await b{N}.future);"
+      ]
+    }
+  ]
+}

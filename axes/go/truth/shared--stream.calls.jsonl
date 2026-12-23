@@ -1,0 +1,4 @@
+{"callee":"fixture.go:12:5 func-lit","fixture":"shared--stream","implicit":true,"kind":"go","site":"fixture.go:12:2"}
+{"callee":"fixture.go:25:5 func-lit","fixture":"shared--stream","implicit":true,"kind":"go","site":"fixture.go:25:2"}
+{"callee":"fixture.go:40:5 func-lit","fixture":"shared--stream","implicit":true,"kind":"go","site":"fixture.go:40:2"}
+{"callee":"fixture.go:53:5 func-lit","fixture":"shared--stream","implicit":true,"kind":"go","site":"fixture.go:53:2"}
