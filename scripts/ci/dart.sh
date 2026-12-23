@@ -5,9 +5,6 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; `dart.sh <shard> <shards>`
-# is a shard of the `dart` job (the default is `1 1`: the whole job, which is what no argument runs).
-
 # The takes compile a wrapped copy of each fixture, so a compile error of a file as committed does not show there (#1016). This compiles
 # the Dart files of the five trees as they are: a temporary copy of them and of the runtime, one package config, and one entry file that
 # imports every library of the copy (a `part` is compiled with its library), so that one compile covers them all and names each file with
@@ -38,6 +35,8 @@ JSON
   dart compile kernel -o entry.dill entry.dart
 )
 
+# `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; `dart.sh <shard> <shards>`
+# is a shard of the `dart` job (the default is `1 1`: the whole job, which is what no argument runs).
 if [ "${1:-}" = compile ]; then # that compile alone; in CI it is a step of the `static` part of the `dart` job (so it runs in one shard)
   group "Compile the committed Dart fixtures"
   check_dart_compiles
