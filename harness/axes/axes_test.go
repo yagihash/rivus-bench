@@ -1,6 +1,7 @@
 package axes
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -25,6 +26,29 @@ func writeTable(t *testing.T, root, lang, axis, text string) {
 	}
 }
 
+// naRest is an n_a entry for each of an axis's variants after the first, so that a test table writes the first one only and follows the
+// plan for the others.
+func naRest(variants []string) []Variant {
+	var out []Variant
+	for _, name := range variants[1:] {
+		out = append(out, Variant{Name: name, NA: "r"})
+	}
+	return out
+}
+
+// tableText is the text of a table: first, the first variant of the plan as JSON, and naRest of the others.
+func tableText(axis, first string, variants []string) string {
+	entries := []string{first}
+	for _, v := range naRest(variants) {
+		b, err := json.Marshal(v)
+		if err != nil {
+			panic(err)
+		}
+		entries = append(entries, string(b))
+	}
+	return `{"axis":"` + axis + `","variants":[` + strings.Join(entries, ",\n ") + `]}`
+}
+
 func TestValidate(t *testing.T) {
 	ok := Variant{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {K}", "{SINK}(x)"}}
 	cases := []struct {
@@ -32,7 +56,7 @@ func TestValidate(t *testing.T) {
 		t    Table
 		want string
 	}{
-		{"fine", Table{"branch", []Variant{{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {SRC}", "{SINK}({K})"}}, {Name: "call", NA: "r"}, {Name: "switch", NA: "r"}, {Name: "table-scan", NA: "r"}, {Name: "table-find", NA: "r"}, {Name: "table-call", NA: "r"}, {Name: "fail-lib", NA: "r"}, {Name: "fail-new", NA: "r"}, {Name: "fail-ok", NA: "r"}}}, ""},
+		{"fine", Table{"branch", append([]Variant{{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {SRC}", "{SINK}({K})"}}}, naRest(branchVariants())...)}, ""},
 		{"unknown axis", Table{"nope", nil}, "nope: no such axis"},
 		{"missing variant", Table{"ctx", []Variant{ok}}, "the variants are [local]"},
 		{"two sources", Table{"ctx", []Variant{{Name: "local", Flow: []string{"{SRC} {SRC}", "{SINK}(x)"}, Ctrl: []string{"{SRC} {K}", "{SINK}(x)"}}, {Name: "call", NA: "r"}}}, "flow has 2 of {SRC}"},
