@@ -171,6 +171,12 @@ func checkDart(dir string, m Meta) error {
 	if err != nil {
 		return err
 	}
+	var env []string
+	if m.Shape == "wrapdep" { // pub get writes into the application and into the cache: it runs on a copy
+		if abs, env, err = dartResolveCopy(abs, tmp, m); err != nil {
+			return err
+		}
+	}
 	args := []string{"compile", "kernel", "-o", dill}
 	if m.Shape == "bigdep" { // pub get would write .dart_tool into the committed directory: the package config goes to the temp directory
 		pc, err := dartPackageConfig(abs, tmp, m.LangVersion)
@@ -180,7 +186,7 @@ func checkDart(dir string, m Meta) error {
 		args = append(args, "--packages="+pc)
 	}
 	cmd := exec.Command("dart", append(args, "bench.dart")...)
-	cmd.Dir = abs
+	cmd.Dir, cmd.Env = abs, env
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("dart compile kernel: %v\n%s", err, out)
 	}

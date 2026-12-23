@@ -1,0 +1,4 @@
+{"fixture":"wrapdep-n12","flow":true,"func":"u0","id":"int-0-0","implicit":false,"sink":"u0000.rs:5:5","source":"u0000.rs:4:16","type":"int"}
+{"fixture":"wrapdep-n12","flow":false,"func":"u0","id":"int-0-1","implicit":false,"sink":"u0000.rs:6:5","source":"u0000.rs:4:16","type":"int"}
+{"fixture":"wrapdep-n12","flow":true,"func":"s_u0","id":"string-0-0","implicit":false,"sink":"u0000.rs:11:5","source":"u0000.rs:10:16","type":"string"}
+{"fixture":"wrapdep-n12","flow":false,"func":"s_u0","id":"string-0-1","implicit":false,"sink":"u0000.rs:12:5","source":"u0000.rs:10:16","type":"string"}

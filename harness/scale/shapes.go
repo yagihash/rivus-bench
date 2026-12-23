@@ -79,7 +79,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure and twice.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice and wrapdep.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -140,6 +140,7 @@ var ShapeTables = []Shape{
 	recclosure(),
 	// twice: see twice.
 	twice(),
+	wrapdep(),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -197,6 +198,15 @@ func bigdep(api func(n int) int) Shape {
 			return
 		},
 		WithAPI: func(m int) Shape { return bigdep(fixed(m)) }}
+}
+
+// wrapdep is a chain of the functions wrap0..wrapN in a dependency: wrap0(f) returns f(), and wrapk(f) hands wrap(k-1) a closure of
+// its own that calls f. N is the number of levels, each one closure. The application's one entry gives wrapN a closure that returns
+// source 0, and a closure that returns a constant, and sinks both results: sink 0 is reached, sink 1 is dry (its control is source 0).
+func wrapdep() Shape {
+	return Shape{Name: "wrapdep", Functions: plus(2), Types: fixed(0), Sources: fixed(1), Sinks: fixed(2),
+		Units: func(int) []Unit { return []Unit{{Sources: []int{0}, Sinks: []int{0, 1}}} },
+		Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 0}} }}
 }
 
 // ShapeByName finds a shape of the table.

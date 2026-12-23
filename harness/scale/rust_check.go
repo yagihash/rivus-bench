@@ -26,14 +26,14 @@ func checkRust(dir string, m Meta) error {
 		base = append(base, "-C", "split-debuginfo=unpacked") // packed needs dsymutil, which the sandbox cannot run
 	}
 	args := append(slices.Clone(base), "--crate-type=bin", "--crate-name=scalebench", "-o", bin)
-	if m.Shape == "bigdep" { // the dependency is a crate of its own: build it as an rlib first, then link the application to it
-		rlib := filepath.Join(tmp, "libbiglib.rlib")
-		lib := exec.Command("rustc", append(slices.Clone(base), "--crate-type=rlib", "--crate-name=biglib", "-o", rlib, "biglib/src/lib.rs")...)
+	if dep := rustDepCrate(m.Shape); dep != "" { // a crate of its own: build it as an rlib first, then link the application to it
+		rlib := filepath.Join(tmp, "lib"+dep+".rlib")
+		lib := exec.Command("rustc", append(slices.Clone(base), "--crate-type=rlib", "--crate-name="+dep, "-o", rlib, dep+"/src/lib.rs")...)
 		lib.Dir = dir
 		if b, err := lib.CombinedOutput(); err != nil {
-			return fmt.Errorf("%s: rustc biglib: %v\n%s", dir, err, b)
+			return fmt.Errorf("%s: rustc %s: %v\n%s", dir, dep, err, b)
 		}
-		args = append(args, "--extern", "biglib="+rlib)
+		args = append(args, "--extern", dep+"="+rlib)
 	}
 	cmd := exec.Command("rustc", append(args, "main.rs")...)
 	cmd.Dir = dir
@@ -56,4 +56,15 @@ func checkRust(dir string, m Meta) error {
 		return fmt.Errorf("%s: %v", dir, err)
 	}
 	return CheckPasses(dir, ps)
+}
+
+// rustDepCrate is the path crate of a shape that has one, or "".
+func rustDepCrate(shape string) string {
+	switch shape {
+	case "bigdep":
+		return "biglib"
+	case "wrapdep":
+		return "wraplib"
+	}
+	return ""
 }

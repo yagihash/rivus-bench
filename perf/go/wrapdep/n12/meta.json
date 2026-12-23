@@ -1,0 +1,1 @@
+{"complete":true,"counts":{"files":8,"functions":28,"library_files":4,"library_functions":26,"lines":230,"rows":4,"sinks":4,"sources":2,"types":0},"dependency":{"dir":"wraplib","kind":"module"},"flow_sources":[-1,6,-37,1000],"lang":"go","lang_version":"go1.27","n":12,"per_file":5,"schema":1,"shape":"wrapdep","toolchain":"go1.27.5","types":["int","string"]}

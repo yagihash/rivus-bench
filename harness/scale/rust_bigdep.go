@@ -20,7 +20,7 @@ func rustBigdep(o Options) (Program, error) {
 	lanes := rustLanes(o)
 	filler := o.N - m
 	libFiles := (o.N + o.PerFile - 1) / o.PerFile
-	srcs := []Source{{"biglib/Cargo.toml", []byte(rustLibCargo)}}
+	srcs := []Source{{"biglib/Cargo.toml", []byte(rustLibCargo("biglib"))}}
 	var lib strings.Builder
 	lib.WriteString("#![allow(unused)]\n\n")
 	for f := 0; f < libFiles; f++ {
@@ -86,13 +86,7 @@ func rustBigdep(o Options) (Program, error) {
 			flows = append(flows, r)
 		}
 	}
-	sup := rustSupportParts(ps)
-	for i := range sup {
-		if sup[i].Name == "Cargo.toml" {
-			sup[i].Text = append(sup[i].Text, "\n[dependencies]\nbiglib = { path = \"biglib\" }\n"...)
-		}
-	}
-	srcs = append(srcs, sup...)
+	srcs = append(srcs, rustPathDep(rustSupportParts(ps), "biglib")...)
 	srcs = append(srcs, rustRun(calls, sources))
 	nl := len(lanes)
 	// functions: the filler, then each lane's variant of the M API functions and the M units; the library is shared by the lanes
@@ -100,8 +94,10 @@ func rustBigdep(o Options) (Program, error) {
 	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c}}, nil
 }
 
-const rustLibCargo = `[package]
-name = "biglib"
+// rustLibCargo is the Cargo.toml of a path crate.
+func rustLibCargo(name string) string {
+	return `[package]
+name = "` + name + `"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -109,6 +105,17 @@ publish = false
 [lib]
 path = "src/lib.rs"
 `
+}
+
+// rustPathDep adds the path crate name, in the directory of that name, to the Cargo.toml of the support files.
+func rustPathDep(sup []Source, name string) []Source {
+	for i := range sup {
+		if sup[i].Name == "Cargo.toml" {
+			sup[i].Text = append(sup[i].Text, fmt.Sprintf("\n[dependencies]\n%[1]s = { path = \"%[1]s\" }\n", name)...)
+		}
+	}
+	return sup
+}
 
 // rustAPINames are the Rust names of the API kinds, in the order of APIKinds.
 var rustAPINames = []string{"pass", "store", "cb", "drop", "store_other", "cb_const"}
