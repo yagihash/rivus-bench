@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.61.0](https://github.com/yagihash/rivus-bench/compare/v0.60.0...v0.61.0) - 2026-12-23
+
+### Features
+- feat(axes): Dart hostdep axis, a callback into a hosted dependency by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1021
+### Dependencies
+- fix(deps): update dependency analyzer to ^14.8.0 by @renovate[bot] in https://github.com/yagihash/rivus-bench/pull/1017
+### Other changes
+- ci: check that the committed Dart fixtures compile as they are by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1018
+- test: move shared helpers, and fail on a Rust skip in CI by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1020
+
 ## [v0.60.0](https://github.com/yagihash/rivus-bench/compare/v0.59.0...v0.60.0) - 2026-12-22
 
 ### Features
