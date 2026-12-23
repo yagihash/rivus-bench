@@ -1,0 +1,40 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+// field--box-new-field: for each type a flow function and its control, which differs from it in one line.
+
+type stInt struct{ a, b int }
+
+type slotInt[T any] struct{ n T }
+
+func flow_int() {rt.P("fixture.go:11:6 flow_int")
+	m := slotInt[stInt]{n: stInt{a: source(), b: 20}}
+	sink(m.n.a)
+}
+
+func ctrl_int() {rt.P("fixture.go:16:6 ctrl_int")
+	m := slotInt[stInt]{n: stInt{a: source(), b: 20}}
+	sink(m.n.b)
+}
+
+type stString struct{ a, b string }
+
+type slotString[T any] struct{ n T }
+
+func flow_string() {rt.P("fixture.go:25:6 flow_string")
+	m := slotString[stString]{n: stString{a: sourceString(), b: "c20"}}
+	sinkString(m.n.a)
+}
+
+func ctrl_string() {rt.P("fixture.go:30:6 ctrl_string")
+	m := slotString[stString]{n: stString{a: sourceString(), b: "c20"}}
+	sinkString(m.n.b)
+}
+
+var flowVariants = map[string]func(){
+	"flow_int": flow_int,
+	"ctrl_int": ctrl_int,
+	"flow_string": flow_string,
+	"ctrl_string": ctrl_string,
+}

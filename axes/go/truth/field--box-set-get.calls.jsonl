@@ -1,0 +1,4 @@
+{"callee":"fixture.go:11:21 slotInt.get","fixture":"field--box-set-get","implicit":false,"site":"fixture.go:20:7"}
+{"callee":"fixture.go:11:21 slotInt.get","fixture":"field--box-set-get","implicit":false,"site":"fixture.go:28:7"}
+{"callee":"fixture.go:35:24 slotString.get","fixture":"field--box-set-get","implicit":false,"site":"fixture.go:44:13"}
+{"callee":"fixture.go:35:24 slotString.get","fixture":"field--box-set-get","implicit":false,"site":"fixture.go:52:13"}

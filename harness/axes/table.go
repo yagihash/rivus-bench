@@ -147,6 +147,12 @@ func fieldVariants() []string {
 	for _, w := range []string{"await", "later", "pat", "macro"} {
 		out = append(out, "async-"+w)
 	}
+	// box-<put>-<take>: an object goes into the field n of a slot, a container of the fixture whose field has the type of its type parameter,
+	// and a field of the object is read back. The object is put in by the constructor (new), a generic function (wrap) or an assignment
+	// after the build (set), and taken out by the field or by get(). plain is new-field with a container that has no type parameter.
+	for _, w := range []string{"new-field", "new-get", "wrap-field", "wrap-get", "set-field", "set-get", "plain"} {
+		out = append(out, "box-"+w)
+	}
 	return out
 }
 
