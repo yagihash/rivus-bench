@@ -54,8 +54,10 @@
 //     SDK function (o.toList(), `via_entry: "Iterable.toList"`). `site` is the call of the SDK function in the
 //     fixture, `via: "std"`, `via_entry` is that SDK function; no `stmt`.
 //   - dep-callback: a fixture function that the hosted dependency rb_hostdep calls (axis hostdep). `site` is the call that
-//     entered the dependency in the fixture, `via: "dep"`; no `stmt`. It is `dep` only when the frame just above the
-//     function is in the dependency: if std stands between the two, it is `std`, which dep-callback does not claim.
+//     entered the dependency in the fixture, `via: "dep"`; no `stmt`. When the dependency calls the function after it
+//     has suspended (hostdep--async), `site` is instead the `await` where the fixture function waits, not the call. It
+//     is `dep` only when the frame just above the function is in the dependency: if std stands between the two, it is
+//     `std`, which dep-callback does not claim.
 //   - sync-star-iterate: the body of a `sync*` generator, which runs when a for-in asks the iterator for its
 //     first element. `site` is the iterable of the loop, `via: "std"`, no `via_entry` (the source calls no API)
 //     and `via_syntax: "sync-star-iteration"`; no `stmt`.
