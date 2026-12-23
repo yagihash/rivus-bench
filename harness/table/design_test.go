@@ -4,9 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -82,27 +80,5 @@ func TestMetaKeysInDesign(t *testing.T) {
 				t.Errorf("truth/%s/_meta.json has the key %q, which §2 of docs/SPEC.md does not name", lang, k)
 			}
 		}
-	}
-}
-
-// TestCountsInDesign: in SPEC §11 Counts, the parts of the existing cells add up to them, and they and the axes add up to the cells per language.
-func TestCountsInDesign(t *testing.T) {
-	m := regexp.MustCompile("has (\\d+) cells: (\\d+) existing \\(([^)]*)\\) plus ([^.]*)\\.").FindStringSubmatch(designText(t))
-	if m == nil {
-		t.Fatal("the Counts sentence of SPEC §11 was not found")
-	}
-	sum := func(text string) (n int) {
-		for _, d := range regexp.MustCompile(`\b\d+\b`).FindAllString(text, -1) {
-			v, _ := strconv.Atoi(d)
-			n += v
-		}
-		return n
-	}
-	cells, existing := sum(m[1]), sum(m[2])
-	if got := sum(m[3]); got != existing {
-		t.Errorf("the parts of the %d existing cells add up to %d", existing, got)
-	}
-	if got := existing + sum(m[4]); got != cells {
-		t.Errorf("the existing cells and the axes add up to %d, not %d", got, cells)
 	}
 }

@@ -1,0 +1,84 @@
+package axes
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// The counts that docs/SPEC.md §11 and the README give are those of the plan and the tables: a variant added without them fails here, and
+// the message has the text to put in.
+func TestDocumentedCounts(t *testing.T) {
+	root := filepath.Join("..", "..")
+	langs := []string{"go", "dart", "rust"}
+	read := func(name string) string {
+		b, err := os.ReadFile(filepath.Join(root, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+
+	table := "| | Go | Dart | Rust |\n|---|---:|---:|---:|\n"
+	row := func(name string, n [3]int) {
+		cells := make([]string, len(n))
+		for i, v := range n {
+			cells[i] = "—"
+			if v > 0 {
+				cells[i] = fmt.Sprint(v)
+			}
+		}
+		table += fmt.Sprintf("| %s | %s |\n", name, strings.Join(cells, " | "))
+	}
+	var cells, fixtures, na [3]int
+	shared, sharedVariants, ownVariants := 0, 0, 0
+	var dartOnly []string
+	for _, p := range Plan {
+		var n [3]int
+		for i, lang := range langs {
+			if p.Langs == nil || slices.Contains(p.Langs, lang) {
+				n[i] = len(p.Variants)
+				cells[i] += n[i]
+			}
+		}
+		row("`"+p.Axis+"`", n)
+		switch {
+		case n[0] > 0 && n[1] > 0 && n[2] > 0:
+			shared, sharedVariants = shared+1, sharedVariants+len(p.Variants)
+		case n[0] == 0 && n[1] > 0 && n[2] == 0:
+			dartOnly, ownVariants = append(dartOnly, "`"+p.Axis+"`"), ownVariants+len(p.Variants)
+		default:
+			t.Fatalf("%s: the README's sentence has no words for an axis of these languages", p.Axis)
+		}
+	}
+	for i, lang := range langs {
+		tables, err := Load(TablesDir(root, lang))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, tb := range tables {
+			for _, v := range tb.Variants {
+				if v.NA != "" {
+					na[i]++
+				}
+			}
+		}
+		fixtures[i] = len(Fixtures(lang, tables))
+	}
+	row("cells", cells)
+	row("fixtures", fixtures)
+	row("`n/a` cells", na)
+
+	if !strings.Contains(read("docs/SPEC.md"), "\n\n"+table+"\n") {
+		t.Errorf("docs/SPEC.md §11 does not have the table of the counts:\n%s", table)
+	}
+	last := len(dartOnly) - 1
+	want := fmt.Sprintf("%d axes and %d variants per language, and Dart's %s and %s axes of %d more", shared, sharedVariants,
+		strings.Join(dartOnly[:last], ", "), dartOnly[last], ownVariants)
+	if !strings.Contains(read("README.md"), want) {
+		t.Errorf("README.md does not say %q", want)
+	}
+}
