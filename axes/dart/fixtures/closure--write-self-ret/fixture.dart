@@ -18,25 +18,24 @@ class ObjInt {
 
   void run(int a) {
     p('fixture.dart:19:8 ObjInt.run');
-    final f = setter();
-    f(a);
+    setter()(a);
   }
 
   void keep(int a) {
-    p('fixture.dart:25:8 ObjInt.keep');
+    p('fixture.dart:24:8 ObjInt.keep');
     setter();
   }
 }
 
 void flow_int() {
-  p('fixture.dart:31:6 flow_int');
+  p('fixture.dart:30:6 flow_int');
   final o = ObjInt(20, 30);
   o.run(source());
   sink(o.s);
 }
 
 void ctrl_int() {
-  p('fixture.dart:38:6 ctrl_int');
+  p('fixture.dart:37:6 ctrl_int');
   final o = ObjInt(20, 30);
   o.keep(source());
   sink(o.s);
@@ -49,34 +48,33 @@ class ObjString {
   ObjString(this.s, this.w);
 
   void Function(String) setter() {
-    p('fixture.dart:51:25 ObjString.setter');
+    p('fixture.dart:50:25 ObjString.setter');
     return (x) {
-      p('fixture.dart:53:12 func-lit');
+      p('fixture.dart:52:12 func-lit');
       s = x;
     };
   }
 
   void run(String a) {
-    p('fixture.dart:59:8 ObjString.run');
-    final f = setter();
-    f(a);
+    p('fixture.dart:58:8 ObjString.run');
+    setter()(a);
   }
 
   void keep(String a) {
-    p('fixture.dart:65:8 ObjString.keep');
+    p('fixture.dart:63:8 ObjString.keep');
     setter();
   }
 }
 
 void flow_string() {
-  p('fixture.dart:71:6 flow_string');
+  p('fixture.dart:69:6 flow_string');
   final o = ObjString('c20', 'c30');
   o.run(sourceString());
   sinkString(o.s);
 }
 
 void ctrl_string() {
-  p('fixture.dart:78:6 ctrl_string');
+  p('fixture.dart:76:6 ctrl_string');
   final o = ObjString('c20', 'c30');
   o.keep(sourceString());
   sinkString(o.s);

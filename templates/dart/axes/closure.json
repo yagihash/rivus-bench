@@ -55,7 +55,7 @@
     },
     {
       "name": "write-self-ret",
-      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "", "  void Function({T}) setter() {", "    @@PROBE Obj{N}.setter|setter@@", "    return (x) {", "      @@PROBE func-lit|(x)@@", "      s = x;", "    };", "  }", "", "  void run({T} a) {", "    @@PROBE Obj{N}.run|run@@", "    final f = setter();", "    f(a);", "  }", "", "  void keep({T} a) {", "    @@PROBE Obj{N}.keep|keep@@", "    setter();", "  }", "}"],
+      "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "", "  void Function({T}) setter() {", "    @@PROBE Obj{N}.setter|setter@@", "    return (x) {", "      @@PROBE func-lit|(x)@@", "      s = x;", "    };", "  }", "", "  void run({T} a) {", "    @@PROBE Obj{N}.run|run@@", "    setter()(a);", "  }", "", "  void keep({T} a) {", "    @@PROBE Obj{N}.keep|keep@@", "    setter();", "  }", "}"],
       "flow": ["final o = Obj{N}({K}, {K2});", "o.run({SRC});", "{SINK}(o.s);"],
       "ctrl": ["final o = Obj{N}({K}, {K2});", "o.keep({SRC});", "{SINK}(o.s);"]
     },
@@ -86,8 +86,8 @@
     {
       "name": "write-obj-ret",
       "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "}", "", "void Function({T}) setter{N}(Obj{N} o) {", "  @@PROBE setter{N}|setter{N}@@", "  return (x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  };", "}"],
-      "flow": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "final f = setter{N}(o);", "final g = setter{N}(q);", "f({SRC});", "g({K});", "{SINK}(o.s);"],
-      "ctrl": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "final f = setter{N}(o);", "final g = setter{N}(q);", "f({SRC});", "g({K});", "{SINK}(q.s);"]
+      "flow": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "setter{N}(o)({SRC});", "setter{N}(q)({K});", "{SINK}(o.s);"],
+      "ctrl": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "setter{N}(o)({SRC});", "setter{N}(q)({K});", "{SINK}(q.s);"]
     },
     {
       "name": "write-obj-field",

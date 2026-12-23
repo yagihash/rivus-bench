@@ -21,21 +21,17 @@ void flow_int() {
   p('fixture.dart:20:6 flow_int');
   final o = ObjInt(20, 30);
   final q = ObjInt(20, 30);
-  final f = setterInt(o);
-  final g = setterInt(q);
-  f(source());
-  g(20);
+  setterInt(o)(source());
+  setterInt(q)(20);
   sink(o.s);
 }
 
 void ctrl_int() {
-  p('fixture.dart:31:6 ctrl_int');
+  p('fixture.dart:29:6 ctrl_int');
   final o = ObjInt(20, 30);
   final q = ObjInt(20, 30);
-  final f = setterInt(o);
-  final g = setterInt(q);
-  f(source());
-  g(20);
+  setterInt(o)(source());
+  setterInt(q)(20);
   sink(q.s);
 }
 
@@ -47,32 +43,28 @@ class ObjString {
 }
 
 void Function(String) setterString(ObjString o) {
-  p('fixture.dart:49:23 setterString');
+  p('fixture.dart:45:23 setterString');
   return (x) {
-    p('fixture.dart:51:10 func-lit');
+    p('fixture.dart:47:10 func-lit');
     o.s = x;
   };
 }
 
 void flow_string() {
-  p('fixture.dart:57:6 flow_string');
+  p('fixture.dart:53:6 flow_string');
   final o = ObjString('c20', 'c30');
   final q = ObjString('c20', 'c30');
-  final f = setterString(o);
-  final g = setterString(q);
-  f(sourceString());
-  g('c20');
+  setterString(o)(sourceString());
+  setterString(q)('c20');
   sinkString(o.s);
 }
 
 void ctrl_string() {
-  p('fixture.dart:68:6 ctrl_string');
+  p('fixture.dart:62:6 ctrl_string');
   final o = ObjString('c20', 'c30');
   final q = ObjString('c20', 'c30');
-  final f = setterString(o);
-  final g = setterString(q);
-  f(sourceString());
-  g('c20');
+  setterString(o)(sourceString());
+  setterString(q)('c20');
   sinkString(q.s);
 }
 
