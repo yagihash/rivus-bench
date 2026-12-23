@@ -718,7 +718,30 @@ Go and Rust have the `throwdep` shape too and do not have the axis yet, so they 
 
 **`lookup` and `also_axes`.** The `lookup` axis and the `also_axes: ["lookup"]` mark of §8 are separate measures. The axis fixtures of `axes/` isolate each lookup mechanism in one small program; the mark says that a row of a program (`programs/`) needs lookup besides its own axis. Marking a program control does not add an axes fixture, and an axes fixture does not set the mark.
 
-**Counts.** Per language, the plan has 185 cells: 99 existing (21 plus the 5 `overwrite--*`, the 9 `index--param-*`, 7 `field--copy-*` and `add-*`, 5 `index--take-*`, 7 `field--nest-*`, 2 `field--mapval-*`, 5 `index--mapval-*`, 4 `index--write-*`, 4 `index--move-*`, 3 `branch--table-*`, 5 `field--wrap-*`, 4 `field--async-*`, 5 `closure--chain-*`, 10 `closure--write-*` and 3 `branch--fail-*`) plus 31 `depth`, 20 `combo`, 9 `lookup` and 26 `alias`. The fixtures that exist are 183 for Rust (2 `n/a`), 168 for Go (17 `n/a`) and 174 for Dart (11 `n/a`: the 8 above, the existing `overwrite--ref` and `field--wrap-result`, and `field--async-macro`). The `dyn` axis (12 variants, above) is not in those numbers; each language adds its 12 cells (8 fixtures and 4 `n/a`), so Go has 197 cells, 176 fixtures and 21 `n/a` (the 17 above and the 4 `dyn--any-*`), Dart 197 cells, 182 fixtures and 15 `n/a` (the 11 above and the 4 `dyn--any-*`), Rust 197 cells, 191 fixtures and 6 `n/a` (the 2 above and the 4 `dyn--scope-*`). The `shared` axis (9 variants, above) adds 9 cells per language, so Go has 206 cells, 183 fixtures and 23 `n/a`, Dart 206 cells, 191 fixtures and 15 `n/a`, Rust 206 cells, 198 fixtures and 8 `n/a` (Go and Rust add `shared--getter` and `shared--factory`). Dart also has the 6 cells of `hostdep`, the 5 of `throwstd` and the 3 of `throwdep`, all fixtures, so it has 220 cells and 205 fixtures. The 7 `field--box-*` (above) add 7 fixtures to each language, so Go has 213 cells and 190 fixtures, Dart 227 cells and 212 fixtures, and Rust 213 cells and 205 fixtures; the `n/a` numbers do not change.
+**Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
+
+| | Go | Dart | Rust |
+|---|---:|---:|---:|
+| `ctx` | 2 | 2 | 2 |
+| `field` | 35 | 35 | 35 |
+| `index` | 30 | 30 | 30 |
+| `recv` | 3 | 3 | 3 |
+| `alloc` | 2 | 2 | 2 |
+| `overwrite` | 8 | 8 | 8 |
+| `branch` | 9 | 9 | 9 |
+| `closure` | 17 | 17 | 17 |
+| `depth` | 31 | 31 | 31 |
+| `combo` | 20 | 20 | 20 |
+| `lookup` | 9 | 9 | 9 |
+| `alias` | 26 | 26 | 26 |
+| `dyn` | 12 | 12 | 12 |
+| `shared` | 9 | 9 | 9 |
+| `hostdep` | — | 6 | — |
+| `throwstd` | — | 5 | — |
+| `throwdep` | — | 3 | — |
+| cells | 213 | 227 | 213 |
+| fixtures | 190 | 212 | 205 |
+| `n/a` cells | 23 | 15 | 8 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types. The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
 - **A pair.** A fixture has, for each of the types `int` and `string`, two functions: `flow_<type>` and `ctrl_<type>`. Each has its own `source()` and its own `sink()`; no helper holds either. The control is the flow with exactly one thing changed, so that the sink no longer depends on the source. The take runs both with the four source values (§4): the sink of the flow changes with the source, and the sink of the control is called and does not change, or the take fails.
