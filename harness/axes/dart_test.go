@@ -6,11 +6,9 @@ import (
 )
 
 // boxTable is a Dart table of the shape the set uses: a helper with its own probe, and a control that reads the other field.
-const boxTable = `{"axis":"field","variants":[
- {"name":"local","decls":["class Box{N} {","  {T} a = {K};","  {T} b = {K2};","}"],
+var boxTable = tableText("field", `{"name":"local","decls":["class Box{N} {","  {T} a = {K};","  {T} b = {K2};","}"],
   "flow":["final o = Box{N}();","o.a = {SRC};","{SINK}(o.a);"],
-  "ctrl":["final o = Box{N}();","o.a = {SRC};","{SINK}(o.b);"]},
- {"name":"call","n_a":"r"},{"name":"nested","n_a":"r"},{"name":"copy-spread","n_a":"r"},{"name":"copy-builtin","n_a":"r"},{"name":"copy-extend","n_a":"r"},{"name":"copy-collect","n_a":"r"},{"name":"copy-loop","n_a":"r"},{"name":"add-ret","n_a":"r"},{"name":"add-inplace","n_a":"r"},{"name":"nest-struct-lit","n_a":"r"},{"name":"nest-struct-set","n_a":"r"},{"name":"nest-struct-for","n_a":"r"},{"name":"nest-list-lit","n_a":"r"},{"name":"nest-list-call","n_a":"r"},{"name":"nest-lists-fld","n_a":"r"},{"name":"nest-lists-top","n_a":"r"},{"name":"mapval-write","n_a":"r"},{"name":"mapval-get","n_a":"r"},{"name":"wrap-option","n_a":"r"},{"name":"wrap-option-call","n_a":"r"},{"name":"wrap-option-unwrap","n_a":"r"},{"name":"wrap-result","n_a":"r"},{"name":"wrap-future","n_a":"r"},{"name":"async-await","n_a":"r"},{"name":"async-later","n_a":"r"},{"name":"async-pat","n_a":"r"},{"name":"async-macro","n_a":"r"},{"name":"box-new-field","n_a":"r"},{"name":"box-new-get","n_a":"r"},{"name":"box-wrap-field","n_a":"r"},{"name":"box-wrap-get","n_a":"r"},{"name":"box-set-field","n_a":"r"},{"name":"box-set-get","n_a":"r"},{"name":"box-plain","n_a":"r"}]}`
+  "ctrl":["final o = Box{N}();","o.a = {SRC};","{SINK}(o.b);"]}`, fieldVariants())
 
 func TestGenerateDart(t *testing.T) {
 	root := t.TempDir()
