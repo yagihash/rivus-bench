@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.64.0](https://github.com/yagihash/rivus-bench/compare/v0.63.0...v0.64.0) - 2026-12-23
+
+### Features
+- feat(axes): closure--write-*, a closure that writes an outer object's field by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1028
+- feat(axes): field--box-*, an object in a type parameter's field by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1030
+
 ## [v0.63.0](https://github.com/yagihash/rivus-bench/compare/v0.62.0...v0.63.0) - 2026-12-23
 
 ### Features
