@@ -3,7 +3,6 @@ package truth
 import (
 	"bytes"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -326,67 +325,6 @@ func TestRustProjections(t *testing.T) {
 	if _, err := RustProjections([]byte("fn f() {\n    t(1);\n    let _a = p(\"x\");\n}\n"), nil); err == nil {
 		t.Error("a probe that is not the first statement")
 	}
-}
-
-// needCargo skips the test without cargo. It uses the toolchain called `stable` whatever rust-toolchain.toml says: the
-// tests of the packages run at once (go test ./...), and rustup installing the pinned components in two of them
-// at the same time fails. The toolchain a truth is taken with is the one in its _meta.json (TestTakeRustMatchesCommitted).
-func needCargo(t *testing.T) {
-	t.Helper()
-	if _, err := exec.LookPath("cargo"); err != nil {
-		t.Skip("cargo is not on PATH")
-	}
-	if os.Getenv("RUSTUP_TOOLCHAIN") == "" {
-		t.Setenv("RUSTUP_TOOLCHAIN", "stable")
-	}
-	if os.Getenv("CARGO_HOME") == "" {
-		t.Setenv("CARGO_HOME", t.TempDir())
-	}
-}
-
-// rustTakeRoot generates the fixtures of a root built from the template.
-func rustTakeRoot(t *testing.T, tmpl string) string { return rustTakeRootMeaning(t, tmpl, "") }
-
-// rustTakeRootMeaning is rustTakeRoot with a meaning file for the kind K ("" for none).
-func rustTakeRootMeaning(t *testing.T, tmpl, meaning string) string {
-	t.Helper()
-	needCargo(t)
-	root := t.TempDir()
-	put := func(name, content string) {
-		p := filepath.Join(root, name)
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	row := func(variant string, fresh bool) string {
-		f := "false"
-		if fresh {
-			f = "true"
-		}
-		return `{"kind":"K","variant":"` + variant + `","split":"hand","source":"grammar","state":"template","reason":"x","flow_reason":"todo","template":"k.tmpl","implicit_calls":[],"fresh_process":` + f + `}`
-	}
-	put("templates/rust/rows/K.json", "["+row("one", false)+","+row("two", true)+"]")
-	put("templates/rust/k.tmpl", tmpl)
-	if meaning != "" {
-		put("templates/rust/meaning/K.json", meaning)
-	}
-	abs, err := filepath.Abs("../rt/rust")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(root, "harness", "rt"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(abs, filepath.Join(root, "harness", "rt", "rust")); err != nil {
-		t.Fatal(err)
-	}
-	if errs := gen.Generate(root, "rust"); len(errs) > 0 {
-		t.Fatal(errs)
-	}
-	return root
 }
 
 // TestTakeRustCalls takes the truth of a fixture with a helper and a panic, in the process and one process per sequence.
@@ -1189,16 +1127,6 @@ func TestRustModuleTextRawAndEscapedChars(t *testing.T) {
 const rustStringEntry = `[{"row": "K#one", "slots": ["A", "B", "U", "SINK"], "control": "U",
   "body": ["let mut x: {TYPE} = {A};", "let u: {TYPE} = {U};", "if d() {", "    x = {B};", "}", "let _k = &u;", "{SINK}(x);"],
   "flows": [{"id": "then", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}]}]`
-
-const rustStringTmpl = `use crate::rt::{d, p, t};
-
-pub fn fixture() {
-    {{probe "fixture"}}
-    if d() {
-        t(1);
-    }
-}
-`
 
 // The Rust driver runs a string variant (a String body, `sink_string(x)`), and the shared run check judges its string sink (§4.3).
 func TestRustStringFlowCheck(t *testing.T) {

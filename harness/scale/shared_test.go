@@ -113,13 +113,17 @@ func rustWrapProgram(t *testing.T, o Options) Program {
 	return p
 }
 
-// rustEnvOK skips the test where rustc is not on PATH (the Go job may run some of these with no Rust). rustc may be there
-// while linking fails (a macOS host with no SDK reachable): then the build tests cannot run, so they skip, except when the
-// environment variable CI is set, where a skip would go unnoticed (CI runs without -v) and the test fails instead.
+// rustEnvOK skips the test where rustc is not on PATH or cannot link (a macOS host with no SDK reachable): then the build tests
+// cannot run. When the environment variable CI is set, a skip would go unnoticed (CI runs without -v), so the test fails instead;
+// the one CI job that runs these tests, the go job of .github/workflows/ci.yml, installs Rust.
 func rustEnvOK(t *testing.T) {
 	t.Helper()
+	skip := t.Skipf
+	if os.Getenv("CI") != "" {
+		skip = t.Fatalf
+	}
 	if _, err := exec.LookPath("rustc"); err != nil {
-		t.Skip("rustc not on PATH")
+		skip("rustc not on PATH: %v", err)
 	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "main.rs")
@@ -127,10 +131,6 @@ func rustEnvOK(t *testing.T) {
 		t.Fatal(err)
 	}
 	if out, err := exec.Command("rustc", "--edition=2024", "-o", filepath.Join(dir, "x"), src).CombinedOutput(); err != nil {
-		fail := t.Skipf
-		if os.Getenv("CI") != "" {
-			fail = t.Fatalf
-		}
-		fail("rustc cannot build a program here: %v\n%s", err, out)
+		skip("rustc cannot build a program here: %v\n%s", err, out)
 	}
 }
