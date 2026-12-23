@@ -5,11 +5,11 @@ package truth
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // goFlowRoot makes a small repository in a temporary directory: the module, the runtime, one
@@ -53,9 +53,7 @@ const goFlowEntry = `[{"row": "IfStmt", "slots": ["A", "B", "U", "SINK"], "contr
 // row and its meaning entry, generated.
 func dartFlowRoot(t *testing.T, meaning string) string {
 	t.Helper()
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	root := t.TempDir()
 	put := func(name, text string) {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755); err != nil {
@@ -81,20 +79,12 @@ func dartFlowRoot(t *testing.T, meaning string) string {
 	return root
 }
 
-// needCargo skips the test without cargo. When the environment variable CI is set, a skip would go unnoticed (CI runs
-// without -v), so the test fails instead, as rustEnvOK of harness/scale does. It uses the toolchain called `stable`
-// whatever rust-toolchain.toml says: the tests of the packages run at once (go test ./...), and rustup installing the
-// pinned components in two of them at the same time fails. The toolchain a truth is taken with is the one in its
-// _meta.json (TestTakeRustMatchesCommitted).
+// needCargo asks for cargo (testtool.Need). It uses the toolchain called `stable` whatever rust-toolchain.toml says: the
+// tests of the packages run at once (go test ./...), and rustup installing the pinned components in two of them at the
+// same time fails. The toolchain a truth is taken with is the one in its _meta.json (TestTakeRustMatchesCommitted).
 func needCargo(t *testing.T) {
 	t.Helper()
-	if _, err := exec.LookPath("cargo"); err != nil {
-		skip := t.Skipf
-		if os.Getenv("CI") != "" {
-			skip = t.Fatalf
-		}
-		skip("cargo is not on PATH: %v", err)
-	}
+	testtool.Need(t, "cargo")
 	if os.Getenv("RUSTUP_TOOLCHAIN") == "" {
 		t.Setenv("RUSTUP_TOOLCHAIN", "stable")
 	}

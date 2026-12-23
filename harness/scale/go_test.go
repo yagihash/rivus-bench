@@ -3,10 +3,11 @@ package scale
 import (
 	"go/format"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func goProgram(t *testing.T, n, perFile int, typ string) Program {
@@ -107,9 +108,7 @@ func TestGoCanonicalAndPositions(t *testing.T) {
 
 func needGo(t *testing.T) {
 	t.Helper()
-	if _, err := exec.LookPath("go"); err != nil {
-		t.Skip("go is not on PATH (CI has it)")
-	}
+	testtool.Need(t, "go")
 }
 
 func TestCheckGoCommitted(t *testing.T) {

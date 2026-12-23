@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func dartBigdepProgram(t *testing.T, n, api int, typ string) Program {
@@ -69,9 +71,7 @@ func TestDartBigdepLibrary(t *testing.T) {
 
 // TestDartBigdepBuilds generates N = 2000 (and a small one with an option), builds and runs it and checks its truth.
 func TestDartBigdepBuilds(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	for _, c := range []struct {
 		n, api int
 		typ    string
@@ -92,9 +92,7 @@ func TestDartBigdepBuilds(t *testing.T) {
 // TestDartBigdepPubGet: the user's path, `dart pub get --offline` in a copy of the program, resolves the path package and the
 // program compiles with the package config it makes.
 func TestDartBigdepPubGet(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	dir := filepath.Join(t.TempDir(), "p")
 	if err := WriteDir(dir, dartBigdepProgram(t, 3, 0, "both")); err != nil {
 		t.Fatal(err)

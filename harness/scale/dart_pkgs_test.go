@@ -1,9 +1,10 @@
 package scale
 
 import (
-	"os/exec"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // TestDartPkgsLayout is the line at N = 12, P = 3, 5 units per file: p0..p2 with 4 units each.
@@ -63,9 +64,7 @@ func TestDartPkgsRefusals(t *testing.T) {
 }
 
 func TestDartPkgsCheckPasses(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart not on PATH")
-	}
+	testtool.Need(t, "dart")
 	for _, shape := range []string{"chain", "dispatch"} {
 		dir := t.TempDir()
 		err := WriteDir(dir, dartShape(t, shape, Options{N: 7, PerFile: 2, Pkgs: 3}))

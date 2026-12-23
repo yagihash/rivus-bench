@@ -8,15 +8,14 @@ import (
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/combos"
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // dartXmodRoot is a root that links the repository's templates, harness, grammar, fixtures and truth, with the xmod fixtures of the
 // representative id generated into combos/dart/xmod/fixtures (and nothing else of combos/).
 func dartXmodRoot(t *testing.T) string {
 	t.Helper()
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart is not on PATH")
-	}
+	testtool.Need(t, "dart")
 	abs, err := filepath.Abs("../..")
 	if err != nil {
 		t.Fatal(err)

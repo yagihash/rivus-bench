@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // referenceCopy copies testdata/reference to a temporary directory and turns each {{NBSP}}
@@ -183,9 +185,7 @@ func TestFailsOnLostProductions(t *testing.T) {
 // TestBaselineEmptiedByRedirect: `go run ./grammar/rust > kinds.txt` empties the baseline before it is read;
 // the committed list is then taken from HEAD.
 func TestBaselineEmptiedByRedirect(t *testing.T) {
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("no git")
-	}
+	testtool.Need(t, "git")
 	dir := t.TempDir()
 	run := func(args ...string) {
 		t.Helper()

@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // checkAt checks that file:line:col points at tok.
@@ -48,9 +50,7 @@ func wrapArgProgram(t *testing.T, n int, k KnobSet, arg string) Program {
 
 func checkWrapWideRebuildFilled(t *testing.T, lang, tool string) {
 	t.Helper()
-	if _, err := exec.LookPath(tool); err != nil {
-		t.Skipf("%s is not on PATH", tool)
-	}
+	testtool.Need(t, tool)
 	p, err := GenerateChecked(Options{Lang: lang, Shape: "wrap", WrapArg: "wide", N: 3,
 		Knobs: KnobSet{"rebuild": 1, "filled": 2}, Root: repoRoot(t)})
 	if err != nil {
@@ -122,9 +122,7 @@ func rustEnvOK(t *testing.T) {
 	if os.Getenv("CI") != "" {
 		skip = t.Fatalf
 	}
-	if _, err := exec.LookPath("rustc"); err != nil {
-		skip("rustc not on PATH: %v", err)
-	}
+	testtool.Need(t, "rustc")
 	dir := t.TempDir()
 	src := filepath.Join(dir, "main.rs")
 	if err := os.WriteFile(src, []byte("fn main() {}\n"), 0o644); err != nil {

@@ -1,9 +1,10 @@
 package scale
 
 import (
-	"os/exec"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // TestDartChainText is the sketch at N = 3, both lanes.
@@ -75,9 +76,7 @@ func TestDartRingPerFile5(t *testing.T) {
 }
 
 func TestDartRingCheckPasses(t *testing.T) {
-	if _, err := exec.LookPath("dart"); err != nil {
-		t.Skip("dart not on PATH")
-	}
+	testtool.Need(t, "dart")
 	for _, shape := range []string{"chain", "scc"} {
 		dir := t.TempDir()
 		if err := WriteDir(dir, dartShape(t, shape, Options{N: 5, PerFile: 2})); err != nil {

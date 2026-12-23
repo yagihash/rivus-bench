@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 // runArgs runs the command with files for its output and returns its exit code and what it wrote to stderr.
@@ -127,9 +127,7 @@ func verifyRoot(t *testing.T, edit func(fixtures map[string]string, shared *stri
 
 // TestVerifyInputsExit: -verify-inputs exits 0 on an index that agrees with the files and 1 on one that does not; it builds nothing.
 func TestVerifyInputsExit(t *testing.T) {
-	if _, err := exec.LookPath("rustc"); err != nil {
-		t.Skip("no rustc: the index records its version")
-	}
+	testtool.Need(t, "rustc")
 	if code, msg := runArgs(t, "take-truth", "-lang", "rust", "-verify-inputs", "-root", verifyRoot(t, nil)); code != 0 {
 		t.Fatalf("committed index: code %d, %q", code, msg)
 	}
