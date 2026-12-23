@@ -172,7 +172,7 @@ scale_smoke() {
     shift
     "$smoke/harness" gen-scale -lang "$lang" -n 1000 -type int -out "$smoke/$name" "$@" && (cd "$smoke/$name" && _smoke_deps "$name" && "$build" "$name" "$smoke")
   }
-  for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk ctxscc hooks; do
+  for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk ctxscc hooks recclosure; do
     _smoke_one "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
     pids+=($!)
     names+=("$shape")

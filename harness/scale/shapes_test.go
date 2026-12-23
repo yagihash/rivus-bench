@@ -48,6 +48,8 @@ func TestShapeCounts(t *testing.T) {
 		"ctxscc": func(n int) c { return c{n + 1, 1, 9, 10, 34, 10} },
 		// hooks: N factories and four methods, the hub and N object types; N+2 sources; see hooks_test.go
 		"hooks": func(n int) c { return c{n + 4, n + 1, n + 2, 2 * n, n, 2 * n} },
+		// recclosure: a unit, a read and a type per copy; two sources per copy, of which one reaches; see recclosure_test.go
+		"recclosure": func(n int) c { return c{2 * n, n, 2 * n, n, n, n} },
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
