@@ -7,6 +7,40 @@ set -euo pipefail
 
 # `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; `dart.sh <shard> <shards>`
 # is a shard of the `dart` job (the default is `1 1`: the whole job, which is what no argument runs).
+
+# The takes compile a wrapped copy of each fixture, so a compile error of a file as committed does not show there (#1016). This compiles
+# the Dart files of the five trees as they are: a temporary copy of them and of the runtime, one package config, and one entry file that
+# imports every library of the copy (a `part` is compiled with its library), so that one compile covers them all and names each file with
+# an error. The one edit of the copy: every combos xmod fixture has its own package `xmod_lib`, which one package config cannot hold, so
+# its import becomes the relative path to the same file. `dart.sh compile` runs this alone.
+check_dart_compiles() (
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dart-compile.XXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  trees=(fixtures axes combos stdlib codegen)
+  git ls-files -z -co --exclude-standard -- "${trees[@]/%//dart/*.dart}" harness/rt/dart/lib |
+    tar -cf - --null -T - | tar -xf - -C "$tmp"
+  find "$tmp/combos/dart/xmod" -path '*/app/*.dart' -exec perl -pi -e "s{'package:xmod_lib/}{'../lib/lib/}" {} +
+  lang=$(sed -n 's/^  sdk: \^\([0-9]*\.[0-9]*\).*/\1/p' harness/rt/dart/pubspec.yaml)
+  mkdir "$tmp/.dart_tool"
+  cat >"$tmp/.dart_tool/package_config.json" <<JSON
+{"configVersion":2,"packages":[
+{"name":"rivus_bench_rt","rootUri":"../harness/rt/dart","packageUri":"lib/","languageVersion":"$lang"},
+{"name":"committed","rootUri":"../","languageVersion":"$lang"}]}
+JSON
+  cd "$tmp"
+  { find "${trees[@]/%//dart}" -name '*.dart' -print0 | xargs -0 grep -L '^part of ' || true; } | sort |
+    awk '{ printf "import \047%s\047 as m%d;\n", $0, NR }' >entry.dart
+  grep -q '^import' entry.dart # fails when nothing was found
+  echo "compiling $(grep -c '^import' entry.dart) libraries"
+  echo 'void main() {}' >>entry.dart
+  dart compile kernel -o entry.dill entry.dart
+)
+
+if [ "${1:-}" = compile ]; then # that compile alone; in CI it is a step of the `static` part of the `dart` job (so it runs in one shard)
+  group "Compile the committed Dart fixtures"
+  check_dart_compiles
+  exit 0
+fi
 if [ "${1:-}" = async ]; then # the `combos-async-dart` job (G18: the body runs in an async or concurrent callee)
   COMBOS_BATCH=20 async_mode dart "${2:-1}" "${3:-1}" # `async <shard> <shards>`
   exit 0
@@ -124,6 +158,9 @@ if run_part static; then
   group "Analyze one Dart fixture"
   (cd fixtures/dart && dart pub get && dart analyze --no-fatal-warnings adjacentstrings)
   git diff --exit-code fixtures/dart
+
+  group "Compile the committed Dart fixtures"
+  check_dart_compiles
 fi
 
 if run_part truth; then
