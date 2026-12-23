@@ -14,13 +14,18 @@ func dartTwice(o Options) (Program, error) {
 	for fi := 0; fi < files; fi++ {
 		w := &Writer{Indent: "  "}
 		file := dartUnitFile(fi)
-		w.Line("import 'bench.dart';")
+		lo := fi * o.PerFile
+		if o.N < lo+o.PerFile { // the entry is here
+			w.Line("import 'bench.dart';")
+		}
 		if fi > 0 {
 			w.Line(dartImportLine(file, dartUnitFile(fi-1)))
 		}
-		for i := fi * o.PerFile; i <= o.N && i < (fi+1)*o.PerFile; i++ {
+		for i := lo; i <= o.N && i < lo+o.PerFile; i++ {
 			for _, l := range lanes {
-				w.Line("")
+				if w.Lines() > 0 { // no blank line at the top of a file
+					w.Line("")
+				}
 				w.Line(fmt.Sprintf("%s %sf%d(%s s) {", l.Type, l.Prefix, i, l.Type))
 				w.Open()
 				if i == 0 {

@@ -19,6 +19,7 @@ type Knob struct {
 	DefOf         map[string]int // a shape whose default is not Def; lookup only
 	UpTo          string         // what the help says of the upper end, when it is not Max
 	TimesN        int            // the product rule: -n times the value is at most this; 0 for none
+	TimesNOf      map[string]int // a shape with a product rule of its own, in place of TimesN; lookup only
 	// A size that follows N (-depth, -closures): DefN is its default in place of Def, DefHelp says it in the help, and the value is at most -n. Such
 	// a knob has no n3-min program.
 	DefN    func(n int) int
@@ -41,11 +42,15 @@ var wideForms = []string{"wide", wrapWideForm}
 // MaxPlaces caps -places and -per-func.
 const MaxPlaces = 20000
 
+// maxRecFields caps -n times -fields of recclosure, whose program has about 10 lines (in the two lanes) for each. It lets -n reach MaxN
+// with the default -fields.
+const maxRecFields = 4 * MaxN
+
 // Knobs are the per-shape size flags. The caps are provisional: they limit code size, and a change is a one-number edit.
 var Knobs = []Knob{
 	// wide: scalar fields per level type; ctxscc: the fields of the context that carry values; recclosure: the fields read and captured
 	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: []string{"wide", wrapWideForm, "ctxscc", "recclosure"}, MaxOf: map[string]int{"ctxscc": CtxsccMaxFields},
-		MinOf: map[string]int{"recclosure": 1}, DefOf: map[string]int{"recclosure": 4}},
+		MinOf: map[string]int{"recclosure": 1}, DefOf: map[string]int{"recclosure": 4}, TimesNOf: map[string]int{"recclosure": maxRecFields}},
 	// wide: nesting levels below the top type; hooks: levels of the written field
 	{Flag: "nest", Min: 0, Def: 2, Max: 64, Shapes: append(slices.Clone(wideForms), "hooks"), DefOf: map[string]int{"hooks": 3}},
 	{Flag: "hops", Min: 1, Def: 4, Max: 100000, Shapes: wideForms}, // shared pass-through functions the value travels
@@ -90,6 +95,11 @@ func (k Knob) Help() string {
 	if k.TimesN > 0 {
 		upTo += fmt.Sprintf("; -n times -%s at most %d", k.Flag, k.TimesN)
 	}
+	for _, form := range k.Shapes {
+		if v, ok := k.TimesNOf[form]; ok {
+			upTo += fmt.Sprintf("; for %s, -n times -%s at most %d", form, k.Flag, v)
+		}
+	}
 	def := k.DefHelp
 	if def == "" {
 		def = strconv.Itoa(k.Def)
@@ -111,6 +121,14 @@ func (k Knob) defFor(form string) int {
 		return v
 	}
 	return k.Def
+}
+
+// timesNFor is the cap of -n times the knob for the shape (or form), 0 for none.
+func (k Knob) timesNFor(form string) int {
+	if v, ok := k.TimesNOf[form]; ok {
+		return v
+	}
+	return k.TimesN
 }
 
 // minFor is the lower end of the knob for the shape (or form).
@@ -248,11 +266,12 @@ func (o Options) validateKnobs() error {
 		}
 	}
 	for _, k := range Knobs {
-		if k.TimesN == 0 || !slices.Contains(k.Shapes, o.form()) {
+		most := k.timesNFor(o.form())
+		if most == 0 || !slices.Contains(k.Shapes, o.form()) {
 			continue
 		}
-		if v := o.knob(k.Flag); o.N*v > k.TimesN {
-			return fmt.Errorf("-n %d and -%s %d: -n times -%s is %d, at most %d", o.N, k.Flag, v, k.Flag, o.N*v, k.TimesN)
+		if v := o.knob(k.Flag); o.N*v > most {
+			return fmt.Errorf("-n %d and -%s %d: -n times -%s is %d, at most %d", o.N, k.Flag, v, k.Flag, o.N*v, most)
 		}
 	}
 	return nil
