@@ -40,9 +40,17 @@ var Plan = []PlanAxis{
 	{Axis: "lookup", Variants: lookupVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "alias", Variants: aliasVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "dyn", Variants: dynVariants(), Langs: []string{"go", "dart", "rust"}},
+	{Axis: "shared", Variants: sharedVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "hostdep", Variants: hostdepVariants(), Langs: []string{"dart"}},
 	{Axis: "throwstd", Variants: []string{"parse-int", "parse-json", "parse-date", "parse-uri", "future-error"}, Langs: []string{"dart"}},
 	{Axis: "throwdep", Variants: throwdepVariants(), Langs: []string{"dart"}},
+}
+
+// sharedVariants are the ways a program takes the same shared object out again for each
+// use: getter and factory are Dart only (Go and Rust have no property that calls a
+// function and no constructor), stream and promise share a global channel or one-shot.
+func sharedVariants() []string {
+	return []string{"field", "method", "func", "first-use", "child", "getter", "factory", "stream", "promise"}
 }
 
 // PlanAxis is one axis of Plan.

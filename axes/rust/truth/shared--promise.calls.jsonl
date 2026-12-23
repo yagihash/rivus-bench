@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:14:4 open_int","fixture":"shared--promise","implicit":false,"site":"fixture.rs:26:5"}
+{"callee":"fixture.rs:14:4 open_int","fixture":"shared--promise","implicit":false,"site":"fixture.rs:34:5"}
+{"callee":"fixture.rs:49:4 open_string","fixture":"shared--promise","implicit":false,"site":"fixture.rs:61:5"}
+{"callee":"fixture.rs:49:4 open_string","fixture":"shared--promise","implicit":false,"site":"fixture.rs:69:5"}

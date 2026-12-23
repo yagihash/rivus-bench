@@ -1,0 +1,281 @@
+{
+  "axis": "shared",
+  "variants": [
+    {
+      "name": "field",
+      "decls": [
+        "#[derive(Default)]",
+        "struct Reg{N} {",
+        "    v: {T},",
+        "}",
+        "",
+        "#[allow(non_upper_case_globals)]",
+        "static one_{L}: std::sync::LazyLock<std::sync::Mutex<Reg{N}>> = std::sync::LazyLock::new(Default::default);",
+        "#[allow(non_upper_case_globals)]",
+        "static two_{L}: std::sync::LazyLock<std::sync::Mutex<Reg{N}>> = std::sync::LazyLock::new(Default::default);"
+      ],
+      "flow": [
+        "one_{L}.lock().unwrap().v = {SRC};",
+        "{SINK}(one_{L}.lock().unwrap().v.clone());"
+      ],
+      "ctrl": [
+        "one_{L}.lock().unwrap().v = {SRC};",
+        "{SINK}(two_{L}.lock().unwrap().v.clone());"
+      ]
+    },
+    {
+      "name": "method",
+      "decls": [
+        "#[derive(Default)]",
+        "struct Reg{N} {",
+        "    v: std::sync::Mutex<{T}>,",
+        "}",
+        "",
+        "impl Reg{N} {",
+        "    fn shared() -> &'static Reg{N} {",
+        "        @@PROBE shared|shared@@",
+        "        #[allow(non_upper_case_globals)]",
+        "        static cell_{L}: std::sync::OnceLock<Reg{N}> = std::sync::OnceLock::new();",
+        "        cell_{L}.get_or_init(Default::default)",
+        "    }",
+        "",
+        "    fn fresh() -> Reg{N} {",
+        "        @@PROBE fresh|fresh@@",
+        "        Default::default()",
+        "    }",
+        "",
+        "    fn set(&self, v: {T}) {",
+        "        @@PROBE set|set@@",
+        "        *self.v.lock().unwrap() = v;",
+        "    }",
+        "",
+        "    fn get(&self) -> {T} {",
+        "        @@PROBE get|get@@",
+        "        self.v.lock().unwrap().clone()",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "Reg{N}::shared().set({SRC});",
+        "{SINK}(Reg{N}::shared().get());"
+      ],
+      "ctrl": [
+        "Reg{N}::shared().set({SRC});",
+        "{SINK}(Reg{N}::fresh().get());"
+      ]
+    },
+    {
+      "name": "func",
+      "implicit_calls": [
+        "std-callback"
+      ],
+      "decls": [
+        "thread_local! {",
+        "    #[allow(non_upper_case_globals)]",
+        "    static a_{L}: std::cell::RefCell<{T}> = std::cell::RefCell::new({K});",
+        "    #[allow(non_upper_case_globals)]",
+        "    static b_{L}: std::cell::RefCell<{T}> = std::cell::RefCell::new({K2});",
+        "}",
+        "",
+        "fn store_{L}(v: {T}) {",
+        "    @@PROBE store_{L}|store_{L}@@",
+        "    a_{L}.with(|c| {",
+        "        @@PROBE closure||@@",
+        "        *c.borrow_mut() = v;",
+        "    });",
+        "}",
+        "",
+        "fn load_a_{L}() -> {T} {",
+        "    @@PROBE load_a_{L}|load_a_{L}@@",
+        "    a_{L}.with(|c| {",
+        "        @@PROBE closure||@@",
+        "        c.borrow().clone()",
+        "    })",
+        "}",
+        "",
+        "fn load_b_{L}() -> {T} {",
+        "    @@PROBE load_b_{L}|load_b_{L}@@",
+        "    b_{L}.with(|c| {",
+        "        @@PROBE closure||@@",
+        "        c.borrow().clone()",
+        "    })",
+        "}"
+      ],
+      "flow": [
+        "store_{L}({SRC});",
+        "{SINK}(load_a_{L}());"
+      ],
+      "ctrl": [
+        "store_{L}({SRC});",
+        "{SINK}(load_b_{L}());"
+      ]
+    },
+    {
+      "name": "first-use",
+      "implicit_calls": [
+        "std-callback"
+      ],
+      "decls": [
+        "struct Reg{N} {",
+        "    v: {T},",
+        "    w: {T},",
+        "}",
+        "",
+        "#[allow(non_upper_case_globals)]",
+        "static cache_{L}: std::sync::Mutex<Option<Reg{N}>> = std::sync::Mutex::new(None);",
+        "",
+        "fn new_{L}() -> Reg{N} {",
+        "    @@PROBE new_{L}|new_{L}@@",
+        "    Reg{N} { v: {K}, w: {K2} }",
+        "}"
+      ],
+      "flow": [
+        "*cache_{L}.lock().unwrap() = None;",
+        "cache_{L}.lock().unwrap().get_or_insert_with(new_{L}).v = {SRC};",
+        "{SINK}(cache_{L}.lock().unwrap().get_or_insert_with(new_{L}).v.clone());"
+      ],
+      "ctrl": [
+        "*cache_{L}.lock().unwrap() = None;",
+        "cache_{L}.lock().unwrap().get_or_insert_with(new_{L}).v = {SRC};",
+        "{SINK}(cache_{L}.lock().unwrap().get_or_insert_with(new_{L}).w.clone());"
+      ]
+    },
+    {
+      "name": "child",
+      "decls": [
+        "#[derive(Default)]",
+        "struct Leaf{N} {",
+        "    v: std::sync::Mutex<{T}>,",
+        "}",
+        "",
+        "#[derive(Default)]",
+        "struct Reg{N} {",
+        "    l: Leaf{N},",
+        "    r: Leaf{N},",
+        "}",
+        "",
+        "impl Reg{N} {",
+        "    fn left(&self) -> &Leaf{N} {",
+        "        @@PROBE left|left@@",
+        "        &self.l",
+        "    }",
+        "",
+        "    fn right(&self) -> &Leaf{N} {",
+        "        @@PROBE right|right@@",
+        "        &self.r",
+        "    }",
+        "}",
+        "",
+        "fn one_{L}() -> &'static Reg{N} {",
+        "    @@PROBE one_{L}|one_{L}@@",
+        "    #[allow(non_upper_case_globals)]",
+        "    static cell_{L}: std::sync::OnceLock<Reg{N}> = std::sync::OnceLock::new();",
+        "    cell_{L}.get_or_init(Default::default)",
+        "}"
+      ],
+      "flow": [
+        "*one_{L}().left().v.lock().unwrap() = {SRC};",
+        "{SINK}(one_{L}().left().v.lock().unwrap().clone());"
+      ],
+      "ctrl": [
+        "*one_{L}().left().v.lock().unwrap() = {SRC};",
+        "{SINK}(one_{L}().right().v.lock().unwrap().clone());"
+      ]
+    },
+    {
+      "name": "getter",
+      "n_a": "n/a: no property syntax calls a function: a function that returns the shared object is shared--field"
+    },
+    {
+      "name": "factory",
+      "n_a": "n/a: no constructor: a function that returns the shared object is shared--field"
+    },
+    {
+      "name": "stream",
+      "implicit_calls": [
+        "thread-spawn"
+      ],
+      "decls": [
+        "#[allow(non_upper_case_globals)]",
+        "static tx_a_{L}: std::sync::Mutex<Option<std::sync::mpsc::SyncSender<{T}>>> = std::sync::Mutex::new(None);",
+        "#[allow(non_upper_case_globals)]",
+        "static rx_a_{L}: std::sync::Mutex<Option<std::sync::mpsc::Receiver<{T}>>> = std::sync::Mutex::new(None);",
+        "#[allow(non_upper_case_globals)]",
+        "static tx_b_{L}: std::sync::Mutex<Option<std::sync::mpsc::SyncSender<{T}>>> = std::sync::Mutex::new(None);",
+        "#[allow(non_upper_case_globals)]",
+        "static rx_b_{L}: std::sync::Mutex<Option<std::sync::mpsc::Receiver<{T}>>> = std::sync::Mutex::new(None);",
+        "",
+        "fn open_{L}() {",
+        "    @@PROBE open_{L}|open_{L}@@",
+        "    let (ta, ra) = std::sync::mpsc::sync_channel(0);",
+        "    let (tb, rb) = std::sync::mpsc::sync_channel(0);",
+        "    *tx_a_{L}.lock().unwrap() = Some(ta);",
+        "    *rx_a_{L}.lock().unwrap() = Some(ra);",
+        "    *tx_b_{L}.lock().unwrap() = Some(tb);",
+        "    *rx_b_{L}.lock().unwrap() = Some(rb);",
+        "}"
+      ],
+      "flow": [
+        "open_{L}();",
+        "let s = {SRC};",
+        "let h = std::thread::spawn(move || {",
+        "    @@PROBE closure||@@",
+        "    tx_a_{L}.lock().unwrap().as_ref().unwrap().send(s).unwrap();",
+        "    tx_b_{L}.lock().unwrap().as_ref().unwrap().send({K}).unwrap();",
+        "});",
+        "let x = rx_a_{L}.lock().unwrap().as_ref().unwrap().recv().unwrap();",
+        "let y = rx_b_{L}.lock().unwrap().as_ref().unwrap().recv().unwrap();",
+        "h.join().unwrap();",
+        "{SINK}(x);"
+      ],
+      "ctrl": [
+        "open_{L}();",
+        "let s = {SRC};",
+        "let h = std::thread::spawn(move || {",
+        "    @@PROBE closure||@@",
+        "    tx_a_{L}.lock().unwrap().as_ref().unwrap().send(s).unwrap();",
+        "    tx_b_{L}.lock().unwrap().as_ref().unwrap().send({K}).unwrap();",
+        "});",
+        "let x = rx_a_{L}.lock().unwrap().as_ref().unwrap().recv().unwrap();",
+        "let y = rx_b_{L}.lock().unwrap().as_ref().unwrap().recv().unwrap();",
+        "h.join().unwrap();",
+        "{SINK}(y);"
+      ]
+    },
+    {
+      "name": "promise",
+      "decls": [
+        "#[allow(non_upper_case_globals)]",
+        "static tx_a_{L}: std::sync::Mutex<Option<std::sync::mpsc::SyncSender<{T}>>> = std::sync::Mutex::new(None);",
+        "#[allow(non_upper_case_globals)]",
+        "static rx_a_{L}: std::sync::Mutex<Option<std::sync::mpsc::Receiver<{T}>>> = std::sync::Mutex::new(None);",
+        "#[allow(non_upper_case_globals)]",
+        "static tx_b_{L}: std::sync::Mutex<Option<std::sync::mpsc::SyncSender<{T}>>> = std::sync::Mutex::new(None);",
+        "#[allow(non_upper_case_globals)]",
+        "static rx_b_{L}: std::sync::Mutex<Option<std::sync::mpsc::Receiver<{T}>>> = std::sync::Mutex::new(None);",
+        "",
+        "fn open_{L}() {",
+        "    @@PROBE open_{L}|open_{L}@@",
+        "    let (ta, ra) = std::sync::mpsc::sync_channel(1);",
+        "    let (tb, rb) = std::sync::mpsc::sync_channel(1);",
+        "    *tx_a_{L}.lock().unwrap() = Some(ta);",
+        "    *rx_a_{L}.lock().unwrap() = Some(ra);",
+        "    *tx_b_{L}.lock().unwrap() = Some(tb);",
+        "    *rx_b_{L}.lock().unwrap() = Some(rb);",
+        "}"
+      ],
+      "flow": [
+        "open_{L}();",
+        "tx_a_{L}.lock().unwrap().as_ref().unwrap().send({SRC}).unwrap();",
+        "tx_b_{L}.lock().unwrap().as_ref().unwrap().send({K}).unwrap();",
+        "{SINK}(rx_a_{L}.lock().unwrap().as_ref().unwrap().recv().unwrap());"
+      ],
+      "ctrl": [
+        "open_{L}();",
+        "tx_a_{L}.lock().unwrap().as_ref().unwrap().send({SRC}).unwrap();",
+        "tx_b_{L}.lock().unwrap().as_ref().unwrap().send({K}).unwrap();",
+        "{SINK}(rx_b_{L}.lock().unwrap().as_ref().unwrap().recv().unwrap());"
+      ]
+    }
+  ]
+}
