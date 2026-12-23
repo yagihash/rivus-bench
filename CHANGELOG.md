@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.62.0](https://github.com/yagihash/rivus-bench/compare/v0.61.0...v0.62.0) - 2026-12-23
+
+### Features
+- feat(axes): Dart throwstd and throwdep axes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1024
+### Other changes
+- test: fail on a missing cargo in CI and tidy review points by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1022
+
 ## [v0.61.0](https://github.com/yagihash/rivus-bench/compare/v0.60.0...v0.61.0) - 2026-12-23
 
 ### Features
