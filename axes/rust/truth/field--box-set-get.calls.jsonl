@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:15:8 get","fixture":"field--box-set-get","implicit":false,"site":"fixture.rs:27:12"}
+{"callee":"fixture.rs:15:8 get","fixture":"field--box-set-get","implicit":false,"site":"fixture.rs:36:13"}
+{"callee":"fixture.rs:49:8 get","fixture":"field--box-set-get","implicit":false,"site":"fixture.rs:61:19"}
+{"callee":"fixture.rs:49:8 get","fixture":"field--box-set-get","implicit":false,"site":"fixture.rs:70:20"}
