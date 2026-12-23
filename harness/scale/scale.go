@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice"}
 )
 
 // Limits of -n. A shape may have a lower upper limit (Shape.MaxN).
@@ -88,10 +88,11 @@ type Meta struct {
 	MaxN        int      `json:"max_n,omitempty"`  // the largest N the language builds (a cap), 0 for none
 	N           int      `json:"n"`
 	PerFile     int      `json:"per_file"`
-	PerFunc     int      `json:"per_func,omitempty"` // hooks only: -per-func Q, when not 100
-	Pkgs        int      `json:"pkgs,omitempty"`     // -pkgs P, only when the program is split (P > 1)
-	Places      int      `json:"places,omitempty"`   // hooks only: -places P
-	Rebuild     int      `json:"rebuild,omitempty"`  // wide and wrap -wrap-arg wide: -rebuild R
+	PerFunc     int      `json:"per_func,omitempty"`  // hooks only: -per-func Q, when not 100
+	Pkgs        int      `json:"pkgs,omitempty"`      // -pkgs P, only when the program is split (P > 1)
+	Places      int      `json:"places,omitempty"`    // hooks only: -places P
+	Rebuild     int      `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
+	RunMaxN     int      `json:"run_max_n,omitempty"` // the largest N at which the program may be run, 0 for no limit
 	Schema      int      `json:"schema"`
 	Shape       string   `json:"shape"`
 	Toolchain   string   `json:"toolchain"`
@@ -299,6 +300,9 @@ func Generate(o Options) (Program, error) {
 	}
 	meta := Meta{API: api, Complete: true, Pkgs: pkgs, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: maxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
+	if sh, ok := ShapeByName(o.Shape); ok {
+		meta.RunMaxN = sh.RunMaxN
+	}
 	for _, k := range KnobsOf(o.form()) { // the knobs the shape takes, so the table drives the meta keys too
 		v := o.knob(k.Flag)
 		switch k.Flag {
@@ -586,11 +590,15 @@ func PruneCommitted(root, lang string) ([]string, error) {
 	return gone, nil
 }
 
-// CheckDir runs the language's checker on a generated directory.
+// CheckDir runs the language's checker on a generated directory. A program above its run_max_n is refused: it is not to be run.
 func CheckDir(dir string) error {
 	m, err := ReadMeta(dir)
 	if err != nil {
 		return err
+	}
+	if m.RunMaxN > 0 && m.N > m.RunMaxN {
+		return fmt.Errorf("%s: -n %d is above run_max_n %d of shape %s: the run time of the program doubles with each level, so it is "+
+			"for static analysis only and is not run; its rows are checked at the sizes up to run_max_n", dir, m.N, m.RunMaxN, m.Shape)
 	}
 	c, ok := langs[m.Lang]
 	if !ok {

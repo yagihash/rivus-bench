@@ -43,6 +43,9 @@ type Shape struct {
 	OwnSink func(n, src int) int
 	// MaxN is the largest -n of the shape in every language, below the general MaxN; 0 for none. It is written as max_n.
 	MaxN int
+	// RunMaxN is the largest -n at which a program of the shape may be run; 0 for no limit. A larger one is for static analysis
+	// only, and check-scale refuses it. It is written as run_max_n.
+	RunMaxN int
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
@@ -76,7 +79,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks and recclosure.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure and twice.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -135,6 +138,8 @@ var ShapeTables = []Shape{
 	hooks(),
 	// recclosure: see recclosure.
 	recclosure(),
+	// twice: see twice.
+	twice(),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -789,4 +794,15 @@ func recclosure() Shape {
 			}
 			return
 		}}
+}
+
+// twiceRunMaxN is the largest -n of twice that is run: a run of the program makes about 2^(n+1) calls per value.
+const twiceRunMaxN = 24
+
+// twice is the functions f0..fn: f0(s) returns s, and fk(s) returns f(k-1)(f(k-1)(s)), so a value goes through every level twice.
+// The entry u0 gives fn(source(0)) to sink 0, and calls fn(source(1)) and drops the result. f0 is the identity, and if f(k-1) is
+// the identity then so is fk: the rows do not depend on n, so they hold at the sizes that cannot be run too.
+func twice() Shape {
+	return Shape{Name: "twice", Functions: plus(2), Types: fixed(0), Sources: fixed(2), Sinks: fixed(1), RunMaxN: twiceRunMaxN,
+		Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 0}} }}
 }

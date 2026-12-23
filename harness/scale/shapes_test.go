@@ -50,6 +50,8 @@ func TestShapeCounts(t *testing.T) {
 		"hooks": func(n int) c { return c{n + 4, n + 1, n + 2, 2 * n, n, 2 * n} },
 		// recclosure: a unit, a read and a type per copy; two sources per copy, of which one reaches; see recclosure_test.go
 		"recclosure": func(n int) c { return c{2 * n, n, 2 * n, n, n, n} },
+		// twice: f0..fn and the entry u0; source 0 reaches the sink and source 1 is its control; see twice_test.go
+		"twice": func(n int) c { return c{n + 2, 0, 2, 1, 1, 1} },
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))
