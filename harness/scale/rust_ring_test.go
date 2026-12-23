@@ -18,7 +18,7 @@ func rustShape(t *testing.T, shape string, o Options) Program {
 // TestRustChainText is the sketch at N = 3, both lanes.
 func TestRustChainText(t *testing.T) {
 	p := rustShape(t, "chain", Options{N: 3})
-	u := rustText(p, "u0000.rs")
+	u := srcText(p, "u0000.rs")
 	for _, s := range []string{
 		"pub fn c0(x: i64, y: i64) {\n    sink(0, x);\n    crate::u0000::c1(x, y);\n}\n",
 		"pub fn c2(x: i64, y: i64) {\n    sink(2, x);\n    sink(3, y);\n    let z = if x >= 0 { 1 } else { 0 };\n    sink(4, z);\n}\n",
@@ -28,7 +28,7 @@ func TestRustChainText(t *testing.T) {
 			t.Errorf("u0000.rs lacks %q:\n%s", s, u)
 		}
 	}
-	if r := rustText(p, "run.rs"); !strings.Contains(r, "    crate::u0000::c0(source(0), source(1));\n") || !strings.Contains(r, "SOURCES_INT: i64 = 2;") {
+	if r := srcText(p, "run.rs"); !strings.Contains(r, "    crate::u0000::c0(source(0), source(1));\n") || !strings.Contains(r, "SOURCES_INT: i64 = 2;") {
 		t.Errorf("run.rs:\n%s", r)
 	}
 	byID := map[string]Flow{}
@@ -49,7 +49,7 @@ func TestRustChainText(t *testing.T) {
 // TestRustSccText is the sketch at N = 3.
 func TestRustSccText(t *testing.T) {
 	p := rustShape(t, "scc", Options{N: 3})
-	u := rustText(p, "u0000.rs")
+	u := srcText(p, "u0000.rs")
 	for _, s := range []string{
 		"pub fn r2(x: i64, y: i64, n: i64) -> i64 {\n    sink(2, x);\n    if n > 0 { return crate::u0000::r0(x, y, n - 1); }\n    x\n}\n",
 		"    x.to_string()\n}\n",
@@ -58,7 +58,7 @@ func TestRustSccText(t *testing.T) {
 			t.Errorf("u0000.rs lacks %q:\n%s", s, u)
 		}
 	}
-	if r := rustText(p, "run.rs"); !strings.Contains(r, "    sink(3, crate::u0000::r0(source(0), source(1), 3));\n") {
+	if r := srcText(p, "run.rs"); !strings.Contains(r, "    sink(3, crate::u0000::r0(source(0), source(1), 3));\n") {
 		t.Errorf("run.rs:\n%s", r)
 	}
 	for _, r := range p.Flows {
@@ -74,14 +74,14 @@ func TestRustSccText(t *testing.T) {
 // TestRustRingPerFile5: at N = 12 chain calls forward across files, scc closes the ring back to the first file.
 func TestRustRingPerFile5(t *testing.T) {
 	c := rustShape(t, "chain", Options{N: 12, PerFile: 5, Types: "int"})
-	if u := rustText(c, "u0000.rs"); !strings.Contains(u, "crate::u0001::c5(x, y);") || !strings.Contains(u, "crate::u0000::c4(x, y);") {
+	if u := srcText(c, "u0000.rs"); !strings.Contains(u, "crate::u0001::c5(x, y);") || !strings.Contains(u, "crate::u0000::c4(x, y);") {
 		t.Errorf("u0000.rs:\n%s", u)
 	}
-	if u := rustText(c, "u0002.rs"); strings.Contains(u, "crate::u0003") || !strings.Contains(u, "sink(13, z);") {
+	if u := srcText(c, "u0002.rs"); strings.Contains(u, "crate::u0003") || !strings.Contains(u, "sink(13, z);") {
 		t.Errorf("last file:\n%s", u)
 	}
 	s := rustShape(t, "scc", Options{N: 12, PerFile: 5, Types: "int"})
-	if u := rustText(s, "u0002.rs"); !strings.Contains(u, "crate::u0000::r0(x, y, n - 1)") {
+	if u := srcText(s, "u0002.rs"); !strings.Contains(u, "crate::u0000::r0(x, y, n - 1)") {
 		t.Errorf("last scc file:\n%s", u)
 	}
 }

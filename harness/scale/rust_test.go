@@ -15,15 +15,6 @@ func rustProgram(t *testing.T, n, perFile int, types string) Program {
 	return p
 }
 
-func rustText(p Program, name string) string {
-	for _, s := range p.Sources {
-		if s.Name == name {
-			return string(s.Text)
-		}
-	}
-	return ""
-}
-
 // The lanes of Rust: names and the two bodies that differ.
 func TestRustLanes(t *testing.T) {
 	for _, c := range []struct {
@@ -59,10 +50,10 @@ pub fn u2() {
     sink(2, crate::u0000::id(source(2)));
 }
 `
-	if got := rustText(p, "u0000.rs"); got != want {
+	if got := srcText(p, "u0000.rs"); got != want {
 		t.Errorf("u0000.rs:\n%s\nwant\n%s", got, want)
 	}
-	if got := rustText(p, "main.rs"); !strings.Contains(got, "mod bench;\nmod run;\nmod u0000;\n") || strings.Contains(got, "u0001") {
+	if got := srcText(p, "main.rs"); !strings.Contains(got, "mod bench;\nmod run;\nmod u0000;\n") || strings.Contains(got, "u0001") {
 		t.Errorf("main.rs:\n%s", got)
 	}
 	if len(p.Flows) != 6 || p.Meta.Counts.Rows != 6 || p.Meta.Counts.Functions != 4 {
@@ -97,20 +88,20 @@ func atoi(s string) int {
 func TestRustSplitter(t *testing.T) {
 	p := rustProgram(t, 12, 5, "both")
 	for _, f := range []string{"u0000.rs", "u0001.rs", "u0002.rs"} {
-		if rustText(p, f) == "" {
+		if srcText(p, f) == "" {
 			t.Errorf("no %s", f)
 		}
 	}
-	if rustText(p, "u0003.rs") != "" {
+	if srcText(p, "u0003.rs") != "" {
 		t.Error("u0003.rs")
 	}
-	if u := rustText(p, "u0002.rs"); !strings.Contains(u, "pub fn u11()") || strings.Contains(u, "pub fn id(") || !strings.Contains(u, "crate::u0000::s_id(source_string(11))") {
+	if u := srcText(p, "u0002.rs"); !strings.Contains(u, "pub fn u11()") || strings.Contains(u, "pub fn id(") || !strings.Contains(u, "crate::u0000::s_id(source_string(11))") {
 		t.Errorf("u0002.rs:\n%s", u)
 	}
-	if r := rustText(p, "run.rs"); !strings.Contains(r, "crate::u0001::s_u9();") || !strings.Contains(r, "SOURCES_INT: i64 = 12") {
+	if r := srcText(p, "run.rs"); !strings.Contains(r, "crate::u0001::s_u9();") || !strings.Contains(r, "SOURCES_INT: i64 = 12") {
 		t.Errorf("run.rs:\n%s", r)
 	}
-	if m := rustText(p, "main.rs"); !strings.Contains(m, "mod u0002;") {
+	if m := srcText(p, "main.rs"); !strings.Contains(m, "mod u0002;") {
 		t.Errorf("main.rs:\n%s", m)
 	}
 }

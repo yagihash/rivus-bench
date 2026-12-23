@@ -56,10 +56,10 @@ pub fn read(t3: &crate::u0000::T3) {
     sink(0, t0.v);
 }
 `
-	if got := rustText(p, "u0000.rs"); got != want {
+	if got := srcText(p, "u0000.rs"); got != want {
 		t.Errorf("u0000.rs:\n%s\nwant\n%s", got, want)
 	}
-	if m := rustText(p, "main.rs"); !strings.HasPrefix(m, "#![recursion_limit = \"131\"]\n") {
+	if m := srcText(p, "main.rs"); !strings.HasPrefix(m, "#![recursion_limit = \"131\"]\n") {
 		t.Errorf("main.rs:\n%s", m)
 	}
 	if p.Meta.MaxN != RustNestMaxN || len(p.Flows) != 8 || p.Meta.Counts.Types != 4 {
@@ -73,14 +73,14 @@ pub fn read(t3: &crate::u0000::T3) {
 // -per-file 5 at N = 12 spreads the 13 types over three files; build and read are in the last and name types of the others.
 func TestRustNestSplitter(t *testing.T) {
 	p := rustShapeProg(t, "nest", 12, 5, "both")
-	if u := rustText(p, "u0002.rs"); !strings.Contains(u, "pub struct T12 {") || !strings.Contains(u, "Box<crate::u0001::T9>") ||
+	if u := srcText(p, "u0002.rs"); !strings.Contains(u, "pub struct T12 {") || !strings.Contains(u, "Box<crate::u0001::T9>") ||
 		!strings.Contains(u, "let t0 = crate::u0000::T0 { v: source(0) };") || !strings.Contains(u, "pub fn s_read(t12: &crate::u0002::ST12)") {
 		t.Errorf("u0002.rs:\n%s", u)
 	}
-	if rustText(p, "u0003.rs") != "" || strings.Contains(rustText(p, "u0000.rs"), "fn build") {
+	if srcText(p, "u0003.rs") != "" || strings.Contains(srcText(p, "u0000.rs"), "fn build") {
 		t.Error("build is not only in the last file")
 	}
-	if r := rustText(p, "run.rs"); !strings.Contains(r, "crate::u0002::read(&crate::u0002::build());") || !strings.Contains(r, "SOURCES_INT: i64 = 13") {
+	if r := srcText(p, "run.rs"); !strings.Contains(r, "crate::u0002::read(&crate::u0002::build());") || !strings.Contains(r, "SOURCES_INT: i64 = 13") {
 		t.Errorf("run.rs:\n%s", r)
 	}
 }
