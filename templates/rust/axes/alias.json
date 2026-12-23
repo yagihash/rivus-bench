@@ -862,7 +862,6 @@
         "let a = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { v: {K} }));",
         "let b = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { v: {K2} }));",
         "let h = Two{N} { first: a.clone(), second: b.clone() };",
-        "let _ = &h.second;",
         "h.first.borrow_mut().v = {SRC};",
         "{SINK}(a.borrow().v.clone());"
       ],
@@ -870,7 +869,6 @@
         "let a = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { v: {K} }));",
         "let b = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { v: {K2} }));",
         "let h = Two{N} { first: a.clone(), second: b.clone() };",
-        "let _ = &h.second;",
         "h.first.borrow_mut().v = {SRC};",
         "{SINK}(b.borrow().v.clone());"
       ]
@@ -882,25 +880,23 @@
         "    v: {T},",
         "}",
         "",
-        "#[allow(non_upper_case_globals)]",
-        "static one_{L}: std::sync::Mutex<Option<std::sync::Arc<std::sync::Mutex<Obj{N}>>>> = std::sync::Mutex::new(None);",
-        "#[allow(non_upper_case_globals)]",
-        "static two_{L}: std::sync::Mutex<Option<std::sync::Arc<std::sync::Mutex<Obj{N}>>>> = std::sync::Mutex::new(None);"
+        "static ONE_{U}: std::sync::Mutex<Option<std::sync::Arc<std::sync::Mutex<Obj{N}>>>> = std::sync::Mutex::new(None);",
+        "static TWO_{U}: std::sync::Mutex<Option<std::sync::Arc<std::sync::Mutex<Obj{N}>>>> = std::sync::Mutex::new(None);"
       ],
       "flow": [
         "let a = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K} }));",
         "let b = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K2} }));",
-        "*one_{L}.lock().unwrap() = Some(a.clone());",
-        "*two_{L}.lock().unwrap() = Some(b.clone());",
-        "one_{L}.lock().unwrap().as_ref().unwrap().lock().unwrap().v = {SRC};",
+        "*ONE_{U}.lock().unwrap() = Some(a.clone());",
+        "*TWO_{U}.lock().unwrap() = Some(b.clone());",
+        "ONE_{U}.lock().unwrap().as_ref().unwrap().lock().unwrap().v = {SRC};",
         "{SINK}(a.lock().unwrap().v.clone());"
       ],
       "ctrl": [
         "let a = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K} }));",
         "let b = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K2} }));",
-        "*one_{L}.lock().unwrap() = Some(a.clone());",
-        "*two_{L}.lock().unwrap() = Some(b.clone());",
-        "one_{L}.lock().unwrap().as_ref().unwrap().lock().unwrap().v = {SRC};",
+        "*ONE_{U}.lock().unwrap() = Some(a.clone());",
+        "*TWO_{U}.lock().unwrap() = Some(b.clone());",
+        "ONE_{U}.lock().unwrap().as_ref().unwrap().lock().unwrap().v = {SRC};",
         "{SINK}(b.lock().unwrap().v.clone());"
       ]
     },
@@ -911,21 +907,20 @@
         "    v: {T},",
         "}",
         "",
-        "#[allow(non_upper_case_globals)]",
-        "static list_{L}: std::sync::Mutex<Vec<std::sync::Arc<std::sync::Mutex<Obj{N}>>>> = std::sync::Mutex::new(Vec::new());"
+        "static LIST_{U}: std::sync::Mutex<Vec<std::sync::Arc<std::sync::Mutex<Obj{N}>>>> = std::sync::Mutex::new(Vec::new());"
       ],
       "flow": [
         "let a = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K} }));",
         "let b = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K2} }));",
-        "*list_{L}.lock().unwrap() = vec![a.clone(), b.clone()];",
-        "list_{L}.lock().unwrap()[0].lock().unwrap().v = {SRC};",
+        "*LIST_{U}.lock().unwrap() = vec![a.clone(), b.clone()];",
+        "LIST_{U}.lock().unwrap()[0].lock().unwrap().v = {SRC};",
         "{SINK}(a.lock().unwrap().v.clone());"
       ],
       "ctrl": [
         "let a = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K} }));",
         "let b = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K2} }));",
-        "*list_{L}.lock().unwrap() = vec![a.clone(), b.clone()];",
-        "list_{L}.lock().unwrap()[0].lock().unwrap().v = {SRC};",
+        "*LIST_{U}.lock().unwrap() = vec![a.clone(), b.clone()];",
+        "LIST_{U}.lock().unwrap()[0].lock().unwrap().v = {SRC};",
         "{SINK}(b.lock().unwrap().v.clone());"
       ]
     },
@@ -936,23 +931,22 @@
         "    v: {T},",
         "}",
         "",
-        "#[allow(non_upper_case_globals)]",
-        "static map_{L}: std::sync::Mutex<std::collections::BTreeMap<&str, std::sync::Arc<std::sync::Mutex<Obj{N}>>>> = std::sync::Mutex::new(std::collections::BTreeMap::new());"
+        "static MAP_{U}: std::sync::Mutex<std::collections::BTreeMap<&str, std::sync::Arc<std::sync::Mutex<Obj{N}>>>> = std::sync::Mutex::new(std::collections::BTreeMap::new());"
       ],
       "flow": [
         "let a = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K} }));",
         "let b = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K2} }));",
-        "map_{L}.lock().unwrap().insert(\"one\", a.clone());",
-        "map_{L}.lock().unwrap().insert(\"two\", b.clone());",
-        "map_{L}.lock().unwrap().get(\"one\").unwrap().lock().unwrap().v = {SRC};",
+        "MAP_{U}.lock().unwrap().insert(\"one\", a.clone());",
+        "MAP_{U}.lock().unwrap().insert(\"two\", b.clone());",
+        "MAP_{U}.lock().unwrap().get(\"one\").unwrap().lock().unwrap().v = {SRC};",
         "{SINK}(a.lock().unwrap().v.clone());"
       ],
       "ctrl": [
         "let a = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K} }));",
         "let b = std::sync::Arc::new(std::sync::Mutex::new(Obj{N} { v: {K2} }));",
-        "map_{L}.lock().unwrap().insert(\"one\", a.clone());",
-        "map_{L}.lock().unwrap().insert(\"two\", b.clone());",
-        "map_{L}.lock().unwrap().get(\"one\").unwrap().lock().unwrap().v = {SRC};",
+        "MAP_{U}.lock().unwrap().insert(\"one\", a.clone());",
+        "MAP_{U}.lock().unwrap().insert(\"two\", b.clone());",
+        "MAP_{U}.lock().unwrap().get(\"one\").unwrap().lock().unwrap().v = {SRC};",
         "{SINK}(b.lock().unwrap().v.clone());"
       ]
     },
