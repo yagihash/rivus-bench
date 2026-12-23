@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.65.0](https://github.com/yagihash/rivus-bench/compare/v0.64.0...v0.65.0) - 2026-12-23
+
+### Features
+- feat: add the recclosure scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1035
+### Bug Fixes
+- fix(scale): correct recclosure and twice before their first release by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1037
+### Other changes
+- test: run the Dart program tests in CI, fail in CI on a helper failure by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1031
+- docs: give SPEC §11 counts as one table of current totals by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1032
+- test: build the axes test tables from the plan by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1034
+- feat: add the twice scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1036
+
 ## [v0.64.0](https://github.com/yagihash/rivus-bench/compare/v0.63.0...v0.64.0) - 2026-12-23
 
 ### Features
