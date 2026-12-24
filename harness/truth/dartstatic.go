@@ -14,9 +14,10 @@ import (
 // understood: a list literal, a variable declared with a type or initialised with an
 // understood expression, a call of a fixture function with a declared return type, a named
 // constructor or static method of an SDK class that returns the class (dartStatics), and
-// `.map(...)` / `.toList()` on those. At an `await` site the call may also be a getter of an
-// SDK class (dartGetters). Anything else is an error: the template has to be written so that
-// the type can be told (a typed local).
+// `.map(...)` / `.toList()` on those. At an `await` site the awaited text, up to the `;`, is one
+// postfix expression, and its last member may also be a getter of Stream (streamGetters).
+// Anything else is an error: the template has to be written so that the type can be told (a
+// typed local).
 
 // The fixed names of the syntax constructs that call into the SDK without any API call in
 // the source (`via_syntax`, §3).
@@ -44,36 +45,54 @@ var dartStatics = map[string][]string{
 	"Stream":   {"castFrom", "empty", "error", "eventTransformed", "fromFuture", "fromFutures", "fromIterable", "multi", "periodic", "value"},
 }
 
-// dartGetters are, per SDK class, the getters that run the elements of the receiver, so that a fixture function can run under them.
-var dartGetters = map[string][]string{
-	"Iterable": iterableGetters,
-	"List":     iterableGetters,
-	"Set":      iterableGetters,
-	"Stream":   {"first", "isEmpty", "last", "length", "single"},
-}
+// streamGetters are the getters of Stream that listen to it and return a Future. The getters of Iterable are synchronous: an
+// `await` of one waits for the element, which something else runs, so they are not here.
+var streamGetters = []string{"first", "isEmpty", "last", "length", "single"}
 
-var iterableGetters = []string{"first", "isEmpty", "isNotEmpty", "last", "length", "single"}
+// postfixRe matches a postfix expression whose bracket groups are collapsed (\x01 for parentheses, \x02 for square brackets):
+// names, `.`, `?.`, `!`, calls, indexes and type arguments, and no operator.
+var postfixRe = regexp.MustCompile(`^(?:(?:const|new)\s+)?(?:[\w$]+|\x01|\x02)(?:\s*\??\.\s*[\w$]+|\s*\x01|\??\x02|!|<[\w$\s,.?<>\x01]*>(?:\x01|\.[\w$]+))*$`)
+
+var (
+	parensRe   = regexp.MustCompile(`\([^()]*\)`)
+	bracketsRe = regexp.MustCompile(`\[[^\[\]]*\]`)
+)
+
+// isPostfix tells whether s is one postfix expression, so that its last member is what an `await` before it waits for.
+func isPostfix(s string) bool {
+	for {
+		next := bracketsRe.ReplaceAllString(parensRe.ReplaceAllString(s, "\x01"), "\x02")
+		if next == s {
+			return postfixRe.MatchString(s)
+		}
+		s = next
+	}
+}
 
 // staticViaEntry is "Type.method" for the SDK call whose method name starts the site text
 // (`.forEach(...)`, `sort(...)`), or, for an `await recv.method(...)` or `await recv.getter` site, that call or getter.
 func staticViaEntry(src, text string, off int) (string, error) {
 	var recv, name string
 	var getter bool
-	if rest, ok := strings.CutPrefix(text, "await "); ok {
+	if strings.HasPrefix(text, "await ") {
+		rest := src[off+len("await "):] // not only the line of the site: the expression may go on
 		if i := strings.IndexByte(rest, ';'); i >= 0 {
 			rest = rest[:i]
 		}
-		rest = strings.TrimRight(rest, " \t")
+		rest = strings.TrimRight(rest, " \t\r\n")
+		if !isPostfix(rest) {
+			return "", fmt.Errorf("await site is not one method call or getter: %q", rest)
+		}
 		head := rest
 		if getter = !strings.HasSuffix(rest, ")"); !getter {
 			open := matchBack(rest, len(rest)-1)
 			if open < 0 {
 				return "", fmt.Errorf("unbalanced call in %q", rest)
 			}
-			head = strings.TrimRight(rest[:open], " \t")
+			head = strings.TrimRight(rest[:open], " \t\r\n")
 		}
 		name = identEndRe.FindString(head)
-		head = strings.TrimRight(head[:len(head)-len(name)], " \t")
+		head = strings.TrimRight(head[:len(head)-len(name)], " \t\r\n")
 		if name == "" || !strings.HasSuffix(head, ".") {
 			return "", fmt.Errorf("await site is not a method call or a getter: %q", rest)
 		}
@@ -96,8 +115,8 @@ func staticViaEntry(src, text string, off int) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("the static type of the receiver of .%s: %w (write the receiver as a typed local)", name, err)
 	}
-	if getter && !slices.Contains(dartGetters[t], name) {
-		return "", fmt.Errorf("%s.%s is not a known getter of an SDK class", t, name)
+	if getter && (t != "Stream" || !slices.Contains(streamGetters, name)) {
+		return "", fmt.Errorf("%s.%s is not a known getter of Stream", t, name)
 	}
 	return t + "." + name, nil
 }

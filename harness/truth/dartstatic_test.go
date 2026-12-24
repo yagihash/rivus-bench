@@ -140,7 +140,7 @@ func TestResolveDartFunctionApplyAndDynamicCall(t *testing.T) {
 	}
 }
 
-// Named constructors and static methods of SDK classes give the class; getters of SDK classes are entries at an await site.
+// Named constructors and static methods of SDK classes give the class; getters of Stream are entries at an await site.
 func TestStaticViaEntrySDKStaticsAndGetters(t *testing.T) {
 	src := `class Set {}
 Stream<int> ags() async* {}
@@ -167,6 +167,16 @@ void f() {
   Foo k;
   await k.first;
   await s;
+  final xs = [1];
+  final n = await s.length + xs.length;
+  await s.first == xs.first;
+  await s.toList() + xs.toList();
+  await s.first as int;
+  await s.map(h)
+      .toList(c6);
+  await s.map(h)
+      .single;
+  await xs.first;
 }
 `
 	cases := []struct{ site, want, err string }{
@@ -175,7 +185,14 @@ void f() {
 		{"then(c2)", "Future.then", ""},
 		{"await m.last;", "Stream.last", ""},
 		{"await ags().single;", "Stream.single", ""},
-		{"await ys.isNotEmpty;", "Iterable.isNotEmpty", ""},
+		{"await ys.isNotEmpty;", "", "not a known getter"}, // a synchronous getter
+		{"await xs.first;", "", "not a known getter"},
+		{"await s.length + xs.length;", "", "not one method call or getter"},
+		{"await s.first == xs.first;", "", "not one method call or getter"},
+		{"await s.toList() + xs.toList();", "", "not one method call or getter"},
+		{"await s.first as int;", "", "not one method call or getter"},
+		{"await s.map(h)\n      .toList(c6);", "Stream.toList", ""}, // the expression goes on
+		{"await s.map(h)\n      .single;", "Stream.single", ""},
 		{"toList(c3)", "", "Stream.nope is not known"},
 		{"sort(c4)", "", "no declaration of Set"}, // the file declares a Set of its own
 		{"toList(c5)", "", "a receiver that is not a plain variable"},
