@@ -5,6 +5,8 @@ import (
 	"os/exec"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func diffOne(t *testing.T, kind, file, o, n string) []Change {
@@ -110,7 +112,7 @@ func TestBodilessKeyHasLang(t *testing.T) {
 func TestDirTreeMatchesGitTree(t *testing.T) {
 	root := "../.."
 	if out, err := exec.Command("git", "-C", root, "rev-parse", "HEAD").Output(); err != nil || len(out) == 0 {
-		t.Skip("no git repository")
+		testtool.Unavailable(t, "git rev-parse HEAD: %q, %v", out, err)
 	}
 	if out, _ := exec.Command("git", "-C", root, "status", "--porcelain", "--", "truth", "perf").Output(); len(out) > 0 {
 		t.Skip("truth or perf has uncommitted changes")

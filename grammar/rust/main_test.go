@@ -65,15 +65,15 @@ func TestFailsWithoutProductions(t *testing.T) {
 	}
 }
 
-// TestKinds checks kinds.txt against the toolchain's Reference. It is skipped when
-// rust-docs is not installed (rustc or the component missing).
+// TestKinds checks kinds.txt against the toolchain's Reference. Without rust-docs (rustc or
+// the component missing) a local run skips it and CI fails (testtool.Unavailable).
 func TestKinds(t *testing.T) {
 	dir, err := referenceDir()
 	if err != nil {
-		t.Skip(err)
+		testtool.Unavailable(t, "%v", err)
 	}
 	if _, err := os.Stat(dir); err != nil {
-		t.Skip(err)
+		testtool.Unavailable(t, "rust-docs: %v", err)
 	}
 	var buf bytes.Buffer
 	if err := write(&buf, "", false, "kinds.txt"); err != nil {
@@ -134,14 +134,14 @@ func TestSplitList(t *testing.T) {
 	}
 }
 
-// TestOperatorsList checks operators.txt against the toolchain's Reference (skipped without rust-docs).
+// TestOperatorsList checks operators.txt against the toolchain's Reference (without rust-docs as TestKinds).
 func TestOperatorsList(t *testing.T) {
 	dir, err := referenceDir()
 	if err != nil {
-		t.Skip(err)
+		testtool.Unavailable(t, "%v", err)
 	}
 	if _, err := os.Stat(dir); err != nil {
-		t.Skip(err)
+		testtool.Unavailable(t, "rust-docs: %v", err)
 	}
 	var buf bytes.Buffer
 	if err := write(&buf, "", true, ""); err != nil {
