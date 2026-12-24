@@ -58,6 +58,8 @@ func TestShapeCounts(t *testing.T) {
 		"tables": func(n int) c { return c{16*n + 11, 5*n + 13, 4, 3, 3, 3} },
 		// adapters: a transact per class, logged, build and u0; the interface and the classes; see adapters_test.go
 		"adapters": func(n int) c { return c{n + 3, n + 1, 3, 2, 2, 2} },
+		// funnel: a function per call site, run and one level at the default; the sources of sites 0, 1 and N-1; see funnel_test.go
+		"funnel": func(n int) c { return c{n + 2, 0, 3, 2, 2, 2} },
 		// unwind: a function per level, the builder's constructor, element and cur, and u0; see unwind_test.go
 		"unwind": func(n int) c { return c{n + 4, 3, 3, 3, 3, 3} },
 	}

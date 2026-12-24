@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// The layout of a Dart program whose library is a dependency (wrapdep, adapters -place dep). The dependency is a hosted package in
+// The layout of a Dart program whose library is a dependency (wrapdep, and adapters and funnel -place dep). The dependency is a hosted package in
 // a pub cache of the program's own, beside the application and not inside it, so that a tool that opens the application's
 // directory does not count it as the application's code.
 const (

@@ -14,7 +14,7 @@ func TestWrapKnobs(t *testing.T) {
 	}{
 		{Options{Lang: "go", Shape: "wrap", N: 3, Knobs: KnobSet{"levels": 0}}, "-levels 0: must be from 1 to 1000"},
 		{Options{Lang: "go", Shape: "wrap", N: 3, Knobs: KnobSet{"levels": 1001}}, "-levels 1001: must be from 1 to 1000"},
-		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"levels": 2}}, "-levels 2: only wrap (with or without -wrap-arg wide) takes it"},
+		{Options{Lang: "go", Shape: "wide", N: 3, Knobs: KnobSet{"levels": 2}}, "-levels 2: only wrap (with or without -wrap-arg wide) or funnel takes it"},
 		{Options{Lang: "go", Shape: "wrap", N: 3, Knobs: KnobSet{"fields": 2}}, "-fields 2: only wide or wrap -wrap-arg wide or ctxscc or recclosure or adapters or tables takes it"},
 		{Options{Lang: "go", Shape: "wrap", N: 3, Pkgs: 2}, "-pkgs 2"},
 	} {

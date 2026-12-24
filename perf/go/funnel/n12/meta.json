@@ -1,0 +1,1 @@
+{"captures":4,"complete":true,"counts":{"files":7,"functions":28,"lines":459,"rows":8,"sinks":4,"sources":6,"types":0},"flow_sources":[-1,6,-37,1000],"lang":"go","lang_version":"go1.27","levels":1,"n":12,"per_file":5,"place":"app","schema":1,"shape":"funnel","toolchain":"go1.27.5","types":["int","string"]}

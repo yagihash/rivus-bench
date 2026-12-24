@@ -52,6 +52,10 @@ const maxAdapterFields = 100000
 // maxTableFields caps -n times -fields of tables, a table of which is about 40+10F lines per lane (F = -fields).
 const maxTableFields = 40000
 
+// maxCaptures caps -n times -captures of funnel, a call site of which is about 2M+6 lines per lane (M = -captures). It lets -n
+// reach MaxN with the default -captures.
+const maxCaptures = 4 * MaxN
+
 // maxSiblings caps -n times -siblings of unwind, an element of which is one line per lane.
 const maxSiblings = 100000
 
@@ -75,7 +79,10 @@ var Knobs = []Knob{
 	{Flag: "rebuild", Min: 0, Def: 0, Max: 64, Shapes: wideForms},  // times the value is rebuilt field by field before the hops
 	{Flag: "filled", Min: 1, Def: 1, Max: MaxSlots - 1, Shapes: wideForms, // slots a caller writes its source into
 		UpTo: "S-1, S = (nest+1)*fields", TimesN: maxFills},
-	{Flag: "levels", Min: 1, Def: 4, Max: 1000, Shapes: []string{"wrap", wrapWideForm}},                                       // wrappers a request passes before its handler
+	// wrap: the wrappers a request passes before its handler; funnel: the wrapping functions of the dependency
+	{Flag: "levels", Min: 1, Def: 4, Max: 1000, Shapes: []string{"wrap", wrapWideForm, "funnel"}, DefOf: map[string]int{"funnel": 1}},
+	// funnel: the variables each closure captures
+	{Flag: "captures", Min: 1, Def: 4, Max: 256, Shapes: []string{"funnel"}, TimesN: maxCaptures},
 	{Flag: "depth", Min: 2, Max: MaxN, Shapes: []string{"recvswap"}, DefN: DefaultDepth, DefHelp: "max(2, N/2)", UpTo: "N"},   // spine length
 	{Flag: "closures", Min: 0, Max: CtxsccMaxN, Shapes: []string{"ctxscc"}, DefN: DefaultClosures, DefHelp: "N/2", UpTo: "N"}, // ring edges made through a closure
 	{Flag: "calls", Min: 1, Def: 1, Max: 8, Shapes: []string{"ctxscc"}},                                                       // calls into the group per function
@@ -167,10 +174,11 @@ func (k Knob) maxFor(form string) int {
 
 // takers names the shapes that take the knob, for the help and the refusal of another shape.
 func (k Knob) takers() string {
-	if slices.Equal(k.Shapes, []string{"wrap", wrapWideForm}) {
-		return "wrap (with or without -wrap-arg wide)"
+	names := k.Shapes
+	if len(names) >= 2 && slices.Equal(names[:2], []string{"wrap", wrapWideForm}) {
+		names = append([]string{"wrap (with or without -wrap-arg wide)"}, names[2:]...)
 	}
-	return strings.Join(k.Shapes, " or ")
+	return strings.Join(names, " or ")
 }
 
 // KnobSet is the size flags of one program: the ones that were given. A flag that is not here has its default.
