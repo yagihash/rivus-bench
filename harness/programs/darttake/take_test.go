@@ -137,7 +137,7 @@ func TestDartTakePartAndTool(t *testing.T) {
 	put(base+"main.dart", "// a program with a generated part\npart 'ext.g.dart';\n\nclass Box {\n  int v = 0;\n}\n\nvoid reqPart() {\n  {{probe}}\n  final b = Box();\n  b.v = {{source \"r-id\"}}source('r-id');\n  {{sink \"k-out\"}}sink('k-out', b.{{layer \"dbl\"}}double());\n}\n")
 	put(base+"ext.g.dart", "// generated\npart of 'main.dart';\n\nextension BoxGen on Box {\n  int double() {\n    {{probe}}\n    return v * 2;\n  }\n}\n")
 	put(base+"tool/gen.dart", "import 'dart:io';\n\nvoid main() {\n  stdout.writeln('gen');\n}\n")
-	put(base+"reach.json", `{"scenarios": ["req-part"], "uses": {"kinds": ["ClassDeclaration", "ReturnStatement"], "ctxs": ["call", "field", "return"]}, "layers": {"dbl": "dispatch"},
+	put(base+"reach.json", `{"scenarios": ["req-part"], "uses": {"kinds": ["ClassDeclaration", "ReturnStatement"], "ctxs": ["call", "field", "return"]}, "layers": {"dbl": "return-result"},
   "reach": [{"scenario": "req-part", "from": "r-id", "to": "k-out", "reached": true, "via": ["dbl"], "ctxs": ["call", "field", "return"]}]}`)
 	// the generator needs the Dart lister of the grammar, which this repository has no copy of here: expand the templates by hand
 	meta := programs.Meta{Program: "parted", Lang: "dart", Files: []string{}, Fakes: []string{}, Uses: programs.Uses{Kinds: []string{"ClassDeclaration"}}, KindsFrom: "source"}
