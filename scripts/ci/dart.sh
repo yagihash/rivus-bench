@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The commands of the `dart` job of .github/workflows/ci.yml (Stage 3: the Dart grammar, fixtures and truth). The lister rewrites
-# grammar/dart/kinds.txt (and pub get may touch pubspec.lock), and the job fails when that differs from what is committed, so kinds.txt
+# The commands of the Dart steps of .github/workflows/ci.yml (Stage 3: the Dart grammar, fixtures and truth). The lister rewrites
+# grammar/dart/kinds.txt (and pub get may touch pubspec.lock), and the step fails when that differs from what is committed, so kinds.txt
 # cannot be edited by hand or left stale after a bump. The same goes for the fixtures and the truth.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
@@ -35,26 +35,26 @@ JSON
   dart compile kernel -o entry.dill entry.dart
 )
 
-# `dart.sh xmod` is the xmod step of the `axes-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; `dart.sh <shard> <shards>`
-# is a shard of the `dart` job (the default is `1 1`: the whole job, which is what no argument runs).
-if [ "${1:-}" = compile ]; then # that compile alone; in CI it is a step of the `static` part of the `dart` job (so it runs in one shard)
+# `dart.sh xmod` is the `axes-xmod-dart` xmod step (G17: a callee in another module); `dart.sh combos` is the `combos-dart` step; `dart.sh <shard> <shards>`
+# is a shard of the `dart` step (the default is `1 1`: the whole check, which is what no argument runs, as CI does).
+if [ "${1:-}" = compile ]; then # that compile alone; in CI it is part of the `static` part of the `dart` step
   group "Compile the committed Dart fixtures"
   check_dart_compiles
   exit 0
 fi
-if [ "${1:-}" = async ]; then # the `combos-async-dart` job (G18: the body runs in an async or concurrent callee)
+if [ "${1:-}" = async ]; then # the `combos-async-dart` step (G18: the body runs in an async or concurrent callee)
   COMBOS_BATCH=20 async_mode dart "${2:-1}" "${3:-1}" # `async <shard> <shards>`
   exit 0
 fi
-if [ "${1:-}" = dyn ]; then # the `combos-dyn-dart` job (G22: the callee is reached by a `dynamic` call or Function.apply)
+if [ "${1:-}" = dyn ]; then # the `combos-dyn-dart` step (G22: the callee is reached by a `dynamic` call or Function.apply)
   COMBOS_BATCH=20 dyn_mode dart "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`
   exit 0
 fi
-if [ "${1:-}" = nest ]; then # the nest step of `small-dart` (G23: a context inside a context)
+if [ "${1:-}" = nest ]; then # the `small-dart` nest step (G23: a context inside a context)
   COMBOS_BATCH=20 nest_mode dart
   exit 0
 fi
-if [ "${1:-}" = try ]; then # the try step of `small-dart` (TRY-a: the body sits inside exception handling)
+if [ "${1:-}" = try ]; then # the `small-dart` try step (TRY-a: the body sits inside exception handling)
   COMBOS_BATCH=20 try_mode dart
   exit 0
 fi
@@ -62,20 +62,20 @@ if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=20 xmod_mode dart
   exit 0
 fi
-if [ "${1:-}" = programs ]; then # the `programs-dart` job (G15, G19: the programs and their truth)
-  # `programs <shard> <shards>`: the job is a matrix of shards (see programs_shard). No argument runs all.
+if [ "${1:-}" = programs ]; then # the `programs-dart` step (G15, G19: the programs and their truth)
+  # `programs <shard> <shards>`: CI runs the shards in separate jobs (see programs_shard). No argument runs all.
   programs_mode dart "${2:-1}" "${3:-1}"
   exit 0
 fi
-if [ "${1:-}" = axes ]; then # the axes step of `axes-xmod-dart` (G24: the pairs of a flow and its control, by axis)
+if [ "${1:-}" = axes ]; then # the `axes-xmod-dart` axes step (G24: the pairs of a flow and its control, by axis)
   axes_mode dart
   exit 0
 fi
-if [ "${1:-}" = codegen ]; then # the codegen step of `small-dart` (G29: generated code and macros)
+if [ "${1:-}" = codegen ]; then # the `small-dart` codegen step (G29: generated code and macros)
   codegen_mode dart
   exit 0
 fi
-if [ "${1:-}" = stdlib ]; then # the stdlib step of `small-dart` (G16, G20: the std functions; shard N of M takes every Mth kind)
+if [ "${1:-}" = stdlib ]; then # the `small-dart` stdlib step (G16, G20: the std functions; shard N of M takes every Mth kind)
   stdlib_mode dart "${2:-1}" "${3:-1}"
   exit 0
 fi
@@ -85,9 +85,9 @@ if [ "${1:-}" = combos ]; then
   exit 0
 fi
 
-# The `dart` job: a matrix of <shards> shards (`dart.sh <shard> <shards>`, CI-TIME-2 2026-12-16: one job took 250-376 s). The parts below are
-# listed in order and part N goes to shard N mod <shards>: with 2 shards, shard 1 runs the static checks (with the tests of darttake, so that
-# shard 2 stays under 300 s) and the truth take, shard 2 runs the other tests. Every shard runs pub get and the kinds check (the first steps). shard_packages_check fails when the shards together do not
+# The `dart` step, which can be split (`dart.sh <shard> <shards>`; CI runs it whole). The parts below are listed in order and part N goes to
+# shard N mod <shards>: with 2 shards, shard 1 runs the static checks (with the tests of darttake) and the truth take, shard 2 runs the other
+# tests. Every shard runs pub get and the kinds check (the first steps). shard_packages_check fails when the shards together do not
 # list each part exactly once.
 dart_parts="static
 tests
