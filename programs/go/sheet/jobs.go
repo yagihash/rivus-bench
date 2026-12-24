@@ -38,7 +38,7 @@ func intake() {
 	d.save(area("A3", "C3"))
 }
 
-// statement prices two lines, shows them with the tax on each as money and saves the sum of the tax.
+// statement prices two lines, shows each with its amount as money and saves the sum of the tax on them.
 func statement() {
 	d := newDesk()
 	f := receive(submit())
@@ -47,8 +47,12 @@ func statement() {
 	d.write("B1", strconv.Itoa(f.Price))
 	d.write("A2", f.Other)
 	d.write("B2", strconv.Itoa(f.Cost))
-	d.write("C1", "=B1*"+strconv.Itoa(u.Rate)+"/100")
-	d.write("C2", "=B2*"+strconv.Itoa(u.Rate)+"/100")
+	d.write("D1", strconv.Itoa(u.Rate))
+	if u.Rate < 0 || u.Rate > 500 {
+		d.fail("rate out of range: " + strconv.Itoa(u.Rate))
+	}
+	d.write("C1", "=B1*D1/100")
+	d.write("C2", "=B2*D1/100")
 	d.styles.Set(2, format.Money{Symbol: u.Currency})
 	lay := report.Layout{Heading: u.Heading, Columns: []string{"item", u.Column}, Footer: u.Footer}
 	d.page(area("A1", "B2"), lay)

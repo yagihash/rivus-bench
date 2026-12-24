@@ -92,6 +92,38 @@ func TestGoDeferPullStopHasNoMarker(t *testing.T) {
 	}
 }
 
+// A deferred Close gets no marker only when its receiver is bound to a file of os and to nothing else.
+func TestGoDeferOSFileClose(t *testing.T) {
+	const head = "package fixture\n\nimport (\n\t\"os\"\n\t\"sync\"\n)\n\n"
+	for _, tc := range []struct {
+		name, body, call string
+		marker           bool
+	}{
+		{"Open", "func f() {\n\tr, _ := os.Open(p)\n\tdefer r.Close()\n}\n", "r.Close()", false},
+		{"Create", "func f() {\n\tw, err := os.Create(p)\n\tdefer w.Close()\n}\n", "w.Close()", false},
+		{"OpenFile", "func f() {\n\tvar w *os.File\n\tw, err = os.OpenFile(p, 0, 0)\n\tdefer w.Close()\n}\n", "w.Close()", false},
+		{"var with value", "func f() {\n\tvar r, err = os.Open(p)\n\tdefer r.Close()\n}\n", "r.Close()", false},
+		{"fixture type", "type T struct{}\n\nfunc (T) Close() {}\n\nfunc f() {\n\tr := T{}\n\tdefer r.Close()\n}\n", "r.Close()", true},
+		{"assigned twice", "func f() {\n\tr, _ := os.Open(p)\n\tr = other()\n\tdefer r.Close()\n}\n", "r.Close()", true},
+		{"second result", "func f() {\n\t_, r := os.Open(p)\n\tdefer r.Close()\n}\n", "r.Close()", true},
+		{"also a parameter", "func f() {\n\tr, _ := os.Open(p)\n}\n\nfunc g(r T) {\n\tdefer r.Close()\n}\n", "r.Close()", true},
+		{"also a var of another type", "var r T\n\nfunc f() {\n\tdefer r.Close()\n}\n\nfunc g() {\n\tr, _ := os.Open(p)\n}\n", "r.Close()", true},
+		{"also a range variable", "func f() {\n\tr, _ := os.Open(p)\n\tfor _, r := range ts {\n\t\tdefer r.Close()\n\t}\n}\n", "r.Close()", true},
+		{"os shadowed", "func f(os T) {\n\tr := os.Open(p)\n\tdefer r.Close()\n}\n", "r.Close()", true},
+		{"field", "func f() {\n\tr, _ := os.Open(p)\n\tdefer s.r.Close()\n}\n", "s.r.Close()", true},
+		{"another std method", "var mu sync.Mutex\n\nfunc f() {\n\tdefer mu.Unlock()\n}\n", "mu.Unlock()", true},
+	} {
+		out, _, err := Go([]byte(head + tc.body))
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		got := string(out)
+		if marker := strings.Contains(got, "defer "+tc.call+"; defer rt.S("); marker != tc.marker {
+			t.Errorf("%s: marker = %v, want %v:\n%s", tc.name, marker, tc.marker, got)
+		}
+	}
+}
+
 // Each call of a shared line gets a line of its own around its parenthesis; the calls of rt, of defer and of go, and a
 // line with one call or too many, stay as they are.
 func TestGoSharedLine(t *testing.T) {
