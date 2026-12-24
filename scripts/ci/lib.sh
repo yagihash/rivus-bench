@@ -1,14 +1,14 @@
 # How CI takes the truth and compares it.
 #
 # Where the commands live. .github/workflows/ci.yml keeps only the triggers, permissions, concurrency, the jobs and runners, and the action
-# steps (checkout, toolchain setup, caches, the sensor, `ci-ok`), plus one step per job that runs its script: scripts/ci/go.sh, dart.sh and
-# rust.sh (this file is the shared helper). Everything the jobs check (the steps below, their order and flags) is in those scripts, and each
+# steps (checkout, toolchain setup, caches, the sensor, `ci-ok`), plus one step per check that runs a script: scripts/ci/go.sh, dart.sh and
+# rust.sh (this file is the shared helper). A job holds several checks of one language. Everything they check (the steps below, their order and flags) is in those scripts, and each
 # part prints `::group::<step name>` so a failure shows which check failed. Changing what CI checks is therefore a change to scripts/ci/;
 # only triggers, permissions, toolchains and actions need .github/workflows/ (which needs the user's approval). A script must not need a
 # secret or token the job does not give it: nothing that uses one moves into a script.
 #
-# The three jobs that take the truth of the base set (`truth-go`, `dart` and `rust`; the `go` job only vets and runs the tests; ubuntu-latest,
-# in parallel) each do, in this order. The other jobs (combos, programs, the short checks `small-<lang>`, ...) use the `*_mode` functions below:
+# The three steps that take the truth of the base set (`truth-go`, `dart` and `rust`; the `go` step only vets and runs the tests; ubuntu-latest)
+# each do, in this order. The other steps (combos, programs, the short checks `small-<lang>`, ...) use the `*_mode` functions below:
 #  1. `harness check-grammar` (with --no-todo, on in CI): run the lister, diff kinds.txt, check that the table covers it, and that no `todo`
 #     remains (neither a `todo` row nor a `no: todo` flow column); also that every row of the committed truth/<lang>/*.flow.jsonl has a
 #     `type` of `int` or `string`.
@@ -22,12 +22,12 @@
 #  3. Build and run the fixtures: `harness take-truth`, then `git diff --exit-code truth/`. Locally take-truth takes twice and compares
 #     (`-twice`, the default: it catches ordering bugs without waiting for a diff), the second take reusing the builds of the first
 #     (truth.Builds), so only the runs are done twice. In CI the determinism check is one take compared with the committed truth
-#     (`take-truth -lang <lang> -twice=false`, then `git diff --exit-code truth/<lang>`), not two takes: the take is the longest step of
-#     the job, and a nondeterministic fixture shows as a diff against the committed truth anyway.
+#     (`take-truth -lang <lang> -twice=false`, then `git diff --exit-code truth/<lang>`), not two takes: the take is the longest part of
+#     the step, and a nondeterministic fixture shows as a diff against the committed truth anyway.
 #  4. The table-vs-run checks of the value flow (harness/truth/flowcheck.go).
 #
-# Pull requests and main. Only the Rust job has a split: on a pull request it checks the input index and takes the fixtures whose hash
-# changed, on main it takes every fixture. The Go and Dart jobs take every fixture of the language on a pull request and on main alike.
+# Pull requests and main. Only the Rust check has a split: on a pull request it checks the input index and takes the fixtures whose hash
+# changed, on main it takes every fixture. The Go and Dart checks take every fixture of the language on a pull request and on main alike.
 # `-skip-unchanged`, `-verify-inputs`, `-arch-only` and `-timings` are for `-lang rust` only (the command refuses them for another
 # language); `-only` and `-twice` are for all three; `--no-todo` is for `check-grammar`.
 #
@@ -68,7 +68,12 @@ _close() {
   if [ "$_open" = 1 ]; then echo "::endgroup::"; fi
   _open=0
 }
-trap _close EXIT
+# A job runs several of these scripts one after the other on one runner: each says at its end, in CI, what is left of the disk.
+_end() {
+  _close
+  if [ -n "${CI:-}" ]; then df -h . || true; fi
+}
+trap _end EXIT
 
 # `check_clean <path>`: fails when the files under <path> differ from the commit (after `git add -N`, so new files count), and then
 # prints the change as a patch in a block that can be applied: the truth of the rows that are for one machine only (the `arch` field,
@@ -249,7 +254,7 @@ combos_take() {
   [ "$failed" = 0 ]
 }
 
-# `combos_mode <lang>`: the `combos` mode of scripts/ci/<lang>.sh (the `combos-<lang>` job). The generated combos
+# `combos_mode <lang>`: the `combos` mode of scripts/ci/<lang>.sh (the `combos-<lang>` step). The generated combos
 # files are compared with the commit, then the truth of the combos set is taken and compared. With no `combos/<lang>/fixtures` tree
 # (no combination is committed yet) only reps.json is checked, so the mode passes trivially.
 combos_mode() {
@@ -272,7 +277,7 @@ combos_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set combos --no-todo
 }
 
-# `combos_ret_mode <lang>`: the return group of the combos job (CI choice A): the generated files of
+# `combos_ret_mode <lang>`: the return group of the combos step (CI choice A): the generated files of
 # combos/<lang>/return are compared with the commit, then their truth is taken and compared. Nothing to do while the language has
 # no combos/<lang>/return/fixtures.
 combos_ret_mode() {
@@ -291,7 +296,7 @@ combos_ret_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set combos-ret --no-todo
 }
 
-# `xmod_mode <lang>`: the `xmod` mode of scripts/ci/<lang>.sh (a step of `axes-xmod-<lang>`; Go: the job `combos-xmod-go`; G17): the truth of combos/<lang>/xmod (the
+# `xmod_mode <lang>`: the `xmod` mode of scripts/ci/<lang>.sh (a step of `axes-xmod-<lang>`; Go: `combos-xmod-go`; G17): the truth of combos/<lang>/xmod (the
 # contexts xmod and xwork: the callee is in another module with its own manifest) is taken and compared with the commit, then its files
 # are checked. The build of a two-module fixture is a cargo, go or dart run per fixture. The generated files are
 # compared with the commit here too (gen-combos -dir xmod). Nothing to do while combos/<lang>/xmod does not exist.
@@ -317,22 +322,22 @@ xmod_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set combos-xmod
 }
 
-# `async_mode <lang>`: the `async` mode of scripts/ci/<lang>.sh (the `combos-async-<lang>` job, G18): the truth of combos/<lang>/async (the
+# `async_mode <lang>`: the `async` mode of scripts/ci/<lang>.sh (the `combos-async-<lang>` step, G18): the truth of combos/<lang>/async (the
 # contexts whose body runs inside an async or concurrent callee, in both directions) is taken twice and each take is compared with the
 # commit, so the two takes are equal to each other and to the commit (the rows must be deterministic: the take itself runs every variant 3
 # times per source value), then its files are checked. Nothing to do while combos/<lang>/async does not exist.
-# `async_mode <lang> <shard> <shards>` takes every <shards>th fixture, from the <shard>th (1-based), so that a job stays under its time limit
+# `async_mode <lang> <shard> <shards>` takes every <shards>th fixture, from the <shard>th (1-based), so that a job can stay under its time limit
 # (the files and the grammar are checked whole by each shard; the take of a fixture does not depend on the others).
 async_mode() { tree_mode async "$@"; }
 
-# `dyn_mode <lang> [<shard> <shards>]`: the `combos-dyn-<lang>` job (G22: the callee is reached by a dynamic call: reflect, dynamic,
+# `dyn_mode <lang> [<shard> <shards>]`: the `combos-dyn-<lang>` step (G22: the callee is reached by a dynamic call: reflect, dynamic,
 # Function.apply, dyn Any), the same checks as async_mode on combos/<lang>/dyn.
 dyn_mode() { tree_mode dyn "$@"; }
 
-# `nest_mode <lang> [<shard> <shards>]`: a step of the `small-<lang>` job (G23: a context inside a context), the same checks on combos/<lang>/nest.
+# `nest_mode <lang> [<shard> <shards>]`: a `small-<lang>` step (G23: a context inside a context), the same checks on combos/<lang>/nest.
 nest_mode() { tree_mode nest "$@"; }
 
-# `try_mode <lang> [<shard> <shards>]`: a step of the `small-<lang>` job (TRY-a: the body sits inside exception handling), the same checks on combos/<lang>/try.
+# `try_mode <lang> [<shard> <shards>]`: a `small-<lang>` step (TRY-a: the body sits inside exception handling), the same checks on combos/<lang>/try.
 try_mode() { tree_mode try "$@"; }
 
 # `tree_mode <tree> <lang> <shard> <shards>`: the checks of a tree that holds both directions (async, dyn, nest, try).
@@ -422,7 +427,7 @@ check_axes_dart_pub_get() (
   PUB_CACHE="$PWD/../../harness/rt/dart-pubcache" dart pub get --offline --enforce-lockfile
 )
 
-# `axes_mode <lang>`: a step of the `axes-programs-go` or `axes-xmod-<lang>` job (G24): the generated fixtures of axes/<lang> are compared with the commit, then the truth is taken
+# `axes_mode <lang>`: an `axes-programs-go` or `axes-xmod-<lang>` step (G24): the generated fixtures of axes/<lang> are compared with the commit, then the truth is taken
 # twice and each take is compared with the commit (so the two takes are equal to each other and to the commit), then the set is checked.
 # The log says the seconds of each part ("axes <lang> take N: S s"). Nothing to do while the language has no templates/<lang>/axes.
 axes_mode() {
@@ -459,7 +464,7 @@ axes_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set axes --no-todo
 }
 
-# `codegen_mode <lang>`: a step of the `small-<lang>` job (G29): the generated fixtures of codegen/<lang> are compared with the commit, then the truth is taken
+# `codegen_mode <lang>`: a `small-<lang>` step (G29): the generated fixtures of codegen/<lang> are compared with the commit, then the truth is taken
 # twice and each take is compared with the commit (so the two takes are equal to each other and to the commit), then the set is checked.
 # The log says the seconds of each part ("codegen <lang> take N: S s"). Nothing to do while the language has no templates/<lang>/codegen.
 codegen_mode() {
@@ -486,10 +491,10 @@ codegen_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set codegen --no-todo
 }
 
-# `stdlib_mode <lang> [<shard> <shards>]`: a step of the `small-<lang>` job (G16, G20): the generated stdlib/<lang> files are compared with the commit and the
+# `stdlib_mode <lang> [<shard> <shards>]`: a `small-<lang>` step (G16, G20): the generated stdlib/<lang> files are compared with the commit and the
 # set is checked, and (every language) the truth is taken again and compared with the commit. Nothing to do while the language has no templates/<lang>/stdlib.
 # The take is per kind: shard <shard> (1-based) of <shards> takes every <shards>th kind (the files and the grammar are checked whole by each shard),
-# so that a job stays under its time limit as the kinds grow.
+# so that a job can stay under its time limit as the kinds grow.
 stdlib_mode() {
   local lang=$1 shard=${2:-1} shards=${3:-1} kinds
   if [ ! -d "templates/$lang/stdlib" ]; then

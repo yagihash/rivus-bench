@@ -71,17 +71,17 @@ jobs:
             ghmint:
               - '.github/ghmint/**'
               - '.github/ghmint-test/**'
-            # What each language job reads (scripts/ci/<lang>.sh and the files it sources or calls). When unsure, a path is listed: a needless
-            # run costs less than a missed one. harness/** is shared by all languages. This file is listed so that a change here runs all jobs.
-            # The go job runs the tests of all of harness/ and grammar/ (so grammar/rust, whose lister test is Go) and renders the coverage.
+            # What each check reads (scripts/ci/<lang>.sh and the files it sources or calls). When unsure, a path is listed: a needless
+            # run costs less than a missed one. harness/** is shared by all languages. This file is listed so that a change here runs all checks.
+            # The go check runs the tests of all of harness/ and grammar/ (so grammar/rust, whose lister test is Go) and renders the coverage.
             common: &common
               - '.github/workflows/ci.yml'
               - 'go.mod'
               - 'go.sum'
               - 'scripts/ci/lib.sh'
-              - 'scripts/ci/check-meta-pins*.sh' # run by the go (truth), dart and rust jobs; reads go.mod, rust-toolchain.toml and every _meta.json
+              - 'scripts/ci/check-meta-pins*.sh' # run by the truth-go, dart and rust steps; reads go.mod, rust-toolchain.toml and every _meta.json
               # Files named for one language whose code another language's takes or generators call (found by a symbol cross-reference
-              # of harness/: a name defined in one and used in a file of another language). A change to one runs every job. When a
+              # of harness/: a name defined in one and used in a file of another language). A change to one runs every check. When a
               # language-named file gains a helper that another language uses, put the helper in a file with no language in its name
               # (harness/<pkg>/shared.go ...), or list the file here.
               - 'harness/axes/dart.go'
@@ -90,7 +90,7 @@ jobs:
               - 'harness/gen/dart.go'
               - 'harness/truth/dart.go'
             # The harness files that belong to one language (by name: dart*, rust* and the directories darttake, rt/rust ...). A change to
-            # one of them runs the jobs of that language only. The language-neutral rest of harness/ runs every job: see the `harness` step.
+            # one of them runs the checks of that language only. The language-neutral rest of harness/ runs every check: see the `harness` step.
             # A file of the shared package (harness/truth) that a language's takes call stays in that language's list only when its name
             # says so; the go job tests all of harness/, so a break in another language's test still shows there.
             harness-dart: &harness-dart
@@ -102,7 +102,7 @@ jobs:
             harness-go: &harness-go
               - 'harness/**/go*'
               - 'harness/**/go*/**'
-            # What the go and truth-go jobs both read: scripts/ci/go.sh, the Go fixtures and truth and scale programs, the release rules
+            # What the go and truth-go checks both read: scripts/ci/go.sh, the Go fixtures and truth and scale programs, the release rules
             # (release/key-changes.json, reasons.json: read by the row-key check and the truthdiff tests), the templates and the docs they read.
             go-inputs: &go-inputs
               - 'scripts/ci/go.sh'
@@ -116,14 +116,14 @@ jobs:
             go:
               - *common
               - *go-inputs
-              - 'scripts/ci/release-*' # the release scripts and their tests, which the go job runs
-              - 'harness/**' # the job tests all of harness/ (every language's Go code)
+              - 'scripts/ci/release-*' # the release scripts and their tests, which the go check runs
+              - 'harness/**' # the check tests all of harness/ (every language's Go code)
               # Tests of ./harness/... and ./grammar/... that read other languages' files: the row-key order and the kind categories
               # (templates/*/rows), the traps check, TestPubspecMatchesGrammar (grammar/dart/pubspec.yaml), the badge links (README.md).
               # The fixtures of the other languages are left out on purpose: the wrapper-free tests of harness/gen only repeat what the
-              # `generate` + `git diff` step of the dart and rust jobs checks (a hand-edited fixture differs from the generated one).
+              # `generate` + `git diff` step of the dart and rust checks does (a hand-edited fixture differs from the generated one).
               - 'grammar/**'
-            # The truth-go job (the takes of the go job's former half) reads the same files as the go job (go-inputs).
+            # The truth-go check (the takes of the go check's former half) reads the same files as the go check (go-inputs).
             truth-go:
               - *common
               - *harness-go
@@ -150,7 +150,7 @@ jobs:
               - 'templates/rust/**'
               - 'docs/SPEC.md' # read by a test of harness/truth
 
-            # The combos jobs: the combos of the language, its templates, and the harness (in common).
+            # The combos checks: the combos of the language, its templates, and the harness (in common).
             combos-go:
               - *common
               - *harness-go
@@ -233,7 +233,7 @@ jobs:
               - 'combos/go/xmod/**'
               - 'templates/go/combos/xmod/**'
 
-            # G18: the combos of a body that runs inside an async or concurrent callee (combos/<lang>/async), one job per language.
+            # G18: the combos of a body that runs inside an async or concurrent callee (combos/<lang>/async), one check per language.
             combos-async-go:
               - *common
               - *harness-go
@@ -315,9 +315,9 @@ jobs:
               - 'templates/rust/combos/**'
               - 'stdlib/rust/**'
               - 'templates/rust/stdlib/**'
-      # The harness files that no language owns (not dart*, rust* or go* by name) are used by every job: a change to one runs them all.
+      # The harness files that no language owns (not dart*, rust* or go* by name) are used by every check: a change to one runs them all.
       # paths-filter has no exclusion in a list that matches with `some`, so this step matches every pattern (`every`): harness/**, and not
-      # the files of a language. The job outputs above are the language's own filter or this.
+      # the files of a language. The outputs above are the language's own filter or this.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: harness
         env:
@@ -372,82 +372,19 @@ jobs:
       - name: Test the ghmint policies
         run: opa test .github/ghmint .github/ghmint-test
 
-  # Stage 3: the Dart grammar, fixtures and truth. What the job checks is in scripts/ci/dart.sh; this file keeps the triggers, permissions,
-  # toolchains and actions.
-  dart:
-    needs: changes
-    if: needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2] # shard 1: the static checks and the truth take; shard 2: the tests (CI-TIME-2: one job took up to 376 s)
-    permissions:
-      contents: read
+  # The language jobs. Each language has a few jobs, each with one toolchain setup, so that the account's limit of jobs at a time is not
+  # reached. A step is one check (it is named after its path filter, an output of `changes`): it runs when its own filter matched, or
+  # on main, also after an earlier step failed, and a job starts when one of its steps has something to do. The steps of a job run one
+  # after the other. A job is planned at 8 minutes or less, so that a slow run stays under 10 (the user, 2026-12-24). What a step checks
+  # is in scripts/ci/<lang>.sh; this file keeps the triggers, permissions, toolchains and actions.
 
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
-        with:
-          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Dart checks
-        run: ./scripts/ci/dart.sh ${{ matrix.shard }} 2
-
-  # Stage 5: the Rust grammar, fixtures and truth. What the job checks is in scripts/ci/rust.sh.
-  rust:
-    needs: changes
-    if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2 # a pull request is checked out as a merge commit; HEAD^1 is its base (scripts/ci/rust.sh)
-
-      # rustup is on ubuntu-latest. With no argument it installs the toolchain and components of rust-toolchain.toml.
-      - name: Install the toolchain of rust-toolchain.toml
-        run: |
-          rustup toolchain install
-          rustc --version
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Rust checks
-        run: ./scripts/ci/rust.sh
-
-  # Stage 2: the Go tests (vet, go test, the race detector). The grammar, fixtures and truth are the truth-go job: one job took 317 s
-  # (run #671), and each job should stay under 6 minutes. What the job checks is in scripts/ci/go.sh.
+  # Go. `go`: vet and the tests of all of harness/ and grammar/. The job id matters: harness/testtool lets the Dart tests skip in `go`,
+  # which installs no Dart.
   go:
     needs: changes
     if: needs.changes.outputs.go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2] # half of the packages each (shard 1: vet and script tests; shard 2: real-tag and race tests), to stay under 6 minutes
+    timeout-minutes: 12
     permissions:
       contents: read
 
@@ -468,15 +405,16 @@ jobs:
           rustup toolchain install
           rustc -vV
 
-      - name: Run the Go checks
-        run: ./scripts/ci/go.sh ${{ matrix.shard }} 2
+      - name: 'go: Go checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh
 
-  # Stage 2: the Go grammar, fixtures, scale programs and truth take (`go.sh truth`).
-  truth-go:
+  # truth-go goes first: it reads the working tree, which is still as checked out.
+  go-2:
     needs: changes
-    if: needs.changes.outputs.truth-go == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.truth-go == 'true' || needs.changes.outputs.combos-dyn-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     permissions:
       contents: read
 
@@ -491,442 +429,94 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Go truth checks
+      - name: 'truth-go: Go truth checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.truth-go == 'true' || github.event_name != 'pull_request') }}
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: ./scripts/ci/go.sh truth
 
-  # G13: the combinations of a syntax and a context. One job per language, in parallel with the job of the same
-  # language; what each checks is the `combos` mode of scripts/ci/<lang>.sh.
-  combos-go:
-    needs: changes
-    if: needs.changes.outputs.combos-go == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Go combos checks
-        run: ./scripts/ci/go.sh combos
-
-  # The Go axes (G24) and programs (G15, G19), one step each.
-  axes-programs-go:
-    needs: changes
-    if: needs.changes.outputs.axes-programs-go == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Go axes checks
-        run: ./scripts/ci/go.sh axes
-
-      - name: Run the Go programs checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/go.sh programs
-
-  # The short checks of a language, one job per language with one step per check: the codegen (G29), the combos with a context inside a context
-  # (G23, `nest`) or inside exception handling (TRY-a, `try`), and the std functions (G16, G20). A check that fails does not stop the later ones.
-  small-go:
-    needs: changes
-    if: needs.changes.outputs.small-go == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Go codegen checks
-        run: ./scripts/ci/go.sh codegen
-
-      - name: Run the Go nest combos checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/go.sh nest
-
-      - name: Run the Go try combos checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/go.sh try
-
-      - name: Run the Go stdlib checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/go.sh stdlib
-
-  combos-dart:
-    needs: changes
-    if: needs.changes.outputs.combos-dart == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
-        with:
-          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Dart combos checks
-        run: ./scripts/ci/dart.sh combos
-
-  # G15, G19: the programs, in numbered shards: programs_mode (scripts/ci/lib.sh) spreads them over the shards by their pairs.
-  programs-dart:
-    needs: changes
-    if: needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
-        with:
-          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Dart programs checks (shard ${{ matrix.shard }} of 3)
-        run: ./scripts/ci/dart.sh programs ${{ matrix.shard }} 3
-
-  # The axes (G24) and the combos of a callee in another module (G17, `xmod`), one step each.
-  axes-xmod-dart:
-    needs: changes
-    if: needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
-        with:
-          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Dart axes checks
-        run: ./scripts/ci/dart.sh axes
-
-      - name: Run the Dart xmod combos checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/dart.sh xmod
-
-  small-dart:
-    needs: changes
-    if: needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
-        with:
-          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Dart codegen checks
-        run: ./scripts/ci/dart.sh codegen
-
-      - name: Run the Dart nest combos checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/dart.sh nest
-
-      - name: Run the Dart try combos checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/dart.sh try
-
-      - name: Run the Dart stdlib checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/dart.sh stdlib
-
-  axes-xmod-rust:
-    needs: changes
-    if: needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install the toolchain of rust-toolchain.toml
-        run: |
-          rustup toolchain install
-          rustc --version
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Rust axes checks
-        run: ./scripts/ci/rust.sh axes
-
-      - name: Run the Rust xmod combos checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/rust.sh xmod
-
-  small-rust:
-    needs: changes
-    if: needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install the toolchain of rust-toolchain.toml
-        run: |
-          rustup toolchain install
-          rustc --version
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Rust codegen checks
-        run: ./scripts/ci/rust.sh codegen
-
-      - name: Run the Rust nest combos checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/rust.sh nest
-
-      - name: Run the Rust try combos checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/rust.sh try
-
-      - name: Run the Rust stdlib checks
-        if: ${{ !cancelled() }}
-        run: ./scripts/ci/rust.sh stdlib
-
-  combos-rust:
-    needs: changes
-    if: needs.changes.outputs.combos-rust == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [base, ret] # the argument direction and the return direction, split ahead of the probe pass (#744); about 3-4 minutes each
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install the toolchain of rust-toolchain.toml
-        run: |
-          rustup toolchain install
-          rustc --version
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Rust combos checks (${{ matrix.part }})
-        run: ./scripts/ci/rust.sh combos ${{ matrix.part }}
-
-  programs-rust:
-    needs: changes
-    if: needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install the toolchain of rust-toolchain.toml
-        run: |
-          rustup toolchain install
-          rustc --version
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Rust programs checks (shard ${{ matrix.shard }} of 2)
-        run: ./scripts/ci/rust.sh programs ${{ matrix.shard }} 2
-
-  # G17: the combinations whose callee is in another module with its own manifest; the `xmod` mode of scripts/ci/go.sh. Dart and Rust run it in
-  # their axes-xmod job.
-  combos-xmod-go:
-    needs: changes
-    if: needs.changes.outputs.combos-xmod-go == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Go xmod combos checks
-        run: ./scripts/ci/go.sh xmod
-
-  # G18: the combinations whose body runs inside an async or concurrent callee. One job per language, in parallel with the combos jobs;
-  # what each checks is the `async` mode of scripts/ci/<lang>.sh (nothing while combos/<lang>/async does not exist; each job under 6 minutes, split when it would pass about 5.5).
-  combos-async-go:
-    needs: changes
-    if: needs.changes.outputs.combos-async-go == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Go async combos checks
-        run: ./scripts/ci/go.sh async
-
-  # G22: the combinations whose callee is reached by a dynamic call (Go reflect). The `dyn` mode of scripts/ci/go.sh (nothing while combos/go/dyn does not exist).
-  combos-dyn-go:
-    needs: changes
-    if: needs.changes.outputs.combos-dyn-go == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run the Go dyn combos checks
+      - name: 'combos-dyn-go: Go dyn combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-dyn-go == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/go.sh dyn
 
-  combos-dyn-dart:
+  go-3:
     needs: changes
-    if: needs.changes.outputs.combos-dyn-dart == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.combos-go == 'true' || needs.changes.outputs.combos-async-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3] # the takes of a third of the fixtures each, to stay under 6 minutes
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'combos-go: Go combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh combos
+
+      - name: 'combos-async-go: Go async combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-async-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh async
+
+  go-4:
+    needs: changes
+    if: needs.changes.outputs.combos-xmod-go == 'true' || needs.changes.outputs.axes-programs-go == 'true' || needs.changes.outputs.small-go == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'combos-xmod-go: Go xmod combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-xmod-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh xmod
+
+      - name: 'axes-programs-go: Go axes checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.axes-programs-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh axes
+
+      - name: 'axes-programs-go: Go programs checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.axes-programs-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh programs
+
+      - name: 'small-go: Go codegen checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh codegen
+
+      - name: 'small-go: Go nest combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh nest
+
+      - name: 'small-go: Go try combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh try
+
+      - name: 'small-go: Go stdlib checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-go == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/go.sh stdlib
+
+  # Dart. The programs are in two shards (scripts/ci/lib.sh, programs_shard), async and dyn in two each: whole, none fits beside another check.
+  dart:
+    needs: changes
+    if: needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
     permissions:
       contents: read
 
@@ -949,18 +539,62 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Dart dyn combos checks
-        run: ./scripts/ci/dart.sh dyn ${{ matrix.shard }} 3
+      - name: 'dart: Dart checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh
 
-  combos-async-dart:
+  dart-2:
+    needs: changes
+    if: needs.changes.outputs.combos-async-dart == 'true' || needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'combos-async-dart: Dart async combos checks (shard 1 of 2)'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-async-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh async 1 2
+
+      - name: 'small-dart: Dart codegen checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh codegen
+
+      - name: 'small-dart: Dart nest combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh nest
+
+      - name: 'small-dart: Dart try combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh try
+
+      - name: 'small-dart: Dart stdlib checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh stdlib
+
+  dart-3:
     needs: changes
     if: needs.changes.outputs.combos-async-dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3] # the takes of a third of the fixtures each, to stay under 6 minutes
+    timeout-minutes: 12
     permissions:
       contents: read
 
@@ -983,18 +617,157 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Dart async combos checks
-        run: ./scripts/ci/dart.sh async ${{ matrix.shard }} 3
+      - name: 'combos-async-dart: Dart async combos checks (shard 2 of 2)'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-async-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh async 2 2
 
-  combos-async-rust:
+  dart-4:
+    needs: changes
+    if: needs.changes.outputs.combos-dyn-dart == 'true' || needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'combos-dyn-dart: Dart dyn combos checks (shard 1 of 2)'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-dyn-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh dyn 1 2
+
+      - name: 'axes-xmod-dart: Dart axes checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh axes
+
+      - name: 'axes-xmod-dart: Dart xmod combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh xmod
+
+  dart-5:
+    needs: changes
+    if: needs.changes.outputs.combos-dyn-dart == 'true' || needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'combos-dyn-dart: Dart dyn combos checks (shard 2 of 2)'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-dyn-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh dyn 2 2
+
+      - name: 'programs-dart: Dart programs checks (shard 1 of 2)'
+        if: ${{ !cancelled() && (needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh programs 1 2
+
+  dart-6:
+    needs: changes
+    if: needs.changes.outputs.combos-dart == 'true' || needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'combos-dart: Dart combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh combos
+
+      - name: 'programs-dart: Dart programs checks (shard 2 of 2)'
+        if: ${{ !cancelled() && (needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh programs 2 2
+
+  # Rust. `rust`: the grammar, fixtures and truth, then the combos of both directions.
+  rust:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.combos-rust == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # a pull request is checked out as a merge commit; HEAD^1 is its base (scripts/ci/rust.sh)
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'rust: Rust checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh
+
+      - name: 'combos-rust: Rust combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh combos
+
+  rust-2:
     needs: changes
     if: needs.changes.outputs.combos-async-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3] # the takes of a third of the fixtures each, to stay under 6 minutes
+    timeout-minutes: 12
     permissions:
       contents: read
 
@@ -1013,18 +786,15 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Rust async combos checks (shard ${{ matrix.shard }} of 3)
-        run: ./scripts/ci/rust.sh async ${{ matrix.shard }} 3
+      - name: 'combos-async-rust: Rust async combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-async-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh async
 
-  combos-dyn-rust:
+  rust-3:
     needs: changes
-    if: needs.changes.outputs.combos-dyn-rust == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.combos-dyn-rust == 'true' || needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2] # the takes of half of the fixtures each, to stay under 6 minutes
+    timeout-minutes: 12
     permissions:
       contents: read
 
@@ -1043,11 +813,63 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Rust dyn combos checks (shard ${{ matrix.shard }} of 2)
-        run: ./scripts/ci/rust.sh dyn ${{ matrix.shard }} 2
+      - name: 'combos-dyn-rust: Rust dyn combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-dyn-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh dyn
+
+      - name: 'small-rust: Rust codegen checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh codegen
+
+      - name: 'small-rust: Rust nest combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh nest
+
+      - name: 'small-rust: Rust try combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh try
+
+      - name: 'small-rust: Rust stdlib checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh stdlib
+
+  rust-4:
+    needs: changes
+    if: needs.changes.outputs.programs-rust == 'true' || needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'programs-rust: Rust programs checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh programs
+
+      - name: 'axes-xmod-rust: Rust axes checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh axes
+
+      - name: 'axes-xmod-rust: Rust xmod combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh xmod
 
   # The release pull request of tagpr (main plus CHANGELOG.md) does not run main's checks a second time: this job requires that they passed
-  # on main (scripts/ci/release-main-ci.sh). The path filter still runs the jobs for what else it changes. It also checks the version that
+  # on main (scripts/ci/release-main-ci.sh). The path filter still runs the checks for what else it changes. It also checks the version that
   # the release pull request proposes (`go.sh release-version`). A pull request of a fork is not a release pull request.
   release-main-ci:
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'tagpr-from-') && github.event.pull_request.head.repo.full_name == github.repository
@@ -1084,7 +906,7 @@ jobs:
   # condition as its `if:`). A job added above has to be added here.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, ghmint-test, dart, rust, go, truth-go, combos-go, axes-programs-go, small-go, combos-dart, programs-dart, axes-xmod-dart, small-dart, axes-xmod-rust, small-rust, combos-rust, programs-rust, combos-xmod-go, combos-async-go, combos-dyn-go, combos-dyn-dart, combos-async-dart, combos-async-rust, combos-dyn-rust, release-main-ci]
+    needs: [changes, check-actions-security, ghmint-test, go, go-2, go-3, go-4, dart, dart-2, dart-3, dart-4, dart-5, dart-6, rust, rust-2, rust-3, rust-4, release-main-ci]
     runs-on: ${{ vars.PUMI_SMALL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions: {}

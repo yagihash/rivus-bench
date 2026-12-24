@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
-# The commands of the `go` and `truth-go` jobs of .github/workflows/ci.yml (Stage 2: the Go tests, grammar, fixtures and truth). Each part fails when what is
+# The commands of the Go steps of .github/workflows/ci.yml (Stage 2: the Go tests, grammar, fixtures and truth). Each part fails when what is
 # committed is stale or hand-edited. linux/amd64 is the reference platform.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `go.sh xmod` is the `combos-xmod-go` job (G17: a callee in another module); `go.sh combos` is the `combos-go` job; `go.sh truth` is the
-# `truth-go` job (the grammar, fixtures, scale programs and the truth take); `go.sh release-version` is a step of the `release-main-ci` job; no argument is the `go` job (vet and the tests).
+# `go.sh xmod` is the `combos-xmod-go` step (G17: a callee in another module); `go.sh combos` is the `combos-go` step; `go.sh truth` is the
+# `truth-go` step (the grammar, fixtures, scale programs and the truth take); `go.sh release-version` is a step of the `release-main-ci` job; no argument is the `go` step (vet and the tests).
 if [ "${1:-}" = release-version ]; then # the version step of `release-main-ci`, which runs for the release PR of tagpr only
   tag=$(latest_tag)
   ./scripts/ci/release-version.sh "${GITHUB_EVENT_PATH:-/dev/null}" "$tag"
   exit 0
 fi
-if [ "${1:-}" = async ]; then # the `combos-async-go` job (G18: the body runs in an async or concurrent callee)
+if [ "${1:-}" = async ]; then # the `combos-async-go` step (G18: the body runs in an async or concurrent callee)
   COMBOS_BATCH=40 async_mode go
   exit 0
 fi
-if [ "${1:-}" = dyn ]; then # the `combos-dyn-go` job (G22: the callee is reached by reflect)
+if [ "${1:-}" = dyn ]; then # the `combos-dyn-go` step (G22: the callee is reached by reflect)
   COMBOS_BATCH=40 dyn_mode go "${2:-1}" "${3:-1}"
   exit 0
 fi
-if [ "${1:-}" = nest ]; then # the nest step of `small-go` (G23: a context inside a context)
+if [ "${1:-}" = nest ]; then # the `small-go` nest step (G23: a context inside a context)
   COMBOS_BATCH=40 nest_mode go
   exit 0
 fi
-if [ "${1:-}" = try ]; then # the try step of `small-go` (TRY-a: the body sits inside exception handling)
+if [ "${1:-}" = try ]; then # the `small-go` try step (TRY-a: the body sits inside exception handling)
   COMBOS_BATCH=40 try_mode go
   exit 0
 fi
@@ -31,11 +31,11 @@ if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=40 xmod_mode go
   exit 0
 fi
-if [ "${1:-}" = axes ]; then # the axes step of `axes-programs-go` (G24: the pairs of a flow and its control, by axis)
+if [ "${1:-}" = axes ]; then # the `axes-programs-go` axes step (G24: the pairs of a flow and its control, by axis)
   axes_mode go
   exit 0
 fi
-if [ "${1:-}" = codegen ]; then # the codegen step of `small-go` (G29: generated code and macros)
+if [ "${1:-}" = codegen ]; then # the `small-go` codegen step (G29: generated code and macros)
   if [ -d codegen/go/fixtures ]; then
     # Our generator (codegen/go/gen) writes each fixture_gen.go: what it writes is what is committed.
     group "Check that go generate writes the committed files"
@@ -45,11 +45,11 @@ if [ "${1:-}" = codegen ]; then # the codegen step of `small-go` (G29: generated
   codegen_mode go
   exit 0
 fi
-if [ "${1:-}" = programs ]; then # the programs step of `axes-programs-go` (G15, G19: the programs and their truth)
+if [ "${1:-}" = programs ]; then # the `axes-programs-go` programs step (G15, G19: the programs and their truth)
   programs_mode go "${2:-1}" "${3:-1}" # `programs <shard> <shards>`; no argument runs all, as CI does
   exit 0
 fi
-if [ "${1:-}" = stdlib ]; then # the stdlib step of `small-go` (G16, G20: the std functions; shard N of M takes every Mth kind)
+if [ "${1:-}" = stdlib ]; then # the `small-go` stdlib step (G16, G20: the std functions; shard N of M takes every Mth kind)
   stdlib_mode go "${2:-1}" "${3:-1}"
   exit 0
 fi
@@ -60,8 +60,7 @@ if [ "${1:-}" = combos ]; then
   exit 0
 fi
 
-# The `go` job: vet and the tests. Split from the takes (`truth`) to keep each job under 6 minutes (the user, 2026-12-10), and then into
-# <shards> shards (`go.sh <shard> <shards>`, CI-TIME 2026-12-15: one job took 6.4 min). Shard 1 runs the static checks and the script
+# The `go` step: vet and the tests. Separate from the takes (`truth`). CI runs it whole; `go.sh <shard> <shards>` splits it. Shard 1 runs the static checks and the script
 # tests, the last shard fetches the tags and runs the real-tag tests and the race detector; every shard tests every <shards>th package of
 # the sorted list, and each checks that the shards together hold each package exactly once (shard_packages).
 tests_mode() {
@@ -141,7 +140,7 @@ tests_mode() {
   fi
 }
 
-# The `truth-go` job: checks that what is committed (grammar, keys, fixtures, scale programs, truth) is what the harness makes.
+# The `truth-go` step: checks that what is committed (grammar, keys, fixtures, scale programs, truth) is what the harness makes.
 truth_mode() {
   # `git add -N` makes files that were generated but never committed show in `git diff`.
   # check-grammar does not diff kinds.txt, so the lister is rerun here and the diff is checked before the table is.
