@@ -116,6 +116,7 @@ jobs:
             go:
               - *common
               - *go-inputs
+              - 'scripts/ci/release-*' # the release scripts and their tests, which the go job runs
               - 'harness/**' # the job tests all of harness/ (every language's Go code)
               # Tests of ./harness/... and ./grammar/... that read other languages' files: the row-key order and the kind categories
               # (templates/*/rows), the traps check, TestPubspecMatchesGrammar (grammar/dart/pubspec.yaml), the badge links (README.md).
@@ -375,7 +376,7 @@ jobs:
   # toolchains and actions.
   dart:
     needs: changes
-    if: needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -410,7 +411,7 @@ jobs:
   # Stage 5: the Rust grammar, fixtures and truth. What the job checks is in scripts/ci/rust.sh.
   rust:
     needs: changes
-    if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -440,7 +441,7 @@ jobs:
   # (run #671), and each job should stay under 6 minutes. What the job checks is in scripts/ci/go.sh.
   go:
     needs: changes
-    if: needs.changes.outputs.go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -473,7 +474,7 @@ jobs:
   # Stage 2: the Go grammar, fixtures, scale programs and truth take (`go.sh truth`).
   truth-go:
     needs: changes
-    if: needs.changes.outputs.truth-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.truth-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -499,7 +500,7 @@ jobs:
   # language; what each checks is the `combos` mode of scripts/ci/<lang>.sh.
   combos-go:
     needs: changes
-    if: needs.changes.outputs.combos-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -521,7 +522,7 @@ jobs:
   # The Go axes (G24) and programs (G15, G19), one step each.
   axes-programs-go:
     needs: changes
-    if: needs.changes.outputs.axes-programs-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.axes-programs-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -548,7 +549,7 @@ jobs:
   # (G23, `nest`) or inside exception handling (TRY-a, `try`), and the std functions (G16, G20). A check that fails does not stop the later ones.
   small-go:
     needs: changes
-    if: needs.changes.outputs.small-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.small-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -581,7 +582,7 @@ jobs:
 
   combos-dart:
     needs: changes
-    if: needs.changes.outputs.combos-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -612,7 +613,7 @@ jobs:
   # G15, G19: the programs, in numbered shards: programs_mode (scripts/ci/lib.sh) spreads them over the shards by their pairs.
   programs-dart:
     needs: changes
-    if: needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -647,7 +648,7 @@ jobs:
   # The axes (G24) and the combos of a callee in another module (G17, `xmod`), one step each.
   axes-xmod-dart:
     needs: changes
-    if: needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -681,7 +682,7 @@ jobs:
 
   small-dart:
     needs: changes
-    if: needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -723,7 +724,7 @@ jobs:
 
   axes-xmod-rust:
     needs: changes
-    if: needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -753,7 +754,7 @@ jobs:
 
   small-rust:
     needs: changes
-    if: needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -791,7 +792,7 @@ jobs:
 
   combos-rust:
     needs: changes
-    if: needs.changes.outputs.combos-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -821,7 +822,7 @@ jobs:
 
   programs-rust:
     needs: changes
-    if: needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -853,7 +854,7 @@ jobs:
   # their axes-xmod job.
   combos-xmod-go:
     needs: changes
-    if: needs.changes.outputs.combos-xmod-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-xmod-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -876,7 +877,7 @@ jobs:
   # what each checks is the `async` mode of scripts/ci/<lang>.sh (nothing while combos/<lang>/async does not exist; each job under 6 minutes, split when it would pass about 5.5).
   combos-async-go:
     needs: changes
-    if: needs.changes.outputs.combos-async-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-async-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -898,7 +899,7 @@ jobs:
   # G22: the combinations whose callee is reached by a dynamic call (Go reflect). The `dyn` mode of scripts/ci/go.sh (nothing while combos/go/dyn does not exist).
   combos-dyn-go:
     needs: changes
-    if: needs.changes.outputs.combos-dyn-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-dyn-go == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -919,7 +920,7 @@ jobs:
 
   combos-dyn-dart:
     needs: changes
-    if: needs.changes.outputs.combos-dyn-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-dyn-dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -953,7 +954,7 @@ jobs:
 
   combos-async-dart:
     needs: changes
-    if: needs.changes.outputs.combos-async-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-async-dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -987,7 +988,7 @@ jobs:
 
   combos-async-rust:
     needs: changes
-    if: needs.changes.outputs.combos-async-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-async-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -1017,7 +1018,7 @@ jobs:
 
   combos-dyn-rust:
     needs: changes
-    if: needs.changes.outputs.combos-dyn-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    if: needs.changes.outputs.combos-dyn-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -1045,15 +1046,59 @@ jobs:
       - name: Run the Rust dyn combos checks (shard ${{ matrix.shard }} of 2)
         run: ./scripts/ci/rust.sh dyn ${{ matrix.shard }} 2
 
+  # The release pull request of tagpr (main plus CHANGELOG.md) does not run main's checks a second time: this job requires that they passed
+  # on main (scripts/ci/release-main-ci.sh). The path filter still runs the jobs for what else it changes. It also checks the version that
+  # the release pull request proposes (`go.sh release-version`). A pull request of a fork is not a release pull request.
+  release-main-ci:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'tagpr-from-') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 55 # the script waits up to 45 minutes for main's run
+    permissions:
+      actions: read
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the version check compares the tree with the latest tag
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # First: it takes seconds, and a wrong version should not wait for main.
+      - name: Check the version of the release PR
+        run: ./scripts/ci/go.sh release-version
+
+      - name: Require that CI of main passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: ./scripts/ci/release-main-ci.sh "$GITHUB_REPOSITORY" "$BASE_SHA" "$HEAD_SHA"
+
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
-  # when they passed or were skipped (no workflow changed). A job added above has to be added here.
+  # when they passed or were skipped (no workflow changed). release-main-ci must not be skipped on a release pull request (the same
+  # condition as its `if:`). A job added above has to be added here.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, ghmint-test, dart, rust, go, truth-go, combos-go, axes-programs-go, small-go, combos-dart, programs-dart, axes-xmod-dart, small-dart, axes-xmod-rust, small-rust, combos-rust, programs-rust, combos-xmod-go, combos-async-go, combos-dyn-go, combos-dyn-dart, combos-async-dart, combos-async-rust, combos-dyn-rust]
+    needs: [changes, check-actions-security, ghmint-test, dart, rust, go, truth-go, combos-go, axes-programs-go, small-go, combos-dart, programs-dart, axes-xmod-dart, small-dart, axes-xmod-rust, small-rust, combos-rust, programs-rust, combos-xmod-go, combos-async-go, combos-dyn-go, combos-dyn-dart, combos-async-dart, combos-async-rust, combos-dyn-rust, release-main-ci]
     runs-on: ${{ vars.PUMI_SMALL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions: {}
     steps:
+      - name: Require release-main-ci on a release pull request
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'tagpr-from-') && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          RESULT: ${{ needs.release-main-ci.result }}
+        run: |
+          if [ "$RESULT" != success ]; then
+            echo "::error::release-main-ci is $RESULT on a release pull request"
+            exit 1
+          fi
+
       - uses: yagihash/actions/ci-ok@7af1ae39acf668cef89d822e34d72fa184db3344 # v0.4.0
         with:
           needs: ${{ toJSON(needs) }}
