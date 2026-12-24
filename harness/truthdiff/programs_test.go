@@ -1,6 +1,9 @@
 package truthdiff
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -121,5 +124,45 @@ func TestNoProgramsNoChange(t *testing.T) {
 	d2, _ := Digests(tree(t, files), nil)
 	if d2["prog-flow"] == "" || d2["flow"] != d["flow"] {
 		t.Errorf("%v", d2)
+	}
+}
+
+// A change of only a program's uses.ctxs touches its program.json and no truth file: its coverage row finds that pull request.
+func TestProgCoverageFindsThePRThatChangedOnlyUses(t *testing.T) {
+	dir := t.TempDir()
+	git := func(args ...string) {
+		cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"}, args...)...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v %s", args, err, out)
+		}
+	}
+	commit := func(ctxs, msg string) {
+		p := filepath.Join(dir, "programs", "go", "shop", "program.json")
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(`{"uses":{"ctxs":[`+ctxs+`]}}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		git("add", "-A")
+		git("commit", "-q", "-m", msg)
+	}
+	git("init", "-q", "-b", "main")
+	commit(``, "base")
+	git("tag", "old")
+	git("checkout", "-q", "-b", "pr")
+	commit(`"pkg"`, "fix(programs): declare the context\n\nTruth-Reason: new-variant")
+	git("checkout", "-q", "main")
+	git("merge", "-q", "--no-ff", "pr", "-m", "Merge pull request #7 from o/pr", "-m", "fix(programs): declare the context")
+
+	cs := []Change{{Kind: "coverage", Class: Fields, Lang: "go", Fixture: "prog-shop", Key: "go-prog-shop",
+		Old: map[string]any{"ctxs": ""}, New: map[string]any{"ctxs": "pkg"}}}
+	ctx := Context{Old: tree(t, nil), New: tree(t, nil), OldRef: "old", NewRef: "HEAD", Git: ExecGitLog{Dir: dir}}
+	if err := Classify(cs, ctx); err != nil {
+		t.Fatal(err)
+	}
+	if cs[0].PR != 7 || cs[0].Reason != NewVariant {
+		t.Errorf("pr %d reason %q", cs[0].PR, cs[0].Reason)
 	}
 }
