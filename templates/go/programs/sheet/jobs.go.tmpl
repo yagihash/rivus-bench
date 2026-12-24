@@ -38,7 +38,7 @@ func intake() {
 	d.save(area("A3", "C3"))
 }
 
-// statement prices two lines, shows them with the tax on each as money and saves the sum of the tax.
+// statement prices two lines, shows each with its amount as money and saves the sum of the tax on them.
 func statement() {
 	d := newDesk()
 	f := receive(submit())

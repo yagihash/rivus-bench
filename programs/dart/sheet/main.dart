@@ -136,7 +136,7 @@ void intake() {
   desk.save(_area('A3', 'C3'));
 }
 
-/// Prices two lines, shows them with the tax on each as money and saves the sum of the tax.
+/// Prices two lines, shows each with its amount as money and saves the sum of the tax on them.
 void statement() {
   
   final desk = Desk();

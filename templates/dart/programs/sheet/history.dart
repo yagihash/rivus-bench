@@ -21,7 +21,10 @@ class History {
   /// Types into a cell and remembers what was there. A new entry drops the entries that were taken back.
   void enter(String name, String input) {
     {{probe}}
-    final at = parseRef(name)!;
+    final at = parseRef(name);
+    if (at == null) {
+      throw Refused('no cell $name');
+    }
     final before = book.{{layer "hin"}}input(at);
     book.{{layer "hset"}}set(name, input);
     {{layer "hpush"}}_done.add(_Edit(at, before, input));
