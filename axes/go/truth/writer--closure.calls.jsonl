@@ -1,0 +1,2 @@
+{"callee":"fixture.go:17:11 func-lit","fixture":"writer--closure","implicit":false,"site":"fixture.go:20:2"}
+{"callee":"fixture.go:28:11 func-lit","fixture":"writer--closure","implicit":false,"site":"fixture.go:31:2"}

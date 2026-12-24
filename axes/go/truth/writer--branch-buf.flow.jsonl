@@ -1,0 +1,2 @@
+{"axis":"writer","fixture":"writer--branch-buf","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--branch-buf--string","sink":"fixture.go:33:2","source":"fixture.go:31:7","type":"string","variant":"branch-buf"}
+{"axis":"writer","fixture":"writer--branch-buf","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--branch-buf--string","sink":"fixture.go:21:2","source":"fixture.go:19:7","type":"string","variant":"branch-buf"}

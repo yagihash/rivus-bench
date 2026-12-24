@@ -1,0 +1,2 @@
+{"axis":"writer","fixture":"writer--recorder","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--recorder--string","sink":"fixture.go:31:2","source":"fixture.go:29:7","type":"string","variant":"recorder"}
+{"axis":"writer","fixture":"writer--recorder","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--recorder--string","sink":"fixture.go:21:2","source":"fixture.go:19:7","type":"string","variant":"recorder"}

@@ -46,6 +46,7 @@ var Plan = []PlanAxis{
 	{Axis: "throwdep", Variants: throwdepVariants(), Langs: []string{"dart"}},
 	{Axis: "stream", Variants: streamVariants(), Langs: []string{"dart"}},
 	{Axis: "options", Variants: optionsVariants(), Langs: []string{"go"}},
+	{Axis: "writer", Variants: writerVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -496,4 +497,11 @@ func hostdepVariants() []string {
 // throwdep shape too and have no table yet, so they have no cells.
 func throwdepVariants() []string {
 	return []string{"field", "callback", "async"}
+}
+
+// writerVariants are the ways a value is written to a destination held as an io.Writer and read back from the object behind it, Go only.
+// The sink is the read-back (b.String(), rec.Body.String()), not the Write. branch-type and branch-buf join two destinations of two types
+// and of one type, so that a miss tells which join is lost.
+func writerVariants() []string {
+	return []string{"local", "branch-type", "branch-buf", "closure", "arg", "arg-file", "arg-2", "arg-other", "field", "multi", "shared", "recorder", "recorder-arg"}
 }
