@@ -38,13 +38,15 @@ var kindCtxs = map[string][]string{
 	"await-std":    {"then"},
 }
 
-// checkCtxs checks that the ctxs of an entry of reach.json agree with its via: hops are those of the via, in its order, and kinds are
-// the implicit-call kinds of their calls ("" for a hop that is none).
+// checkCtxs checks that the ctxs of an entry of reach.json agree with its via, and that the program declares those of a reached entry
+// in uses.ctxs
+// (declared): hops are those of the via, in its order, and kinds are the implicit-call kinds of their calls ("" for a hop that is
+// none).
 //
 // A context that a hop needs and ctxs does not have is an error. The other direction, a context that nothing on the path gives, cannot
 // be decided for a reached entry, and is not checked: via names only the layers that a template marks, not every step of the path, and
 // no edge gives call, file or pkg alone. It is decided for a control, which has no path: its ctxs must be empty.
-func checkCtxs(id string, e programs.Entry, hops []hop, kinds []string) error {
+func checkCtxs(id string, declared []string, e programs.Entry, hops []hop, kinds []string) error {
 	bad := func(why string) error {
 		return fmt.Errorf("%s: ctxs %v does not agree with via %v: %s", id, e.Ctxs, e.Via, why)
 	}
@@ -54,19 +56,24 @@ func checkCtxs(id string, e programs.Entry, hops []hop, kinds []string) error {
 		}
 		return nil
 	}
-	var missing []string
+	var wrong []string
+	for _, c := range e.Ctxs {
+		if !slices.Contains(declared, c) {
+			wrong = append(wrong, fmt.Sprintf("uses.ctxs %v does not declare %q", declared, c))
+		}
+	}
 	need := func(what, layer string, any []string) {
 		if len(any) > 0 && !slices.ContainsFunc(any, func(c string) bool { return slices.Contains(e.Ctxs, c) }) {
 			layer, _ = programs.SplitVia(layer)
-			missing = append(missing, fmt.Sprintf("the %s at layer %q needs %q", what, layer, strings.Join(any, "|")))
+			wrong = append(wrong, fmt.Sprintf("the %s at layer %q needs %q", what, layer, strings.Join(any, "|")))
 		}
 	}
 	for i, h := range hops {
 		need(h.Edge+" hop", e.Via[i], edgeCtxs[h.Edge])
 		need(kinds[i]+" call", e.Via[i], kindCtxs[kinds[i]])
 	}
-	if len(missing) > 0 {
-		return bad(strings.Join(missing, "; "))
+	if len(wrong) > 0 {
+		return bad(strings.Join(wrong, "; "))
 	}
 	return nil
 }

@@ -22,6 +22,8 @@ func TestCheckCtxs(t *testing.T) {
 			[]string{"r--a--b", "ctxs [call]", "via [dec put=Store.Put]", `the field-store hop at layer "put" needs "field"`}},
 		{"a context of an implicit call is missing", programs.Entry{Reached: true, Via: via, Ctxs: []string{"field"}}, []string{"go", ""},
 			[]string{`the go call at layer "dec" needs "go|wg|chan"`}},
+		{"a context that the program does not declare", programs.Entry{Reached: true, Via: via, Ctxs: []string{"field", "ref"}}, []string{"", ""},
+			[]string{`uses.ctxs [call elem field] does not declare "ref"`}},
 		{"a control with a context has one too many", programs.Entry{Ctxs: []string{"call"}}, nil, []string{"r--a--b", "ctxs [call]", "via []"}},
 		{"a control without one", programs.Entry{}, nil, nil},
 	} {
@@ -29,7 +31,7 @@ func TestCheckCtxs(t *testing.T) {
 		if !c.e.Reached {
 			h = nil
 		}
-		err := checkCtxs("r--a--b", c.e, h, c.kinds)
+		err := checkCtxs("r--a--b", []string{"call", "elem", "field"}, c.e, h, c.kinds)
 		if (err == nil) != (len(c.want) == 0) {
 			t.Errorf("%s: %v", c.name, err)
 			continue
