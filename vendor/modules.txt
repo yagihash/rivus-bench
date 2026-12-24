@@ -1,0 +1,6 @@
+# example.invalid/rbhostdep v1.0.0
+## explicit; go 1.27
+example.invalid/rbhostdep/erropt
+example.invalid/rbhostdep/funcopt
+example.invalid/rbhostdep/methodopt
+example.invalid/rbhostdep/wrapopt

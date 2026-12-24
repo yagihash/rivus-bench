@@ -71,7 +71,7 @@ Other fields: `fixture`, `func`, `scope` and `runs` always; `order` (`forced`) o
 {"callee":"fixture.go:30:6 T.String","fixture":"basiclit--stringer","implicit":true,"kind":"tostring","site":"fixture.go:41:2","via":"std","via_entry":"fmt.Println"}
 ```
 
-Only edges whose **callee is a function defined in the fixture** are rows. A call into the standard library is not a row of its own, and neither is a call that stays inside a pub dependency (`hostdep` and `throwdep`, §11): the only row is the edge into the function of the fixture.
+Only edges whose **callee is a function defined in the fixture** are rows. A call into the standard library is not a row of its own, and neither is a call that stays inside a dependency (`hostdep`, `throwdep` and `options`, §11): the only row is the edge into the function of the fixture.
 
 - `callee` is `<pos> <name>`; the position makes each id unique.
   - Go: `<name>` is `g` or `T.String` for a declaration, `func-lit` for a function literal (`<pos>` is the `func` keyword), `range-body` for the body of a range-over-func loop (`<pos>` is the `for` keyword; the edge to it has the `yield(...)` call as its site).
@@ -659,7 +659,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, and Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -760,6 +760,17 @@ Go and Rust have the `throwdep` shape too and do not have the axis yet, so they 
 
 Go and Rust have no `Stream` in their standard library, so they have no cells for the axis, and it is not `n/a`.
 
+**`options` (Go).** A dependency holds the functional options: its `WithString(s)` (`WithInt`) returns an option that captured the value, its `New(opts ...)` calls the options and stores what they captured, and the program reads it back through a getter, `GetString` (`GetInt`). A tool that does not model what an unread dependency does with an option loses the flow, or reports the control. The variants are `<form>-<shape>`. The form is how the dependency writes an option: `func` (a `func(*Config)`), `method` (a function type with a method, behind an interface), `err` (a `func(*Config) error`) or `wrap` (a `func(*Config)` wrapped in a struct, behind an interface). The shape is how the control differs from the flow:
+
+- `const`: the control passes a constant to `WithString`.
+- `other`: the value goes to `WithString` and a constant to `WithOtherString`; the control swaps them.
+- `unused`: one option is built of the value and one of a constant; the flow gives `New` the first, the control the second.
+
+`into-const` and `into-other` (the `func` form) give `New` a second option after `WithString`, `IntoString(&out)`, which writes the stored value through the pointer when `New` applies it, and sink `out`. `into-const`: the control passes `WithString` a constant. `into-other`: the control gives `IntoString` another variable. The idiom is Go's (Dart has named parameters, Rust builders), so they have no cells for it, and it is not `n/a`. No row is a call into the dependency (§3), and the variants have no `implicit_calls`.
+
+- **The dependency.** It is the module `example.invalid/rbhostdep` v1.0.0, written for this repository and committed in `vendor/` at the root, one package for each form (`funcopt`, `methodopt`, `erropt`, `wrapopt`); the root `go.mod` requires it, and the go command builds from `vendor/`. A tool must read it as a dependency, not as the program's own code. `axes/go/_meta.json` has `vendor`: `{"axes": ["options"], "dir": "vendor", "module": "example.invalid/rbhostdep", "version": "v1.0.0"}`.
+- **No go command writes `vendor/`.** The module cannot be downloaded, so `go mod tidy`, `go mod vendor` and `go list -m all` do not work in the repository. Change `vendor/` by hand: edit or add the `.go` files under `vendor/example.invalid/rbhostdep/`, list each package in `vendor/modules.txt`, and keep the version there (`# <module> <version>`, `## explicit; go <version>`) the same as the `require` line of `go.mod`. A test of `harness/repocheck` names what disagrees.
+
 **`sink_in: decls`.** A variant of the axes (§11) may say `"sink_in": "decls"` when the shape's sink sits in a method that the flow function reaches, as in `dyn` (a method of an implementation called through an interface value), and the pair would otherwise have to be bent to hold the sink call itself. The rules of the exception are under "The one exception" below; a variant that can keep its sink call in the pair function does not use it.
 
 **`lookup` and `also_axes`.** The `lookup` axis and the `also_axes: ["lookup"]` mark of §8 are separate measures. The axis fixtures of `axes/` isolate each lookup mechanism in one small program; the mark says that a row of a program (`programs/`) needs lookup besides its own axis. Marking a program control does not add an axes fixture, and an axes fixture does not set the mark.
@@ -786,8 +797,9 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 | `throwstd` | — | 5 | — |
 | `throwdep` | — | 3 | — |
 | `stream` | — | 4 | — |
-| cells | 218 | 238 | 218 |
-| fixtures | 195 | 223 | 210 |
+| `options` | 14 | — | — |
+| cells | 232 | 238 | 218 |
+| fixtures | 209 | 223 | 210 |
 | `n/a` cells | 23 | 15 | 8 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types. The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
