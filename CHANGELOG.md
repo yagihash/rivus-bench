@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.66.0](https://github.com/yagihash/rivus-bench/compare/v0.65.0...v0.66.0) - 2026-12-24
+
+### Features
+- feat: add the wrapdep scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1041
+- feat(axes): add the Dart stream axis by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1040
+### Other changes
+- feat(axes): add alias variants held-* and set-narrowed by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1038
+- feat(axes): add hostdep variants wrap and wrap-twice (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1042
+- fix(axes): drop needless lines from the new Rust alias variants by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1043
+- test: the last skips on a missing tool fail in CI by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1044
+
 ## [v0.65.0](https://github.com/yagihash/rivus-bench/compare/v0.64.0...v0.65.0) - 2026-12-23
 
 ### Features
