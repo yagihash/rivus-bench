@@ -438,6 +438,14 @@ axes_mode() {
   group "Check the axes files ($lang)"
   "$HARNESS" gen-axes -lang "$lang"
   check_clean "axes/$lang"
+  if [ "$lang" = go ]; then
+    # `go vet ./...` of the root does not reach a fixture that is a module of its own (docs/SPEC.md §11).
+    group "Vet the fixtures that are modules of their own"
+    for mod in axes/go/fixtures/*/go.mod; do
+      GOMODCACHE="$PWD/harness/rt/go-modcache" GOPROXY=off go vet -C "${mod%/go.mod}" ./...
+    done
+    check_clean harness/rt/go-modcache
+  fi
   for pass in 1 2; do
     group "Check the axes truth ($lang, take $pass of 2)"
     start=$SECONDS

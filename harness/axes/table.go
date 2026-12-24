@@ -289,7 +289,7 @@ func dynVariants() []string {
 	return out
 }
 
-// optionsVariants are the variants of the options axis: functional options that a vendored dependency (vendor/) holds. An option captures
+// optionsVariants are the variants of the options axis: functional options that a dependency (gomod.go) holds. An option captures
 // the value, the dependency's New calls it, and the program reads the value back. <form>-<shape>: the form of an option is func (a
 // func(*Config)), method (a function type with a method), err (a func(*Config) error) or wrap (a func wrapped in a struct). const: the control
 // passes a constant; other: the value and a constant go to two options, and the control swaps them; unused: two options are built and New

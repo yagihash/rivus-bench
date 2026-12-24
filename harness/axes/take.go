@@ -368,7 +368,8 @@ func takeCalls(l truth.Lang, id string, kinds []string, src []byte, back *wrap.M
 	return []byte(strings.Join(lines, "")), nil
 }
 
-// goBuild builds the fixture with its fixture.go replaced by the wrapped copy (go build -overlay), like the other sets do.
+// goBuild builds the fixture with its fixture.go replaced by the wrapped copy (go build -overlay), like the other sets do. A fixture
+// that is a module of its own is built in its directory, with the committed module cache (gomod.go).
 func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
@@ -393,6 +394,10 @@ func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	bin := filepath.Join(tmp, id)
 	cmd := exec.Command("go", "build", "-buildvcs=false", "-gcflags=all=-l", "-overlay", overlayPath, "-o", bin, "./axes/go/fixtures/"+id)
 	cmd.Dir = root
+	if axis, _, _ := strings.Cut(id, "--"); goOwnModule(axis) {
+		cmd = exec.Command("go", "build", "-buildvcs=false", "-mod=readonly", "-gcflags=all=-l", "-overlay", overlayPath, "-o", bin, ".")
+		cmd.Dir, cmd.Env = filepath.Join(abs, "axes", "go", "fixtures", id), goModuleEnv(abs)
+	}
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("build: %w\n%s", err, b)
 	}

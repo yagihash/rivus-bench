@@ -29,7 +29,8 @@ type lang struct {
 	probe      func(src []byte) ([]byte, []string)                // puts the entry probes of the language in it
 	driverFile string                                             // the other file of a fixture: main.go, main.dart
 	driver     []byte
-	extras     func(id string) map[string][]byte // more files of a fixture, by name (Rust: its Cargo.toml)
+	// more files of a fixture, by name (Rust: its Cargo.toml; Go: go.mod and go.sum of a fixture that is a module of its own)
+	extras func(root string, f Fixture) (map[string][]byte, error)
 }
 
 // pairBody is the text of the functions of one type, with the slots filled.
@@ -51,6 +52,12 @@ var langs = map[string]lang{"go": {
 	},
 	render: renderGo,
 	driver: []byte(goDriver),
+	extras: func(root string, f Fixture) (map[string][]byte, error) {
+		if !goOwnModule(f.Axis) {
+			return nil, nil
+		}
+		return goModuleFiles(root)
+	},
 }, "dart": {
 	file:       "fixture.dart",
 	probe:      gen.FillProbes,
@@ -71,7 +78,9 @@ var langs = map[string]lang{"go": {
 	},
 	render: renderRust,
 	driver: []byte(rustDriver),
-	extras: func(id string) map[string][]byte { return map[string][]byte{"Cargo.toml": rustCargoToml(id)} },
+	extras: func(_ string, f Fixture) (map[string][]byte, error) {
+		return map[string][]byte{"Cargo.toml": rustCargoToml(f.ID)}, nil
+	},
 }}
 
 func fill(lines []string, s TypeSlots) []string {
@@ -192,7 +201,11 @@ func Generate(root, name string) (map[string][]byte, []string) {
 		dir := filepath.Join("axes", name, "fixtures", f.ID)
 		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, l.driverFile)] = probed, l.driver
 		if l.extras != nil {
-			for name, b := range l.extras(f.ID) {
+			extras, err := l.extras(root, f)
+			if err != nil {
+				errs = append(errs, f.ID+": "+err.Error())
+			}
+			for name, b := range extras {
 				files[filepath.Join(dir, name)] = b
 			}
 		}

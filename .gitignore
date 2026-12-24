@@ -4,3 +4,6 @@ COVERAGE.md
 /templates/**/.claude/
 /harness/rt/dart-pubcache/active_roots/
 /axes/dart/.dart_tool/
+/harness/rt/go-modcache/cache/lock
+/harness/rt/go-modcache/cache/download/**/*.lock
+/harness/rt/go-modcache/cache/download/github.com/
