@@ -9,13 +9,16 @@ head=2222222222222222222222222222222222222222
 main=3333333333333333333333333333333333333333
 
 # The stub: `gh api <path> --jq <filter>`. The compare call answers from $tmp/compare.json; the Nth runs call from $tmp/runs.N.json
-# (the last one again after that). A file holding "ERROR" is a failed call.
+# (the last one again after that). A file holding "ERROR" is a failed call. While $tmp/compare_errors is above 0, a compare call fails.
 mkdir "$tmp/bin"
 cat > "$tmp/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 case "$2" in
-  "repos/o/r/compare/$BASE...$HEAD") f=$STUB/compare.json ;;
+  "repos/o/r/compare/$BASE...$HEAD")
+    f=$STUB/compare.json
+    n=$(cat "$STUB/compare_errors")
+    if [ "$n" -gt 0 ]; then echo $((n - 1)) > "$STUB/compare_errors"; echo "gh: HTTP 502" >&2; exit 1; fi ;;
   "repos/o/r/actions/workflows/ci.yml/runs?head_sha=$MAIN&event=push&branch=main")
     n=$(($(cat "$STUB/calls") + 1))
     echo "$n" > "$STUB/calls"
@@ -42,10 +45,11 @@ want() { # <what> <expected status> <expected runs calls> <compare answer> <runs
   local what=$1 status=$2 calls=$3 i=0 got=0 a
   rm -f "$tmp"/*.json
   echo 0 > "$tmp/calls"
+  echo "${COMPARE_ERRORS:-0}" > "$tmp/compare_errors"
   printf '%s' "$4" > "$tmp/compare.json"
   shift 4
   for a in "$@"; do i=$((i + 1)); printf '%s' "$a" > "$tmp/runs.$i.json"; done
-  STUB="$tmp" BASE=$base HEAD=$head MAIN=$main PATH="$tmp/bin:$PATH" POLL_SECONDS=0 MAX_POLLS=5 MISSING_POLLS=3 \
+  STUB="$tmp" BASE=$base HEAD=$head MAIN=$main PATH="$tmp/bin:$PATH" POLL_SECONDS=0 MAX_POLLS=12 MISSING_POLLS=3 \
     "$script" o/r "$base" "$head" > "$tmp/out" 2>&1 || got=$?
   if [ "$got" != "$status" ] || [ "$(cat "$tmp/calls")" != "$calls" ]; then
     echo "FAIL: $what: status $got after $(cat "$tmp/calls") calls, want $status after $calls"
@@ -62,11 +66,17 @@ want "queued and running, then success passes" 0 3 "$compare" "$(runs "$(run que
 want "running, then failure fails" 1 2 "$compare" "$going" "$(runs "$(run completed '"failure"')")"
 want "a run that appears late passes" 0 3 "$compare" "$none" "$none" "$ok"
 want "no run found fails" 1 3 "$compare" "$none"
-want "still running at the time limit fails" 1 5 "$compare" "$going"
+want "still running at the time limit fails" 1 12 "$compare" "$going"
 want "the newest run counts" 1 1 "$compare" "$(runs "$(run completed '"failure"' 9)" "$(run completed '"success"' 8)")"
-want "API error on the runs fails" 1 1 "$compare" ERROR
-want "API error while waiting fails" 1 2 "$compare" "$going" ERROR
-want "API error on the merge base fails" 1 0 ERROR "$ok"
+e5=(ERROR ERROR ERROR ERROR ERROR)
+want "an error on the runs, then success passes" 0 2 "$compare" ERROR "$ok"
+want "5 errors in a row, then success passes" 0 6 "$compare" "${e5[@]}" "$ok"
+want "a good call starts the count again" 0 12 "$compare" "${e5[@]}" "$going" "${e5[@]}" "$ok"
+want "errors to the end fail" 1 6 "$compare" ERROR
+want "errors while waiting to the end fail" 1 7 "$compare" "$going" ERROR
+want "errors at the time limit fail" 1 12 "$compare" "$going" "$going" "$going" "$going" "$going" "$going" "$going" "$going" "$going" ERROR
+COMPARE_ERRORS=5 want "5 errors on the merge base, then success passes" 0 1 "$compare" "$ok"
+COMPARE_ERRORS=6 want "6 errors on the merge base fail" 1 0 "$compare" "$ok"
 want "no merge base fails" 1 0 '{}' "$ok"
 [ "$fail" = 0 ] && echo "release-main-ci_test: ok"
 exit "$fail"

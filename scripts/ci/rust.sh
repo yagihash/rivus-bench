@@ -5,10 +5,10 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `rust.sh xmod` is the `axes-xmod-rust` xmod step (G17: a callee in another module); `rust.sh combos` is the `combos-rust` step; no argument is
-# the `rust` step.
+# `rust.sh xmod` is the `axes-xmod-rust` xmod step (G17: a callee in another module); `rust.sh combos base` and `rust.sh combos ret` are the two
+# `combos-rust` steps; no argument is the `rust` step.
 if [ "${1:-}" = async ]; then # the `combos-async-rust` step (G18: the body runs in an async or concurrent callee)
-  COMBOS_BATCH=30 async_mode rust "${2:-1}" "${3:-1}" # `async <shard> <shards>`; CI runs it whole
+  COMBOS_BATCH=30 async_mode rust "${2:-1}" "${3:-1}" # `async <shard> <shards>`; CI runs two shards
   exit 0
 fi
 if [ "${1:-}" = dyn ]; then # the `combos-dyn-rust` step (G22: the callee is reached through `dyn Any`)
