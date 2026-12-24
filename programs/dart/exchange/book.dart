@@ -1,0 +1,114 @@
+// The order book of one symbol: price levels, best first, each a queue in the order of arrival.
+
+// The two sides of a book.
+const buy = 0x42; // B
+const sell = 0x53; // S
+
+/// A resting limit order.
+class Order {
+  final int id;
+  final String ref;
+  final String account;
+  final String symbol;
+  final int side;
+  int qty;
+  final int price;
+  final String note;
+
+  Order({
+    required this.id,
+    required this.ref,
+    required this.account,
+    required this.symbol,
+    required this.side,
+    required this.qty,
+    required this.price,
+    required this.note,
+  });
+}
+
+/// What a price level shows: its price, the quantity in it and how many orders make it up.
+class Quote {
+  final int price;
+  int qty = 0;
+  final int orders;
+
+  Quote(this.price, this.orders);
+}
+
+class _Level {
+  final int price;
+  final List<Order> queue = [];
+
+  _Level(this.price);
+}
+
+/// The two sides of one symbol.
+class Book {
+  final String symbol;
+  final List<_Level> _bids = [];
+  final List<_Level> _asks = [];
+
+  Book(this.symbol);
+
+  /// Whether a price of the side comes before another one.
+  bool _better(int side, int a, int b) {
+    
+    if (side == buy) {
+      return a > b;
+    }
+    return a < b;
+  }
+
+  List<_Level> _levels(int side) {
+    
+    return side == buy ? _bids : _asks;
+  }
+
+  /// Puts the order at the end of the queue of its price.
+  void add(Order o) {
+    
+    final levels = _levels(o.side);
+    var i = 0;
+    while (i < levels.length && _better(o.side, levels[i].price, o.price)) {
+      i++;
+    }
+    if (i == levels.length || levels[i].price != o.price) {
+      levels.insert(i, _Level(o.price));
+    }
+    final at = levels[i];
+    at.queue.add(o);
+  }
+
+  /// Takes the order off its queue, and drops a level that becomes empty.
+  void remove(Order o) {
+    
+    final levels = _levels(o.side);
+    for (var i = 0; i < levels.length; i++) {
+      final at = levels[i];
+      if (at.queue.remove(o)) {
+        if (at.queue.isEmpty) {
+          levels.removeAt(i);
+        }
+        return;
+      }
+    }
+  }
+
+  /// Up to n levels of a side, best first.
+  List<Quote> depth(int side, int n) {
+    
+    final quotes = <Quote>[];
+    for (final at in _levels(side)) {
+      if (quotes.length == n) {
+        break;
+      }
+      final q = Quote(at.price, at.queue.length);
+      for (final o in at.queue) {
+        q.qty += o.qty;
+      }
+      quotes.add(q);
+    }
+    return quotes;
+  }
+}
