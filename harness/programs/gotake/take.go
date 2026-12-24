@@ -28,6 +28,9 @@ import (
 // Dir is where the Go programs and their truth are, below the root.
 const Dir = "programs/go"
 
+// modulePath is the module of the repository, which the programs are packages of.
+const modulePath = "github.com/yagihash/rivus-bench"
+
 // stubs is the file of a program that holds stand-ins for what the driver defines (source, sink, d, main): the committed program then
 // compiles alone (go vet ./...), and a take builds it without this file.
 const stubs = "stubs.go"
@@ -75,17 +78,18 @@ func main() {
 
 var packageRE = regexp.MustCompile(`^package \w+$`)
 
-// probe writes the entry probes (rt.P) into the text of file f, as the generator does for a fixture (gen.InsertProbesIn): they go on the
+// probe writes the entry probes (rt.P) into the text of file f, as the generator does for a fixture (gen.InsertProbesIn), with the
+// program's packages (modulePackages) resolved: they go on the
 // line of each opening brace, and the import of rt on the line of the package clause, so that no line moves and the program on disk, which
 // holds no probe, has the positions of the calls the runs report.
-func probe(f string, srcs map[string][]byte) ([]byte, error) {
+func probe(m *gen.Module, f string, srcs map[string][]byte) ([]byte, error) {
 	var others [][]byte
 	for _, o := range ptake.SortedKeys(srcs) {
 		if o != f && path.Dir(o) == path.Dir(f) {
 			others = append(others, srcs[o])
 		}
 	}
-	out, errs := gen.InsertProbesIn(f, srcs[f], others...)
+	out, errs := m.InsertProbesIn(f, srcs[f], others...)
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("%s: %s", f, strings.Join(errs, "; "))
 	}
@@ -105,6 +109,17 @@ func probe(f string, srcs map[string][]byte) ([]byte, error) {
 	return nil, fmt.Errorf("%s: no package clause", f)
 }
 
+// modulePackages is the packages of the program name, by import path, for the type check of the probes: the files of a directory are one
+// package. stubs.go is left in, as it declares what the driver defines.
+func modulePackages(name string, srcs map[string][]byte) *gen.Module {
+	pkgs := map[string][][]byte{}
+	for _, f := range ptake.SortedKeys(srcs) {
+		ip := path.Join(modulePath, Dir, name, path.Dir(f))
+		pkgs[ip] = append(pkgs[ip], srcs[f])
+	}
+	return gen.NewModule(pkgs)
+}
+
 func build(p *ptake.Program, root, tmp string) (string, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
@@ -112,11 +127,12 @@ func build(p *ptake.Program, root, tmp string) (string, error) {
 	}
 	replace := map[string]string{}
 	var names []string
+	m := modulePackages(p.Name, p.Srcs)
 	for _, f := range ptake.SortedKeys(p.Srcs) {
 		if f == stubs { // the program's own stand-ins for the driver's functions, so that it builds and vets by itself: the driver replaces them
 			continue
 		}
-		pr, err := probe(f, p.Srcs)
+		pr, err := probe(m, f, p.Srcs)
 		if err != nil {
 			return "", err
 		}
