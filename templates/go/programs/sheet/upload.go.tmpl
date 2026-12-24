@@ -1,0 +1,57 @@
+package main
+
+import "github.com/yagihash/rivus-bench/programs/go/sheet/fakes"
+
+// upload is what the client sent with a file: the lines of the file, and the settings it was saved with.
+type upload struct {
+	Lines    []string
+	Heading  string
+	Column   string
+	Currency string
+	Footer   string
+	Alias    string
+	Wanted   string
+	Rate     int
+}
+
+// attach sends the file and its settings as frames over a fake connection.
+func attach() *fakes.Conn {
+	c := &fakes.Conn{}
+	c.Push(fakes.Frame{Kind: 1, Text: {{source "s-line1"}}sourceString("s-line1")})
+	c.Push(fakes.Frame{Kind: 1, Text: {{source "s-line2"}}sourceString("s-line2")})
+	c.Push(fakes.Frame{Kind: 1, Text: {{source "s-line3"}}sourceString("s-line3")})
+	c.Push(fakes.Frame{Kind: 2, Text: {{source "s-heading"}}sourceString("s-heading")})
+	c.Push(fakes.Frame{Kind: 3, Text: {{source "s-column"}}sourceString("s-column")})
+	c.Push(fakes.Frame{Kind: 4, Text: {{source "s-currency"}}sourceString("s-currency")})
+	c.Push(fakes.Frame{Kind: 5, Text: {{source "s-footer"}}sourceString("s-footer")})
+	c.Push(fakes.Frame{Kind: 6, Text: {{source "s-alias"}}sourceString("s-alias")})
+	c.Push(fakes.Frame{Kind: 7, Text: {{source "s-wanted"}}sourceString("s-wanted")})
+	c.Push(fakes.Frame{Kind: 8, N: {{source "s-rate"}}source("s-rate")})
+	return c
+}
+
+// unpack reads the file and its settings back from the connection.
+func unpack(c *fakes.Conn) upload {
+	var u upload
+	for m := c.Read(); m.Kind >= 0; m = c.Read() {
+		switch m.Kind {
+		case 1:
+			{{layer "ulines"}}u.Lines = append(u.Lines, m.Text)
+		case 2:
+			{{layer "uheading"}}u.Heading = m.Text
+		case 3:
+			{{layer "ucolumn"}}u.Column = m.Text
+		case 4:
+			{{layer "ucurrency"}}u.Currency = m.Text
+		case 5:
+			{{layer "ufooter"}}u.Footer = m.Text
+		case 6:
+			{{layer "ualias"}}u.Alias = m.Text
+		case 7:
+			{{layer "uwanted"}}u.Wanted = m.Text
+		case 8:
+			{{layer "urate"}}u.Rate = m.N
+		}
+	}
+	return u
+}

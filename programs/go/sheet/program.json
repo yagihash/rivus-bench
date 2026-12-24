@@ -7,14 +7,22 @@
     "calc/functions.go",
     "cell/cell.go",
     "cell/value.go",
+    "desk.go",
     "effects.go",
     "entry.go",
     "feed.go",
+    "format/format.go",
     "formula/node.go",
     "formula/parse.go",
     "graph/graph.go",
+    "history/history.go",
+    "jobs.go",
     "lex/lex.go",
+    "load/load.go",
+    "names/names.go",
+    "report/report.go",
     "stubs.go",
+    "upload.go",
     "view/view.go"
   ],
   "fakes": [
@@ -113,6 +121,83 @@
       "file": "calc/calc.go",
       "line": 46,
       "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "dwrite",
+      "file": "desk.go",
+      "line": 29,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "dfail",
+      "file": "desk.go",
+      "line": 30,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "dpast",
+      "file": "desk.go",
+      "line": 48,
+      "col": 10
+    },
+    {
+      "kind": "sink",
+      "id": "k-undo",
+      "file": "desk.go",
+      "line": 50,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "dmissing",
+      "file": "desk.go",
+      "line": 57,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "dlist",
+      "file": "desk.go",
+      "line": 64,
+      "col": 10
+    },
+    {
+      "kind": "sink",
+      "id": "k-names",
+      "file": "desk.go",
+      "line": 66,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "dpage",
+      "file": "desk.go",
+      "line": 70,
+      "col": 10
+    },
+    {
+      "kind": "sink",
+      "id": "k-page",
+      "file": "desk.go",
+      "line": 72,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "dtotal",
+      "file": "desk.go",
+      "line": 77,
+      "col": 12
+    },
+    {
+      "kind": "sink",
+      "id": "k-total",
+      "file": "desk.go",
+      "line": 79,
+      "col": 2
     },
     {
       "kind": "layer",
@@ -658,6 +743,342 @@
       "id": "fscc",
       "file": "feed.go",
       "line": 91,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "tset",
+      "file": "format/format.go",
+      "line": 60,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "tapply",
+      "file": "format/format.go",
+      "line": 69,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "hin",
+      "file": "history/history.go",
+      "line": 32,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "hset",
+      "file": "history/history.go",
+      "line": 33,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "hpush",
+      "file": "history/history.go",
+      "line": 36,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "hback",
+      "file": "history/history.go",
+      "line": 49,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "hput",
+      "file": "history/history.go",
+      "line": 68,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "rtitle",
+      "file": "jobs.go",
+      "line": 15,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rlimit",
+      "file": "jobs.go",
+      "line": 16,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rspend",
+      "file": "jobs.go",
+      "line": 17,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rraise",
+      "file": "jobs.go",
+      "line": 18,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rlabel",
+      "file": "jobs.go",
+      "line": 20,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "iload",
+      "file": "jobs.go",
+      "line": 34,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "sitem",
+      "file": "jobs.go",
+      "line": 46,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "sprice",
+      "file": "jobs.go",
+      "line": 47,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "sother",
+      "file": "jobs.go",
+      "line": 48,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "scost",
+      "file": "jobs.go",
+      "line": 49,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "srate",
+      "file": "jobs.go",
+      "line": 50,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "smoney",
+      "file": "jobs.go",
+      "line": 52,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "spage",
+      "file": "jobs.go",
+      "line": 54,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "ca",
+      "file": "jobs.go",
+      "line": 63,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cb",
+      "file": "jobs.go",
+      "line": 64,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cc",
+      "file": "jobs.go",
+      "line": 65,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cdef",
+      "file": "jobs.go",
+      "line": 66,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "cwanted",
+      "file": "jobs.go",
+      "line": 69,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lsplit",
+      "file": "load/load.go",
+      "line": 40,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "lput",
+      "file": "load/load.go",
+      "line": 46,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "nadd",
+      "file": "names/names.go",
+      "line": 28,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "pshow",
+      "file": "report/report.go",
+      "line": 25,
+      "col": 28
+    },
+    {
+      "kind": "layer",
+      "id": "rat",
+      "file": "report/report.go",
+      "line": 39,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-line1",
+      "file": "upload.go",
+      "line": 20,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-line2",
+      "file": "upload.go",
+      "line": 21,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-line3",
+      "file": "upload.go",
+      "line": 22,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-heading",
+      "file": "upload.go",
+      "line": 23,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-column",
+      "file": "upload.go",
+      "line": 24,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-currency",
+      "file": "upload.go",
+      "line": 25,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-footer",
+      "file": "upload.go",
+      "line": 26,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-alias",
+      "file": "upload.go",
+      "line": 27,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-wanted",
+      "file": "upload.go",
+      "line": 28,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-rate",
+      "file": "upload.go",
+      "line": 29,
+      "col": 33
+    },
+    {
+      "kind": "layer",
+      "id": "ulines",
+      "file": "upload.go",
+      "line": 39,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "uheading",
+      "file": "upload.go",
+      "line": 41,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "ucolumn",
+      "file": "upload.go",
+      "line": 43,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "ucurrency",
+      "file": "upload.go",
+      "line": 45,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "ufooter",
+      "file": "upload.go",
+      "line": 47,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "ualias",
+      "file": "upload.go",
+      "line": 49,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "uwanted",
+      "file": "upload.go",
+      "line": 51,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "urate",
+      "file": "upload.go",
+      "line": 53,
       "col": 4
     },
     {
