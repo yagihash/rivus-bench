@@ -647,7 +647,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		}
 		for _, e := range es {
 			if c, ok := ctxOf[e]; ok && c != v.Ctx {
-				return fail("the call at line %d to %s is made in the contexts %s and %s", e.Line, e.Callee, c, v.Ctx)
+				return fail("the call at line %d to %s is made in the contexts %s and %s", wrap.CommittedLine(e.Line), e.Callee, c, v.Ctx)
 			} else if !ok {
 				ctxOf[e] = v.Ctx
 				union = append(union, e)

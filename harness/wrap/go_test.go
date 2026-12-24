@@ -91,3 +91,26 @@ func TestGoDeferPullStopHasNoMarker(t *testing.T) {
 		t.Errorf("the marker of a fixture call is gone:\n%s", got)
 	}
 }
+
+// Each call of a shared line gets a line of its own around its parenthesis; the calls of rt, of defer and of go, and a
+// line with one call or too many, stay as they are.
+func TestGoSharedLine(t *testing.T) {
+	src := "package main\n\nfunc f() {\n\tg(h(1))\n\tg(rt.D())\n\tdefer g(h())\n}\n"
+	got, _, err := Go([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"\tg/*line :65540:3*/(/*line :4:4*/h/*line :131076:5*/(/*line :4:6*/1))\n",
+		"\tg(rt.D())\n",
+		"\tdefer g(h()); defer rt.S(6)\n",
+	} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("no %q in\n%s", want, got)
+		}
+	}
+	many := "package main\n\nfunc f() {\n\t" + strings.Repeat("g(); ", maxCalls+1) + "\n}\n"
+	if got, _, err := Go([]byte(many)); err != nil || string(got) != many {
+		t.Errorf("%d calls on a line: %v\n%s", maxCalls+1, err, got)
+	}
+}
