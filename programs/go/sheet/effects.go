@@ -57,9 +57,7 @@ func (s *session) journal() {
 
 // save stores one row for each cell of the area that shows something.
 func (s *session) save(area cell.Range) {
-	refs := area.Refs()
-	for i := 0; i < len(refs); i++ {
-		r := refs[i]
+	for i, r := range area.Refs() {
 		v := s.book.At(r).String()
 		if v == "" {
 			continue

@@ -50,9 +50,7 @@ func (n *Span) Refs() []cell.Ref {
 }
 
 func (n *Binary) Refs() []cell.Ref {
-	refs := n.Left.Refs()
-	right := n.Right.Refs()
-	return append(refs, right...)
+	return append(n.Left.Refs(), n.Right.Refs()...)
 }
 
 func (n *Call) Refs() []cell.Ref {

@@ -34,12 +34,10 @@ func call(c *formula.Call, cells Cells) cell.Value {
 		return cell.Fail("no function " + c.Name)
 	}
 	var args []cell.Value
-	for i := 0; i < len(c.Args); i++ {
-		a := c.Args[i]
+	for _, a := range c.Args {
 		if span, isSpan := a.(*formula.Span); isSpan {
-			refs := span.Range.Refs()
-			for j := 0; j < len(refs); j++ {
-				args = append(args, {{layer "cspan"}}cells.At(refs[j]))
+			for _, r := range span.Range.Refs() {
+				args = append(args, {{layer "cspan"}}cells.At(r))
 			}
 			continue
 		}
@@ -56,15 +54,11 @@ func binary(op string, left, right cell.Value) cell.Value {
 		return right
 	}
 	if op == "&" {
-		head := left.String()
-		tail := right.String()
-		return cell.Str(head + tail)
+		return cell.Str(left.String() + right.String())
 	}
 	if left.Kind == cell.Text || right.Kind == cell.Text {
 		if op == "=" {
-			a := left.String()
-			b := right.String()
-			return truth(a == b)
+			return truth(left.String() == right.String())
 		}
 		return cell.Fail("not a number")
 	}

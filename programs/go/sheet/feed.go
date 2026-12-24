@@ -51,11 +51,7 @@ func submit() *fakes.Conn {
 // receive reads the form back from the connection.
 func receive(c *fakes.Conn) form {
 	var f form
-	for {
-		m := c.Read()
-		if m.Kind < 0 {
-			return f
-		}
+	for m := c.Read(); m.Kind >= 0; m = c.Read() {
 		switch m.Kind {
 		case 1:
 			f.Title = m.Text
@@ -95,4 +91,5 @@ func receive(c *fakes.Conn) form {
 			f.ScoreC = m.N
 		}
 	}
+	return f
 }

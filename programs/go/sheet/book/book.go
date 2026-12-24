@@ -3,7 +3,6 @@ package book
 
 import (
 	"errors"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -86,9 +85,7 @@ func (b *Book) put(at cell.Ref, input string, node formula.Node) {
 }
 
 func (b *Book) recalc(at cell.Ref) {
-	order := b.deps.Order(at)
-	for i := 0; i < len(order); i++ {
-		r := order[i]
+	for _, r := range b.deps.Order(at) {
 		s := b.slots[r]
 		if s == nil {
 			continue
@@ -116,18 +113,6 @@ func (b *Book) Input(r cell.Ref) string {
 		return s.input
 	}
 	return ""
-}
-
-// Used lists the cells that were typed in, in address order.
-func (b *Book) Used() []cell.Ref {
-	var refs []cell.Ref
-	for r := range b.slots {
-		refs = append(refs, r)
-	}
-	sort.Slice(refs, func(i, j int) bool {
-		return cell.Less(refs[i], refs[j])
-	})
-	return refs
 }
 
 // Changes lists the changes in the order they were made.

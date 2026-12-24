@@ -27,49 +27,49 @@
       "kind": "layer",
       "id": "brd",
       "file": "book/book.go",
-      "line": 47,
+      "line": 46,
       "col": 15
     },
     {
       "kind": "layer",
       "id": "bput",
       "file": "book/book.go",
-      "line": 55,
+      "line": 54,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "bnum",
       "file": "book/book.go",
-      "line": 73,
+      "line": 72,
       "col": 30
     },
     {
       "kind": "layer",
       "id": "bstr",
       "file": "book/book.go",
-      "line": 75,
+      "line": 74,
       "col": 29
     },
     {
       "kind": "layer",
       "id": "bin",
       "file": "book/book.go",
-      "line": 84,
+      "line": 83,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "bval",
       "file": "book/book.go",
-      "line": 97,
+      "line": 94,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "bev",
       "file": "book/book.go",
-      "line": 97,
+      "line": 94,
       "col": 13
     },
     {
@@ -97,21 +97,21 @@
       "kind": "layer",
       "id": "cspan",
       "file": "calc/calc.go",
-      "line": 42,
+      "line": 40,
       "col": 25
     },
     {
       "kind": "layer",
       "id": "carg",
       "file": "calc/calc.go",
-      "line": 46,
+      "line": 44,
       "col": 23
     },
     {
       "kind": "layer",
       "id": "cfn",
       "file": "calc/calc.go",
-      "line": 48,
+      "line": 46,
       "col": 9
     },
     {
@@ -195,14 +195,14 @@
       "kind": "layer",
       "id": "sat",
       "file": "effects.go",
-      "line": 63,
+      "line": 61,
       "col": 8
     },
     {
       "kind": "sink",
       "id": "k-row",
       "file": "effects.go",
-      "line": 68,
+      "line": 66,
       "col": 3
     },
     {
@@ -538,126 +538,126 @@
       "kind": "layer",
       "id": "ftitle",
       "file": "feed.go",
-      "line": 61,
+      "line": 57,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fitem",
       "file": "feed.go",
-      "line": 63,
+      "line": 59,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fother",
       "file": "feed.go",
-      "line": 65,
+      "line": 61,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "flabel",
       "file": "feed.go",
-      "line": 67,
+      "line": 63,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "ffirst",
       "file": "feed.go",
-      "line": 69,
+      "line": 65,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "flast",
       "file": "feed.go",
-      "line": 71,
+      "line": 67,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "ftarget",
       "file": "feed.go",
-      "line": 73,
+      "line": 69,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "farea",
       "file": "feed.go",
-      "line": 75,
+      "line": 71,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fqty",
       "file": "feed.go",
-      "line": 77,
+      "line": 73,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fprice",
       "file": "feed.go",
-      "line": 79,
+      "line": 75,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fcount",
       "file": "feed.go",
-      "line": 81,
+      "line": 77,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fcost",
       "file": "feed.go",
-      "line": 83,
+      "line": 79,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "flimit",
       "file": "feed.go",
-      "line": 85,
+      "line": 81,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fspend",
       "file": "feed.go",
-      "line": 87,
+      "line": 83,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fraise",
       "file": "feed.go",
-      "line": 89,
+      "line": 85,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fsca",
       "file": "feed.go",
-      "line": 91,
+      "line": 87,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fscb",
       "file": "feed.go",
-      "line": 93,
+      "line": 89,
       "col": 4
     },
     {
       "kind": "layer",
       "id": "fscc",
       "file": "feed.go",
-      "line": 95,
+      "line": 91,
       "col": 4
     },
     {
