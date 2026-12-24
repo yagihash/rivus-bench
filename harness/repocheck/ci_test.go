@@ -94,6 +94,56 @@ func TestCIOKReleaseCondition(t *testing.T) {
 	}
 }
 
+// What ci.yml says of an edit of the title or the body only: textEdit is one, notTextEdit is anything else.
+const (
+	textEdit    = "github.event.action == 'edited' && github.event.changes.base.ref.from == ''"
+	notTextEdit = "github.event.action != 'edited' || github.event.changes.base.ref.from != ''"
+)
+
+// textEditGaps reads a workflow's text and says what an edit of the title or the body only would do beyond nothing: a job that runs (it
+// neither needs `changes`, which is skipped, nor has the condition itself), or a check named ci-ok that tested nothing.
+func textEditGaps(workflow string) []string {
+	_, jobsText, _ := strings.Cut(workflow, "\njobs:\n")
+	var gaps []string
+	for _, block := range regexp.MustCompile(`(?m)^  (?:[a-zA-Z0-9_-]+):\n(?:(?:    .*|\s*|  #.*)\n)*`).FindAllString(jobsText, -1) {
+		job := ciJob.FindStringSubmatch(strings.SplitN(block, "\n", 2)[0])[1]
+		if job == "ci-ok" {
+			if !strings.Contains(block, "\n    name: ${{ "+textEdit+" && 'ci-ok (title or body edited)' || 'ci-ok' }}\n") {
+				gaps = append(gaps, "ci-ok has no other name")
+			}
+			if !strings.Contains(block, "\n      - if: "+notTextEdit+"\n        uses: yagihash/actions/ci-ok@") {
+				gaps = append(gaps, "the last step of ci-ok runs")
+			}
+			continue
+		}
+		var cond string
+		if m := regexp.MustCompile(`(?m)^    if: (.*)$`).FindStringSubmatch(block); m != nil {
+			cond = m[1]
+		}
+		if !strings.Contains(block, "\n    needs: changes\n") && cond != notTextEdit && !strings.HasSuffix(cond, " && ("+notTextEdit+")") {
+			gaps = append(gaps, "job "+job+" runs")
+		}
+	}
+	return gaps
+}
+
+// TestCITextEditRunsNothing: tagpr edits the body of its release pull request at nearly every push to main.
+func TestCITextEditRunsNothing(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join(root, ".github/workflows/ci.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow := string(b)
+	for _, g := range textEditGaps(workflow) {
+		t.Error(g)
+	}
+	// It tells each of them when the condition is gone.
+	want := []string{"job changes runs", "job release-main-ci runs", "ci-ok has no other name", "the last step of ci-ok runs"}
+	if got := textEditGaps(strings.NewReplacer(textEdit, "false", notTextEdit, "true").Replace(workflow)); !slices.Equal(got, want) {
+		t.Errorf("without the conditions: %q, want %q", got, want)
+	}
+}
+
 func TestCIOKGaps(t *testing.T) {
 	const workflow = `on: push
 jobs:
