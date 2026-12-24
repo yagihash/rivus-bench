@@ -255,11 +255,10 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		return prog.Obs{}, fmt.Errorf("compile: %w\n%s", err, errb.Bytes())
 	}
 	run := func(vals []int) (prog.Obs, error) {
-		// The driver runs every scenario with each value one after the other, so the pass takes as long as it has values: the 9 values
-		// of the probe pass of a program with 9 scenarios (docsearch) took more than a fixed 120 s on a busy machine.
-		// A pass gets 60 s per value.
-		return ptake.RunDriver(time.Duration(len(vals))*60*time.Second, vals, func(ctx context.Context, flows string) *exec.Cmd {
-			return exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", flows)
+		// The driver runs its scenario with each value one after the other, so a process takes as long as it has values: a fixed
+		// 120 s was not enough for the 9 values of the probe pass on a busy machine. A process gets 60 s per value.
+		return ptake.RunDriver(time.Duration(len(vals))*60*time.Second, vals, p.Reach.Scenarios, func(ctx context.Context, flows, scenario string) *exec.Cmd {
+			return exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", flows, "--scenarios", scenario)
 		})
 	}
 	o, err := run(truth.FlowSources)

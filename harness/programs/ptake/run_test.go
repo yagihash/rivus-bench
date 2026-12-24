@@ -1,0 +1,106 @@
+package ptake
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os/exec"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/yagihash/rivus-bench/harness/rt/go/prog"
+	"github.com/yagihash/rivus-bench/harness/truth"
+)
+
+// part is what a driver writes for the scenarios.
+func part(scenarios ...string) string {
+	var flows, calls []string
+	for _, s := range scenarios {
+		flows = append(flows, fmt.Sprintf(`%q:{"a":[[{"seq":[],"sinks":[{"id":"k","val":%q}]}]]}`, s, s))
+		calls = append(calls, fmt.Sprintf(`%q:[{"Callee":%q}]`, s, s))
+	}
+	return `{"flows":{` + strings.Join(flows, ",") + `},"calls":{` + strings.Join(calls, ",") + `}}`
+}
+
+// fake is a driver that writes out(scenario), and fails when that is empty.
+func fake(out func(scenario string) string) func(context.Context, string, string) *exec.Cmd {
+	return func(ctx context.Context, _, scenario string) *exec.Cmd {
+		if o := out(scenario); o != "" {
+			return exec.CommandContext(ctx, "printf", "%s", o)
+		}
+		return exec.CommandContext(ctx, "sh", "-c", "echo boom >&2; exit 1")
+	}
+}
+
+func TestRunDriverJoin(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		out  func(string) string
+		want []string // in the error
+	}{
+		{"missing", func(s string) string {
+			if s == "s2" {
+				return part()
+			}
+			return part(s)
+		}, []string{"s2 is not in the result"}},
+		{"doubled", func(string) string { return part("s1") }, []string{"s1 is in the result twice"}},
+		{"unknown", func(s string) string { return part(s, "other") }, []string{`"other", which the program does not have`}},
+		{"failing", func(s string) string {
+			if s == "s2" {
+				return ""
+			}
+			return part(s)
+		}, []string{"scenario s2:", "boom"}},
+	} {
+		_, err := RunDriver(time.Minute, []int{1}, []string{"s1", "s2", "s3"}, fake(c.out))
+		for _, w := range c.want {
+			if err == nil || !strings.Contains(err.Error(), w) {
+				t.Errorf("%s: want %q in the error, got %v", c.name, w, err)
+			}
+		}
+	}
+}
+
+func TestRunDriverWorkers(t *testing.T) {
+	old := truth.JobsFlag
+	defer func() { truth.JobsFlag = old }()
+	var scenarios []string
+	for i := range 9 {
+		scenarios = append(scenarios, fmt.Sprintf("s%d", i))
+	}
+	var got []string
+	for _, n := range []int{1, 4} {
+		truth.JobsFlag = n
+		o, err := RunDriver(time.Minute, []int{1}, scenarios, fake(func(s string) string { return part(s) }))
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := json.Marshal(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, string(b))
+	}
+	var want prog.Obs
+	if err := json.Unmarshal([]byte(part(scenarios...)), &want); err != nil {
+		t.Fatal(err)
+	}
+	w, _ := json.Marshal(want)
+	if got[0] != string(w) || got[1] != string(w) {
+		t.Errorf("one worker %s\nfour workers %s\nwant %s", got[0], got[1], w)
+	}
+}
+
+func TestWorkersLocalCap(t *testing.T) {
+	old := truth.JobsFlag
+	defer func() { truth.JobsFlag = old }()
+	truth.JobsFlag = 100
+	for ci, want := range map[string]int{"": truth.LocalMaxJobs, "true": 100} {
+		t.Setenv("CI", ci)
+		if n := workers(); n != want {
+			t.Errorf("CI=%q: %d processes at once, want %d", ci, n, want)
+		}
+	}
+}

@@ -7,7 +7,7 @@
 //
 //   progrt::run_prog_driver(&args, &[("req-ok", &prog::req_ok)], &["r-id", "r-name"], &["fakes/box.rs"])
 //
-// "--flows -1,6" is the pass loop: it writes one JSON document, the same shape as the Go and Dart drivers:
+// "--flows -1,6" is the pass loop ("--scenarios a,b" picks its scenarios): it writes one JSON document, the same shape as the Go and Dart drivers:
 //
 //   {"flows":{scenario:{source:[per value: [{"seq":[..],"sinks":[{"id":..,"val":..}]}]]}},"calls":{scenario:[call..]}}
 use super::rt;
@@ -143,13 +143,27 @@ pub fn run_prog(scenarios: &[(&str, &dyn Fn())], sources: &[&str], vals: &[i64])
     Ok(format!("{{\"flows\":{{{}}},\"calls\":{{{}}}}}", flows.join(","), calls.join(",")))
 }
 
-/// The driver of a program: "--flows -1,6" runs the pass loop and returns the JSON. `files` are the program's files besides its main
+/// The scenarios that the comma-separated `names` say; a name that is not a scenario is an error.
+fn pick<'a>(scenarios: &[(&'a str, &'a dyn Fn())], names: &str) -> Result<Vec<(&'a str, &'a dyn Fn())>, String> {
+    names
+        .split(',')
+        .map(|n| scenarios.iter().find(|s| s.0 == n).copied().ok_or(format!("prog: {n:?} is not a scenario of the program")))
+        .collect()
+}
+
+/// The driver of a program: "--flows -1,6" runs the pass loop and returns the JSON; "--scenarios a,b" runs only those scenarios. `files` are the program's files besides its main
 /// file (`fixture.rs` in the build), as paths below its directory: their frames are the program's.
 pub fn run_prog_driver(args: &[String], scenarios: &[(&str, &dyn Fn())], sources: &[&str], files: &[&str]) -> Result<String, String> {
     // rt keeps the extra files of a fixture in a private static, set by the driver of the flow check: run its driver on nothing.
     rt::driver_flows_in(&[], "fixture.rs", files, &|| {}, &[])?;
     match args.iter().position(|a| a == "--flows") {
-        Some(i) => run_prog(scenarios, sources, &rt::parse_sources(args.get(i + 1).map_or("", |s| s))?),
+        Some(i) => {
+            let vals = rt::parse_sources(args.get(i + 1).map_or("", |s| s))?;
+            match args.iter().position(|a| a == "--scenarios") {
+                Some(k) => run_prog(&pick(scenarios, args.get(k + 1).ok_or("prog: --scenarios needs <names>")?)?, sources, &vals),
+                None => run_prog(scenarios, sources, &vals),
+            }
+        }
         None => Err("prog: --flows <values> is required".to_string()),
     }
 }

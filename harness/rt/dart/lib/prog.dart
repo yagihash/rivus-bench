@@ -6,7 +6,7 @@
 //
 //   Future<void> main(List<String> args) => runProgDriver(args, {'req-ok': reqOk}, ['r-id', 'r-name'], files: ['main.dart']);
 //
-// "--flows -1,6" is the pass loop: it writes one JSON document, the same shape as the Go driver (harness/rt/go/prog):
+// "--flows -1,6" is the pass loop ("--scenarios a,b" picks its scenarios): it writes one JSON document, the same shape as the Go driver (harness/rt/go/prog):
 //
 //   {"flows":{scenario:{source:[per value: [{"seq":[..],"sinks":[{"id":..,"val":..}]}]]}},"calls":{scenario:[call..]}}
 import 'dart:async';
@@ -110,7 +110,12 @@ Future<Map<String, Object>> runProg(Map<String, FutureOr<void> Function()> scena
   return {'flows': flows, 'calls': calls};
 }
 
-/// The driver of a program: "--flows -1,6" runs the pass loop and writes the result. On an error nothing goes to stdout; the message goes
+/// The scenarios that the comma-separated [names] say; a name that is not a scenario is an error.
+Map<String, FutureOr<void> Function()> _pick(Map<String, FutureOr<void> Function()> scenarios, String names) => {
+      for (final n in names.split(',')) n: scenarios[n] ?? (throw StateError('prog: "$n" is not a scenario of the program')),
+    };
+
+/// The driver of a program: "--flows -1,6" runs the pass loop and writes the result; "--scenarios a,b" runs only those scenarios. On an error nothing goes to stdout; the message goes
 /// to stderr, exit status 1 (also when [files] is empty). [files] are the program's files (below its directory), for the frames that count as the program's.
 Future<void> runProgDriver(List<String> args, Map<String, FutureOr<void> Function()> scenarios, List<String> sources, {required List<String> files}) async {
   try {
@@ -118,7 +123,10 @@ Future<void> runProgDriver(List<String> args, Map<String, FutureOr<void> Functio
     configureFiles(files);
     final i = args.indexOf('--flows');
     if (i < 0 || i + 1 >= args.length) throw StateError('prog: --flows <values> is required');
-    stdout.writeln(jsonEncode(await runProg(scenarios, sources, parseSources(args[i + 1]))));
+    final k = args.indexOf('--scenarios');
+    if (k >= 0 && k + 1 >= args.length) throw StateError('prog: --scenarios needs <names>');
+    final picked = k < 0 ? scenarios : _pick(scenarios, args[k + 1]);
+    stdout.writeln(jsonEncode(await runProg(picked, sources, parseSources(args[i + 1]))));
   } catch (e) {
     stderr.writeln(e);
     exit(1);

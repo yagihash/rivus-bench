@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
@@ -129,6 +130,23 @@ func explore(f func()) ([]PassRun, []rt.Call, error) {
 		return nil, nil, fmt.Errorf("prog: isolation check failed: the all-false run differs between first and last (state leaks between runs)")
 	}
 	return out, calls, nil
+}
+
+// Pick is the scenarios that the comma-separated names say (the driver's -scenarios argument); all of them when it is empty. A name
+// that is not a scenario is an error.
+func Pick(scenarios map[string]func(), names string) (map[string]func(), error) {
+	if names == "" {
+		return scenarios, nil
+	}
+	out := map[string]func(){}
+	for _, n := range strings.Split(names, ",") {
+		f, ok := scenarios[n]
+		if !ok {
+			return nil, fmt.Errorf("prog: %q is not a scenario of the program", n)
+		}
+		out[n] = f
+	}
+	return out, nil
 }
 
 // Run is the pass loop: for each scenario, each source of sources and each value of vals, it walks all decision sequences with that

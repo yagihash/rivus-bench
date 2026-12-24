@@ -61,11 +61,15 @@ func d() bool                       { return rt.D() }
 
 func main() {
 	flows := flag.String("flows", "", "")
+	only := flag.String("scenarios", "", "")
 	flag.Parse()
 	vals, err := rt.ParseSources(*flows)
 	var o prog.Obs
 	if err == nil {
-		o, err = prog.Run(map[string]func(){%s}, []string{%s}, vals)
+		var scenarios map[string]func()
+		if scenarios, err = prog.Pick(map[string]func(){%s}, *only); err == nil {
+			o, err = prog.Run(scenarios, []string{%s}, vals)
+		}
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -177,9 +181,9 @@ func build(p *ptake.Program, root, tmp string) (string, error) {
 	return bin, nil
 }
 
-func run(bin string, vals []int) (prog.Obs, error) {
-	return ptake.RunDriver(120*time.Second, vals, func(ctx context.Context, flows string) *exec.Cmd {
-		return exec.CommandContext(ctx, bin, "-flows="+flows)
+func run(bin string, scenarios []string, vals []int) (prog.Obs, error) {
+	return ptake.RunDriver(120*time.Second, vals, scenarios, func(ctx context.Context, flows, scenario string) *exec.Cmd {
+		return exec.CommandContext(ctx, bin, "-flows="+flows, "-scenarios="+scenario)
 	})
 }
 
@@ -189,11 +193,11 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	if err != nil {
 		return prog.Obs{}, err
 	}
-	o, err := run(bin, truth.FlowSources)
+	o, err := run(bin, p.Reach.Scenarios, truth.FlowSources)
 	if err != nil {
 		return o, err
 	}
-	o.Marks, err = p.ProbeMarks(func(vals []int) (prog.Obs, error) { return run(bin, vals) })
+	o.Marks, err = p.ProbeMarks(func(vals []int) (prog.Obs, error) { return run(bin, p.Reach.Scenarios, vals) })
 	return o, err
 }
 
