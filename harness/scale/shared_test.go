@@ -5,14 +5,36 @@ package scale
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/testtool"
 )
+
+// checkUnwritten is CheckDir plus: the check adds no file or directory to the program and removes none.
+func checkUnwritten(t *testing.T, dir string) error {
+	t.Helper()
+	list := func() (names []string) {
+		if err := filepath.WalkDir(dir, func(path string, _ fs.DirEntry, err error) error {
+			names = append(names, path)
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return names // WalkDir is in lexical order
+	}
+	before := list()
+	err := CheckDir(dir)
+	if after := list(); !slices.Equal(before, after) {
+		t.Errorf("the check wrote into the program: %v before, %v after", before, after)
+	}
+	return err
+}
 
 // checkAt checks that file:line:col points at tok.
 func checkAt(t *testing.T, files map[string]string, at, tok string) {

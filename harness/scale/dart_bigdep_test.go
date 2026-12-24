@@ -83,7 +83,7 @@ func TestDartBigdepBuilds(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if err := CheckDir(dir); err != nil {
+		if err := checkUnwritten(t, dir); err != nil {
 			t.Fatalf("n=%d: %v", c.n, err)
 		}
 	}
