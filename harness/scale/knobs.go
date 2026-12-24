@@ -42,7 +42,7 @@ var wideForms = []string{"wide", wrapWideForm}
 // MaxPlaces caps -places and -per-func.
 const MaxPlaces = 20000
 
-// maxRecFields caps -n times -fields of recclosure, whose program has about 10 lines (in the two lanes) for each. It lets -n reach MaxN
+// maxRecFields caps -n times -fields of recclosure, a copy of which is about 5F+25 lines per lane (F = -fields). It lets -n reach MaxN
 // with the default -fields.
 const maxRecFields = 4 * MaxN
 

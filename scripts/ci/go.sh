@@ -90,8 +90,9 @@ tests_mode() {
   fi
 
   # harness/rt/rust is not tested here: it runs cargo (the rust job tests it). The job installs the pinned toolchain in a step before this
-  # script, so that TestVerifyInputsExit (`rustc -vV`, in the shared inputs hash) finds it installed; the other Rust tests of harness/truth and
-  # grammar/rust use the preinstalled `stable` toolchain (without cargo they skip, but those of harness/truth fail in CI).
+  # script, so that TestVerifyInputsExit (`rustc -vV`, in the shared inputs hash) finds it installed. The tests of grammar/rust use that pinned
+  # toolchain too: in CI they fail without it or without rust-docs, and they skip only in a local run. The other Rust tests of
+  # harness/truth use the preinstalled `stable` toolchain (without cargo they fail in CI).
   # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
   # "Check the truth" below (a take and its equality with the committed files via git diff).
   # The real-tag tests of harness/truthdiff (the numbers between v0.2.0 ... v0.5.0) skip when a tag is absent; the checkout has no tags, so

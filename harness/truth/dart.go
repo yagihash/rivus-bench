@@ -67,8 +67,9 @@ var dartConstructs = map[string]dartConstruct{
 	"yield-star": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "yield*")
 	},
-	// the body of an async* generator that an SDK stream consumer (`await s.toList()`) starts: the stack of the run ends at
-	// the `await` where the function is suspended, so that is the site
+	// the body of an async* generator that an SDK stream consumer (`await s.toList()`) starts, or a closure of the fixture
+	// that an SDK stream consumer calls while the function is suspended at its `await` (the predicate of Stream.firstWhere):
+	// the stack of the run ends at that `await`, so that is the site
 	"await-std": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "std" && strings.HasPrefix(text, "await ")
 	},

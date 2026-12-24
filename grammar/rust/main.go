@@ -39,7 +39,8 @@
 // `notation.visualizations` (a heading anchor in the notation text, no rule) is therefore not listed, with no
 // exclusion list. The lexical chapters are one list (grammar/rust/lexical), from which the coverage
 // categories take their rules too. `go test ./grammar/rust` fails when kinds.txt no longer matches the
-// toolchain's Reference (and skips that check when rust-docs is not installed).
+// toolchain's Reference. Its tests that read the Reference use the toolchain that /rust-toolchain.toml pins and
+// fail in CI without it or without rust-docs; they skip only in a local run.
 //
 // Table form and split rule (the checks are in harness/table; `check-grammar -lang rust` runs them). A Rust
 // row's kind is the Reference id as the lister prints it (expressions/if-expr.IfExpression);
