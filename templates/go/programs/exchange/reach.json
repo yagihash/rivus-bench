@@ -13187,9 +13187,7 @@
    "from": "s-owner",
    "to": "k-rej",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "every order of the scenario passes the checks with the values it has, so no refusal is written"
+   "reason": "other-field"
   },
   {
    "scenario": "book-cross",
@@ -13412,9 +13410,7 @@
    "from": "s-sym",
    "to": "k-rej",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "every order of the scenario passes the checks with the values it has, so no refusal is written"
+   "reason": "other-field"
   },
   {
    "scenario": "book-cross",
@@ -13445,9 +13441,7 @@
    "from": "s-note",
    "to": "k-rej",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "every order of the scenario passes the checks with the values it has, so no refusal is written"
+   "reason": "other-field"
   },
   {
    "scenario": "book-close",
@@ -13499,9 +13493,7 @@
    "from": "s-owner",
    "to": "k-rej",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "every order of the scenario passes the checks with the values it has, so no refusal is written"
+   "reason": "other-field"
   },
   {
    "scenario": "book-cross",
@@ -13564,9 +13556,7 @@
    "from": "s-note",
    "to": "k-rej",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "every order of the scenario passes the checks with the values it has, so no refusal is written"
+   "reason": "other-field"
   },
   {
    "scenario": "book-cross",
@@ -13874,9 +13864,7 @@
    "from": "s-wday",
    "to": "k-rej",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "every order of the scenario passes the checks with the values it has, so no refusal is written"
+   "reason": "other-field"
   },
   {
    "scenario": "book-close",
@@ -13911,9 +13899,7 @@
    "from": "s-sym",
    "to": "k-rej",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "every order of the scenario passes the checks with the values it has, so no refusal is written"
+   "reason": "other-field"
   },
   {
    "scenario": "book-close",
@@ -13990,9 +13976,7 @@
    "from": "s-note2",
    "to": "k-rej",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "every order of the scenario passes the checks with the values it has, so no refusal is written"
+   "reason": "other-field"
   },
   {
    "scenario": "book-take",
