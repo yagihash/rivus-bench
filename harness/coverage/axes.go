@@ -72,7 +72,7 @@ func axesSection(sum Summary) string {
 			continue
 		}
 		if b.Len() == 0 {
-			b.WriteString("\n## Axes (G24)\n\nEach variant of each axis in each language: a pair of a flow and its control for an int and a string. A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo: <reason>`.\n")
+			b.WriteString("\n## Axes (G24)\n\nEach variant of each axis in each language: pairs of a flow and its control for each type of the axis (an int and a string, unless the axis names its types). A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo: <reason>`.\n")
 		}
 		fmt.Fprintf(&b, "\n### %s\n\n| Cell | State | Rows |\n|---|---|---|\n", l.Title)
 		for _, r := range al.Rows {

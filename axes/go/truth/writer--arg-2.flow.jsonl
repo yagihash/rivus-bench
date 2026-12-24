@@ -1,0 +1,2 @@
+{"axis":"writer","fixture":"writer--arg-2","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--arg-2--string","sink":"fixture.go:32:2","source":"fixture.go:30:7","type":"string","variant":"arg-2"}
+{"axis":"writer","fixture":"writer--arg-2","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--arg-2--string","sink":"fixture.go:25:2","source":"fixture.go:23:7","type":"string","variant":"arg-2"}

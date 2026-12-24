@@ -78,8 +78,8 @@ func TestDocumentedCounts(t *testing.T) {
 		t.Errorf("docs/SPEC.md §11 does not have the table of the counts:\n%s", table)
 	}
 	last := len(dartOnly) - 1
-	want := fmt.Sprintf("%d axes and %d variants per language, Dart's %s and %s axes of %d more and Go's %s axis of %d more", shared, sharedVariants,
-		strings.Join(dartOnly[:last], ", "), dartOnly[last], dartVariants, strings.Join(goOnly, ", "), goVariants)
+	want := fmt.Sprintf("%d axes and %d variants per language, Dart's %s and %s axes of %d more and Go's %s and %s axes of %d more", shared, sharedVariants,
+		strings.Join(dartOnly[:last], ", "), dartOnly[last], dartVariants, strings.Join(goOnly[:len(goOnly)-1], ", "), goOnly[len(goOnly)-1], goVariants)
 	if !strings.Contains(read("README.md"), want) {
 		t.Errorf("README.md does not say %q", want)
 	}

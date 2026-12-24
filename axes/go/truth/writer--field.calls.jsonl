@@ -1,0 +1,2 @@
+{"callee":"fixture.go:17:18 holder.write","fixture":"writer--field","implicit":false,"site":"fixture.go:25:2"}
+{"callee":"fixture.go:17:18 holder.write","fixture":"writer--field","implicit":false,"site":"fixture.go:33:2"}

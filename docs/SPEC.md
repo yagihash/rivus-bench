@@ -659,7 +659,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options` and `writer`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -777,6 +777,26 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 
 **`lookup` and `also_axes`.** The `lookup` axis and the `also_axes: ["lookup"]` mark of §8 are separate measures. The axis fixtures of `axes/` isolate each lookup mechanism in one small program; the mark says that a row of a program (`programs/`) needs lookup besides its own axis. Marking a program control does not add an axes fixture, and an axes fixture does not set the mark.
 
+**`writer` (Go).** A value is written to a destination held as an `io.Writer`, and read back from the object behind the interface: does what is written through the interface reach that object? The axis has strings only (`"type": "string"`). The write is `io.WriteString`, `s` comes from outside and `k` is a constant. The destination is a `bytes.Buffer`, except in the two `recorder` variants, where it is an `httptest.ResponseRecorder` passed as an `http.ResponseWriter`. **The sink is the read-back** (`b.String()`, `rec.Body.String()` passed to the sink), not the `Write`. `emit(w io.Writer, s string)` is the program's own helper that writes `s` to `w`. The control differs in one line:
+
+| Variant | Flow | Control |
+|---|---|---|
+| `local` | `var w io.Writer = &b`, write `s` | `= os.Stderr` |
+| `branch-type` | `w` is `io.Discard`, set to `&b` in an `if`; write after the join | set to `os.Stderr` in the `if` |
+| `branch-buf` | `w` is `&other`, set to `&b` in an `if` | the `if` sets `&third`, a buffer of the same type |
+| `closure` | a closure captures `w` and writes | `w = os.Stderr` |
+| `arg` | `emit(&b, s)` | `emit(os.Stderr, s)` |
+| `arg-file` | `emit(&b, s)` | `emit(f, s)`, `f` is `os.DevNull` opened for writing |
+| `arg-2` | `mid(&b, s)`, which calls `emit` | `mid(os.Stderr, s)` |
+| `arg-other` | `emit(&b, s)`, sink `b.String()` | sink `other.String()`, the buffer not written with `s` |
+| `field` | `&holder{out: &b}`, a method writes | `{out: os.Stderr}` |
+| `multi` | `io.MultiWriter(&b, os.Stderr)` | `io.MultiWriter(os.Stderr, os.Stderr)` |
+| `shared` | `x, y := s, k`; `emit(&b, x)`; `emit(os.Stderr, y)` | `x, y := k, s` |
+| `recorder` | `var rw http.ResponseWriter = rec`; `var w io.Writer = rw`; write | `w = os.Stderr` |
+| `recorder-arg` | `emit(rw, s)` | `emit(os.Stderr, s)` |
+
+In the two `branch-*` variants the condition is one that a tool cannot decide (`rt.D()`, the take runs both ways), and the control does not flip it. The two are apart so that a miss tells whether the join of two types or of two objects of one type is lost.
+
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
 | | Go | Dart | Rust |
@@ -800,8 +820,9 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 | `throwdep` | — | 3 | — |
 | `stream` | — | 4 | — |
 | `options` | 14 | — | — |
-| cells | 232 | 238 | 218 |
-| fixtures | 209 | 223 | 210 |
+| `writer` | 13 | — | — |
+| cells | 245 | 238 | 218 |
+| fixtures | 222 | 223 | 210 |
 | `n/a` cells | 23 | 15 | 8 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
