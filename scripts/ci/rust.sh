@@ -45,7 +45,7 @@ if [ "${1:-}" = stdlib ]; then # the `small-rust` stdlib step (G16, G20: the std
   exit 0
 fi
 if [ "${1:-}" = combos ]; then
-  # `combos [base|ret]`: one direction, or both with no argument, as CI runs it.
+  # `combos [base|ret]`: one direction (CI runs each as a step, so that a failure of one does not hide the other), or both with no argument.
   case "${2:-}" in base | ret | "") ;; *) echo "rust.sh combos: unknown part '$2' (want base or ret)" >&2; exit 2 ;; esac
   [ "${2:-base}" = ret ] || COMBOS_BATCH=30 combos_mode rust
   [ "${2:-ret}" = base ] || COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)

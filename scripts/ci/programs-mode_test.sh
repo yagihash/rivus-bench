@@ -98,7 +98,7 @@ done
 # ci_diff <ci.yml> <lang>: prints what is wrong, nothing when the steps are right.
 ci_diff() (
   ci=$1 lang=$2
-  # The arguments of each run line that calls `<lang>.sh programs`: "- -" for none, else "<shard> <shards>".
+  # The arguments of each run line that calls `<lang>.sh programs`: "1 1" for none, else "<shard> <shards>".
   calls=$(awk -v cmd="run: ./scripts/ci/$lang.sh programs" '
     (i = index($0, cmd)) {args = substr($0, i + length(cmd)); sub(/^ /, "", args); print (args == "" ? "1 1" : args)}' "$ci")
   [ -n "$calls" ] || { echo "$lang: no step runs $lang.sh programs in $ci"; exit; }
