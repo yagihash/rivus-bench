@@ -300,13 +300,23 @@ func (c Change) paths() []string {
 
 // fallbackPaths are looked up only when paths() finds no commit. An n/a or todo cell has no truth
 // file: its state is in the language's cell tables (which every cell of the language shares, so they
-// must not mix into the truth lookup), and its fixture is a directory.
+// must not mix into the truth lookup), and its fixture is a directory. A program's n/a, todo or not_built
+// row gets its state from its language's na.json and template directory. The row exists as long as any
+// language has that template, so an added or removed row looks at every language's.
 func (c Change) fallbackPaths() []string {
 	if codegenCoverage(c) { // the same for a cell of the codegen set
 		return []string{"codegen/" + c.Lang + "/fixtures/" + c.Fixture, "templates/" + c.Lang + "/codegen/" + strings.SplitN(c.Fixture, "--", 2)[0] + ".json"}
 	}
 	if axisCoverage(c) { // a todo or n/a cell has no truth file: its state is in the table and the fixture directory
 		return []string{"axes/" + c.Lang + "/fixtures/" + c.Fixture, "templates/" + c.Lang + "/axes/" + strings.SplitN(c.Fixture, "--", 2)[0] + ".json"}
+	}
+	if progCoverage(c) {
+		lang := c.Lang
+		if c.Class == Added || c.Class == Removed {
+			lang = "*"
+		}
+		// The trailing "/*" is needed: a pathspec with a "*" does not match a directory's files by its name alone.
+		return []string{"templates/" + c.Lang + "/programs/na.json", "templates/" + lang + "/programs/" + strings.TrimPrefix(c.Fixture, "prog-") + "/*"}
 	}
 	if c.Kind != "coverage" || c.Ctx == "" || c.Lang == "" || c.Fixture == "" {
 		return nil
