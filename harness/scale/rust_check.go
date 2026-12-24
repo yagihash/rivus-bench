@@ -26,7 +26,7 @@ func checkRust(dir string, m Meta) error {
 		base = append(base, "-C", "split-debuginfo=unpacked") // packed needs dsymutil, which the sandbox cannot run
 	}
 	args := append(slices.Clone(base), "--crate-type=bin", "--crate-name=scalebench", "-o", bin)
-	if d := dependencyOf("rust", m.Shape); d != nil { // a crate of its own: build it as an rlib first, then link the application to it
+	if d := dependencyOf(m.dependencyOptions()); d != nil { // a crate of its own: build it as an rlib first, then link the application to it
 		dep := d.Dir
 		rlib := filepath.Join(tmp, "lib"+dep+".rlib")
 		lib := exec.Command("rustc", append(slices.Clone(base), "--crate-type=rlib", "--crate-name="+dep, "-o", rlib, dep+"/src/lib.rs")...)

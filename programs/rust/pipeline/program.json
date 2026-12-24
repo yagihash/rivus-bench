@@ -428,7 +428,9 @@
       "file",
       "pkg",
       "generic",
-      "return"
+      "return",
+      "field",
+      "ref"
     ]
   },
   "uses_kinds": "declared"

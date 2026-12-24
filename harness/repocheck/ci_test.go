@@ -77,6 +77,23 @@ func TestCIOKWatchesEveryJob(t *testing.T) {
 	}
 }
 
+// TestCIOKReleaseCondition: ci-ok requires release-main-ci's success exactly where that job runs, so the two conditions are the same line.
+func TestCIOKReleaseCondition(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join(root, ".github/workflows/ci.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var conds []string
+	for _, line := range strings.Split(string(b), "\n") {
+		if _, c, ok := strings.Cut(strings.TrimSpace(line), "if: "); ok && strings.Contains(c, "tagpr-from-") {
+			conds = append(conds, c)
+		}
+	}
+	if len(conds) != 2 || conds[0] != conds[1] {
+		t.Errorf("the conditions of release-main-ci and of its ci-ok step = %q, want two equal ones", conds)
+	}
+}
+
 func TestCIOKGaps(t *testing.T) {
 	const workflow = `on: push
 jobs:

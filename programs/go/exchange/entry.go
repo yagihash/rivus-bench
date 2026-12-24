@@ -71,3 +71,51 @@ func bookSweep() {
 	))
 	receive(out)
 }
+
+// bookCross has a buyer take what two offers of another account hold, as far as the size of the order goes.
+func bookCross() {
+	out := newEffects()
+	in := typed()
+	g := gateway.New(out)
+	serve(g, send(48,
+		wire.Open{Account: in.Account, Owner: "desk one", Tier: 'P'},
+		wire.Open{Account: in.Account2, Owner: in.Owner, Tier: 'P'},
+		wire.NewOrder{Account: in.Account, Ref: in.Ref, Symbol: in.Symbol, Side: book.Sell, Qty: in.Qty, Price: in.Price, Note: in.Note},
+		wire.NewOrder{Account: in.Account, Ref: "second", Symbol: in.Symbol, Side: book.Sell, Qty: 8, Price: in.Price2, Note: "day"},
+		wire.NewOrder{Account: in.Account2, Ref: in.Ref2, Symbol: in.Symbol, Side: book.Buy, Qty: 10, Price: 2000, Note: in.Note2},
+		wire.Depth{Symbol: in.Symbol, Levels: 5},
+	))
+	receive(out)
+}
+
+// bookTake sends one typed order against a book that already offers at two prices.
+func bookTake() {
+	out := newEffects()
+	in := typed()
+	g := gateway.New(out)
+	serve(g, send(21,
+		wire.Open{Account: "maker", Owner: "desk one", Tier: 'P'},
+		wire.Open{Account: in.Account, Owner: in.Owner, Tier: 'P'},
+		wire.NewOrder{Account: "maker", Ref: "low", Symbol: "ACME", Side: book.Sell, Qty: 40, Price: 25, Note: "resting"},
+		wire.NewOrder{Account: "maker", Ref: "high", Symbol: "ACME", Side: book.Sell, Qty: 40, Price: 55, Note: "resting"},
+		wire.NewOrder{Account: in.Account, Ref: in.Ref, Symbol: "ACME", Side: book.Buy, Qty: in.Qty, Price: in.Price, Note: in.Note},
+		wire.Depth{Symbol: "ACME", Levels: 2},
+		wire.Exposure{Account: in.Account},
+	))
+	receive(out)
+}
+
+// bookClose has two accounts trade and then settles the day.
+func bookClose() {
+	out := newEffects()
+	in := typed()
+	g := gateway.New(out)
+	serve(g, send(56,
+		wire.Open{Account: in.Account, Owner: "desk one", Tier: 'P'},
+		wire.Open{Account: in.Account2, Owner: in.Owner, Tier: 'P'},
+		wire.NewOrder{Account: in.Account, Ref: in.Ref, Symbol: in.Symbol, Side: book.Sell, Qty: in.Qty, Price: in.Price, Note: in.Note},
+		wire.NewOrder{Account: in.Account2, Ref: in.Ref2, Symbol: in.Symbol, Side: book.Buy, Qty: in.Qty2, Price: in.Price2, Note: in.Note2},
+		wire.Close{Day: in.Day},
+	))
+	receive(out)
+}

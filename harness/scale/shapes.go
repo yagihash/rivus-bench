@@ -3,6 +3,7 @@ package scale
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // The language-neutral tables of the shapes (the packages form reuses chain and dispatch).
@@ -24,7 +25,11 @@ type Unit struct {
 
 // Shape is the meaning table of one shape. All counts are per lane.
 type Shape struct {
-	Name      string
+	Name string
+	// Langs are the languages that have the shape; nil for all of them. It is for a shape that is not asked for in a language, not
+	// for one the language cannot express or the harness cannot yet write: the entry in ShapeTables that sets it says why, and so
+	// does the shape's row in docs/SPEC.md §9.
+	Langs     []string
 	Functions func(n int) int
 	Types     func(n int) int
 	Sources   func(n int) int
@@ -46,6 +51,24 @@ type Shape struct {
 	// RunMaxN is the largest -n at which a program of the shape may be run; 0 for no limit. A larger one is for static analysis
 	// only, and check-scale refuses it. It is written as run_max_n.
 	RunMaxN int
+	// RunMaxWhy says, in a refusal of check-scale, why a program above RunMaxN is not run.
+	RunMaxWhy string
+	// Placed says that the shape's library (types and function bodies) stands in the application or in a dependency, as -place
+	// says. The application keeps the entry, the construction and every source and sink call, so the rows are the same in both.
+	Placed bool
+}
+
+// Has says whether the shape exists in the language.
+func (s Shape) Has(lang string) bool { return s.Langs == nil || slices.Contains(s.Langs, lang) }
+
+// only is the refusal of a language the shape does not have: "shape X is Go and Dart only".
+func (s Shape) only() error {
+	names := map[string]string{"go": "Go", "dart": "Dart", "rust": "Rust"}
+	var ls []string
+	for _, l := range s.Langs {
+		ls = append(ls, names[l])
+	}
+	return fmt.Errorf("shape %s is %s only", s.Name, strings.Join(ls, " and "))
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
@@ -79,7 +102,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice and wrapdep.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep and adapters.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -141,6 +164,7 @@ var ShapeTables = []Shape{
 	// twice: see twice.
 	twice(),
 	wrapdep(),
+	adapters(),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -208,6 +232,44 @@ func wrapdep() Shape {
 		Units: func(int) []Unit { return []Unit{{Sources: []int{0}, Sinks: []int{0, 1}}} },
 		Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 0}} }}
 }
+
+// adaptersRunMaxN is the largest -n of adapters that was run in the three languages; adaptersMaxN is the largest that is built.
+const (
+	adaptersMaxN    = 10000
+	adaptersRunMaxN = 1000
+)
+
+// adapters is N classes of one interface, one real one (Real) and N-1 wrappers (Wrap0..), each with -fields F fields. The
+// application's build makes the real one and then one wrapper per level around it: N-1+R levels (-rewrap R), level j of class
+// Wrap(j mod N-1). Wrapper i is of kind i mod 3: log (hands an injected function its own field 0), defer (queues the call of fn
+// and runs it after the inner call) and close (calls fn unless a flag of the call is set); each hands the next one a closure that
+// captures fn and reads its other fields into a field that nothing reads. Source 0 is Real's field 0, which reaches fn (sink 0);
+// source 1 is every wrapper's field 0, which reaches the log functions (sink 1); source 2 is every other field, which reaches
+// nothing.
+func adapters() Shape {
+	return Shape{Name: "adapters", Functions: plus(3), Types: plus(1), Sources: fixed(3), Sinks: fixed(2),
+		Units: func(int) []Unit { return []Unit{{Sources: []int{0, 1, 2}, Sinks: []int{0, 1}}} },
+		Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 0}, {Src: 1, Sink: 1}} },
+		MaxN:  adaptersMaxN, RunMaxN: adaptersRunMaxN, RunMaxWhy: "a call runs through every wrapper, and larger chains were not run",
+		Placed: true}
+}
+
+// adapterLevels is the wrapper class of each level of adapters, from the inside out: n-1+rewrap levels over the n-1 classes.
+func adapterLevels(n, rewrap int) []int {
+	l := make([]int, n-1+rewrap)
+	for j := range l {
+		l[j] = j % (n - 1)
+	}
+	return l
+}
+
+// The kinds of wrapper of adapters: wrapper i is of kind i mod adapterKinds.
+const (
+	adapterLog = iota
+	adapterDefer
+	adapterClose
+	adapterKinds
+)
 
 // ShapeByName finds a shape of the table.
 func ShapeByName(name string) (Shape, bool) {
@@ -814,5 +876,6 @@ const twiceRunMaxN = 24
 // the identity then so is fk: the rows do not depend on n, so they hold at the sizes that cannot be run too.
 func twice() Shape {
 	return Shape{Name: "twice", Functions: plus(2), Types: fixed(0), Sources: fixed(2), Sinks: fixed(1), RunMaxN: twiceRunMaxN,
-		Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 0}} }}
+		RunMaxWhy: "the run time of the program doubles with each level",
+		Reach:     func(int) []Reach { return []Reach{{Src: 0, Sink: 0}} }}
 }

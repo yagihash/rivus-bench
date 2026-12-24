@@ -19,6 +19,8 @@ type Order struct {
 	Qty     int
 	Price   int
 	Note    string
+	// Filled is how much of the order has traded; Qty is what is left of it.
+	Filled int
 }
 
 // Quote is what a price level shows: its price, the quantity in it and how many orders make it up.
@@ -99,4 +101,13 @@ func (b *Book) Depth(side byte, n int) []Quote {
 		quotes = append(quotes, q)
 	}
 	return quotes
+}
+
+// Best returns the order of a side that trades first, or nil when the side is empty.
+func (b *Book) Best(side byte) *Order {
+	levels := *b.levels(side)
+	if len(levels) == 0 {
+		return nil
+	}
+	return levels[0].queue[0]
 }

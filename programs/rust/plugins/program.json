@@ -378,6 +378,7 @@
       "call",
       "closure",
       "field",
+      "generic",
       "iface",
       "pkg",
       "ref",

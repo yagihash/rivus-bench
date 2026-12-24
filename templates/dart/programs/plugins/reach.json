@@ -18,6 +18,7 @@
       "call",
       "closure",
       "field",
+      "generic",
       "iface",
       "pkg",
       "return"
@@ -91,6 +92,7 @@
         "call",
         "closure",
         "field",
+        "generic",
         "iface",
         "pkg",
         "return"

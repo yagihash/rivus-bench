@@ -580,6 +580,7 @@
     "ctxs": [
       "call",
       "closure",
+      "elem",
       "field",
       "iface",
       "return"

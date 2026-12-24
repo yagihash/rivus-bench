@@ -77,5 +77,5 @@ func goWrapdep(o Options) (Program, error) {
 	nl := len(lanes)
 	c := Counts{Functions: sh.Functions(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl,
 		LibFuncs: (o.N + 1) * nl, LibFiles: libFiles + 1} // the sources and go.mod
-	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c, Dependency: dependencyOf("go", "wrapdep")}}, nil
+	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c, Dependency: dependencyOf(o)}}, nil
 }

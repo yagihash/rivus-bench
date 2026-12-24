@@ -3,11 +3,12 @@ package main
 import (
 	"github.com/yagihash/rivus-bench/programs/go/exchange/book"
 	"github.com/yagihash/rivus-bench/programs/go/exchange/fakes"
+	"github.com/yagihash/rivus-bench/programs/go/exchange/ledger"
 	"github.com/yagihash/rivus-bench/programs/go/exchange/wire"
 )
 
-// effects are the fake writes of the gateway: the replies go over the network, the blotter into the database, and
-// the audit trail and the exposure report into files.
+// effects are the fake writes of the gateway: the replies go over the network, the blotter and the journal into the
+// database, and the audit trail, the exposure report, the tape and the settlement into files.
 type effects struct {
 	conn *fakes.Conn
 	fs   *fakes.FS
@@ -37,6 +38,23 @@ func (e *effects) Exposure(line string) {
 	sinkString("k-expo", line)
 }
 
+func (e *effects) Post(entry ledger.Entry) {
+	e.db.Insert(fakes.Row{Key: entry.Seq, Name: entry.Account, Qty: entry.Amount, Note: entry.Memo})
+	sinkString("k-led-acct", entry.Account+" "+entry.Asset)
+	sink("k-led-amt", entry.Amount)
+	sinkString("k-led-memo", entry.Memo)
+}
+
+func (e *effects) Print(line string) {
+	e.fs.Append("tape.csv", line)
+	sinkString("k-tape", line)
+}
+
+func (e *effects) Settle(line string) {
+	e.fs.Append("settlement.txt", line)
+	sinkString("k-net", line)
+}
+
 // receive is the member's end of the connection: it reads the replies and shows each on the screen.
 func receive(e *effects) {
 	var stream wire.Reframer
@@ -61,5 +79,11 @@ func show(f wire.Frame) {
 		m, _ := wire.ParseLevel(f.Body)
 		sink("k-lvl-px", m.Price)
 		sink("k-lvl-qty", m.Qty)
+	case wire.TFill:
+		m, _ := wire.ParseFill(f.Body)
+		sinkString("k-fill-ref", m.Ref)
+		sinkString("k-fill-st", m.State)
+		sink("k-fill-px", m.Price)
+		sink("k-fill-qty", m.Qty)
 	}
 }

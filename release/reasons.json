@@ -15,5 +15,8 @@
   {"pr": 960, "kind": "perf-meta", "lang": "go", "fixture": "wrap/n12", "class": "method-change"},
   {"pr": 960, "kind": "perf-meta", "lang": "dart", "fixture": "wrap/n3", "class": "method-change"},
   {"pr": 960, "kind": "perf-meta", "lang": "dart", "fixture": "wrap/n3-min", "class": "method-change"},
-  {"pr": 960, "kind": "perf-meta", "lang": "dart", "fixture": "wrap/n12", "class": "method-change"}
+  {"pr": 960, "kind": "perf-meta", "lang": "dart", "fixture": "wrap/n12", "class": "method-change"},
+  {"kind": "coverage", "lang": "go", "fixture": "prog-pipeline", "class": "template-fix"},
+  {"kind": "coverage", "lang": "dart", "fixture": "prog-pipeline", "class": "template-fix"},
+  {"kind": "coverage", "lang": "rust", "fixture": "prog-pipeline", "class": "template-fix"}
 ]

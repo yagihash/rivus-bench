@@ -1,0 +1,5 @@
+name: adapterlib
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.0

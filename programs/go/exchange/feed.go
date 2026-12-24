@@ -20,6 +20,7 @@ type input struct {
 	Qty2     int
 	Price    int
 	Price2   int
+	Day      string
 }
 
 func typed() input {
@@ -36,6 +37,7 @@ func typed() input {
 		Qty2:     source("s-qty2"),
 		Price:    source("s-px"),
 		Price2:   source("s-px2"),
+		Day:      sourceString("s-wday"),
 	}
 }
 

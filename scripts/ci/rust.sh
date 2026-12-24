@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
-# The commands of the `rust` job of .github/workflows/ci.yml (Stage 5: the Rust grammar, fixtures and truth). The toolchain of
-# rust-toolchain.toml is installed by a step of the job before this script. The lister rewrites grammar/rust/kinds.txt and operators.txt (the variants split by machine) from the Reference
-# in the `rust-docs` component of that toolchain, and the job fails when that differs from what is committed.
+# The commands of the Rust steps of .github/workflows/ci.yml (Stage 5: the Rust grammar, fixtures and truth). The toolchain of
+# rust-toolchain.toml is installed by a step of the job before these. The lister rewrites grammar/rust/kinds.txt and operators.txt (the variants split by machine) from the Reference
+# in the `rust-docs` component of that toolchain, and the `rust` step fails when that differs from what is committed.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `rust.sh xmod` is the xmod step of the `axes-xmod-rust` job (G17: a callee in another module); `rust.sh combos` is the `combos-rust` job; no argument is
-# the `rust` job.
-if [ "${1:-}" = async ]; then # the `combos-async-rust` job (G18: the body runs in an async or concurrent callee)
-  COMBOS_BATCH=30 async_mode rust "${2:-1}" "${3:-1}" # `async <shard> <shards>`: the job is a matrix of three shards
+# `rust.sh xmod` is the `axes-xmod-rust` xmod step (G17: a callee in another module); `rust.sh combos` is the `combos-rust` step; no argument is
+# the `rust` step.
+if [ "${1:-}" = async ]; then # the `combos-async-rust` step (G18: the body runs in an async or concurrent callee)
+  COMBOS_BATCH=30 async_mode rust "${2:-1}" "${3:-1}" # `async <shard> <shards>`; CI runs it whole
   exit 0
 fi
-if [ "${1:-}" = dyn ]; then # the `combos-dyn-rust` job (G22: the callee is reached through `dyn Any`)
-  COMBOS_BATCH=30 dyn_mode rust "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`: the job is a matrix of two shards
+if [ "${1:-}" = dyn ]; then # the `combos-dyn-rust` step (G22: the callee is reached through `dyn Any`)
+  COMBOS_BATCH=30 dyn_mode rust "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`; CI runs it whole
   exit 0
 fi
-if [ "${1:-}" = nest ]; then # the nest step of `small-rust` (G23: a context inside a context)
+if [ "${1:-}" = nest ]; then # the `small-rust` nest step (G23: a context inside a context)
   COMBOS_BATCH=30 nest_mode rust
   exit 0
 fi
-if [ "${1:-}" = try ]; then # the try step of `small-rust` (TRY-a: the body sits inside exception handling)
+if [ "${1:-}" = try ]; then # the `small-rust` try step (TRY-a: the body sits inside exception handling)
   COMBOS_BATCH=30 try_mode rust
   exit 0
 fi
@@ -27,26 +27,25 @@ if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=30 xmod_mode rust
   exit 0
 fi
-if [ "${1:-}" = programs ]; then # the `programs-rust` job (G15, G19: the programs and their truth)
-  # `programs <shard> <shards>`: the job is a matrix of shards (see programs_shard). No argument runs all.
+if [ "${1:-}" = programs ]; then # the `programs-rust` step (G15, G19: the programs and their truth)
+  # `programs <shard> <shards>` (see programs_shard); CI runs it whole. No argument runs all.
   programs_mode rust "${2:-1}" "${3:-1}"
   exit 0
 fi
-if [ "${1:-}" = axes ]; then # the axes step of `axes-xmod-rust` (G24: the pairs of a flow and its control, by axis)
+if [ "${1:-}" = axes ]; then # the `axes-xmod-rust` axes step (G24: the pairs of a flow and its control, by axis)
   axes_mode rust
   exit 0
 fi
-if [ "${1:-}" = codegen ]; then # the codegen step of `small-rust` (G29: generated code and macros)
+if [ "${1:-}" = codegen ]; then # the `small-rust` codegen step (G29: generated code and macros)
   codegen_mode rust
   exit 0
 fi
-if [ "${1:-}" = stdlib ]; then # the stdlib step of `small-rust` (G16, G20: the std functions; shard N of M takes every Mth kind)
+if [ "${1:-}" = stdlib ]; then # the `small-rust` stdlib step (G16, G20: the std functions; shard N of M takes every Mth kind)
   stdlib_mode rust "${2:-1}" "${3:-1}"
   exit 0
 fi
 if [ "${1:-}" = combos ]; then
-  # `combos [base|ret]`: the job is a matrix of the two parts. The split was made ahead of the probe pass of the control rows (#744),
-  # which would have put the whole job past 6 minutes; each part now takes about 3-4 minutes. No argument runs both.
+  # `combos [base|ret]`: one direction, or both with no argument, as CI runs it.
   case "${2:-}" in base | ret | "") ;; *) echo "rust.sh combos: unknown part '$2' (want base or ret)" >&2; exit 2 ;; esac
   [ "${2:-base}" = ret ] || COMBOS_BATCH=30 combos_mode rust
   [ "${2:-ret}" = base ] || COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
@@ -71,7 +70,7 @@ git diff --exit-code grammar/rust/
 group "Check the Rust table"
 "$HARNESS" check-grammar -lang rust --no-todo
 
-# The Rust runtime (unit tests of rt.rs and the driver), on the toolchain installed by the job. The go job does not run it.
+# The Rust runtime (unit tests of rt.rs and the driver), on the toolchain installed by the job. The `go` step does not run it.
 group "Test the Rust runtime"
 go test ./harness/rt/rust
 

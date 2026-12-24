@@ -94,38 +94,34 @@ for lang in go dart rust; do
   cd "$tmp"
 done
 
-# The calls of ci.yml: the matrix and the arguments of each job that runs `<lang>.sh programs` take every program exactly once.
-# ci_diff <ci.yml> <lang>: prints what is wrong, nothing when the job is right.
+# The calls of ci.yml: the steps that run `<lang>.sh programs` take every program exactly once between them.
+# ci_diff <ci.yml> <lang>: prints what is wrong, nothing when the steps are right.
 ci_diff() (
   ci=$1 lang=$2
-  # "<shard list or -> <arguments>" for the job whose run line calls `<lang>.sh programs`.
-  call=$(awk -v cmd="./scripts/ci/$lang.sh programs" '
-    /^  [a-z]/ {list = "-"}
-    /^        shard: \[/ {list = $0; sub(/.*\[/, "", list); sub(/\].*/, "", list); gsub(/ /, "", list)}
-    (i = index($0, "run: " cmd)) {args = substr($0, i + length("run: " cmd)); sub(/^ /, "", args); print list, args}' "$ci")
-  [ -n "$call" ] && [ "$(wc -l <<<"$call")" -eq 1 ] || { echo "$lang: want one job that runs $lang.sh programs in $ci, got: $call"; exit; }
-  read -r list args <<<"$call"
-  if [ -z "$args" ]; then
-    n=1 list=1
-  else
-    n=${args##* }
-    [ "$args" = "\${{ matrix.shard }} $n" ] || { echo "$lang: unknown arguments '$args'"; exit; }
-    list=${list//,/ }
+  # The arguments of each run line that calls `<lang>.sh programs`: "- -" for none, else "<shard> <shards>".
+  calls=$(awk -v cmd="run: ./scripts/ci/$lang.sh programs" '
+    (i = index($0, cmd)) {args = substr($0, i + length(cmd)); sub(/^ /, "", args); print (args == "" ? "1 1" : args)}' "$ci")
+  [ -n "$calls" ] || { echo "$lang: no step runs $lang.sh programs in $ci"; exit; }
+  n=$(awk '{print $2}' <<<"$calls" | sort -u)
+  if grep -qvE '^[1-9][0-9]* [1-9][0-9]*$' <<<"$calls" || [ "$(wc -l <<<"$n")" -ne 1 ]; then
+    echo "$lang: the calls must be '<shard> <shards>' with one number of shards, got: $calls"; exit
   fi
   cd "$tmp/copy-$lang"
-  once "$lang" programs "$list" "$n"
+  once "$lang" programs "$(awk '{print $1}' <<<"$calls")" "$n"
 )
 for lang in go dart rust; do
   d=$(ci_diff "$root/.github/workflows/ci.yml" "$lang")
   [ -z "$d" ] || { echo "FAIL: the programs of $lang in ci.yml"; echo "$d"; fail=1; }
 done
-# Negative tests: a matrix that misses or repeats a shard is caught.
-ci_with() { # <matrix> <shards> -> the diff of a ci.yml whose programs-dart job has these
-  printf '  programs-dart:\n        shard: [%s]\n        run: ./scripts/ci/dart.sh programs ${{ matrix.shard }} %s\n' "$1" "$2" > "$tmp/neg.yml"
+# Negative tests: steps that miss or repeat a shard are caught.
+ci_with() { # <shards> <shard>... -> the diff of a ci.yml with one dart programs step per shard
+  local n=$1 s
+  shift
+  for s in "$@"; do printf '        run: ./scripts/ci/dart.sh programs %s %s\n' "$s" "$n"; done > "$tmp/neg.yml"
   ci_diff "$tmp/neg.yml" dart
 }
-want "a missing shard is caught" "$(ci_with '1, 2' 3 | grep -c 'is taken 0 times' | awk '{print ($1 > 0)}')" "1"
-want "a repeated shard is caught" "$(ci_with '1, 2, 2' 2 | grep -c 'is taken 2 times' | awk '{print ($1 > 0)}')" "1"
+want "a missing shard is caught" "$(ci_with 3 1 2 | grep -c 'is taken 0 times' | awk '{print ($1 > 0)}')" "1"
+want "a repeated shard is caught" "$(ci_with 2 1 2 2 | grep -c 'is taken 2 times' | awk '{print ($1 > 0)}')" "1"
 
 [ "$fail" = 0 ] && echo "programs-mode_test: ok"
 exit "$fail"

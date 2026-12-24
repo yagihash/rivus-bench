@@ -24,7 +24,13 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters"}
+)
+
+// The values of -place.
+const (
+	PlaceApp = "app"
+	PlaceDep = "dep"
 )
 
 // Limits of -n. A shape may have a lower upper limit (Shape.MaxN).
@@ -59,8 +65,8 @@ type Counts struct {
 	Files       int `json:"files"`
 	Functions   int `json:"functions"`
 	ImportEdges int `json:"import_edges,omitempty"`      // -pkgs only: imports between the packages (see Shape.Pkgs)
-	LibFiles    int `json:"library_files,omitempty"`     // bigdep and wrapdep only: the files of the dependency
-	LibFuncs    int `json:"library_functions,omitempty"` // bigdep and wrapdep only: the functions of the dependency, which Functions includes
+	LibFiles    int `json:"library_files,omitempty"`     // bigdep, wrapdep and adapters -place dep only: the files of the dependency
+	LibFuncs    int `json:"library_functions,omitempty"` // bigdep, wrapdep and adapters -place dep only: the functions of the dependency, which Functions includes
 	Lines       int `json:"lines"`
 	Packages    int `json:"packages,omitempty"` // -pkgs only: the packages the units are split into, and the api package of dispatch
 	Rows        int `json:"rows"`
@@ -74,7 +80,7 @@ type Counts struct {
 type Dependency struct {
 	App  string `json:"app,omitempty"` // the application's directory, when it is not the whole program (Dart)
 	Dir  string `json:"dir"`           // Kind "pub-cache": what PUB_CACHE names; else the directory of the dependency
-	Kind string `json:"kind"`          // "module" (Go), "crate" (Rust), "pub-cache" or "path" (Dart; "path" is not in meta.json)
+	Kind string `json:"kind"`          // "module" or "module-cache" (Go), "crate" (Rust), "pub-cache" or "path" (Dart; "path" is not in meta.json)
 }
 
 // Meta is meta.json (keys in alphabetical order, see Flow).
@@ -84,9 +90,9 @@ type Meta struct {
 	Closures    *int        `json:"closures,omitempty"` // ctxscc only: -closures C (a pointer, since 0 is a value)
 	Complete    bool        `json:"complete"`
 	Counts      Counts      `json:"counts"`
-	Dependency  *Dependency `json:"dependency,omitempty"` // wrapdep only
+	Dependency  *Dependency `json:"dependency,omitempty"` // wrapdep and adapters -place dep only
 	Depth       *int        `json:"depth,omitempty"`      // wide and wrap -wrap-arg wide: -nest D, as of hooks (a pointer, since 0 is a value); recvswap: -depth D
-	Fields      int         `json:"fields,omitempty"`     // wide, wrap -wrap-arg wide, ctxscc and recclosure: -fields F
+	Fields      int         `json:"fields,omitempty"`     // wide, wrap -wrap-arg wide, ctxscc, recclosure and adapters: -fields F
 	Filled      int         `json:"filled,omitempty"`     // wide and wrap -wrap-arg wide: -filled K, when not 1
 	FlowSources []int       `json:"flow_sources"`
 	Hops        int         `json:"hops,omitempty"` // wide and wrap -wrap-arg wide: -hops H
@@ -98,8 +104,10 @@ type Meta struct {
 	PerFile     int         `json:"per_file"`
 	PerFunc     int         `json:"per_func,omitempty"`  // hooks only: -per-func Q, when not 100
 	Pkgs        int         `json:"pkgs,omitempty"`      // -pkgs P, only when the program is split (P > 1)
+	Place       string      `json:"place,omitempty"`     // adapters: -place, "app" or "dep"
 	Places      int         `json:"places,omitempty"`    // hooks only: -places P
 	Rebuild     int         `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
+	Rewrap      *int        `json:"rewrap,omitempty"`    // adapters only: -rewrap R (a pointer, since 0 is a value)
 	RunMaxN     int         `json:"run_max_n,omitempty"` // the largest N at which the program may be run, 0 for no limit
 	Schema      int         `json:"schema"`
 	Shape       string      `json:"shape"`
@@ -126,6 +134,7 @@ type Options struct {
 	API         int     // -api M (bigdep only); 0 is the default, DefaultAPI(N)
 	Knobs       KnobSet // the per-shape size flags that were given (see Knobs)
 	WrapArg     string  // -wrap-arg (wrap only): what the request is, "lane" (also "") or "wide"
+	Place       string  // -place (a placed shape only): where the library stands, "app" (also "") or "dep"
 	Root        string  // where truth/<lang>/_meta.json is read
 }
 
@@ -161,6 +170,9 @@ func (o Options) withDefaults() Options {
 	if o.Root == "" {
 		o.Root = "."
 	}
+	if sh, ok := ShapeByName(o.Shape); ok && sh.Placed && o.Place == "" {
+		o.Place = PlaceApp
+	}
 	return o
 }
 
@@ -172,6 +184,9 @@ func (o Options) Validate() error {
 	}
 	if !slices.Contains(Shapes, o.Shape) {
 		return fmt.Errorf("unknown shape %q (%s)", o.Shape, strings.Join(Shapes, ", "))
+	}
+	if sh, ok := ShapeByName(o.Shape); ok && !sh.Has(o.Lang) {
+		return sh.only()
 	}
 	maxN := MaxN
 	if sh, ok := ShapeByName(o.Shape); ok && sh.MaxN > 0 {
@@ -198,12 +213,20 @@ func (o Options) Validate() error {
 			return fmt.Errorf("-api %d: must be from 2 to -n %d", o.API, o.N)
 		}
 	}
+	if o.Place != "" {
+		if sh, _ := ShapeByName(o.Shape); !sh.Placed {
+			return fmt.Errorf("-place %q: shape %s has no placement", o.Place, o.Shape)
+		}
+		if o.Place != PlaceApp && o.Place != PlaceDep {
+			return fmt.Errorf("-place %q: app or dep", o.Place)
+		}
+	}
 	if err := o.validateKnobs(); err != nil {
 		return err
 	}
 	if o.Pkgs > 1 {
 		switch o.Shape {
-		case "bigdep", "wrapdep":
+		case "bigdep", "wrapdep", "adapters":
 			return fmt.Errorf("-pkgs %d: %s is one application and one dependency, not P packages", o.Pkgs, o.Shape)
 		case "scc", "ctxscc":
 			return fmt.Errorf("-pkgs %d: %s is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs, o.Shape)
@@ -310,12 +333,17 @@ func Generate(o Options) (Program, error) {
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
 	if sh, ok := ShapeByName(o.Shape); ok {
 		meta.RunMaxN = sh.RunMaxN
+		if sh.Placed {
+			meta.Place = o.Place
+		}
 	}
 	for _, k := range KnobsOf(o.form()) { // the knobs the shape takes, so the table drives the meta keys too
 		v := o.knob(k.Flag)
 		switch k.Flag {
 		case "fields":
 			meta.Fields = v
+		case "rewrap":
+			meta.Rewrap = &v
 		case "nest":
 			meta.Depth = &v
 		case "hops":
@@ -512,7 +540,7 @@ type Target struct {
 }
 
 // Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild,
-// n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, the packages programs of the shapes that registered -pkgs, the n12-wide
+// n12-dep (-place dep) for a placed shape, n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, the packages programs of the shapes that registered -pkgs, the n12-wide
 // program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
@@ -531,6 +559,10 @@ func Committed(root string) []Target {
 		}
 		if slices.ContainsFunc(KnobsOf(k.shape), func(e Knob) bool { return e.Flag == "rebuild" }) {
 			add("n12-rk", 12, 5, 1, KnobSet{"rebuild": 2, "filled": 3})
+		}
+		if sh, ok := ShapeByName(k.shape); ok && sh.Placed {
+			add("n12-dep", 12, 5, 1, nil)
+			ts[len(ts)-1].Opts.Place = PlaceDep
 		}
 		if k.shape == "ctxscc" {
 			add("n12-c0", 12, 5, 1, KnobSet{"closures": 0}) // direct calls only
@@ -606,8 +638,9 @@ func CheckDir(dir string) error {
 		return err
 	}
 	if m.RunMaxN > 0 && m.N > m.RunMaxN {
-		return fmt.Errorf("%s: -n %d is above run_max_n %d of shape %s: the run time of the program doubles with each level, so it is "+
-			"for static analysis only and is not run; its rows are checked at the sizes up to run_max_n", dir, m.N, m.RunMaxN, m.Shape)
+		sh, _ := ShapeByName(m.Shape)
+		return fmt.Errorf("%s: -n %d is above run_max_n %d of shape %s: %s, so it is for static analysis only and is not run; its rows "+
+			"are checked at the sizes up to run_max_n", dir, m.N, m.RunMaxN, m.Shape, sh.RunMaxWhy)
 	}
 	c, ok := langs[m.Lang]
 	if !ok {
