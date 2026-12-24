@@ -9,6 +9,18 @@ import (
 	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
+// one is the sources of a fixture of one file, "f".
+func one(src string) map[string][]byte { return map[string][]byte{"f": []byte(src)} }
+
+// needAnalyzer ends a test that asks Dart's analyzer when it cannot run.
+func needAnalyzer(t *testing.T) {
+	t.Helper()
+	testtool.Need(t, "dart")
+	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
+		testtool.Unavailable(t, "run `dart pub get` in grammar/dart first: %v", err)
+	}
+}
+
 func TestTextViaEntry(t *testing.T) {
 	src := `void e() {
   Set<int> xs = {};
@@ -86,7 +98,7 @@ void f() {
 		if strings.Contains(c.site, ").toList") {
 			off += strings.Index(c.site, ".toList") + 1
 		}
-		got, err := textViaEntry(src, src[off:], off)
+		got, err := textViaEntry(one(src), "f", src[off:], off)
 		if c.err != "" {
 			if err == nil || !strings.Contains(err.Error(), c.err) {
 				t.Errorf("%q: err %v, want %q", c.site, err, c.err)
@@ -133,10 +145,55 @@ func TestResolveDartFunctionApplyAndDynamicCall(t *testing.T) {
 		{"apply(c, []);\n}", "", "static type"},          // not an import prefix of the file
 	} {
 		off := strings.Index(src, c.site)
-		got, err := textViaEntry(src, src[off:], off)
+		got, err := textViaEntry(one(src), "f", src[off:], off)
 		if c.err == "" && (err != nil || got != c.want) || c.err != "" && (err == nil || !strings.Contains(err.Error(), c.err)) {
 			t.Errorf("%q: %q, %v", c.site, got, err)
 		}
+	}
+}
+
+// A member that the fixture may declare is not typed from the text: the analyzer decides.
+func TestTextViaEntryRefusesFixtureMembers(t *testing.T) {
+	const call = "void f() {\n  final H h = H();\n  await h.all();\n}\n"
+	const ext = "void f() {\n  final xs = [1];\n  xs.mine();\n}\n"
+	for _, c := range []struct {
+		name, src, other, site string
+	}{
+		{"own class", "class H {}\n" + call, "", "await h"},
+		{"class of another file", call, "class H {}\n", "await h"},
+		{"own extension", "extension E on List<int> {}\n" + ext, "", "mine();"},
+		{"extension of another file", ext, "extension on List<int> {}\n", "mine();"},
+	} {
+		off := strings.Index(c.src, c.site)
+		got, err := textViaEntry(map[string][]byte{"f": []byte(c.src), "g": []byte(c.other)}, "f", c.src[off:], off)
+		if err == nil || !strings.Contains(err.Error(), "may not be of the SDK") {
+			t.Errorf("%s: %q, %v", c.name, got, err)
+		}
+	}
+}
+
+// The directory of the analyzer process is removed when the process does not start or ends without an answer. A script
+// stands for `dart`.
+func TestTypeServerRemovesItsDirectory(t *testing.T) {
+	for name, script := range map[string]string{"never starts": "", "ends without an answer": "#!/bin/sh\nexit 1\n"} {
+		t.Run(name, func(t *testing.T) {
+			bin, tmp := t.TempDir(), t.TempDir()
+			if script != "" {
+				if err := os.WriteFile(filepath.Join(bin, "dart"), []byte(script), 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			t.Setenv("PATH", bin)
+			t.Setenv("TMPDIR", tmp)
+			var s dartTypeServer
+			if _, err := s.ask(one("void f() {}\n"), "f", 0, false); err == nil {
+				t.Fatal("no error")
+			}
+			left, err := os.ReadDir(tmp)
+			if err != nil || len(left) != 0 {
+				t.Errorf("left %v, %v", left, err)
+			}
+		})
 	}
 }
 
@@ -206,7 +263,7 @@ void f() {
 		if off < 0 {
 			t.Fatalf("site %q not in the source", c.site)
 		}
-		got, err := textViaEntry(src, src[off:], off)
+		got, err := textViaEntry(one(src), "f", src[off:], off)
 		if c.err != "" {
 			if err == nil || !strings.Contains(err.Error(), c.err) {
 				t.Errorf("%q: %q, %v, want error %q", c.site, got, err, c.err)
@@ -220,7 +277,7 @@ void f() {
 // A take of both forms: an `await` of an SDK getter whose source is an async* function, and a receiver that is a named
 // constructor without a written type.
 func TestTakeDartStaticsAndGetters(t *testing.T) {
-	testtool.Need(t, "dart")
+	needAnalyzer(t)
 	root := dartTakeRoot(t, "await-std", `import 'package:rivus_bench_rt/rt.dart';
 
 Stream<int> gen() async* {
@@ -280,6 +337,10 @@ class Node {
   List<int>? maybe;
 }
 
+extension E on List<int> {
+  void mine() {}
+}
+
 int cmp(int a, int b) => a - b;
 void use(Object? x) {}
 
@@ -315,6 +376,11 @@ Future<void> f(List<int> param, Node node, dynamic dyn, Object? obj, Stream<int>
   await Box().h.all; // own getter
   H.make(); // own constructor
   Box().l.sort(cmp); // inherited
+  final H th = H();
+  await th.first(); // typed own
+  final L tl = L();
+  tl.sort(cmp); // typed inherited
+  xs.mine(); // own extension
 }
 `
 
@@ -334,7 +400,7 @@ func siteIn(t *testing.T, src, mark, member string) int {
 }
 
 func TestDartAnalyzerViaEntry(t *testing.T) {
-	testtool.Need(t, "dart")
+	needAnalyzer(t)
 	srcs := map[string][]byte{"fixture.dart": []byte(analyzerSrc)}
 	for _, c := range []struct{ mark, member, want, err string }{
 		{"spread", "..sort", "List.sort", ""},
@@ -359,6 +425,9 @@ func TestDartAnalyzerViaEntry(t *testing.T) {
 		{"own field", "await ", "", "H.first is not declared in the SDK"},
 		{"own getter", "await ", "", "H.all is not declared in the SDK"},
 		{"inherited", "sort", "L.sort", ""},
+		{"typed own", "await ", "", "H.first is not declared in the SDK"},
+		{"typed inherited", "sort", "L.sort", ""},
+		{"own extension", "mine", "", "List.mine is not declared in the SDK"},
 	} {
 		off := siteIn(t, analyzerSrc, c.mark, c.member)
 		got, err := staticViaEntry(srcs, "fixture.dart", analyzerSrc[off:], off)
@@ -374,7 +443,7 @@ func TestDartAnalyzerViaEntry(t *testing.T) {
 
 // The text matching types a named constructor, so the analyzer's answer for a fixture's own one is asked for directly.
 func TestDartAnalyzerOwnConstructor(t *testing.T) {
-	testtool.Need(t, "dart")
+	needAnalyzer(t)
 	srcs := map[string][]byte{"fixture.dart": []byte(analyzerSrc)}
 	off := siteIn(t, analyzerSrc, "own constructor", "make")
 	got, err := analyzerViaEntry(srcs, "fixture.dart", analyzerSrc[off:], off)
@@ -385,7 +454,7 @@ func TestDartAnalyzerOwnConstructor(t *testing.T) {
 
 // On the forms that the text matching types, the analyzer gives the same entry.
 func TestDartViaEntryPathsAgree(t *testing.T) {
-	testtool.Need(t, "dart")
+	needAnalyzer(t)
 	const src = `import 'dart:async';
 
 Stream<int> ags() async* {}
@@ -418,7 +487,7 @@ Future<void> f() async {
 		"stream map": "toList", "getter": "await ", "await call": "await ", "await single": "await ", "apply": "apply",
 	} {
 		off := siteIn(t, src, mark, member)
-		text, err := textViaEntry(src, src[off:], off)
+		text, err := textViaEntry(one(src), "f", src[off:], off)
 		if err != nil {
 			t.Errorf("%s: text: %v", mark, err)
 		}
@@ -431,7 +500,7 @@ Future<void> f() async {
 
 // A take of a fixture with a cascade, which only the analyzer types.
 func TestTakeDartCascade(t *testing.T) {
-	testtool.Need(t, "dart")
+	needAnalyzer(t)
 	root := dartTakeRoot(t, "std-callback", `import 'package:rivus_bench_rt/rt.dart';
 
 int cmp(int a, int b) {
