@@ -109,10 +109,10 @@ dart_parts() { # <list> -> a ci.yml whose programs-dart job has these parts
   printf '  programs-dart:\n        part: [%s]\n' "$1" > "$neg/ci.yml"
   parts_diff "$neg/ci.yml" "$neg/programs" dart
 }
-want "a large program with no part is caught" "$(dart_parts 'docsearch, rest')" "dart: program 'memfs' is taken by 0 parts, not 1
+want "a large program with no part is caught" "$(dart_parts 'docsearch, sheet, rest')" "dart: program 'memfs' is taken by 0 parts, not 1
 dart: large program 'memfs' has no part of its own in programs-dart"
-want "a missing rest is caught" "$(dart_parts 'docsearch, memfs' | grep -c "program 'router' is taken by 0 parts")" "1"
-want "a repeated part is caught" "$(dart_parts 'docsearch, docsearch, memfs, rest')" "dart: program 'docsearch' is taken by 2 parts, not 1"
+want "a missing rest is caught" "$(dart_parts 'docsearch, memfs, sheet' | grep -c "program 'router' is taken by 0 parts")" "1"
+want "a repeated part is caught" "$(dart_parts 'docsearch, docsearch, memfs, sheet, rest')" "dart: program 'docsearch' is taken by 2 parts, not 1"
 
 [ "$fail" = 0 ] && echo "programs-mode_test: ok"
 exit "$fail"
