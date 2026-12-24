@@ -409,7 +409,7 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds
 		if e.AlsoReason != "" {
 			row["also_reason"] = e.AlsoReason
 		}
-		return row, checkCtxs(id, p.Reach.Uses.Ctxs, e, nil, nil)
+		return row, checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, nil, nil)
 	}
 	hops, hopKinds := []hop{}, []string{}
 	for _, v := range e.Via {
@@ -429,7 +429,7 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds
 		}
 		hops, hopKinds = append(hops, h), append(hopKinds, kinds[h.Site+" "+h.Callee])
 	}
-	if err := checkCtxs(id, p.Reach.Uses.Ctxs, e, hops, hopKinds); err != nil {
+	if err := checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, hops, hopKinds); err != nil {
 		return nil, err
 	}
 	ctxs := append([]string{}, e.Ctxs...)

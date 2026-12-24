@@ -31,7 +31,7 @@ func TestCheckCtxs(t *testing.T) {
 		if !c.e.Reached {
 			h = nil
 		}
-		err := checkCtxs("r--a--b", []string{"call", "elem", "field"}, c.e, h, c.kinds)
+		err := checkCtxs("go", "r--a--b", []string{"call", "elem", "field"}, c.e, h, c.kinds)
 		if (err == nil) != (len(c.want) == 0) {
 			t.Errorf("%s: %v", c.name, err)
 			continue
@@ -47,23 +47,28 @@ func TestCheckCtxs(t *testing.T) {
 func TestCheckCtxsOtherFile(t *testing.T) {
 	declared := []string{"call", "file", "pkg"}
 	for _, c := range []struct {
-		name, callee string
-		ctxs         []string
-		ok           bool
+		name, lang, callee string
+		ctxs               []string
+		want               string // the contexts that the error asks for; empty: no error
 	}{
-		{"the same file", "a.go:9:1 Put", []string{"call"}, true},
-		{"another file of the package", "b.go:9:1 Put", []string{"call"}, false},
-		{"another file, named file", "b.go:9:1 Put", []string{"call", "file"}, true},
-		{"another package, named pkg", "store/b.go:9:1 Put", []string{"call", "pkg"}, true},
-		{"a callee of std has no file", "std::thread::spawn", []string{"call"}, true},
-		{"no callee", "", []string{"call"}, true},
+		{"the same file", "go", "a.go:9:1 Put", []string{"call"}, ""},
+		{"Go: another file of the package", "go", "b.go:9:1 Put", []string{"call"}, "file"},
+		{"Go: another file of the package, named file", "go", "b.go:9:1 Put", []string{"call", "file"}, ""},
+		{"Go: another file of the package, named pkg alone", "go", "b.go:9:1 Put", []string{"call", "pkg"}, "file"},
+		{"Go: another package, named pkg", "go", "store/b.go:9:1 Put", []string{"call", "pkg"}, ""},
+		{"Go: another package, named file alone", "go", "store/b.go:9:1 Put", []string{"call", "file"}, "pkg"},
+		{"Dart: another file, named neither", "dart", "b.dart:9:1 put", []string{"call"}, "file|pkg"},
+		{"Dart: another file, named pkg", "dart", "b.dart:9:1 put", []string{"call", "pkg"}, ""},
+		{"Rust: another file, named file", "rust", "b.rs:9:1 put", []string{"call", "file"}, ""},
+		{"a callee of std has no file", "go", "std::thread::spawn", []string{"call"}, ""},
+		{"no callee", "go", "", []string{"call"}, ""},
 	} {
 		e := programs.Entry{Reached: true, Via: []string{"put"}, Ctxs: c.ctxs}
-		err := checkCtxs("r--a--b", declared, e, []hop{{Edge: "arg-param", Site: "a.go:3:4", Callee: c.callee}}, []string{""})
-		if c.ok && err != nil {
+		err := checkCtxs(c.lang, "r--a--b", declared, e, []hop{{Edge: "arg-param", Site: "a.go:3:4", Callee: c.callee}}, []string{""})
+		if c.want == "" && err != nil {
 			t.Errorf("%s: %v", c.name, err)
 		}
-		if !c.ok && (err == nil || !strings.Contains(err.Error(), `the arg-param hop into another file at layer "put" needs "file|pkg"`)) {
+		if c.want != "" && (err == nil || !strings.Contains(err.Error(), `the arg-param hop into another file at layer "put" needs "`+c.want+`"`)) {
 			t.Errorf("%s: %v", c.name, err)
 		}
 	}
