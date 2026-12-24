@@ -77,3 +77,31 @@ func ParseLevel(body []byte) (Level, bool) {
 	m.Orders = d.num()
 	return m, !d.bad
 }
+
+// Fill tells a member that an order has traded.
+type Fill struct {
+	Ref   string
+	State string
+	Price int
+	Qty   int
+}
+
+func (m Fill) Encode() []byte {
+	var e encoder
+	e.text(m.Ref, wRef)
+	e.text(m.State, wState)
+	e.num(m.Price)
+	e.num(m.Qty)
+	return e.frame(TFill)
+}
+
+// ParseFill reads the body of a Fill frame.
+func ParseFill(body []byte) (Fill, bool) {
+	d := decoder{body: body}
+	var m Fill
+	m.Ref = d.text(wRef)
+	m.State = d.text(wState)
+	m.Price = d.num()
+	m.Qty = d.num()
+	return m, !d.bad
+}

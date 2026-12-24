@@ -6,16 +6,23 @@ import (
 
 	"github.com/yagihash/rivus-bench/programs/go/exchange/account"
 	"github.com/yagihash/rivus-bench/programs/go/exchange/book"
+	"github.com/yagihash/rivus-bench/programs/go/exchange/ledger"
+	"github.com/yagihash/rivus-bench/programs/go/exchange/match"
+	"github.com/yagihash/rivus-bench/programs/go/exchange/settle"
+	"github.com/yagihash/rivus-bench/programs/go/exchange/tape"
 	"github.com/yagihash/rivus-bench/programs/go/exchange/wire"
 )
 
-// Out is what the gateway writes: replies to the members, the blotter of accepted orders, the audit trail and the
-// exposure report.
+// Out is what the gateway writes: replies to the members, the blotter of accepted orders, the audit trail, the
+// exposure report, the journal of the ledger, the tape and the settlement file.
 type Out interface {
 	Send(frame []byte)
 	Blot(o *book.Order)
 	Audit(line string)
 	Exposure(line string)
+	Post(e ledger.Entry)
+	Print(line string)
+	Settle(line string)
 }
 
 // Gateway is one session of the order gateway.
@@ -23,6 +30,9 @@ type Gateway struct {
 	stream   wire.Reframer
 	accounts *account.Registry
 	market   *book.Market
+	matcher  match.Matcher
+	ledger   *ledger.Ledger
+	tape     *tape.Tape
 	out      Out
 	routes   map[byte]func(body []byte) bool
 	lastID   int
@@ -30,7 +40,8 @@ type Gateway struct {
 
 // New returns a gateway that writes to out.
 func New(out Out) *Gateway {
-	g := &Gateway{accounts: account.NewRegistry(), market: book.NewMarket(), out: out}
+	market := book.NewMarket()
+	g := &Gateway{accounts: account.NewRegistry(), market: market, matcher: match.Matcher{Market: market}, ledger: ledger.New(), tape: tape.New(), out: out}
 	g.routes = map[byte]func(body []byte) bool{
 		wire.TOpen: func(body []byte) bool {
 			m, ok := wire.ParseOpen(body)
@@ -78,6 +89,13 @@ func New(out Out) *Gateway {
 			m, ok := wire.ParseExposure(body)
 			if ok {
 				g.exposure(m)
+			}
+			return ok
+		},
+		wire.TClose: func(body []byte) bool {
+			m, ok := wire.ParseClose(body)
+			if ok {
+				g.closeDay(m)
 			}
 			return ok
 		},
@@ -148,7 +166,11 @@ func (g *Gateway) enter(m wire.NewOrder) {
 	}
 	g.lastID++
 	o := &book.Order{ID: g.lastID, Ref: m.Ref, Account: m.Account, Symbol: m.Symbol, Side: m.Side, Qty: m.Qty, Price: m.Price, Note: m.Note}
-	g.place(a, o)
+	trades := g.matcher.Cross(o)
+	g.clear(trades)
+	if o.Qty > 0 {
+		g.place(a, o)
+	}
 	g.ack(o)
 	g.out.Blot(o)
 }
@@ -176,8 +198,11 @@ func (g *Gateway) modify(m wire.Modify) {
 		return
 	}
 	g.withdraw(a, o)
-	changed := &book.Order{ID: o.ID, Ref: o.Ref, Account: o.Account, Symbol: o.Symbol, Side: o.Side, Qty: m.Qty, Price: m.Price, Note: o.Note}
-	g.place(a, changed)
+	changed := &book.Order{ID: o.ID, Ref: o.Ref, Account: o.Account, Symbol: o.Symbol, Side: o.Side, Qty: m.Qty, Price: m.Price, Note: o.Note, Filled: o.Filled}
+	g.clear(g.matcher.Cross(changed))
+	if changed.Qty > 0 {
+		g.place(a, changed)
+	}
 	g.ack(changed)
 }
 
@@ -226,4 +251,32 @@ func (g *Gateway) exposure(m wire.Exposure) {
 		return
 	}
 	g.out.Exposure(a.Owner + " " + strconv.Itoa(a.Open))
+}
+
+// clear does what follows from the trades: the maker has less open, both sides are told, the ledger is posted and
+// the trade is printed.
+func (g *Gateway) clear(trades []match.Trade) {
+	for _, t := range trades {
+		if maker, ok := g.accounts.Find(t.Maker.Account); ok {
+			maker.Open -= t.Qty * t.Price
+		}
+		g.fill(t.Maker.Ref, t.MakerState, t.Price, t.Qty)
+		g.fill(t.Taker.Ref, t.TakerState, t.Price, t.Qty)
+		for _, e := range g.ledger.Record(t.Buyer(), t.Seller(), t.Price, t.Qty) {
+			g.out.Post(e)
+		}
+		line := g.tape.Add(t.Symbol, t.Price, t.Qty)
+		g.out.Print(line)
+	}
+}
+
+func (g *Gateway) fill(ref, state string, price, qty int) {
+	g.reply(wire.Fill{Ref: ref, State: state, Price: price, Qty: qty})
+}
+
+// closeDay writes the settlement file.
+func (g *Gateway) closeDay(m wire.Close) {
+	for _, s := range settle.Net(g.ledger, g.tape) {
+		g.out.Settle(s.Line(m.Day))
+	}
 }

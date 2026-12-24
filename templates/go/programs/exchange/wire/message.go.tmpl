@@ -9,9 +9,11 @@ const (
 	TCancelAll = 'K'
 	TDepth     = 'D'
 	TExposure  = 'E'
+	TClose     = 'Z'
 	TAck       = 'a'
 	TReject    = 'r'
 	TLevel     = 'v'
+	TFill      = 'f'
 )
 
 // The widths of the text fields.
@@ -22,6 +24,8 @@ const (
 	wSymbol  = 8
 	wNote    = 16
 	wText    = 64
+	wDay     = 12
+	wState   = 8
 )
 
 // Message is anything that can be put on the wire.
@@ -198,5 +202,24 @@ func ParseExposure(body []byte) (Exposure, bool) {
 	d := decoder{body: body}
 	var m Exposure
 	m.Account = d.text(wAccount)
+	return m, !d.bad
+}
+
+// Close asks for the settlement of the day.
+type Close struct {
+	Day string
+}
+
+func (m Close) Encode() []byte {
+	var e encoder
+	{{layer "cdy"}}e.text(m.Day, wDay)
+	return {{layer "kfr"}}e.frame(TClose)
+}
+
+// ParseClose reads the body of a Close frame.
+func ParseClose(body []byte) (Close, bool) {
+	d := decoder{body: body}
+	var m Close
+	{{layer "pdy"}}m.Day = d.text(wDay)
 	return m, !d.bad
 }
