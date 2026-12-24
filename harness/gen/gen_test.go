@@ -165,6 +165,56 @@ func TestRangeUnknownTypeIsAnError(t *testing.T) {
 	}
 }
 
+// The type of a range expression may be declared in another package of the program (Module): the body of an iterator function of one
+// is probed, that of a slice or a map is not, and Unprobed answers the same.
+func TestRangeTypesOfAnotherPackage(t *testing.T) {
+	m := NewModule(map[string][][]byte{
+		"x/model": {[]byte("package model\n\ntype List []int\n\ntype Index map[string]int\n")},
+		"x/query": {
+			[]byte("package query\n\nimport (\n\t\"iter\"\n\t\"x/model\"\n)\n\nfunc All() iter.Seq[model.Index] {\n\treturn nil\n}\n"),
+			[]byte("package query\n\nimport \"x/model\"\n\nfunc List() model.List {\n\treturn nil\n}\n\nfunc Index() model.Index {\n\treturn nil\n}\n"),
+		},
+	})
+	src := []byte(`package main
+
+import (
+	"x/model"
+	"x/query"
+)
+
+func fixture(p model.List) {
+	for range p {
+	}
+	for range query.List() {
+	}
+	for range query.Index() {
+	}
+	for range query.All() {
+	}
+}
+`)
+	out, errs := m.InsertProbesIn("a.go", src)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if n := strings.Count(string(out), "rt.PB("); n != 1 || !strings.Contains(string(out), `rt.PB("a.go:15:2 range-body")`) {
+		t.Errorf("want only the loop over the iterator probed:\n%s", out)
+	}
+	if u := m.Unprobed("a.go", out); len(u) != 0 {
+		t.Errorf("unprobed: %v", u)
+	}
+	if u := m.Unprobed("a.go", src); len(u) != 2 { // fixture and the iterator's body
+		t.Errorf("Unprobed on the bare source = %v, want 2 entries", u)
+	}
+	// a type that no package declares, or of a package that is not of the program, is still unknown
+	for _, expr := range []string{"query.Missing()", "other.Seq()"} {
+		_, errs := m.InsertProbesIn("a.go", []byte("package main\n\nimport (\n\t\"x/other\"\n\t\"x/query\"\n)\n\nfunc fixture() {\n\tfor range "+expr+" {\n\t}\n}\n"))
+		if len(errs) != 1 || !strings.Contains(errs[0], "type of the range expression is unknown") {
+			t.Errorf("%s: %v", expr, errs)
+		}
+	}
+}
+
 // Every function in the committed Go fixtures has a probe: nothing is silently left out.
 func TestCommittedFixturesAreFullyProbed(t *testing.T) {
 	files, _ := filepath.Glob("../../fixtures/go/*/fixture.go")
