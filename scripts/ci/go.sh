@@ -41,7 +41,7 @@ if [ "${1:-}" = codegen ]; then # the `codegen-go` job (G29: generated code and 
   exit 0
 fi
 if [ "${1:-}" = programs ]; then # the `programs-go` job (G15, G19: the programs and their truth)
-  # `programs [<holdout>|rest]`: the job is a matrix of parts, one for each holdout program plus `rest` (see programs_mode). No argument runs all.
+  # `programs [rest]`: the job is one part, `rest`, which takes every Go program (see programs_mode). No argument runs all.
   programs_mode go "${2:-}"
   exit 0
 fi

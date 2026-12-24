@@ -337,33 +337,35 @@ tree_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set "combos-$tree" --no-todo
 }
 
-# `programs_holdouts <lang>`: the names of the programs whose entry in programs/<lang>/_meta.json has `"role": "holdout"`, one per line, sorted.
-programs_holdouts() {
+# `programs_own_part <lang>`: the names of the programs that have their own part of the `programs-<lang>` job, one per line, sorted: those with more
+# than 1,000 pairs in programs/<lang>/_meta.json. Go has none: its job is one part.
+programs_own_part() {
   local meta=programs/$1/_meta.json
-  [ -f "$meta" ] || return 0
-  jq -r '.programs // {} | to_entries[] | select(.value.role == "holdout") | .key' "$meta" | sort
+  [ "$1" != go ] && [ -f "$meta" ] || return 0
+  jq -r '.programs // {} | to_entries[] | select(.value.pairs > 1000) | .key' "$meta" | sort
 }
 
-# `programs_mode <lang> [<holdout>|rest]`: the `programs-<lang>` job (G15, G19): the generated programs are compared with the commit, then the truth of each
+# `programs_mode <lang> [<program>|rest]`: the `programs-<lang>` job (G15, G19): the generated programs are compared with the commit, then the truth of each
 # program is taken, one program per command so that the log has a timing line per program ("programs <lang> <name>: N s"), and compared.
 # A program with an async context is taken 3 times inside the command (harness/programs/ptake). Nothing to do while the language has no
 # programs/<lang>. Go, Dart and Rust have a take.
-# The job is a matrix of parts (G31): one part for each holdout program (`role: holdout` in _meta.json), which takes that program alone, and `rest`,
-# which takes every other program and runs the grammar check (no part runs both; no argument runs everything). A holdout part whose program does not
-# exist yet says so and passes. The generated programs are compared in each part.
+# The job is a matrix of parts (G31, G33), chosen by size (programs_own_part): a part named after a large program takes that program alone, and `rest`
+# takes every other program and runs the grammar check (no part runs both; no argument runs everything). A part named after a program that does not
+# exist yet, or that is not large (yet), says so and passes: `rest` takes that program. The generated programs are compared in each part that has
+# something to take.
 programs_mode() {
   local lang=$1 part=${2:-}
-  case "$part" in "" | rest) ;; *[!a-z0-9]* | [0-9]*) echo "programs_mode: bad part '$part' (want a holdout program name or rest)" >&2; return 2 ;; esac
-  local holdouts
-  holdouts=$(programs_holdouts "$lang")
+  case "$part" in "" | rest) ;; *[!a-z0-9]* | [0-9]*) echo "programs_mode: bad part '$part' (want a program name or rest)" >&2; return 2 ;; esac
+  local own
+  own=$(programs_own_part "$lang")
   if [ -n "$part" ] && [ "$part" != rest ]; then
     if [ ! -d "programs/$lang/$part" ]; then
       echo "programs/$lang/$part does not exist yet: nothing to check"
       return 0
     fi
-    if ! grep -qx "$part" <<<"$holdouts"; then
-      echo "programs_mode: '$part' is not a holdout of programs/$lang/_meta.json (want a holdout program name or rest)" >&2
-      return 2
+    if ! grep -qx "$part" <<<"$own"; then
+      echo "programs/$lang/$part has no part of its own (programs_own_part): rest takes it"
+      return 0
     fi
   fi
   if [ ! -d "programs/$lang" ]; then
@@ -384,7 +386,7 @@ programs_mode() {
     case "$name" in truth | _*) continue ;; esac # the rule of ptake.Take (harness/programs/ptake): not programs
     if [ -n "$part" ] && [ "$part" != rest ]; then
       [ "$name" = "$part" ] || continue
-    elif [ "$part" = rest ] && grep -qx "$name" <<<"$holdouts"; then
+    elif [ "$part" = rest ] && grep -qx "$name" <<<"$own"; then
       continue
     fi
     start=$SECONDS
