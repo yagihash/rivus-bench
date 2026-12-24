@@ -47,8 +47,12 @@ func statement() {
 	{{layer "sprice"}}d.write("B1", strconv.Itoa(f.Price))
 	{{layer "sother"}}d.write("A2", f.Other)
 	{{layer "scost"}}d.write("B2", strconv.Itoa(f.Cost))
-	{{layer "srate"}}d.write("C1", "=B1*"+strconv.Itoa(u.Rate)+"/100")
-	d.write("C2", "=B2*"+strconv.Itoa(u.Rate)+"/100")
+	{{layer "srate"}}d.write("D1", strconv.Itoa(u.Rate))
+	if u.Rate < 0 || u.Rate > 500 {
+		d.fail("rate out of range: " + strconv.Itoa(u.Rate))
+	}
+	d.write("C1", "=B1*D1/100")
+	d.write("C2", "=B2*D1/100")
 	{{layer "smoney"}}d.styles.Set(2, format.Money{Symbol: u.Currency})
 	lay := report.Layout{Heading: u.Heading, Columns: []string{"item", u.Column}, Footer: u.Footer}
 	{{layer "spage"}}d.page(area("A1", "B2"), lay)

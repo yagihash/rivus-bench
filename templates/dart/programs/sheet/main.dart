@@ -146,8 +146,12 @@ void statement() {
   desk.{{layer "sprice"}}write('B1', '${f.price}');
   desk.{{layer "sother"}}write('A2', f.other);
   desk.{{layer "scost"}}write('B2', '${f.cost}');
-  desk.{{layer "srate"}}write('C1', '=B1*${u.rate}/100');
-  desk.write('C2', '=B2*${u.rate}/100');
+  desk.{{layer "srate"}}write('D1', '${u.rate}');
+  if (u.rate < 0 || u.rate > 500) {
+    desk.fail('rate out of range: ${u.rate}');
+  }
+  desk.write('C1', '=B1*D1/100');
+  desk.write('C2', '=B2*D1/100');
   desk.styles.{{layer "smoney"}}set(2, Money(u.currency));
   final layout = Layout(heading: u.heading, columns: ['item', u.column], footer: u.footer);
   desk.{{layer "spage"}}page(_area('A1', 'B2'), layout);
