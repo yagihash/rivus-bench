@@ -38,3 +38,15 @@ func TestDecisions(t *testing.T) {
 		t.Fatal(err, o)
 	}
 }
+
+func TestPick(t *testing.T) {
+	all := map[string]func(){"a": func() {}, "b": func() {}, "c": func() {}}
+	for names, want := range map[string]int{"": 3, "b": 1, "a,c": 2} {
+		if got, err := Pick(all, names); err != nil || len(got) != want {
+			t.Errorf("Pick(%q): %d scenarios, %v", names, len(got), err)
+		}
+	}
+	if _, err := Pick(all, "a,x"); err == nil {
+		t.Error("a name that is no scenario must be an error")
+	}
+}
