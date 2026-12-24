@@ -67,8 +67,8 @@ func Meta(root, lang string) ([]byte, error) {
 	if lang == "dart" { // the fixtures that import a hosted dependency, and the pub cache that has it (docs/SPEC.md §11)
 		m["pub_cache"] = map[string]any{"dir": truth.DartPubCache, "axes": []string{"hostdep", "throwdep"}}
 	}
-	if lang == "go" { // the same for Go: the module below the root's vendor/ (docs/SPEC.md §11)
-		m["vendor"] = map[string]any{"dir": "vendor", "module": "example.invalid/rbhostdep", "version": "v1.0.0", "axes": []string{"options"}}
+	if lang == "go" { // the same for Go, with the module cache that has the dependency (gomod.go)
+		m["mod_cache"] = map[string]any{"dir": GoModCache, "module": goDepModule, "version": goDepVersion, "axes": []string{"options"}}
 	}
 	return truth.Canon(m)
 }

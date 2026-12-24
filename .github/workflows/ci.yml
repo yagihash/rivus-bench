@@ -125,7 +125,6 @@ jobs:
               - 'templates/**'
               - 'README.md'
               - 'docs/SPEC.md' # read by a test of harness/truth
-              - 'vendor/**' # the dependency of the Go axis options; a test of harness/repocheck reads it
             go:
               - *common
               - *go-inputs
@@ -219,7 +218,6 @@ jobs:
               - 'scripts/ci/go.sh'
               - 'axes/go/**'
               - 'templates/go/axes/**'
-              - 'vendor/**' # the options axis builds from it
             axes-dart:
               - *common
               - *harness-dart
