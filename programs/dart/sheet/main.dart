@@ -136,7 +136,7 @@ void intake() {
   desk.save(_area('A3', 'C3'));
 }
 
-/// Prices two lines, shows them with the tax on each as money and saves the sum of the tax.
+/// Prices two lines, shows each with its amount as money and saves the sum of the tax on them.
 void statement() {
   
   final desk = Desk();
@@ -146,8 +146,12 @@ void statement() {
   desk.write('B1', '${f.price}');
   desk.write('A2', f.other);
   desk.write('B2', '${f.cost}');
-  desk.write('C1', '=B1*${u.rate}/100');
-  desk.write('C2', '=B2*${u.rate}/100');
+  desk.write('D1', '${u.rate}');
+  if (u.rate < 0 || u.rate > 500) {
+    desk.fail('rate out of range: ${u.rate}');
+  }
+  desk.write('C1', '=B1*D1/100');
+  desk.write('C2', '=B2*D1/100');
   desk.styles.set(2, Money(u.currency));
   final layout = Layout(heading: u.heading, columns: ['item', u.column], footer: u.footer);
   desk.page(_area('A1', 'B2'), layout);
