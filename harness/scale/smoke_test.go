@@ -71,7 +71,7 @@ func TestScaleSmokeShapes(t *testing.T) {
 }
 
 // TestShapeWithTwoLanguages: a shape that does not have a language is refused there by name, needs no renderer there, and is skipped
-// there by scale_smoke. No shape of the table is one yet, so the test makes it.
+// there by scale_smoke. The test makes a shape of its own, so it does not depend on which shapes of the table are such.
 func TestShapeWithTwoLanguages(t *testing.T) {
 	two := Shape{Name: "two", Langs: []string{"go", "dart"}}
 	savedT, savedS := ShapeTables, Shapes

@@ -56,6 +56,8 @@ type Shape struct {
 	// Placed says that the shape's library (types and function bodies) stands in the application or in a dependency, as -place
 	// says. The application keeps the entry, the construction and every source and sink call, so the rows are the same in both.
 	Placed bool
+	// WithThrow is the table of the same shape for -throw (whether it throws). Nil for a shape without the option.
+	WithThrow func(throw bool) Shape
 }
 
 // Has says whether the shape exists in the language.
@@ -102,7 +104,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep and adapters.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters and unwind.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -165,6 +167,7 @@ var ShapeTables = []Shape{
 	twice(),
 	wrapdep(),
 	adapters(),
+	unwind(true),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -252,6 +255,28 @@ func adapters() Shape {
 		Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 0}, {Src: 1, Sink: 1}} },
 		MaxN:  adaptersMaxN, RunMaxN: adaptersRunMaxN, RunMaxWhy: "a call runs through every wrapper, and larger chains were not run",
 		Placed: true}
+}
+
+// unwindMaxN is the largest -n of unwind: at 5000 levels the Dart program overflows its stack.
+const unwindMaxN = 1000
+
+// unwind is N levels of nested closures that build a tree through a builder: each level adds -siblings elements and nests the next
+// level in the last one. The deepest one takes a name (source 2) and an attribute (source 1) and, unless -throw no, throws a payload
+// that holds the builder and the current node; the outermost function catches it. Source 0 is the name of the root. The catch sinks
+// the node's attribute (sink 0) and the root's name (sink 1), and the code after it sinks the root's name (sink 2). Without the
+// throw the catch never runs: sinks 0 and 1 are dry, their control is source 1, and source 2, which then has no other row, takes a
+// control at sink 2.
+//
+// It is Go and Dart only because no Rust form was asked for; Rust can express it (panic_any, catch_unwind), so it is not n/a.
+func unwind(throw bool) Shape {
+	s := Shape{Name: "unwind", Langs: []string{"go", "dart"}, Functions: plus(4), Types: fixed(3), Sources: fixed(3), Sinks: fixed(3),
+		Units: func(int) []Unit { return []Unit{{Sources: []int{1, 0, 2}, Sinks: []int{0, 1, 2}}} },
+		Reach: func(int) []Reach { return []Reach{{Src: 1, Sink: 0}, {Src: 0, Sink: 1}, {Src: 0, Sink: 2}} },
+		MaxN:  unwindMaxN, Placed: true, OwnSink: func(int, int) int { return 2 }, WithThrow: unwind}
+	if !throw {
+		s.Reach = func(int) []Reach { return []Reach{{Src: 0, Sink: 2}} }
+	}
+	return s
 }
 
 // adapterLevels is the wrapper class of each level of adapters, from the inside out: n-1+rewrap levels over the n-1 classes.

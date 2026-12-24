@@ -29,7 +29,7 @@ func dartAdapters(o Options) (Program, error) {
 			b.WriteString("import '" + barrelImport + "';\n") // the interfaces, which l0000 declares
 		} else {
 			for _, l := range lanes {
-				fmt.Fprintf(&b, "\nabstract interface class %s {\n  void transact(void Function(%s) fn);\n}\n", adapterType(l, "Driver"), l.Type)
+				fmt.Fprintf(&b, "\nabstract interface class %s {\n  void transact(void Function(%s) fn);\n}\n", laneType(l, "Driver"), l.Type)
 			}
 		}
 		for c := f * o.PerFile; c < min(o.N, (f+1)*o.PerFile); c++ {
@@ -45,14 +45,14 @@ func dartAdapters(o Options) (Program, error) {
 
 	file := dartUnitFile(0)
 	path := appPath + file
-	at := newAdapterSites()
+	at := newLaneSites()
 	w := &Writer{Indent: "  "}
 	w.Line("import '" + appImport + "';")
 	w.Line("import 'bench.dart';")
 	levels := adapterLevels(o.N, o.knob("rewrap"))
 	for _, l := range lanes {
 		src, sink := at.lane(l)
-		driver := adapterType(l, "Driver")
+		driver := laneType(l, "Driver")
 		w.Line("")
 		w.Line(fmt.Sprintf("void %slogged(%s v) {", l.Prefix, l.Type))
 		w.Open()
@@ -110,7 +110,7 @@ func dartAdapters(o Options) (Program, error) {
 
 // dartAdapterClass writes class c.
 func dartAdapterClass(b *strings.Builder, o Options, l Lane, c int) {
-	name, driver := adapterClass(l, c), adapterType(l, "Driver")
+	name, driver := adapterClass(l, c), laneType(l, "Driver")
 	kind := (c - 1) % adapterKinds // of a wrapper
 	var params []string
 	fmt.Fprintf(b, "\nclass %s implements %s {\n", name, driver)

@@ -14,7 +14,7 @@ import (
 
 // runScale is gen-scale and check-scale.
 //
-//	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-api M] [-fields F] [-nest D] [-hops H] [-rebuild R] [-filled K] [-levels L] [-depth D] [-closures C] [-calls K] [-places P] [-per-func Q] [-wrap-arg lane|wide] [-rewrap R] [-place app|dep] [-root .]
+//	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-api M] [-fields F] [-nest D] [-hops H] [-rebuild R] [-filled K] [-levels L] [-depth D] [-closures C] [-calls K] [-places P] [-per-func Q] [-wrap-arg lane|wide] [-rewrap R] [-place app|dep] [-siblings W] [-throw yes|no] [-root .]
 //	harness gen-scale -committed -lang L [-root .]
 //	harness check-scale -lang L [-only globs] [-root .]
 //	harness check-scale -dir dir
@@ -35,7 +35,8 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 		knobs[k.Flag] = fs.Int(k.Flag, k.Def, "gen-scale: "+k.Help())
 	}
 	wrapArg := fs.String("wrap-arg", "", "gen-scale: wrap, what the request is: lane (the default) or wide (then the knobs of wide apply)")
-	place := fs.String("place", "", "gen-scale: -shape adapters, where the library stands: app (the default) or dep, a dependency")
+	place := fs.String("place", "", "gen-scale: -shape adapters or unwind, where the library stands: app (the default) or dep, a dependency")
+	throw := fs.String("throw", "", "gen-scale: -shape unwind, whether the deepest element throws: yes (the default) or no")
 	committed := fs.Bool("committed", false, "gen-scale: write every committed perf/<lang>/ program")
 	only := fs.String("only", "", "check-scale: only the committed programs whose perf path matches one of these globs (comma-separated)")
 	dir := fs.String("dir", "", "check-scale: check one generated directory")
@@ -103,7 +104,7 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if *committed {
-		if *lang == "" || *out != "" || *shape != "" || *n != 0 || len(given) > 0 || *wrapArg != "" || *place != "" {
+		if *lang == "" || *out != "" || *shape != "" || *n != 0 || len(given) > 0 || *wrapArg != "" || *place != "" || *throw != "" {
 			fmt.Fprintln(stderr, "gen-scale: -committed takes -lang (and -root) only")
 			return 2
 		}
@@ -135,7 +136,7 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "gen-scale: -out is required")
 		return 2
 	}
-	o := scale.Options{Lang: *lang, Shape: *shape, N: *n, Types: *typ, PerFile: *perFile, Pkgs: *pkgs, API: *api, Knobs: given, WrapArg: *wrapArg, Place: *place, Root: *root}
+	o := scale.Options{Lang: *lang, Shape: *shape, N: *n, Types: *typ, PerFile: *perFile, Pkgs: *pkgs, API: *api, Knobs: given, WrapArg: *wrapArg, Place: *place, Throw: *throw, Root: *root}
 	if err := o.Validate(); err != nil {
 		fmt.Fprintln(stderr, "gen-scale:", err)
 		return 2

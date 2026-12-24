@@ -185,7 +185,7 @@ smoke_deps() {
   esac
 }
 
-# `scale_smoke <lang> <build-fn>`: the smoke build: every shape at N = 1000 (int lane), ctxscc also with -calls 2, adapters also with
+# `scale_smoke <lang> <build-fn>`: the smoke build: every shape at N = 1000 (int lane), ctxscc also with -calls 2, adapters and unwind also with
 # -place dep, and chain and dispatch at -n 1000 -pkgs 100, are generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
 # <build-fn> is a function of the calling script, called as `<build-fn> <name> <smoke dir>` inside the generated directory.
 # `smoke_deps` first prepares the dependency of a program that has one. `skip` lists, as <lang>:<shape>, the pairs that do not exist
@@ -193,7 +193,7 @@ smoke_deps() {
 scale_smoke() {
   local lang=$1 build=$2 smoke="$RUNNER_TEMP/scale-smoke-$1" shape i rlib failed=0
   local pids=() names=()
-  local skip=""
+  local skip="rust:unwind"
   group "Scale smoke: build every shape at N = 1000"
   rm -rf "$smoke"
   mkdir -p "$smoke"
@@ -203,7 +203,7 @@ scale_smoke() {
     shift
     "$smoke/harness" gen-scale -lang "$lang" -n 1000 -type int -out "$smoke/$name" "$@" && (cd "$smoke/$name" && smoke_deps "$lang" "$name" "$smoke" && "$build" "$name" "$smoke")
   }
-  for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk ctxscc hooks recclosure twice wrapdep adapters; do
+  for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk ctxscc hooks recclosure twice wrapdep adapters unwind; do
     case " $skip " in *" $lang:$shape "*) continue ;; esac
     _smoke_one "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
     pids+=($!)
@@ -215,6 +215,11 @@ scale_smoke() {
   _smoke_one adapters-dep -shape adapters -place dep >"$smoke/adapters-dep.log" 2>&1 &
   pids+=($!)
   names+=("adapters-dep")
+  if [ "$lang" != rust ]; then
+    _smoke_one unwind-dep -shape unwind -place dep >"$smoke/unwind-dep.log" 2>&1 &
+    pids+=($!)
+    names+=("unwind-dep")
+  fi
   for shape in chain dispatch; do
     _smoke_one "$shape-p100" -shape "$shape" -pkgs 100 >"$smoke/$shape-p100.log" 2>&1 &
     pids+=($!)

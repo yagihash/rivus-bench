@@ -24,13 +24,19 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind"}
 )
 
 // The values of -place.
 const (
 	PlaceApp = "app"
 	PlaceDep = "dep"
+)
+
+// The values of -throw.
+const (
+	ThrowYes = "yes"
+	ThrowNo  = "no"
 )
 
 // Limits of -n. A shape may have a lower upper limit (Shape.MaxN).
@@ -65,8 +71,8 @@ type Counts struct {
 	Files       int `json:"files"`
 	Functions   int `json:"functions"`
 	ImportEdges int `json:"import_edges,omitempty"`      // -pkgs only: imports between the packages (see Shape.Pkgs)
-	LibFiles    int `json:"library_files,omitempty"`     // bigdep, wrapdep and adapters -place dep only: the files of the dependency
-	LibFuncs    int `json:"library_functions,omitempty"` // bigdep, wrapdep and adapters -place dep only: the functions of the dependency, which Functions includes
+	LibFiles    int `json:"library_files,omitempty"`     // bigdep, wrapdep and a placed shape with -place dep only: the files of the dependency
+	LibFuncs    int `json:"library_functions,omitempty"` // bigdep, wrapdep and a placed shape with -place dep only: the functions of the dependency, which Functions includes
 	Lines       int `json:"lines"`
 	Packages    int `json:"packages,omitempty"` // -pkgs only: the packages the units are split into, and the api package of dispatch
 	Rows        int `json:"rows"`
@@ -90,7 +96,7 @@ type Meta struct {
 	Closures    *int        `json:"closures,omitempty"` // ctxscc only: -closures C (a pointer, since 0 is a value)
 	Complete    bool        `json:"complete"`
 	Counts      Counts      `json:"counts"`
-	Dependency  *Dependency `json:"dependency,omitempty"` // wrapdep and adapters -place dep only
+	Dependency  *Dependency `json:"dependency,omitempty"` // wrapdep and a placed shape with -place dep only
 	Depth       *int        `json:"depth,omitempty"`      // wide and wrap -wrap-arg wide: -nest D, as of hooks (a pointer, since 0 is a value); recvswap: -depth D
 	Fields      int         `json:"fields,omitempty"`     // wide, wrap -wrap-arg wide, ctxscc, recclosure and adapters: -fields F
 	Filled      int         `json:"filled,omitempty"`     // wide and wrap -wrap-arg wide: -filled K, when not 1
@@ -104,13 +110,15 @@ type Meta struct {
 	PerFile     int         `json:"per_file"`
 	PerFunc     int         `json:"per_func,omitempty"`  // hooks only: -per-func Q, when not 100
 	Pkgs        int         `json:"pkgs,omitempty"`      // -pkgs P, only when the program is split (P > 1)
-	Place       string      `json:"place,omitempty"`     // adapters: -place, "app" or "dep"
+	Place       string      `json:"place,omitempty"`     // adapters and unwind: -place, "app" or "dep"
 	Places      int         `json:"places,omitempty"`    // hooks only: -places P
 	Rebuild     int         `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
 	Rewrap      *int        `json:"rewrap,omitempty"`    // adapters only: -rewrap R (a pointer, since 0 is a value)
 	RunMaxN     int         `json:"run_max_n,omitempty"` // the largest N at which the program may be run, 0 for no limit
 	Schema      int         `json:"schema"`
 	Shape       string      `json:"shape"`
+	Siblings    int         `json:"siblings,omitempty"` // unwind only: -siblings W
+	Throw       string      `json:"throw,omitempty"`    // unwind only: -throw, "yes" or "no"
 	Toolchain   string      `json:"toolchain"`
 	Types       []string    `json:"types"`
 	Window      int         `json:"window,omitempty"`   // recvswap only: W, the nodes one call walks
@@ -135,6 +143,7 @@ type Options struct {
 	Knobs       KnobSet // the per-shape size flags that were given (see Knobs)
 	WrapArg     string  // -wrap-arg (wrap only): what the request is, "lane" (also "") or "wide"
 	Place       string  // -place (a placed shape only): where the library stands, "app" (also "") or "dep"
+	Throw       string  // -throw (unwind only): whether the deepest element throws, "yes" (also "") or "no"
 	Root        string  // where truth/<lang>/_meta.json is read
 }
 
@@ -172,6 +181,9 @@ func (o Options) withDefaults() Options {
 	}
 	if sh, ok := ShapeByName(o.Shape); ok && sh.Placed && o.Place == "" {
 		o.Place = PlaceApp
+	}
+	if sh, ok := ShapeByName(o.Shape); ok && sh.WithThrow != nil && o.Throw == "" {
+		o.Throw = ThrowYes
 	}
 	return o
 }
@@ -221,12 +233,20 @@ func (o Options) Validate() error {
 			return fmt.Errorf("-place %q: app or dep", o.Place)
 		}
 	}
+	if o.Throw != "" {
+		if sh, _ := ShapeByName(o.Shape); sh.WithThrow == nil {
+			return fmt.Errorf("-throw %q: shape %s has no -throw", o.Throw, o.Shape)
+		}
+		if o.Throw != ThrowYes && o.Throw != ThrowNo {
+			return fmt.Errorf("-throw %q: yes or no", o.Throw)
+		}
+	}
 	if err := o.validateKnobs(); err != nil {
 		return err
 	}
 	if o.Pkgs > 1 {
 		switch o.Shape {
-		case "bigdep", "wrapdep", "adapters":
+		case "bigdep", "wrapdep", "adapters", "unwind":
 			return fmt.Errorf("-pkgs %d: %s is one application and one dependency, not P packages", o.Pkgs, o.Shape)
 		case "scc", "ctxscc":
 			return fmt.Errorf("-pkgs %d: %s is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs, o.Shape)
@@ -336,10 +356,15 @@ func Generate(o Options) (Program, error) {
 		if sh.Placed {
 			meta.Place = o.Place
 		}
+		if sh.WithThrow != nil {
+			meta.Throw = o.Throw
+		}
 	}
 	for _, k := range KnobsOf(o.form()) { // the knobs the shape takes, so the table drives the meta keys too
 		v := o.knob(k.Flag)
 		switch k.Flag {
+		case "siblings":
+			meta.Siblings = v
 		case "fields":
 			meta.Fields = v
 		case "rewrap":
@@ -540,7 +565,8 @@ type Target struct {
 }
 
 // Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild,
-// n12-dep (-place dep) for a placed shape, n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, the packages programs of the shapes that registered -pkgs, the n12-wide
+// n12-dep (-place dep) for a placed shape, n12-nothrow and
+// n12-nothrow-dep (-throw no) of a shape with -throw, n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, the packages programs of the shapes that registered -pkgs, the n12-wide
 // program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
@@ -563,6 +589,14 @@ func Committed(root string) []Target {
 		if sh, ok := ShapeByName(k.shape); ok && sh.Placed {
 			add("n12-dep", 12, 5, 1, nil)
 			ts[len(ts)-1].Opts.Place = PlaceDep
+		}
+		if sh, ok := ShapeByName(k.shape); ok && sh.WithThrow != nil {
+			add("n12-nothrow", 12, 5, 1, nil)
+			ts[len(ts)-1].Opts.Throw = ThrowNo
+			if sh.Placed {
+				add("n12-nothrow-dep", 12, 5, 1, nil)
+				ts[len(ts)-1].Opts.Throw, ts[len(ts)-1].Opts.Place = ThrowNo, PlaceDep
+			}
 		}
 		if k.shape == "ctxscc" {
 			add("n12-c0", 12, 5, 1, KnobSet{"closures": 0}) // direct calls only
