@@ -2,6 +2,7 @@ package ptake
 
 import (
 	"fmt"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -39,28 +40,34 @@ var kindCtxs = map[string][]string{
 	"await-std":    {"then"},
 }
 
-// otherFileCtxs is the rule of docs/SPEC.md §8 for a hop into another file than its site: the other file is of the same package (file)
-// or of another one (pkg).
-var otherFileCtxs = []string{"file", "pkg"}
-
 // position is a site or a callee that is in a file: <file>:<line>:<col>, then the callee's name. A callee of std is a name alone.
 var position = regexp.MustCompile(`^([^ :]+):\d+:\d+`)
 
-// intoOtherFile says whether the hop goes into a function that is in another file than its site.
-func (h hop) intoOtherFile() bool {
+// otherFileCtxs is the rule of docs/SPEC.md §8 for a hop into another file than its site: the contexts of which the row names one,
+// none for a hop that stays in its file. In Go a directory is a package, so the other file is of the same package (file) or of
+// another one (pkg). The files of Dart and Rust do not follow the Go layout, so there either of the two will do.
+func (h hop) otherFileCtxs(lang string) []string {
 	site, callee := position.FindStringSubmatch(h.Site), position.FindStringSubmatch(h.Callee)
-	return site != nil && callee != nil && site[1] != callee[1]
+	switch {
+	case site == nil || callee == nil || site[1] == callee[1]:
+		return nil
+	case lang != "go":
+		return []string{"file", "pkg"}
+	case path.Dir(site[1]) == path.Dir(callee[1]):
+		return []string{"file"}
+	}
+	return []string{"pkg"}
 }
 
 // checkCtxs checks that the ctxs of an entry of reach.json agree with its via, and that the program declares those of a reached entry
 // in uses.ctxs
-// (declared): hops are those of the via, in its order, and kinds are the implicit-call kinds of their calls ("" for a hop that is
+// (declared): lang is the program's language, hops are those of the via, in its order, and kinds are the implicit-call kinds of their calls ("" for a hop that is
 // none).
 //
 // A context that a hop needs and ctxs does not have is an error. The other direction, a context that nothing on the path gives, cannot
 // be decided for a reached entry, and is not checked: via names only the layers that a template marks, not every step of the path, and
 // no edge gives call alone, nor does a path need a hop to go into another file or package. It is decided for a control, which has no path: its ctxs must be empty.
-func checkCtxs(id string, declared []string, e programs.Entry, hops []hop, kinds []string) error {
+func checkCtxs(lang, id string, declared []string, e programs.Entry, hops []hop, kinds []string) error {
 	bad := func(why string) error {
 		return fmt.Errorf("%s: ctxs %v does not agree with via %v: %s", id, e.Ctxs, e.Via, why)
 	}
@@ -85,9 +92,7 @@ func checkCtxs(id string, declared []string, e programs.Entry, hops []hop, kinds
 	for i, h := range hops {
 		need(h.Edge+" hop", e.Via[i], edgeCtxs[h.Edge])
 		need(kinds[i]+" call", e.Via[i], kindCtxs[kinds[i]])
-		if h.intoOtherFile() {
-			need(h.Edge+" hop into another file", e.Via[i], otherFileCtxs)
-		}
+		need(h.Edge+" hop into another file", e.Via[i], h.otherFileCtxs(lang))
 	}
 	if len(wrong) > 0 {
 		return bad(strings.Join(wrong, "; "))
