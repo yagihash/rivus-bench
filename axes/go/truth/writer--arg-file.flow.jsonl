@@ -1,2 +1,2 @@
-{"axis":"writer","fixture":"writer--arg-file","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--arg-file--string","sink":"fixture.go:37:2","source":"fixture.go:35:7","type":"string","variant":"arg-file"}
-{"axis":"writer","fixture":"writer--arg-file","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--arg-file--string","sink":"fixture.go:25:2","source":"fixture.go:23:7","type":"string","variant":"arg-file"}
+{"axis":"writer","fixture":"writer--arg-file","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--arg-file--string","sink":"fixture.go:38:2","source":"fixture.go:36:7","type":"string","variant":"arg-file"}
+{"axis":"writer","fixture":"writer--arg-file","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--arg-file--string","sink":"fixture.go:26:2","source":"fixture.go:24:7","type":"string","variant":"arg-file"}

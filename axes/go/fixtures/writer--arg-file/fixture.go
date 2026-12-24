@@ -20,10 +20,10 @@ func flow_string() {rt.P("fixture.go:17:6 flow_string")
 	if err != nil {
 		return
 	}
+	defer f.Close()
 	s := sourceString()
 	emit(&b, s)
 	sinkString(b.String())
-	f.Close()
 }
 
 func ctrl_string() {rt.P("fixture.go:29:6 ctrl_string")
@@ -32,10 +32,10 @@ func ctrl_string() {rt.P("fixture.go:29:6 ctrl_string")
 	if err != nil {
 		return
 	}
+	defer f.Close()
 	s := sourceString()
 	emit(f, s)
 	sinkString(b.String())
-	f.Close()
 }
 
 var flowVariants = map[string]func(){

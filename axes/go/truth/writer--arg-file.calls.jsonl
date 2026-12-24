@@ -1,2 +1,2 @@
-{"callee":"fixture.go:13:6 emit","fixture":"writer--arg-file","implicit":false,"site":"fixture.go:24:2"}
-{"callee":"fixture.go:13:6 emit","fixture":"writer--arg-file","implicit":false,"site":"fixture.go:36:2"}
+{"callee":"fixture.go:13:6 emit","fixture":"writer--arg-file","implicit":false,"site":"fixture.go:25:2"}
+{"callee":"fixture.go:13:6 emit","fixture":"writer--arg-file","implicit":false,"site":"fixture.go:37:2"}
