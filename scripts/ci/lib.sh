@@ -178,10 +178,12 @@ smoke_deps() {
 # `scale_smoke <lang> <build-fn>`: the smoke build: every shape at N = 1000 (int lane), ctxscc also with -calls 2, and chain and dispatch at
 # -n 1000 -pkgs 100, are generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
 # <build-fn> is a function of the calling script, called as `<build-fn> <name> <smoke dir>` inside the generated directory.
-# `smoke_deps` first prepares the dependency of a program that has one.
+# `smoke_deps` first prepares the dependency of a program that has one. `skip` lists, as <lang>:<shape>, the pairs that do not exist
+# (Shape.Langs of harness/scale), separated by spaces; TestScaleSmokeShapes checks it.
 scale_smoke() {
   local lang=$1 build=$2 smoke="$RUNNER_TEMP/scale-smoke-$1" shape i rlib failed=0
   local pids=() names=()
+  local skip=""
   group "Scale smoke: build every shape at N = 1000"
   rm -rf "$smoke"
   mkdir -p "$smoke"
@@ -192,6 +194,7 @@ scale_smoke() {
     "$smoke/harness" gen-scale -lang "$lang" -n 1000 -type int -out "$smoke/$name" "$@" && (cd "$smoke/$name" && smoke_deps "$lang" "$name" "$smoke" && "$build" "$name" "$smoke")
   }
   for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk ctxscc hooks recclosure twice wrapdep; do
+    case " $skip " in *" $lang:$shape "*) continue ;; esac
     _smoke_one "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
     pids+=($!)
     names+=("$shape")

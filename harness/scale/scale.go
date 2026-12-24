@@ -173,6 +173,9 @@ func (o Options) Validate() error {
 	if !slices.Contains(Shapes, o.Shape) {
 		return fmt.Errorf("unknown shape %q (%s)", o.Shape, strings.Join(Shapes, ", "))
 	}
+	if sh, ok := ShapeByName(o.Shape); ok && !sh.Has(o.Lang) {
+		return sh.only()
+	}
 	maxN := MaxN
 	if sh, ok := ShapeByName(o.Shape); ok && sh.MaxN > 0 {
 		maxN = sh.MaxN

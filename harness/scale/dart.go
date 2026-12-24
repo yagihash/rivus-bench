@@ -172,7 +172,7 @@ func checkDart(dir string, m Meta) error {
 		return err
 	}
 	var env []string
-	dep := dependencyOf("dart", m.Shape)
+	dep := dependencyOf(m.dependencyOptions())
 	if dep != nil && dep.Kind == "pub-cache" { // pub get writes into the application and into the cache: it runs on a copy
 		if abs, env, err = dartResolveCopy(abs, tmp, *dep); err != nil {
 			return err

@@ -451,7 +451,7 @@ The hops are `arg-param` (the call into the function) and, in Go, then one `unwi
 
 A scale generator makes a program of a chosen **shape** and size **N**, with value-flow truth, so a user can measure how a tool's time, memory and recall grow with N. It is `harness/scale`; it does not run your tool.
 
-**Shapes** (all three languages; N is a count of units per lane):
+**Shapes** (N is a count of units per lane). A shape is in all three languages, unless its row says which have it; `-lang`, the committed programs and the CI smoke build of a shape are those of its languages, and `gen-scale` refuses another by name (`shape <name> is Go and Dart only`):
 
 | shape | what grows with N |
 |---|---|

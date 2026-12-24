@@ -1,6 +1,7 @@
 package scale
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -9,28 +10,115 @@ import (
 	"testing"
 )
 
-// TestScaleSmokeShapes: the shape list of scale_smoke in scripts/ci/lib.sh is a copy by hand of the shapes that have a renderer in
-// all three languages.
+// missingRenderers lists where the registry differs from the shapes' languages: a shape has a renderer in exactly the languages it
+// has (Shape.Langs).
+func missingRenderers(shapes []Shape) (diff []string) {
+	for _, s := range shapes {
+		for _, l := range Langs {
+			if got := renderers[key{l, s.Name}] != nil; got != s.Has(l) {
+				diff = append(diff, fmt.Sprintf("%s:%s renderer %v, the shape has the language %v", l, s.Name, got, s.Has(l)))
+			}
+		}
+	}
+	return diff
+}
+
+// smokeProblem checks the lists that scale_smoke in scripts/ci/lib.sh copies by hand from the shape table: the shapes it builds,
+// and the <lang>:<shape> pairs it skips because the shape does not have the language.
+func smokeProblem(libsh []byte, shapes []Shape) error {
+	// The first `for shape in` of the function is the full list; the later one is the -pkgs builds.
+	m := regexp.MustCompile(`(?s)\nscale_smoke\(\) \{.*?\n  local skip="([^"\n]*)".*?\n  for shape in ([^;\n]*); do\n` +
+		`    case " \$skip " in \*" \$lang:\$shape "\*\) continue ;; esac\n`).FindSubmatch(libsh)
+	if m == nil {
+		return fmt.Errorf("no `local skip=`, `for shape in ...; do` and the skipping `case` in scale_smoke of scripts/ci/lib.sh")
+	}
+	var want, wantSkip []string
+	for _, s := range shapes {
+		want = append(want, s.Name)
+		for _, l := range Langs {
+			if !s.Has(l) {
+				wantSkip = append(wantSkip, l+":"+s.Name)
+			}
+		}
+	}
+	for _, c := range []struct {
+		what      string
+		got, want []string
+	}{{"builds", strings.Fields(string(m[2])), want}, {"skips", strings.Fields(string(m[1])), wantSkip}} {
+		slices.Sort(c.got)
+		slices.Sort(c.want)
+		if !slices.Equal(c.got, c.want) {
+			return fmt.Errorf("scale_smoke of scripts/ci/lib.sh %s %v, the shape table says %v", c.what, c.got, c.want)
+		}
+	}
+	return nil
+}
+
+func TestShapeRenderers(t *testing.T) {
+	for _, d := range missingRenderers(ShapeTables) {
+		t.Error(d)
+	}
+}
+
 func TestScaleSmokeShapes(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join(repoRoot(t), "scripts", "ci", "lib.sh"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The first `for shape in` of the function is the full list; the later one is the -pkgs builds.
-	m := regexp.MustCompile(`(?s)\nscale_smoke\(\) \{\n.*?\n  for shape in ([^;\n]*); do\n`).FindSubmatch(b)
-	if m == nil {
-		t.Fatal("no `for shape in ...; do` in scale_smoke of scripts/ci/lib.sh")
+	if err := smokeProblem(b, ShapeTables); err != nil {
+		t.Error(err)
 	}
-	got := strings.Fields(string(m[1]))
-	var want []string
-	for _, s := range Shapes {
-		if !slices.ContainsFunc([]string{"go", "dart", "rust"}, func(l string) bool { return renderers[key{l, s}] == nil }) {
-			want = append(want, s)
+}
+
+// TestShapeWithTwoLanguages: a shape that does not have a language is refused there by name, needs no renderer there, and is skipped
+// there by scale_smoke. No shape of the table is one yet, so the test makes it.
+func TestShapeWithTwoLanguages(t *testing.T) {
+	two := Shape{Name: "two", Langs: []string{"go", "dart"}}
+	savedT, savedS := ShapeTables, Shapes
+	t.Cleanup(func() { ShapeTables, Shapes = savedT, savedS })
+	ShapeTables, Shapes = append(slices.Clip(ShapeTables), two), append(slices.Clip(Shapes), two.Name)
+	fake(t, false)
+	for _, l := range two.Langs {
+		RegisterLang(l, func(string, Meta) error { return nil })
+		RegisterShape(l, two.Name, func(Options) (Program, error) { return Program{}, nil })
+		if _, err := Generate(Options{Lang: l, Shape: two.Name, N: 3, Root: repoRoot(t)}); err != nil {
+			t.Errorf("%s: %v", l, err)
 		}
 	}
-	slices.Sort(got)
-	slices.Sort(want)
-	if !slices.Equal(got, want) {
-		t.Errorf("scale_smoke of scripts/ci/lib.sh builds %v, the shapes with a renderer in all three languages are %v", got, want)
+	RegisterLang("rust", func(string, Meta) error { return nil })
+	if _, err := Generate(Options{Lang: "rust", Shape: two.Name, N: 3, Root: repoRoot(t)}); err == nil || err.Error() != "shape two is Go and Dart only" {
+		t.Errorf("rust: %v", err)
+	}
+	if d := missingRenderers([]Shape{two}); d != nil {
+		t.Errorf("renderers of go and dart are enough: %v", d)
+	}
+	RegisterShape("rust", two.Name, func(Options) (Program, error) { return Program{}, nil })
+	if d := missingRenderers([]Shape{two}); len(d) != 1 {
+		t.Errorf("a renderer in a language the shape does not have: %v", d)
+	}
+
+	lib := func(skip string) []byte {
+		return []byte("\nscale_smoke() {\n  local skip=\"" + skip + "\"\n  for shape in two; do\n" +
+			"    case \" $skip \" in *\" $lang:$shape \"*) continue ;; esac\n  done\n}\n")
+	}
+	if err := smokeProblem(lib("rust:two"), []Shape{two}); err != nil {
+		t.Error(err)
+	}
+	for _, skip := range []string{"", "rust:two go:two"} {
+		if err := smokeProblem(lib(skip), []Shape{two}); err == nil || !strings.Contains(err.Error(), "skips") {
+			t.Errorf("skip %q: %v", skip, err)
+		}
+	}
+}
+
+// TestDependencyFollowsOptions: an entry of dependencies reads the options of the program, and a check gets the same from meta.json.
+func TestDependencyFollowsOptions(t *testing.T) {
+	k := key{"go", "sized"}
+	dependencies[k] = func(o Options) Dependency { return Dependency{Dir: fmt.Sprint("lib", o.N), Kind: "module"} }
+	t.Cleanup(func() { delete(dependencies, k) })
+	for _, o := range []Options{{Lang: "go", Shape: "sized", N: 3}, (Meta{Lang: "go", Shape: "sized", N: 12}).dependencyOptions()} {
+		if d := dependencyOf(o); d == nil || d.Dir != fmt.Sprint("lib", o.N) {
+			t.Errorf("n=%d: %+v", o.N, d)
+		}
 	}
 }

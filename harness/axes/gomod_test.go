@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/dirhash"
 )
 
 const repoRoot = "../.."
@@ -28,7 +30,7 @@ func TestGoModCacheAgrees(t *testing.T) {
 		t.Fatal(err)
 	}
 	slices.Sort(names)
-	want, err := h1(names, func(n string) ([]byte, error) { return os.ReadFile(filepath.Join(dir, strings.TrimPrefix(n, prefix))) })
+	want, err := dirhash.H1(names, func(n string) ([]byte, error) { return os.ReadFile(filepath.Join(dir, strings.TrimPrefix(n, prefix))) })
 	if err != nil {
 		t.Fatal(err)
 	}
