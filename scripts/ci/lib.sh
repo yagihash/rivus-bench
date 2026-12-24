@@ -8,7 +8,7 @@
 # secret or token the job does not give it: nothing that uses one moves into a script.
 #
 # The three jobs that take the truth of the base set (`truth-go`, `dart` and `rust`; the `go` job only vets and runs the tests; ubuntu-latest,
-# in parallel) each do, in this order. The other jobs (combos, programs, axes, stdlib, ...) use the `*_mode` functions below:
+# in parallel) each do, in this order. The other jobs (combos, programs, the short checks `small-<lang>`, ...) use the `*_mode` functions below:
 #  1. `harness check-grammar` (with --no-todo, on in CI): run the lister, diff kinds.txt, check that the table covers it, and that no `todo`
 #     remains (neither a `todo` row nor a `no: todo` flow column); also that every row of the committed truth/<lang>/*.flow.jsonl has a
 #     `type` of `int` or `string`.
@@ -280,9 +280,9 @@ combos_ret_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set combos-ret --no-todo
 }
 
-# `xmod_mode <lang>`: the `xmod` mode of scripts/ci/<lang>.sh (the `combos-xmod-<lang>` job, G17): the truth of combos/<lang>/xmod (the
+# `xmod_mode <lang>`: the `xmod` mode of scripts/ci/<lang>.sh (a step of `axes-xmod-<lang>`; Go: the job `combos-xmod-go`; G17): the truth of combos/<lang>/xmod (the
 # contexts xmod and xwork: the callee is in another module with its own manifest) is taken and compared with the commit, then its files
-# are checked. A job of its own, as the build of a two-module fixture is a cargo, go or dart run per fixture. The generated files are
+# are checked. The build of a two-module fixture is a cargo, go or dart run per fixture. The generated files are
 # compared with the commit here too (gen-combos -dir xmod). Nothing to do while combos/<lang>/xmod does not exist.
 xmod_mode() {
   local lang=$1
@@ -318,10 +318,10 @@ async_mode() { tree_mode async "$@"; }
 # Function.apply, dyn Any), the same checks as async_mode on combos/<lang>/dyn.
 dyn_mode() { tree_mode dyn "$@"; }
 
-# `nest_mode <lang> [<shard> <shards>]`: the `combos-nest-<lang>` job (G23: a context inside a context), the same checks on combos/<lang>/nest.
+# `nest_mode <lang> [<shard> <shards>]`: a step of the `small-<lang>` job (G23: a context inside a context), the same checks on combos/<lang>/nest.
 nest_mode() { tree_mode nest "$@"; }
 
-# `try_mode <lang> [<shard> <shards>]`: the `combos-try-<lang>` job (TRY-a: the body sits inside exception handling), the same checks on combos/<lang>/try.
+# `try_mode <lang> [<shard> <shards>]`: a step of the `small-<lang>` job (TRY-a: the body sits inside exception handling), the same checks on combos/<lang>/try.
 try_mode() { tree_mode try "$@"; }
 
 # `tree_mode <tree> <lang> <shard> <shards>`: the checks of a tree that holds both directions (async, dyn, nest, try).
@@ -347,41 +347,39 @@ tree_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set "combos-$tree" --no-todo
 }
 
-# `programs_own_part <lang>`: the names of the programs that have their own part of the `programs-<lang>` job, one per line, sorted: those with more
-# than 1,000 pairs in programs/<lang>/_meta.json. Go has none: its job is one part.
-programs_own_part() {
-  local meta=programs/$1/_meta.json
-  [ "$1" != go ] && [ -f "$meta" ] || return 0
-  jq -r '.programs // {} | to_entries[] | select(.value.pairs > 1000) | .key' "$meta" | sort
+# `programs_shard <lang> <shard> <shards>`: the programs of programs/<lang> that shard <shard> (1-based) of <shards> takes, one per line. The
+# programs are spread by their `pairs` in programs/<lang>/_meta.json (0 when a program has none): the largest first, each to the lightest
+# shard, ties by name (and to the lowest shard). So a new program finds its place without a change of ci.yml.
+programs_shard() {
+  local lang=$1 shard=$2 shards=$3 meta=programs/$1/_meta.json d name pairs list=""
+  for d in programs/"$lang"/*/; do
+    name=$(basename "$d")
+    case "$name" in truth | _* | "*") continue ;; esac # the rule of ptake.Take (harness/programs/ptake): not programs
+    pairs=0
+    if [ -f "$meta" ]; then
+      pairs=$(jq -r --arg name "$name" '.programs[$name].pairs // 0' "$meta") || return 1
+    fi
+    list+="$pairs $name"$'\n'
+  done
+  printf '%s' "$list" | LC_ALL=C sort -k1,1nr -k2,2 | awk -v s="$shard" -v n="$shards" '
+    { light = 1; for (i = 2; i <= n; i++) if (load[i] + 0 < load[light] + 0) light = i
+      load[light] += $1; if (light == s) print $2 }'
 }
 
-# `programs_mode <lang> [<program>|rest]`: the `programs-<lang>` job (G15, G19): the generated programs are compared with the commit, then the truth of each
-# program is taken, one program per command so that the log has a timing line per program ("programs <lang> <name>: N s"), and compared.
+# `programs_mode <lang> [<shard> <shards>]`: the programs (G15, G19): the generated programs are compared with the commit, then the truth of each
+# program of the shard is taken, one program per command so that the log has a timing line per program ("programs <lang> <name>: N s"), and compared.
 # A program with an async context is taken 3 times inside the command (harness/programs/ptake). Nothing to do while the language has no
 # programs/<lang>. Go, Dart and Rust have a take.
-# The job is a matrix of parts (G31, G33), chosen by size (programs_own_part): a part named after a large program takes that program alone, and `rest`
-# takes every other program and runs the grammar check (no part runs both; no argument runs everything). A part named after a program that does not
-# exist yet, or that is not large (yet), says so and passes: `rest` takes that program. The generated programs are compared in each part that has
-# something to take.
+# The shards are those of programs_shard; no argument runs everything. Every shard compares the generated programs, and shard 1 runs the
+# grammar check.
 programs_mode() {
-  local lang=$1 part=${2:-}
-  case "$part" in "" | rest) ;; *[!a-z0-9]* | [0-9]*) echo "programs_mode: bad part '$part' (want a program name or rest)" >&2; return 2 ;; esac
-  local own
-  own=$(programs_own_part "$lang")
-  if [ -n "$part" ] && [ "$part" != rest ]; then
-    if [ ! -d "programs/$lang/$part" ]; then
-      echo "programs/$lang/$part does not exist yet: nothing to check"
-      return 0
-    fi
-    if ! grep -qx "$part" <<<"$own"; then
-      echo "programs/$lang/$part has no part of its own (programs_own_part): rest takes it"
-      return 0
-    fi
-  fi
+  local lang=$1 shard=${2:-1} shards=${3:-1} names
+  check_shard "$shard" "$shards"
   if [ ! -d "programs/$lang" ]; then
     echo "no programs/$lang: nothing to check"
     return 0
   fi
+  names=$(programs_shard "$lang" "$shard" "$shards") || return 1
   if [ "$lang" = dart ]; then
     group "dart pub get"
     (cd grammar/dart && dart pub get)
@@ -389,22 +387,15 @@ programs_mode() {
   group "Check the programs ($lang)"
   "$HARNESS" gen-programs -lang "$lang"
   check_clean "programs/$lang"
-  group "Check the programs truth ($lang)"
-  local d name start
-  for d in programs/"$lang"/*/; do
-    name=$(basename "$d")
-    case "$name" in truth | _*) continue ;; esac # the rule of ptake.Take (harness/programs/ptake): not programs
-    if [ -n "$part" ] && [ "$part" != rest ]; then
-      [ "$name" = "$part" ] || continue
-    elif [ "$part" = rest ] && grep -qx "$name" <<<"$own"; then
-      continue
-    fi
+  group "Check the programs truth ($lang, shard $shard of $shards)"
+  local name start
+  for name in $names; do
     start=$SECONDS
     "$HARNESS" take-truth -lang "$lang" -set programs -only "$name" -twice=false
     echo "programs $lang $name: $((SECONDS - start)) s"
   done
   check_clean "programs/$lang"
-  [ -n "$part" ] && [ "$part" != rest ] && return 0
+  [ "$shard" = 1 ] || return 0
   group "Check the programs grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set programs --no-todo
 }
@@ -420,7 +411,7 @@ check_axes_dart_pub_get() (
   PUB_CACHE="$PWD/../../harness/rt/dart-pubcache" dart pub get --offline --enforce-lockfile
 )
 
-# `axes_mode <lang>`: the `axes-<lang>` job (G24): the generated fixtures of axes/<lang> are compared with the commit, then the truth is taken
+# `axes_mode <lang>`: a step of the `axes-programs-go` or `axes-xmod-<lang>` job (G24): the generated fixtures of axes/<lang> are compared with the commit, then the truth is taken
 # twice and each take is compared with the commit (so the two takes are equal to each other and to the commit), then the set is checked.
 # The log says the seconds of each part ("axes <lang> take N: S s"). Nothing to do while the language has no templates/<lang>/axes.
 axes_mode() {
@@ -457,7 +448,7 @@ axes_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set axes --no-todo
 }
 
-# `codegen_mode <lang>`: the `codegen-<lang>` job (G29): the generated fixtures of codegen/<lang> are compared with the commit, then the truth is taken
+# `codegen_mode <lang>`: a step of the `small-<lang>` job (G29): the generated fixtures of codegen/<lang> are compared with the commit, then the truth is taken
 # twice and each take is compared with the commit (so the two takes are equal to each other and to the commit), then the set is checked.
 # The log says the seconds of each part ("codegen <lang> take N: S s"). Nothing to do while the language has no templates/<lang>/codegen.
 codegen_mode() {
@@ -484,7 +475,7 @@ codegen_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set codegen --no-todo
 }
 
-# `stdlib_mode <lang> [<shard> <shards>]`: the `stdlib-<lang>` job (G16, G20): the generated stdlib/<lang> files are compared with the commit and the
+# `stdlib_mode <lang> [<shard> <shards>]`: a step of the `small-<lang>` job (G16, G20): the generated stdlib/<lang> files are compared with the commit and the
 # set is checked, and (every language) the truth is taken again and compared with the commit. Nothing to do while the language has no templates/<lang>/stdlib.
 # The take is per kind: shard <shard> (1-based) of <shards> takes every <shards>th kind (the files and the grammar are checked whole by each shard),
 # so that a job stays under its time limit as the kinds grow.
