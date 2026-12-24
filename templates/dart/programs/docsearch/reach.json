@@ -34,7 +34,6 @@
   ]
  },
  "distinct_pairs": true,
- "role": "holdout",
  "layers": {
   "fd": "return-result",
   "fu": "return-result",
