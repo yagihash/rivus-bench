@@ -45,6 +45,7 @@ var Plan = []PlanAxis{
 	{Axis: "throwstd", Variants: []string{"parse-int", "parse-json", "parse-date", "parse-uri", "future-error"}, Langs: []string{"dart"}},
 	{Axis: "throwdep", Variants: throwdepVariants(), Langs: []string{"dart"}},
 	{Axis: "stream", Variants: streamVariants(), Langs: []string{"dart"}},
+	{Axis: "options", Variants: optionsVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -286,6 +287,22 @@ func dynVariants() []string {
 		}
 	}
 	return out
+}
+
+// optionsVariants are the variants of the options axis: functional options that a vendored dependency (vendor/) holds. An option captures
+// the value, the dependency's New calls it, and the program reads the value back. <form>-<shape>: the form of an option is func (a
+// func(*Config)), method (a function type with a method), err (a func(*Config) error) or wrap (a func wrapped in a struct). const: the control
+// passes a constant; other: the value and a constant go to two options, and the control swaps them; unused: two options are built and New
+// gets one of them, the control the other. into-const and into-other have an option that writes the stored value through a pointer (func
+// only). Only Go has the idiom; Dart has named parameters and Rust builders, so they have no cells.
+func optionsVariants() []string {
+	var out []string
+	for _, s := range []string{"const", "other", "unused"} {
+		for _, f := range []string{"func", "method", "err", "wrap"} {
+			out = append(out, f+"-"+s)
+		}
+	}
+	return append(out, "into-const", "into-other")
 }
 
 // Types are the types of the pairs of every fixture, in the order of the rows.

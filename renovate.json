@@ -31,6 +31,11 @@
   ],
   "packageRules": [
     {
+      "description": "Modules of example.invalid are written in this repository and kept in vendor/ by hand: nothing to update (docs/SPEC.md §11).",
+      "matchPackageNames": ["example.invalid/**"],
+      "enabled": false
+    },
+    {
       "description": "The Dart kind list follows the analyzer version, so the SDK and analyzer move together (docs/SPEC.md §6).",
       "matchPackageNames": ["dart", "analyzer"],
       "groupName": "dart sdk and analyzer"
