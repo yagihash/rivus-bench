@@ -81,7 +81,7 @@ func TestDartTake(t *testing.T) {
 	}
 	flow := string(files["truth/tiny.flow.jsonl"])
 	for _, w := range []string{
-		`"id":"req-ok--r-id--k-out"`, `"prog":"dart-prog-tiny"`, `"func":"reqOk"`, `"source_id":"r-id"`, `"sink_id":"k-out"`, `"ctxs":["call","closure","return"]`,
+		`"id":"req-ok--r-id--k-out"`, `"prog":"dart-prog-tiny"`, `"func":"reqOk"`, `"source_id":"r-id"`, `"sink_id":"k-out"`, `"ctxs":["call","closure","pkg","return"]`,
 		`"edge":"arg-param"`, `"callee":"fakes/box.dart:19:10 func-lit"`, `"edge":"closure-call"`, `"callee":"main.dart:10:5 handle"`, `"site":"main.dart:24:13"`, `"type":"string"`, `"id":"req-ok--r-k--k-aud"`, `"implicit":true`,
 		`"flow":false`, `"reason":"overwritten"`, `"reason":"sanitised"`, `"func":"reqOw"`,
 	} {
@@ -137,8 +137,8 @@ func TestDartTakePartAndTool(t *testing.T) {
 	put(base+"main.dart", "// a program with a generated part\npart 'ext.g.dart';\n\nclass Box {\n  int v = 0;\n}\n\nvoid reqPart() {\n  {{probe}}\n  final b = Box();\n  b.v = {{source \"r-id\"}}source('r-id');\n  {{sink \"k-out\"}}sink('k-out', b.{{layer \"dbl\"}}double());\n}\n")
 	put(base+"ext.g.dart", "// generated\npart of 'main.dart';\n\nextension BoxGen on Box {\n  int double() {\n    {{probe}}\n    return v * 2;\n  }\n}\n")
 	put(base+"tool/gen.dart", "import 'dart:io';\n\nvoid main() {\n  stdout.writeln('gen');\n}\n")
-	put(base+"reach.json", `{"scenarios": ["req-part"], "uses": {"kinds": ["ClassDeclaration", "ReturnStatement"], "ctxs": ["call", "field", "return"]}, "layers": {"dbl": "return-result"},
-  "reach": [{"scenario": "req-part", "from": "r-id", "to": "k-out", "reached": true, "via": ["dbl"], "ctxs": ["call", "field", "return"]}]}`)
+	put(base+"reach.json", `{"scenarios": ["req-part"], "uses": {"kinds": ["ClassDeclaration", "ReturnStatement"], "ctxs": ["call", "field", "file", "return"]}, "layers": {"dbl": "return-result"},
+  "reach": [{"scenario": "req-part", "from": "r-id", "to": "k-out", "reached": true, "via": ["dbl"], "ctxs": ["call", "field", "file", "return"]}]}`)
 	// the generator needs the Dart lister of the grammar, which this repository has no copy of here: expand the templates by hand
 	meta := programs.Meta{Program: "parted", Lang: "dart", Files: []string{}, Fakes: []string{}, Uses: programs.Uses{Kinds: []string{"ClassDeclaration"}}, KindsFrom: "source"}
 	for _, f := range []string{"ext.g.dart", "main.dart", "tool/gen.dart"} {
@@ -170,7 +170,7 @@ func TestDartTakeFails(t *testing.T) {
 			"req-ow--r-id2--k-ow is listed as reached, but the sink's traces do not change"},
 		{"a reach the table does not list", `{"scenario": "req-ok", "from": "r-name", "to": "k-str", "reached": true},`, ``,
 			"req-ok--r-name--k-str: the run sees the source reach the sink, and reach.json does not list it as reached"},
-		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc", "clo"], "ctxs": ["return", "call", "closure"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
+		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc", "clo"], "ctxs": ["return", "call", "closure", "pkg"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
 			"is listed as unreached (sanitised), but the sink's traces change"},
 		{"implicit, but the value reaches", `"from": "r-id", "to": "k-out", "reached": true,`, `"from": "r-id", "to": "k-out", "reached": true, "implicit": true,`,
 			"req-ok--r-id--k-out is listed with implicit=true, but the run sees the explicit"},

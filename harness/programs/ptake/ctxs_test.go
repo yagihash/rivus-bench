@@ -43,3 +43,28 @@ func TestCheckCtxs(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckCtxsOtherFile(t *testing.T) {
+	declared := []string{"call", "file", "pkg"}
+	for _, c := range []struct {
+		name, callee string
+		ctxs         []string
+		ok           bool
+	}{
+		{"the same file", "a.go:9:1 Put", []string{"call"}, true},
+		{"another file of the package", "b.go:9:1 Put", []string{"call"}, false},
+		{"another file, named file", "b.go:9:1 Put", []string{"call", "file"}, true},
+		{"another package, named pkg", "store/b.go:9:1 Put", []string{"call", "pkg"}, true},
+		{"a callee of std has no file", "std::thread::spawn", []string{"call"}, true},
+		{"no callee", "", []string{"call"}, true},
+	} {
+		e := programs.Entry{Reached: true, Via: []string{"put"}, Ctxs: c.ctxs}
+		err := checkCtxs("r--a--b", declared, e, []hop{{Edge: "arg-param", Site: "a.go:3:4", Callee: c.callee}}, []string{""})
+		if c.ok && err != nil {
+			t.Errorf("%s: %v", c.name, err)
+		}
+		if !c.ok && (err == nil || !strings.Contains(err.Error(), `the arg-param hop into another file at layer "put" needs "file|pkg"`)) {
+			t.Errorf("%s: %v", c.name, err)
+		}
+	}
+}

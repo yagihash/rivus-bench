@@ -264,13 +264,12 @@
     "ctxs": [
       "call",
       "closure",
-      "iface",
       "elem",
-      "file",
-      "pkg",
+      "field",
       "generic",
-      "return",
-      "field"
+      "iface",
+      "pkg",
+      "return"
     ]
   },
   "uses_kinds": "source"

@@ -224,8 +224,10 @@
       "chan",
       "closure",
       "field",
+      "file",
       "go",
       "iface",
+      "pkg",
       "return",
       "wg"
     ]
