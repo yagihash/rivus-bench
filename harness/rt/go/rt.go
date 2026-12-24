@@ -46,7 +46,9 @@
 //     function at the same line (open-coded defers run in the function's own frame, so the stack alone
 //     cannot): the classification comes from the observed run, not from the line's syntax. The harness
 //     restores the column of `stmt` from the one defer statement on that line. A deferred callee must be a
-//     function defined in the fixture (a function literal is probed too).
+//     function defined in the fixture (a function literal is probed too), except for two std callees
+//     that call no fixture function and get no marker: iter.Pull's stop and the Close of a file of os
+//     (harness/wrap).
 //   - A `go` statement is an implicit call too (kind go): the first frame of a goroutine has no caller, so
 //     take-truth writes `rt.G(<line>); ` in front of every go statement of the copy and the goroutine's
 //     first probe takes that line as its `site` (no `stmt`: the cause is the site itself; the harness
