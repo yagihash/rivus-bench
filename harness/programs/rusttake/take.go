@@ -277,12 +277,11 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		return prog.Obs{}, err
 	}
 	run := func(vals []int) (prog.Obs, error) {
-		// The driver runs every scenario with each value one after the other, so the pass takes as long as it has values: the 4 values
-		// of the first pass of a program with 9 scenarios (docsearch) took more than a fixed 120 s on a busy machine.
-		// The pass is capped at 9 minutes: the CI job times out at 10, so a hung driver must fail here with its own error, not be killed with the job.
+		// The driver runs its scenario with each value one after the other, so a process takes as long as it has values: a fixed
+		// 120 s was not enough on a busy machine. The process is capped at 9 minutes: the CI job times out at 10, so a hung driver must fail here with its own error, not be killed with the job.
 		timeout := min(time.Duration(len(vals))*180*time.Second, 9*time.Minute)
-		return ptake.RunDriver(timeout, vals, func(ctx context.Context, flows string) *exec.Cmd {
-			return exec.CommandContext(ctx, bin, "--flows", flows)
+		return ptake.RunDriver(timeout, vals, p.Reach.Scenarios, func(ctx context.Context, flows, scenario string) *exec.Cmd {
+			return exec.CommandContext(ctx, bin, "--flows", flows, "--scenarios", scenario)
 		})
 	}
 	o, err := run(truth.FlowSources)

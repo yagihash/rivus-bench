@@ -19,6 +19,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/yagihash/rivus-bench/harness/combos"
@@ -635,17 +636,54 @@ func Write(root string, l Lang, files map[string][]byte) error {
 	return nil
 }
 
-// RunDriver is one pass of a built program's driver, the same in every language: it runs the command that command builds for the
-// comma-separated values (the driver's `--flows` argument), within timeout, and reads the JSON of the pass loop from its standard output.
-func RunDriver(timeout time.Duration, vals []int, command func(ctx context.Context, flows string) *exec.Cmd) (prog.Obs, error) {
+// RunDriver is one pass of a built program's driver, the same in every language: one process for each scenario, at most Workers of them at
+// once, each the command that command builds for the comma-separated values and the scenario (the driver's `--flows` and `--scenarios`
+// arguments), within timeout; the JSON of the pass loop of each, from its standard output, is joined into one (join). A scenario that
+// fails fails the pass, with its name.
+func RunDriver(timeout time.Duration, vals []int, scenarios []string, command func(ctx context.Context, flows, scenario string) *exec.Cmd) (prog.Obs, error) {
 	vs := make([]string, len(vals))
 	for i, v := range vals {
 		vs[i] = fmt.Sprint(v)
 	}
+	flows := strings.Join(vs, ",")
+	parts := make([]prog.Obs, len(scenarios))
+	errs := make([]error, len(scenarios))
+	slots := make(chan struct{}, workers())
+	var wg sync.WaitGroup
+	for i, s := range scenarios {
+		slots <- struct{}{}
+		wg.Add(1)
+		go func() {
+			defer func() { <-slots; wg.Done() }()
+			var err error
+			parts[i], err = runProcess(timeout, func(ctx context.Context) *exec.Cmd { return command(ctx, flows, s) })
+			if err != nil {
+				errs[i] = fmt.Errorf("scenario %s: %w", s, err)
+			}
+		}()
+	}
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		return prog.Obs{}, err
+	}
+	return join(scenarios, parts)
+}
+
+// workers is the number of driver processes of a pass that run at once: truth.Workers, and, when CI is not set, no more than
+// truth.LocalMaxJobs whatever -j says, as each process holds a whole VM in memory.
+func workers() int {
+	n := truth.Workers()
+	if os.Getenv("CI") == "" {
+		n = min(n, truth.LocalMaxJobs)
+	}
+	return n
+}
+
+func runProcess(timeout time.Duration, command func(ctx context.Context) *exec.Cmd) (prog.Obs, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	var out, errb bytes.Buffer
-	cmd := command(ctx, strings.Join(vs, ","))
+	cmd := command(ctx)
 	cmd.Stdout, cmd.Stderr = &out, &errb
 	if err := cmd.Run(); err != nil {
 		return prog.Obs{}, fmt.Errorf("driver: %w: %s", err, strings.TrimSpace(errb.String()))
@@ -653,6 +691,34 @@ func RunDriver(timeout time.Duration, vals []int, command func(ctx context.Conte
 	var o prog.Obs
 	if err := json.Unmarshal(bytes.TrimSpace(out.Bytes()), &o); err != nil {
 		return o, fmt.Errorf("driver output: %w", err)
+	}
+	return o, nil
+}
+
+// join is the results of the processes of a pass as one: every scenario of scenarios is in exactly one of them, and nothing else is.
+func join(scenarios []string, parts []prog.Obs) (prog.Obs, error) {
+	o := prog.Obs{Flows: map[string]map[string][][]prog.PassRun{}, Calls: map[string][]rt.Call{}}
+	for _, p := range parts {
+		for _, s := range SortedKeys(p.Flows) {
+			if !slices.Contains(scenarios, s) {
+				return prog.Obs{}, fmt.Errorf("join: the result has the scenario %q, which the program does not have", s)
+			}
+			if _, ok := o.Flows[s]; ok {
+				return prog.Obs{}, fmt.Errorf("join: the scenario %s is in the result twice", s)
+			}
+			o.Flows[s] = p.Flows[s]
+		}
+		for _, s := range SortedKeys(p.Calls) {
+			if _, ok := p.Flows[s]; !ok {
+				return prog.Obs{}, fmt.Errorf("join: a result has the calls of the scenario %q without its flows", s)
+			}
+			o.Calls[s] = p.Calls[s]
+		}
+	}
+	for _, s := range scenarios {
+		if _, ok := o.Flows[s]; !ok {
+			return prog.Obs{}, fmt.Errorf("join: the scenario %s is not in the result", s)
+		}
 	}
 	return o, nil
 }
