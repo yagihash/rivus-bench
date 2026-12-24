@@ -1,12 +1,12 @@
 package axes
 
 import (
-	"crypto/sha256"
-	"encoding/base64"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/dirhash"
 )
 
 // The fixtures of the Go axis options import a dependency, which the root module must not require: it cannot be downloaded, so the go
@@ -37,27 +37,13 @@ func goDepDir(root string) string {
 	return filepath.Join(root, GoModCache, filepath.FromSlash(goDepModule)+"@"+goDepVersion)
 }
 
-// h1 is the hash of go.sum (golang.org/x/mod/sumdb/dirhash.Hash1) of files whose names are in byte order.
-func h1(names []string, read func(name string) ([]byte, error)) (string, error) {
-	var list strings.Builder
-	for _, n := range names {
-		b, err := read(n)
-		if err != nil {
-			return "", err
-		}
-		fmt.Fprintf(&list, "%x  %s\n", sha256.Sum256(b), n)
-	}
-	sum := sha256.Sum256([]byte(list.String()))
-	return "h1:" + base64.StdEncoding.EncodeToString(sum[:]), nil
-}
-
 // goModuleFiles are go.mod and go.sum of a fixture that is a module of its own, which is four directories below the root.
 func goModuleFiles(root string) (map[string][]byte, error) {
 	zip, err := os.ReadFile(goDepFile(root, ".ziphash"))
 	if err != nil {
 		return nil, err
 	}
-	mod, err := h1([]string{"go.mod"}, func(string) ([]byte, error) { return os.ReadFile(goDepFile(root, ".mod")) })
+	mod, err := dirhash.H1([]string{"go.mod"}, func(string) ([]byte, error) { return os.ReadFile(goDepFile(root, ".mod")) })
 	if err != nil {
 		return nil, err
 	}

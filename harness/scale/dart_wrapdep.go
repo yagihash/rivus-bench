@@ -125,8 +125,7 @@ sdks:
 	nl := len(lanes)
 	c := Counts{Functions: sh.Functions(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl,
 		LibFuncs: (o.N + 1) * nl, LibFiles: len(lib)}
-	dep := dependencyOf("dart", "wrapdep")
-	return Program{Sources: srcs, Flows: rows, Meta: Meta{Counts: c, Dependency: dep}}, nil
+	return Program{Sources: srcs, Flows: rows, Meta: Meta{Counts: c, Dependency: dependencyOf(o)}}, nil
 }
 
 // nextMajor is the major version after major, the upper bound pub writes for `sdk: ^major.x.y`.

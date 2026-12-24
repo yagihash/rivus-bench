@@ -3,6 +3,7 @@ package scale
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // The language-neutral tables of the shapes (the packages form reuses chain and dispatch).
@@ -24,7 +25,11 @@ type Unit struct {
 
 // Shape is the meaning table of one shape. All counts are per lane.
 type Shape struct {
-	Name      string
+	Name string
+	// Langs are the languages that have the shape; nil for all of them. It is for a shape that is not asked for in a language, not
+	// for one the language cannot express or the harness cannot yet write: the entry in ShapeTables that sets it says why, and so
+	// does the shape's row in docs/SPEC.md §9.
+	Langs     []string
 	Functions func(n int) int
 	Types     func(n int) int
 	Sources   func(n int) int
@@ -46,6 +51,19 @@ type Shape struct {
 	// RunMaxN is the largest -n at which a program of the shape may be run; 0 for no limit. A larger one is for static analysis
 	// only, and check-scale refuses it. It is written as run_max_n.
 	RunMaxN int
+}
+
+// Has says whether the shape exists in the language.
+func (s Shape) Has(lang string) bool { return s.Langs == nil || slices.Contains(s.Langs, lang) }
+
+// only is the refusal of a language the shape does not have: "shape X is Go and Dart only".
+func (s Shape) only() error {
+	names := map[string]string{"go": "Go", "dart": "Dart", "rust": "Rust"}
+	var ls []string
+	for _, l := range s.Langs {
+		ls = append(ls, names[l])
+	}
+	return fmt.Errorf("shape %s is %s only", s.Name, strings.Join(ls, " and "))
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
