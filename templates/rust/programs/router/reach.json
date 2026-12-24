@@ -20,7 +20,8 @@
    "closure",
    "field",
    "return",
-   "ref"
+   "ref",
+   "elem"
   ]
  },
  "layers": {
@@ -303,6 +304,7 @@
    "ctxs": [
     "call",
     "closure",
+    "field",
     "return"
    ]
   },

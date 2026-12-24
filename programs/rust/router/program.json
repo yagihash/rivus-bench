@@ -518,7 +518,8 @@
       "closure",
       "field",
       "return",
-      "ref"
+      "ref",
+      "elem"
     ]
   },
   "uses_kinds": "declared"

@@ -193,6 +193,7 @@
     "call",
     "closure",
     "elem",
+    "field",
     "iface",
     "pkg",
     "return"
@@ -218,6 +219,7 @@
     "call",
     "closure",
     "elem",
+    "field",
     "iface",
     "pkg",
     "return"
@@ -267,6 +269,7 @@
     "call",
     "closure",
     "elem",
+    "field",
     "iface",
     "pkg",
     "return"
@@ -357,6 +360,7 @@
     "call",
     "closure",
     "elem",
+    "field",
     "iface",
     "pkg",
     "return"
@@ -715,6 +719,7 @@
    ],
    "ctxs": [
     "call",
+    "field",
     "iface",
     "pkg"
    ]
@@ -733,6 +738,7 @@
    ],
    "ctxs": [
     "call",
+    "field",
     "iface",
     "pkg"
    ]
@@ -751,6 +757,7 @@
    ],
    "ctxs": [
     "call",
+    "field",
     "iface",
     "pkg"
    ]
@@ -1144,6 +1151,7 @@
    "ctxs": [
     "call",
     "closure",
+    "field",
     "iface",
     "pkg"
    ]
@@ -1352,8 +1360,10 @@
    ],
    "ctxs": [
     "call",
+    "field",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -1371,6 +1381,7 @@
    "ctxs": [
     "call",
     "closure",
+    "field",
     "iface",
     "pkg"
    ]
@@ -1387,6 +1398,7 @@
    ],
    "ctxs": [
     "call",
+    "field",
     "iface",
     "pkg"
    ]
@@ -1406,6 +1418,7 @@
    "ctxs": [
     "call",
     "closure",
+    "field",
     "iface",
     "pkg"
    ]
@@ -1425,6 +1438,7 @@
    ],
    "ctxs": [
     "call",
+    "field",
     "iface",
     "pkg"
    ]
@@ -1444,6 +1458,7 @@
    ],
    "ctxs": [
     "call",
+    "field",
     "iface",
     "pkg"
    ]
@@ -1469,6 +1484,7 @@
    "ctxs": [
     "call",
     "elem",
+    "field",
     "iface",
     "pkg",
     "return"
@@ -1495,6 +1511,7 @@
    "ctxs": [
     "call",
     "elem",
+    "field",
     "iface",
     "pkg",
     "return"
@@ -1515,6 +1532,7 @@
    ],
    "ctxs": [
     "call",
+    "field",
     "iface",
     "pkg"
    ]

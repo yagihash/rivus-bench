@@ -23,6 +23,7 @@
       "call",
       "closure",
       "elem",
+      "field",
       "file",
       "generic",
       "iface",

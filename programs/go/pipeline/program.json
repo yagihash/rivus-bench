@@ -269,7 +269,8 @@
       "file",
       "pkg",
       "generic",
-      "return"
+      "return",
+      "field"
     ]
   },
   "uses_kinds": "source"

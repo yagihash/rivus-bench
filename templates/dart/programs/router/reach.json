@@ -21,6 +21,7 @@
   "ctxs": [
    "call",
    "closure",
+   "elem",
    "field",
    "iface",
    "return"
@@ -308,6 +309,7 @@
    "ctxs": [
     "call",
     "closure",
+    "field",
     "return"
    ]
   },
