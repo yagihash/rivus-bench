@@ -7,7 +7,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/dirhash"
 )
 
-// goCacheDir is the module cache of a Go program whose library is a dependency in one (adapters -place dep): what GOMODCACHE
+// goCacheDir is the module cache of a Go program whose library is a dependency in one (a placed shape with -place dep): what GOMODCACHE
 // names to build it. It holds the module, unpacked, and the download files that go checks against go.sum; there is no zip, which a
 // build does not read.
 const goCacheDir = "modcache"

@@ -3,8 +3,6 @@ package scale
 import (
 	"bytes"
 	"go/format"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -162,11 +160,8 @@ func unwindTaken(t *testing.T, lang string) {
 		if err := WriteDir(dir, p); err != nil {
 			t.Fatal(err)
 		}
-		if err := CheckDir(dir); err != nil {
+		if err := checkUnwritten(t, dir); err != nil {
 			t.Errorf("%+v: %v", o, err)
-		}
-		if _, err := os.Stat(filepath.Join(dir, "app", ".dart_tool")); !os.IsNotExist(err) {
-			t.Errorf("%+v: the check wrote into the program (%v)", o, err)
 		}
 	}
 }

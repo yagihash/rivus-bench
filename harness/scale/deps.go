@@ -12,10 +12,10 @@ var dependencies = map[key]func(Options) Dependency{
 	{"go", "wrapdep"}:    always(Dependency{Dir: "wraplib", Kind: "module"}),
 	{"dart", "wrapdep"}:  always(Dependency{App: pubApp, Dir: pubCache, Kind: "pub-cache"}),
 	{"rust", "wrapdep"}:  always(Dependency{Dir: "wraplib", Kind: "crate"}),
-	{"go", "adapters"}:   placedDep(Dependency{Dir: "modcache", Kind: "module-cache"}),
+	{"go", "adapters"}:   placedDep(Dependency{Dir: goCacheDir, Kind: "module-cache"}),
 	{"dart", "adapters"}: placedDep(Dependency{App: pubApp, Dir: pubCache, Kind: "pub-cache"}),
-	{"rust", "adapters"}: placedDep(Dependency{Dir: "adapterlib", Kind: "crate"}),
-	{"go", "unwind"}:     placedDep(Dependency{Dir: "modcache", Kind: "module-cache"}),
+	{"rust", "adapters"}: placedDep(Dependency{Dir: adapterLib, Kind: "crate"}),
+	{"go", "unwind"}:     placedDep(Dependency{Dir: goCacheDir, Kind: "module-cache"}),
 	{"dart", "unwind"}:   placedDep(Dependency{App: pubApp, Dir: pubCache, Kind: "pub-cache"}),
 }
 

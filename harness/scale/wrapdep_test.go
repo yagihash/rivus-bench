@@ -2,8 +2,6 @@ package scale
 
 import (
 	"go/format"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -107,11 +105,8 @@ func wrapdepTaken(t *testing.T, lang string) {
 		if err := WriteDir(dir, p); err != nil {
 			t.Fatal(err)
 		}
-		if err := CheckDir(dir); err != nil {
+		if err := checkUnwritten(t, dir); err != nil {
 			t.Errorf("-n %d: %v", o.N, err)
-		}
-		if _, err := os.Stat(filepath.Join(dir, "app", ".dart_tool")); !os.IsNotExist(err) {
-			t.Errorf("-n %d: the check wrote into the program (%v)", o.N, err)
 		}
 	}
 }

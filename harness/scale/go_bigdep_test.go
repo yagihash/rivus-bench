@@ -79,7 +79,7 @@ func TestGoBigdepBuilds(t *testing.T) {
 		if err := WriteDir(dir, p); err != nil { // idempotent: a second write settles in the same state
 			t.Fatal(err)
 		}
-		if err := CheckDir(dir); err != nil {
+		if err := checkUnwritten(t, dir); err != nil {
 			t.Fatalf("n=%d: %v", c.n, err)
 		}
 	}

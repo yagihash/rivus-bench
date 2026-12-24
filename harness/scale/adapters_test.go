@@ -3,8 +3,6 @@ package scale
 import (
 	"bytes"
 	"go/format"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -128,11 +126,8 @@ func adaptersTaken(t *testing.T, lang string) {
 		if err := WriteDir(dir, p); err != nil {
 			t.Fatal(err)
 		}
-		if err := CheckDir(dir); err != nil {
+		if err := checkUnwritten(t, dir); err != nil {
 			t.Errorf("-n %d -place %s: %v", o.N, o.Place, err)
-		}
-		if _, err := os.Stat(filepath.Join(dir, "app", ".dart_tool")); !os.IsNotExist(err) {
-			t.Errorf("-n %d: the check wrote into the program (%v)", o.N, err)
 		}
 	}
 }

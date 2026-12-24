@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -119,6 +120,31 @@ func TestDependencyFollowsOptions(t *testing.T) {
 	for _, o := range []Options{{Lang: "go", Shape: "sized", N: 3}, (Meta{Lang: "go", Shape: "sized", N: 12}).dependencyOptions()} {
 		if d := dependencyOf(o); d == nil || d.Dir != fmt.Sprint("lib", o.N) {
 			t.Errorf("n=%d: %+v", o.N, d)
+		}
+	}
+}
+
+// TestCommittedDependencies: every committed program gets the same dependency from its options, as its renderer does, and from its
+// meta.json, as a check does, and every entry of dependencies has such a program.
+func TestCommittedDependencies(t *testing.T) {
+	root := repoRoot(t)
+	seen := map[key]bool{}
+	for _, tg := range Committed(root) {
+		m, err := ReadMeta(filepath.Join(root, tg.Dir))
+		if err != nil {
+			t.Fatal(err)
+		}
+		made, read := dependencyOf(tg.Opts.withDefaults()), dependencyOf(m.dependencyOptions())
+		if !reflect.DeepEqual(made, read) {
+			t.Errorf("%s: dependency %+v from the options, %+v from %s", tg.Dir, made, read, MetaFile)
+		}
+		if made != nil {
+			seen[key{tg.Opts.Lang, tg.Opts.Shape}] = true
+		}
+	}
+	for k := range dependencies {
+		if !seen[k] {
+			t.Errorf("no committed program of %s:%s has a dependency", k.lang, k.shape)
 		}
 	}
 }
