@@ -1,7 +1,12 @@
 // A spreadsheet that recalculates: each scenario is one user's work on a sheet.
 import 'cell.dart';
+import 'desk.dart';
 import 'feed.dart';
+import 'format.dart';
+import 'load.dart';
+import 'report.dart';
 import 'session.dart';
+import 'upload.dart';
 
 Range _area(String from, String to) {
   {{probe}}
@@ -97,4 +102,71 @@ void scores() {
   s.book.clear(_cell('A3'));
   s.{{layer "hstat1"}}status(_cell('B1'));
   s.{{layer "hstat2"}}status(_cell('C1'));
+}
+
+/// Changes a plan, takes some of the changes back and keeps the list of those that are left.
+void revise() {
+  {{probe}}
+  final desk = Desk();
+  final f = receive(submit());
+  desk.{{layer "rtitle"}}write('A1', f.title);
+  desk.{{layer "rlimit"}}write('B1', '${f.limit}');
+  desk.{{layer "rspend"}}write('B2', '${f.spend}');
+  desk.{{layer "rraise"}}write('B2', '${f.raise}');
+  desk.write('B3', '=B1-B2');
+  desk.{{layer "rlabel"}}write('A1', f.label);
+  desk.undo();
+  desk.draw(_area('A1', 'B3'));
+  desk.undo();
+  desk.undo();
+  desk.status(_cell('B2'));
+  desk.redo();
+  desk.pending();
+}
+
+/// Reads the lines of an uploaded file into the sheet and passes parts of it on.
+void intake() {
+  {{probe}}
+  final desk = Desk();
+  final u = unpack(attach());
+  {{layer "iload"}}load(u.lines, _cell('A1'), desk.enter, desk.fail);
+  desk.draw(_area('A1', 'C1'));
+  desk.status(_cell('A2'));
+  desk.export('intake.csv', _area('A1', 'C3'));
+  desk.save(_area('A3', 'C3'));
+}
+
+/// Prices two lines, shows them with the tax on each as money and saves the sum of the tax.
+void statement() {
+  {{probe}}
+  final desk = Desk();
+  final f = receive(submit());
+  final u = unpack(attach());
+  desk.{{layer "sitem"}}write('A1', f.item);
+  desk.{{layer "sprice"}}write('B1', '${f.price}');
+  desk.{{layer "sother"}}write('A2', f.other);
+  desk.{{layer "scost"}}write('B2', '${f.cost}');
+  desk.{{layer "srate"}}write('C1', '=B1*${u.rate}/100');
+  desk.write('C2', '=B2*${u.rate}/100');
+  desk.styles.{{layer "smoney"}}set(2, Money(u.currency));
+  final layout = Layout(heading: u.heading, columns: ['item', u.column], footer: u.footer);
+  desk.{{layer "spage"}}page(_area('A1', 'B2'), layout);
+  desk.total(_area('C1', 'C2'));
+}
+
+/// Names two ranges, adds up a range by its name and lists the names.
+void catalog() {
+  {{probe}}
+  final desk = Desk();
+  final f = receive(submit());
+  final u = unpack(attach());
+  desk.{{layer "ca"}}write('A1', '${f.scoreA}');
+  desk.{{layer "cb"}}write('A2', '${f.scoreB}');
+  desk.{{layer "cc"}}write('B1', '${f.count}');
+  desk.names.{{layer "cdef"}}define(u.alias, _area('A1', 'A2'));
+  desk.names.define('visits', _area('B1', 'B1'));
+  desk.sum('C1', u.alias);
+  desk.{{layer "cwanted"}}sum('C2', u.wanted);
+  desk.status(_cell('C1'));
+  desk.listNames();
 }
