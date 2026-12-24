@@ -11,6 +11,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
 // Edge is one observed (site, callee) of a fixture; Line is the site's line.
@@ -119,15 +121,6 @@ func calls(c *ast.CallExpr, callee string, fnFields map[string]bool) bool {
 	return true // a call through a value (f(), a closure): the name says nothing
 }
 
-func isRT(c *ast.CallExpr) bool {
-	s, ok := c.Fun.(*ast.SelectorExpr)
-	if !ok {
-		return false
-	}
-	x, ok := s.X.(*ast.Ident)
-	return ok && x.Name == "rt"
-}
-
 // NotObservedError is the failure of a Resolve whose listed implicit_calls kinds were not all observed. The resolved edges come back with
 // it, for a combos take, which has no fixture() part and so accepts it.
 type NotObservedError struct{ Kinds []string }
@@ -140,9 +133,11 @@ func (e *NotObservedError) Error() string {
 //
 // An edge is explicit when the immediate caller is the fixture (no via) and its line
 // holds exactly one call expression of that callee's name (rt.* not counted); its column is that call's
-// start (its line is the one of its opening parenthesis). Every other edge is implicit: its line must hold exactly one construct of a
-// kind in kinds, and its column is that construct's start. Zero or several candidates
-// fail, so does a listed kind that no edge uses (§2.3, checked both ways).
+// start (its line is the one of its opening parenthesis). On a line with several calls the edge's line
+// says which one made it (wrap.CallLines): that call is then the only call of the line that counts. Every
+// other edge is implicit: its line must hold exactly one construct of a kind in kinds, and its column is
+// that construct's start. Zero or several candidates fail, and so does a listed kind that no edge uses
+// (§2.3, checked both ways).
 func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 	return resolveGo(src, kinds, edges, nil)
 }
@@ -210,7 +205,7 @@ func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool)
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch x := n.(type) {
 		case *ast.DeferStmt:
-			if !isRT(x.Call) { // not the generator's marker rt.S
+			if !wrap.IsRT(x.Call) { // not the generator's marker rt.S
 				deferred[x.Call] = true // it runs at the exit, so the line holds no such call
 				l := fset.Position(x.Pos()).Line
 				defers[l] = append(defers[l], x)
@@ -219,7 +214,7 @@ func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool)
 		case *ast.GoStmt:
 			started[x.Call] = true // runs in the new goroutine: the line holds no such call
 		case *ast.CallExpr:
-			if isRT(x) || deferred[x] || started[x] {
+			if wrap.IsRT(x) || deferred[x] || started[x] {
 				return true
 			}
 			// The runtime reports the line of the opening parenthesis, which is not the line
@@ -246,11 +241,42 @@ func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool)
 		byLine[l] = append(byLine[l], n)
 		return true
 	})
+	ownLine := map[int]*ast.CallExpr{} // the lines that the copy the take runs gives the calls of a shared line
+	for c, l := range wrap.CallLines(fset, f) {
+		ownLine[l] = c
+	}
+	// the call of a shared line that made each (callee, site): the truth names a call by where it starts, and the calls of
+	// a chain x.f().f() start at one place
+	type site struct {
+		callee    string
+		line, col int
+		via       string
+		stmt      int
+	}
+	madeBy := map[site]*ast.CallExpr{}
 	var out []Resolved
 	used := map[string]bool{}
 	for _, e := range edges {
 		r := Resolved{Edge: e}
-		at := fmt.Sprintf("%s (site fixture.go:%d)", e.Callee, e.Line)
+		at := fmt.Sprintf("%s (site fixture.go:%d)", e.Callee, wrap.CommittedLine(e.Line))
+		onLine := byLine[e.Line]
+		if c := ownLine[e.Line]; c != nil {
+			// the calls the line holds besides c did not make this edge; its other constructs stay candidates
+			onLine = nil
+			for _, n := range byLine[wrap.CommittedLine(e.Line)] {
+				switch x := n.(type) {
+				case *ast.CallExpr:
+					if x != c {
+						continue
+					}
+				case *varInit:
+					if x.CallExpr != c {
+						continue
+					}
+				}
+				onLine = append(onLine, n)
+			}
+		}
 		var cand []ast.Node
 		if e.Init && e.Line == 0 { // a func init() with no call in the source
 			m := initCallee.FindStringSubmatch(e.Callee)
@@ -283,7 +309,7 @@ func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool)
 			continue
 		}
 		if e.Via == "" && e.Stmt == 0 && !e.Init {
-			for _, n := range byLine[e.Line] {
+			for _, n := range onLine {
 				if c, ok := n.(*ast.CallExpr); ok && calls(c, e.Callee, fnFields) {
 					cand = append(cand, n)
 				}
@@ -296,7 +322,7 @@ func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool)
 				if (k == "defer") != (e.Stmt != 0) || initKinds[k] != e.Init {
 					continue // only a deferred call is the "defer" kind, and every one has its statement; only the package initialization makes the init kinds
 				}
-				for _, n := range byLine[e.Line] {
+				for _, n := range onLine {
 					if constructs[k](n) {
 						cand, ks = append(cand, n), append(ks, k)
 					}
@@ -313,7 +339,14 @@ func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool)
 			return nil, fmt.Errorf("%s: %d candidate constructs on the line, need exactly one", at, len(cand))
 		}
 		r.Line, r.Col = fset.Position(cand[0].Pos()).Line, fset.Position(cand[0].Pos()).Column // the node's own line: the edge's is the parenthesis's
-		if e.Via != "" {                                                                       // from the source, never from the stack frames (§2.3)
+		if c := ownLine[e.Line]; c != nil {
+			k := site{e.Callee, r.Line, r.Col, e.Via, e.Stmt}
+			if prev := madeBy[k]; prev != nil && prev != c {
+				return nil, fmt.Errorf("%s: two calls of it start at column %d, and one site cannot name both", at, r.Col)
+			}
+			madeBy[k] = c
+		}
+		if e.Via != "" { // from the source, never from the stack frames (§2.3)
 			if r.ViaEntry, err = goViaEntry(f, cand[0]); err != nil {
 				return nil, fmt.Errorf("%s: %w", at, err)
 			}

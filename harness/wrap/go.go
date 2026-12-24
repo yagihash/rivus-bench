@@ -15,7 +15,8 @@ import (
 //
 // It also adds the markers of the runtime: `; defer rt.S(<line>)` after each defer
 // statement (rt.S) and `rt.G(<line>); ` in front of each go statement (rt.G); the
-// line is the statement's line in the committed fixture. `rt.B(); ` goes in front of each
+// line is the statement's line in the committed fixture. Each call of a line that holds several gets a
+// line of its own (CallLines). `rt.B(); ` goes in front of each
 // `select {}` (rt.B). Code after a go statement on
 // its line moves, and Map.Back maps it back.
 func Go(src []byte) ([]byte, *Map, error) {
@@ -25,6 +26,10 @@ func Go(src []byte) ([]byte, *Map, error) {
 		return nil, nil, err
 	}
 	var edits []Edit
+	for c, line := range CallLines(fset, f) {
+		p := fset.Position(c.Lparen)
+		edits = append(edits, Edit{p.Line, p.Column - 1, 1, fmt.Sprintf("/*line :%d:%d*/(/*line :%d:%d*/", line, p.Column, p.Line, p.Column+1)})
+	}
 	pullStops := stopFuncs(f)
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch x := n.(type) {

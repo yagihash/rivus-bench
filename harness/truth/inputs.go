@@ -104,7 +104,7 @@ var (
 var rustTakeGoNotUsed = []string{
 	"harness/gen/dart.go", "harness/gen/stdlib.go", "harness/table/stdlib.go", "harness/table/stringreason.go",
 	"harness/truth/combos.go", "harness/truth/jobs.go", "harness/truth/stdlib.go", "harness/truth/dart.go", "harness/truth/doc.go", "harness/truth/dartstatic.go", "harness/truth/golang.go", "harness/truth/gostatic.go", "harness/truth/verify.go",
-	"harness/wrap/dart.go", "harness/wrap/go.go", "harness/wrap/expr.go", "harness/wrap/expr_dart.go", "harness/wrap/expr_rust.go",
+	"harness/wrap/dart.go", "harness/wrap/go.go", "harness/wrap/gocalls.go", "harness/wrap/expr.go", "harness/wrap/expr_dart.go", "harness/wrap/expr_rust.go",
 }
 
 // rustRuntimeDirs are the files of the Rust runtime that every fixture is built with (the driver, rt.rs): the Cargo.toml and src/ of the crate.

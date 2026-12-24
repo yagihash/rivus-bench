@@ -294,15 +294,60 @@ func (stdImporter) Import(path string) (*types.Package, error) {
 	return srcImporter.Import(path)
 }
 
-// rangeFuncs returns the range statements that range over a function (Go 1.23 iterators),
-// whose body is a synthesized function the iterator calls. The fixture is type-checked
-// with the standard library resolved (a std iterator such as `slices.Values(s)` or
-// `maps.Keys(m)` is a function too) and the other imports left unresolved: a range
-// expression whose type that leaves unknown is an error, so a loop is never skipped
-// silently.
-func rangeFuncs(fset *token.FileSet, f *ast.File, others ...*ast.File) (map[*ast.RangeStmt]bool, []string) {
+// Module resolves the packages of one program from their sources, so that the probes of a file whose types are declared in another
+// package of the program can be inserted; what is not a package of the program is left to stdImporter. A nil *Module has no package.
+// Each package is type-checked once, whoever imports it. The sources may be those before or after the probes: the types are the same.
+// A Module is not safe for concurrent use.
+type Module struct {
+	fset *token.FileSet
+	srcs map[string][][]byte       // the files of each package, by import path
+	pkgs map[string]*types.Package // the packages checked so far; nil while one is being checked
+}
+
+// NewModule returns the Module of the packages in srcs: the source of each file of a package, by the package's import path.
+func NewModule(srcs map[string][][]byte) *Module {
+	return &Module{fset: token.NewFileSet(), srcs: srcs, pkgs: map[string]*types.Package{}}
+}
+
+// Import implements types.Importer.
+func (m *Module) Import(path string) (*types.Package, error) {
+	if m == nil || m.srcs[path] == nil {
+		return stdImporter{}.Import(path)
+	}
+	if p, ok := m.pkgs[path]; ok {
+		if p == nil {
+			return nil, fmt.Errorf("import cycle through %s", path)
+		}
+		return p, nil
+	}
+	m.pkgs[path] = nil
+	var files []*ast.File
+	for i, src := range m.srcs[path] {
+		f, err := parser.ParseFile(m.fset, fmt.Sprintf("%s/%d.go", path, i), src, parser.SkipObjectResolution)
+		if err != nil {
+			delete(m.pkgs, path)
+			return nil, err
+		}
+		files = append(files, f)
+	}
+	// a type error leaves the types it touches unknown, which rangeFuncs reports where a loop needs one of them
+	conf := types.Config{Importer: m, Error: func(error) {}, GoVersion: goVersion}
+	p, _ := conf.Check(path, m.fset, files, nil)
+	m.pkgs[path] = p
+	return p, nil
+}
+
+const goVersion = "go1.23"
+
+// rangeFuncs returns the range statements of f that range over a function (Go 1.23 iterators),
+// whose body is a synthesized function the iterator calls. The file is type-checked with the
+// other files of its package, the standard library (a std iterator such as `slices.Values(s)`
+// or `maps.Keys(m)` is a function too) and the packages of m resolved, and the other imports
+// left unresolved: a range expression whose type that leaves unknown is an error, so a loop is
+// never skipped silently.
+func rangeFuncs(m *Module, fset *token.FileSet, f *ast.File, others ...*ast.File) (map[*ast.RangeStmt]bool, []string) {
 	info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}}
-	conf := types.Config{Importer: stdImporter{}, Error: func(error) {}, GoVersion: "go1.23"}
+	conf := types.Config{Importer: m, Error: func(error) {}, GoVersion: goVersion}
 	conf.Check("main", fset, append([]*ast.File{f}, others...), info) // the other files of the package give the types its own declarations need
 	out := map[*ast.RangeStmt]bool{}
 	var errs []string
@@ -311,7 +356,7 @@ func rangeFuncs(fset *token.FileSet, f *ast.File, others ...*ast.File) (map[*ast
 			t := info.TypeOf(rs.X)
 			if t == nil || t == types.Typ[types.Invalid] {
 				p := fset.Position(rs.Pos())
-				errs = append(errs, fmt.Sprintf("%s:%d:%d: the type of the range expression is unknown (only the fixture's own declarations are type-checked)", file, p.Line, p.Column))
+				errs = append(errs, fmt.Sprintf("%s:%d:%d: the type of the range expression is unknown (only the standard library and the program's own packages are resolved)", p.Filename, p.Line, p.Column))
 			} else if _, ok := t.Underlying().(*types.Signature); ok {
 				out[rs] = true
 			}
@@ -319,6 +364,19 @@ func rangeFuncs(fset *token.FileSet, f *ast.File, others ...*ast.File) (map[*ast
 		return true
 	})
 	return out, errs
+}
+
+// parseOthers parses the other files of a package into fset.
+func parseOthers(fset *token.FileSet, others [][]byte) ([]*ast.File, error) {
+	var out []*ast.File
+	for i, o := range others {
+		g, err := parser.ParseFile(fset, fmt.Sprintf("other%d.go", i), o, parser.SkipObjectResolution)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, g)
+	}
+	return out, nil
 }
 
 // probeSite is a function body that needs a probe: the position that names it, its
@@ -367,31 +425,32 @@ func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 // harness/wrap adds them to the copy take-truth runs, so the committed fixture has the
 // defers and statements of the template only.
 // Output is not gofmt-ed.
-func InsertProbes(src []byte) ([]byte, []string) { return insertProbes(file, src) }
+func InsertProbes(src []byte) ([]byte, []string) { return insertProbes(nil, file, src) }
 
 // InsertProbesIn is InsertProbes for another file of the same package as the others (a combos fixture's carrier.go): the file is
 // probed under its own path, and the others (their source, fixture.go for one) are type-checked with it, so a range expression whose
 // type is declared there is known.
 func InsertProbesIn(name string, src []byte, others ...[]byte) ([]byte, []string) {
-	return insertProbes(name, src, others...)
+	return insertProbes(nil, name, src, others...)
+}
+
+// InsertProbesIn is InsertProbesIn for a file of a program that has several packages: those of m are resolved too.
+func (m *Module) InsertProbesIn(name string, src []byte, others ...[]byte) ([]byte, []string) {
+	return insertProbes(m, name, src, others...)
 }
 
 // insertProbes is InsertProbes for the file name, which the callee ids carry (a package
 // of its own in the fixture directory has a path such as "dep/dep.go", see splitFiles).
-func insertProbes(name string, src []byte, others ...[]byte) ([]byte, []string) {
+func insertProbes(m *Module, name string, src []byte, others ...[]byte) ([]byte, []string) {
 	fset, f, err := parseNamed(name, src)
 	if err != nil {
 		return nil, []string{err.Error()}
 	}
-	var of []*ast.File
-	for i, o := range others {
-		g, err := parser.ParseFile(fset, fmt.Sprintf("other%d.go", i), o, parser.SkipObjectResolution)
-		if err != nil {
-			return nil, []string{err.Error()}
-		}
-		of = append(of, g)
+	of, err := parseOthers(fset, others)
+	if err != nil {
+		return nil, []string{err.Error()}
 	}
-	rf, errs := rangeFuncs(fset, f, of...)
+	rf, errs := rangeFuncs(m, fset, f, of...)
 	var all []probeSite
 	for _, d := range f.Decls {
 		switch d := d.(type) {
@@ -438,13 +497,26 @@ func insertProbes(name string, src []byte, others ...[]byte) ([]byte, []string) 
 }
 
 // Unprobed lists the function declarations, function literals and range-over-func loop
-// bodies of a generated fixture whose first statement is not a probe, rt.P(...) or rt.PB(...).
-func Unprobed(src []byte) []string {
-	fset, f, err := parse(src)
+// bodies of a generated fixture whose first statement is not a probe, rt.P(...) or rt.PB(...). It finds the range-over-func loops
+// as InsertProbes does.
+func Unprobed(src []byte) []string { return unprobed(nil, file, src) }
+
+// Unprobed is Unprobed for the file name of a program that has several packages, with the other files of its package: it answers
+// as m.InsertProbesIn does with the same arguments.
+func (m *Module) Unprobed(name string, src []byte, others ...[]byte) []string {
+	return unprobed(m, name, src, others...)
+}
+
+func unprobed(m *Module, name string, src []byte, others ...[]byte) []string {
+	fset, f, err := parseNamed(name, src)
 	if err != nil {
 		return []string{err.Error()}
 	}
-	rf, errs := rangeFuncs(fset, f)
+	of, err := parseOthers(fset, others)
+	if err != nil {
+		return []string{err.Error()}
+	}
+	rf, errs := rangeFuncs(m, fset, f, of...)
 	probed := func(b *ast.BlockStmt) bool {
 		if len(b.List) == 0 {
 			return false
@@ -470,7 +542,7 @@ func Unprobed(src []byte) []string {
 		}
 		if b != nil && !probed(b) {
 			p := fset.Position(n.Pos())
-			errs = append(errs, fmt.Sprintf("%s:%d:%d: function without a probe", file, p.Line, p.Column))
+			errs = append(errs, fmt.Sprintf("%s:%d:%d: function without a probe", name, p.Line, p.Column))
 		}
 		return true
 	})
@@ -644,7 +716,7 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 			// a mark's line is taken to be a line of fixture.go (§2.4), so a package of its own makes none
 			problems = append(problems, name+": a package of its own cannot call rt.T or rt.D")
 		}
-		p, errs := insertProbes(name, text)
+		p, errs := insertProbes(nil, name, text)
 		files[name], perrs = p, append(perrs, errs...)
 	}
 	return files, append(problems, perrs...)
