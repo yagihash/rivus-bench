@@ -423,14 +423,13 @@
     "ctxs": [
       "call",
       "closure",
-      "iface",
       "elem",
-      "file",
-      "pkg",
-      "generic",
-      "return",
       "field",
-      "ref"
+      "generic",
+      "iface",
+      "pkg",
+      "ref",
+      "return"
     ]
   },
   "uses_kinds": "declared"

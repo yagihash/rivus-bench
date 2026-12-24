@@ -24,7 +24,6 @@
       "closure",
       "elem",
       "field",
-      "file",
       "generic",
       "iface",
       "pkg",
@@ -231,8 +230,7 @@
         "generic",
         "iface",
         "pkg",
-        "return",
-        "file"
+        "return"
       ]
     },
     {
@@ -251,8 +249,7 @@
         "generic",
         "iface",
         "pkg",
-        "return",
-        "file"
+        "return"
       ]
     },
     {

@@ -436,8 +436,10 @@
       "closure",
       "elem",
       "field",
+      "file",
       "iface",
       "mpsc",
+      "pkg",
       "return",
       "scope",
       "thread"
