@@ -598,7 +598,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [docsearch, memfs, rest] # one part for each holdout program (programs/<lang>/_meta.json) plus the rest
+        part: [rest] # one part: all Go programs together are short enough (see programs_mode)
     permissions:
       contents: read
 
@@ -695,7 +695,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [docsearch, memfs, rest] # one part for each holdout program (programs/<lang>/_meta.json) plus the rest; docsearch alone takes more than 4 minutes
+        part: [docsearch, memfs, sheet, exchange, rest] # one part for each large program (see programs_mode) plus the rest; a part with no program yet passes
     permissions:
       contents: read
 
@@ -871,7 +871,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [docsearch, memfs, rest] # one part for each holdout program (programs/<lang>/_meta.json) plus the rest; docsearch alone is most of the job
+        part: [docsearch, memfs, sheet, exchange, rest] # one part for each large program (see programs_mode) plus the rest; a part with no program yet passes
     permissions:
       contents: read
 

@@ -28,7 +28,7 @@ if [ "${1:-}" = xmod ]; then
   exit 0
 fi
 if [ "${1:-}" = programs ]; then # the `programs-rust` job (G15, G19: the programs and their truth)
-  # `programs [<holdout>|rest]`: the job is a matrix of parts, one for each holdout program plus `rest` (see programs_mode). No argument runs all.
+  # `programs [<program>|rest]`: the job is a matrix of parts, one for each large program plus `rest` (see programs_mode). No argument runs all.
   programs_mode rust "${2:-}"
   exit 0
 fi
