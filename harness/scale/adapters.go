@@ -9,8 +9,8 @@ import "fmt"
 // adapterLib is the name of the library.
 const adapterLib = "adapterlib"
 
-// adapterType is the name in a lane of the type base: Real, SReal.
-func adapterType(l Lane, base string) string {
+// laneType is the name in a lane of the exported name base: Real, SReal.
+func laneType(l Lane, base string) string {
 	if l.Name == "string" {
 		return "S" + base
 	}
@@ -20,19 +20,19 @@ func adapterType(l Lane, base string) string {
 // adapterClass is the name in a lane of class c: Real, then the wrappers.
 func adapterClass(l Lane, c int) string {
 	if c == 0 {
-		return adapterType(l, "Real")
+		return laneType(l, "Real")
 	}
-	return adapterType(l, fmt.Sprintf("Wrap%d", c-1))
+	return laneType(l, fmt.Sprintf("Wrap%d", c-1))
 }
 
-// adapterSites are the positions of the sources and sinks of a program, by lane and id.
-type adapterSites struct{ src, sink map[string]map[int]string }
+// laneSites are the positions of the sources and sinks of a program, by lane and id.
+type laneSites struct{ src, sink map[string]map[int]string }
 
-func newAdapterSites() adapterSites {
-	return adapterSites{map[string]map[int]string{}, map[string]map[int]string{}}
+func newLaneSites() laneSites {
+	return laneSites{map[string]map[int]string{}, map[string]map[int]string{}}
 }
 
-func (a adapterSites) lane(l Lane) (src, sink map[int]string) {
+func (a laneSites) lane(l Lane) (src, sink map[int]string) {
 	if a.src[l.Name] == nil {
 		a.src[l.Name], a.sink[l.Name] = map[int]string{}, map[int]string{}
 	}
@@ -41,7 +41,7 @@ func (a adapterSites) lane(l Lane) (src, sink map[int]string) {
 
 // program is the rows and the counts of an adapters program. libFiles is how many files the dependency has; it is written only for
 // -place dep.
-func (a adapterSites) program(o Options, lanes []Lane, sources []Source, libFiles int) Program {
+func (a laneSites) program(o Options, lanes []Lane, sources []Source, libFiles int) Program {
 	sh, _ := ShapeByName("adapters")
 	var flows []Flow
 	for _, l := range lanes {

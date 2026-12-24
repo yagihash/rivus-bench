@@ -26,7 +26,7 @@ func goAdapters(o Options) (Program, error) {
 		b.WriteString("package " + pkg + "\n")
 		if f == 0 {
 			for _, l := range lanes {
-				fmt.Fprintf(&b, "\ntype %s interface {\n\tTransact(fn func(%s))\n}\n", adapterType(l, "Driver"), l.Type)
+				fmt.Fprintf(&b, "\ntype %s interface {\n\tTransact(fn func(%s))\n}\n", laneType(l, "Driver"), l.Type)
 			}
 		}
 		for c := f * o.PerFile; c < o.N && goFileOf(c, o.PerFile) == f; c++ {
@@ -38,7 +38,7 @@ func goAdapters(o Options) (Program, error) {
 	}
 
 	file := goUnitFile(0)
-	at := newAdapterSites()
+	at := newLaneSites()
 	w := &Writer{Indent: "\t"}
 	w.Line("package main")
 	if dep {
@@ -57,13 +57,13 @@ func goAdapters(o Options) (Program, error) {
 		w.Close()
 		w.Line("}")
 		w.Line("")
-		w.Line(fmt.Sprintf("func %sbuild(tag %s) %s%s {", l.Prefix, l.Type, q, adapterType(l, "Driver")))
+		w.Line(fmt.Sprintf("func %sbuild(tag %s) %s%s {", l.Prefix, l.Type, q, laneType(l, "Driver")))
 		w.Open()
 		w.Tok("other := ")
 		src[2] = w.Tok(l.Source + "(").At(file)
 		w.Tok("2)")
 		w.End()
-		w.Tok(fmt.Sprintf("var d %s%s = &%s%s{F0: ", q, adapterType(l, "Driver"), q, adapterClass(l, 0)))
+		w.Tok(fmt.Sprintf("var d %s%s = &%s%s{F0: ", q, laneType(l, "Driver"), q, adapterClass(l, 0)))
 		src[0] = w.Tok(l.Source + "(").At(file)
 		w.Tok("0)")
 		w.Tok(goAdapterFields(o.knob("fields"), "other") + "}")
@@ -115,7 +115,7 @@ func goAdapterFields(f int, v string) string {
 
 // goAdapterClass writes class c: its struct, as gofmt aligns it, and its Transact.
 func goAdapterClass(b *strings.Builder, o Options, l Lane, c int) {
-	name, driver := adapterClass(l, c), adapterType(l, "Driver")
+	name, driver := adapterClass(l, c), laneType(l, "Driver")
 	kind := (c - 1) % adapterKinds // of a wrapper
 	var fields [][2]string
 	if c > 0 {

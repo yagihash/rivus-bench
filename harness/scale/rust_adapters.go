@@ -28,7 +28,7 @@ func rustAdapters(o Options) (Program, error) {
 				if i > 0 {
 					b.WriteString("\n")
 				}
-				fmt.Fprintf(&b, "pub trait %s {\n    fn transact(&mut self, f: &mut dyn FnMut(%s));\n}\n", adapterType(l, "Driver"), l.Type)
+				fmt.Fprintf(&b, "pub trait %s {\n    fn transact(&mut self, f: &mut dyn FnMut(%s));\n}\n", laneType(l, "Driver"), l.Type)
 			}
 		}
 		for c := f * o.PerFile; c < min(o.N, (f+1)*o.PerFile); c++ {
@@ -42,7 +42,7 @@ func rustAdapters(o Options) (Program, error) {
 	}
 
 	file := rustFile(0)
-	at := newAdapterSites()
+	at := newLaneSites()
 	w := &Writer{Indent: "    "}
 	w.Line(rustUses(lanes))
 	w.Line(use)
@@ -50,7 +50,7 @@ func rustAdapters(o Options) (Program, error) {
 	calls, sources := map[string][]string{}, map[string]int{}
 	for _, l := range lanes {
 		src, sink := at.lane(l)
-		driver := adapterType(l, "Driver")
+		driver := laneType(l, "Driver")
 		tag, other := "tag", "other"
 		if l.Name == "string" {
 			tag, other = "tag.clone()", "other.clone()"
@@ -123,7 +123,7 @@ func rustAdapters(o Options) (Program, error) {
 
 // rustAdapterClass writes class c: its struct and its impl.
 func rustAdapterClass(b *strings.Builder, o Options, l Lane, c int) {
-	name, driver := adapterClass(l, c), adapterType(l, "Driver")
+	name, driver := adapterClass(l, c), laneType(l, "Driver")
 	kind := (c - 1) % adapterKinds // of a wrapper
 	fmt.Fprintf(b, "\npub struct %s {\n", name)
 	if c > 0 {

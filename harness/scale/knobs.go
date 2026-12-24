@@ -49,6 +49,9 @@ const maxRecFields = 4 * MaxN
 // maxAdapterFields caps -n times -fields of adapters, a class of which is about 2F+15 lines per lane (F = -fields).
 const maxAdapterFields = 100000
 
+// maxSiblings caps -n times -siblings of unwind, an element of which is one line per lane.
+const maxSiblings = 100000
+
 // Knobs are the per-shape size flags. The caps are provisional: they limit code size, and a change is a one-number edit.
 var Knobs = []Knob{
 	// wide: scalar fields per level type; ctxscc: the fields of the context that carry values; recclosure: the fields read and captured;
@@ -56,6 +59,8 @@ var Knobs = []Knob{
 	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: []string{"wide", wrapWideForm, "ctxscc", "recclosure", "adapters"}, MaxOf: map[string]int{"ctxscc": CtxsccMaxFields},
 		MinOf: map[string]int{"recclosure": 1}, DefOf: map[string]int{"recclosure": 4, "adapters": 4},
 		TimesNOf: map[string]int{"recclosure": maxRecFields, "adapters": maxAdapterFields}},
+	// unwind: the elements of each level
+	{Flag: "siblings", Min: 1, Def: 3, Max: 1000, Shapes: []string{"unwind"}, TimesN: maxSiblings},
 	// adapters: levels of wrapping beyond one of each class
 	{Flag: "rewrap", Min: 0, Def: 0, Max: 1000, Shapes: []string{"adapters"}},
 	// wide: nesting levels below the top type; hooks: levels of the written field

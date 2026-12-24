@@ -2,7 +2,7 @@ package scale
 
 // dependencies says which shape has which dependency, in each language; a (lang, shape) that is not here has none. An entry reads
 // the options, so a dependency may follow a size flag; a check has only meta.json, from which Meta.dependencyOptions gives it what an
-// entry reads. The renderers of wrapdep and adapters write their entry to meta.json; bigdep's meta.json has no dependency, and only the checks
+// entry reads. The renderers of wrapdep, adapters and unwind write their entry to meta.json; bigdep's meta.json has no dependency, and only the checks
 // read its entries. Dir is also the name of the module, crate or path package, except for a cache (pub cache or Go module cache). scale_smoke in
 // scripts/ci/lib.sh reads meta.json.
 var dependencies = map[key]func(Options) Dependency{
@@ -15,6 +15,8 @@ var dependencies = map[key]func(Options) Dependency{
 	{"go", "adapters"}:   placedDep(Dependency{Dir: "modcache", Kind: "module-cache"}),
 	{"dart", "adapters"}: placedDep(Dependency{App: pubApp, Dir: pubCache, Kind: "pub-cache"}),
 	{"rust", "adapters"}: placedDep(Dependency{Dir: "adapterlib", Kind: "crate"}),
+	{"go", "unwind"}:     placedDep(Dependency{Dir: "modcache", Kind: "module-cache"}),
+	{"dart", "unwind"}:   placedDep(Dependency{App: pubApp, Dir: pubCache, Kind: "pub-cache"}),
 }
 
 // placedDep is the entry of a placed shape: the dependency with -place dep, and none with app.
