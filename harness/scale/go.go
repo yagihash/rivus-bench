@@ -177,6 +177,14 @@ func checkGo(dir string, m Meta) error {
 	bin := filepath.Join(tmp, "bin")
 	build := exec.Command("go", "build", "-buildvcs=false", "-o", bin, "./")
 	build.Dir = dir
+	if dep := dependencyOf(m.dependencyOptions()); dep != nil && dep.Kind == "module-cache" {
+		cache, err := filepath.Abs(filepath.Join(dir, dep.Dir))
+		if err != nil {
+			return err
+		}
+		// The dependency is read from the program's own module cache, and nothing is fetched.
+		build.Env = append(os.Environ(), "GOMODCACHE="+cache, "GOFLAGS=", "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local")
+	}
 	if out, err := build.CombinedOutput(); err != nil {
 		return fmt.Errorf("go build: %v\n%s", err, out)
 	}
