@@ -1006,6 +1006,7 @@
       "elem",
       "field",
       "iface",
+      "pkg",
       "return"
     ]
   },
