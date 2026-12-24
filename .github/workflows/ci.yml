@@ -794,13 +794,13 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: 'combos-async-rust: Rust async combos checks'
+      - name: 'combos-async-rust: Rust async combos checks (shard 1 of 2)'
         if: ${{ !cancelled() && (needs.changes.outputs.combos-async-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh async
+        run: ./scripts/ci/rust.sh async 1 2
 
   rust-3:
     needs: changes
-    if: needs.changes.outputs.combos-dyn-rust == 'true' || needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.combos-dyn-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -824,22 +824,6 @@ jobs:
       - name: 'combos-dyn-rust: Rust dyn combos checks'
         if: ${{ !cancelled() && (needs.changes.outputs.combos-dyn-rust == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/rust.sh dyn
-
-      - name: 'small-rust: Rust codegen checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh codegen
-
-      - name: 'small-rust: Rust nest combos checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh nest
-
-      - name: 'small-rust: Rust try combos checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh try
-
-      - name: 'small-rust: Rust stdlib checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh stdlib
 
   rust-4:
     needs: changes
@@ -875,6 +859,49 @@ jobs:
       - name: 'axes-xmod-rust: Rust xmod combos checks'
         if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/rust.sh xmod
+
+  rust-5:
+    needs: changes
+    if: needs.changes.outputs.combos-async-rust == 'true' || needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 'combos-async-rust: Rust async combos checks (shard 2 of 2)'
+        if: ${{ !cancelled() && (needs.changes.outputs.combos-async-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh async 2 2
+
+      - name: 'small-rust: Rust codegen checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh codegen
+
+      - name: 'small-rust: Rust nest combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh nest
+
+      - name: 'small-rust: Rust try combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh try
+
+      - name: 'small-rust: Rust stdlib checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh stdlib
 
   # The release pull request of tagpr (main plus CHANGELOG.md) does not run main's checks a second time: this job requires that they passed
   # on main (scripts/ci/release-main-ci.sh). The path filter still runs the checks for what else it changes. It also checks the version that
@@ -914,7 +941,7 @@ jobs:
   # condition as its `if:`). A job added above has to be added here.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, ghmint-test, go, go-2, go-3, go-4, dart, dart-2, dart-3, dart-4, dart-5, dart-6, rust, rust-2, rust-3, rust-4, release-main-ci]
+    needs: [changes, check-actions-security, ghmint-test, go, go-2, go-3, go-4, dart, dart-2, dart-3, dart-4, dart-5, dart-6, rust, rust-2, rust-3, rust-4, rust-5, release-main-ci]
     runs-on: ${{ vars.PUMI_SMALL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions: {}
