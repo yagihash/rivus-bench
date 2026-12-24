@@ -1,0 +1,1 @@
+{"complete":true,"counts":{"files":7,"functions":12,"lines":295,"rows":8,"sinks":4,"sources":6,"types":8},"fields":4,"flow_sources":[-1,6,-37,1000],"lang":"rust","lang_version":"2024","max_n":10000,"n":3,"per_file":250,"place":"app","rewrap":0,"run_max_n":1000,"schema":1,"shape":"adapters","toolchain":"1.100.0 (0ef1bc386 2026-11-09)","types":["int","string"]}

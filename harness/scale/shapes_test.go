@@ -54,6 +54,8 @@ func TestShapeCounts(t *testing.T) {
 		"twice": func(n int) c { return c{n + 2, 0, 2, 1, 1, 1} },
 		// wrapdep: wrap0..wrapN and the entry u0; source 0 reaches sink 0, and sink 1 (the constant) is its control; see wrapdep_test.go
 		"wrapdep": func(n int) c { return c{n + 2, 0, 1, 2, 1, 1} },
+		// adapters: a transact per class, logged, build and u0; the interface and the classes; see adapters_test.go
+		"adapters": func(n int) c { return c{n + 3, n + 1, 3, 2, 2, 2} },
 	}
 	if len(ShapeTables) != len(want) {
 		t.Fatalf("%d shapes", len(ShapeTables))

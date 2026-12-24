@@ -19,7 +19,8 @@
     "perf/**",
     "programs/**",
     "stdlib/**",
-    "harness/truth/testdata/**"
+    "harness/truth/testdata/**",
+    "harness/rt/go-modcache/**"
   ],
   "customManagers": [
     {
