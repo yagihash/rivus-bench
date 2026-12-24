@@ -54,6 +54,8 @@ func TestShapeCounts(t *testing.T) {
 		"twice": func(n int) c { return c{n + 2, 0, 2, 1, 1, 1} },
 		// wrapdep: wrap0..wrapN and the entry u0; source 0 reaches sink 0, and sink 1 (the constant) is its control; see wrapdep_test.go
 		"wrapdep": func(n int) c { return c{n + 2, 0, 1, 2, 1, 1} },
+		// tables: 2F+8 functions per table with F=4 (16n), 4 of the runtime, H=2 hooks and 5 of the application; five types per table
+		"tables": func(n int) c { return c{16*n + 11, 5*n + 13, 4, 3, 3, 3} },
 		// adapters: a transact per class, logged, build and u0; the interface and the classes; see adapters_test.go
 		"adapters": func(n int) c { return c{n + 3, n + 1, 3, 2, 2, 2} },
 		// unwind: a function per level, the builder's constructor, element and cur, and u0; see unwind_test.go

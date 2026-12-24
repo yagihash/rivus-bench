@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables"}
 )
 
 // The values of -place.
@@ -98,10 +98,11 @@ type Meta struct {
 	Counts      Counts      `json:"counts"`
 	Dependency  *Dependency `json:"dependency,omitempty"` // wrapdep and a placed shape with -place dep only
 	Depth       *int        `json:"depth,omitempty"`      // wide and wrap -wrap-arg wide: -nest D, as of hooks (a pointer, since 0 is a value); recvswap: -depth D
-	Fields      int         `json:"fields,omitempty"`     // wide, wrap -wrap-arg wide, ctxscc, recclosure and adapters: -fields F
+	Fields      int         `json:"fields,omitempty"`     // wide, wrap -wrap-arg wide, ctxscc, recclosure, adapters and tables: -fields F
 	Filled      int         `json:"filled,omitempty"`     // wide and wrap -wrap-arg wide: -filled K, when not 1
 	FlowSources []int       `json:"flow_sources"`
-	Hops        int         `json:"hops,omitempty"` // wide and wrap -wrap-arg wide: -hops H
+	Hooks       int         `json:"hooks,omitempty"` // tables only: -hooks H
+	Hops        int         `json:"hops,omitempty"`  // wide and wrap -wrap-arg wide: -hops H
 	Lang        string      `json:"lang"`
 	LangVersion string      `json:"lang_version"`
 	Levels      int         `json:"levels,omitempty"` // wrap only: -levels L
@@ -110,8 +111,9 @@ type Meta struct {
 	PerFile     int         `json:"per_file"`
 	PerFunc     int         `json:"per_func,omitempty"`  // hooks only: -per-func Q, when not 100
 	Pkgs        int         `json:"pkgs,omitempty"`      // -pkgs P, only when the program is split (P > 1)
-	Place       string      `json:"place,omitempty"`     // adapters and unwind: -place, "app" or "dep"
+	Place       string      `json:"place,omitempty"`     // adapters, unwind and tables: -place, "app" or "dep"
 	Places      int         `json:"places,omitempty"`    // hooks only: -places P
+	Preds       int         `json:"preds,omitempty"`     // tables only: -preds Q
 	Rebuild     int         `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
 	Rewrap      *int        `json:"rewrap,omitempty"`    // adapters only: -rewrap R (a pointer, since 0 is a value)
 	RunMaxN     int         `json:"run_max_n,omitempty"` // the largest N at which the program may be run, 0 for no limit
@@ -246,7 +248,7 @@ func (o Options) Validate() error {
 	}
 	if o.Pkgs > 1 {
 		switch o.Shape {
-		case "bigdep", "wrapdep", "adapters", "unwind":
+		case "bigdep", "wrapdep", "adapters", "unwind", "tables":
 			return fmt.Errorf("-pkgs %d: %s is one application and one dependency, not P packages", o.Pkgs, o.Shape)
 		case "scc", "ctxscc":
 			return fmt.Errorf("-pkgs %d: %s is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs, o.Shape)
@@ -365,6 +367,10 @@ func Generate(o Options) (Program, error) {
 		switch k.Flag {
 		case "siblings":
 			meta.Siblings = v
+		case "hooks":
+			meta.Hooks = v
+		case "preds":
+			meta.Preds = v
 		case "fields":
 			meta.Fields = v
 		case "rewrap":
