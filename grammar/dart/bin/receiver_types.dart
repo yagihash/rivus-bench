@@ -1,6 +1,7 @@
 // Says, for a call site of a Dart fixture, the static type of the receiver and the name of the member, from the AST that the
-// pinned `analyzer` resolved (nothing is run). The member has to be declared in the SDK: a fixture's own method is not a std call. harness/truth/dartstatic.go asks it for the sites whose receiver its text
-// matching cannot type. It is one process for all the sites of a take.
+// pinned `analyzer` resolved (nothing is run). The member has to be declared in the SDK: a fixture's own method is not a
+// std call. harness/truth/dartstatic.go asks it for the sites whose receiver its text matching cannot type. It is one
+// process for all the sites of a take.
 //
 // Run from grammar/dart: `dart run bin/receiver_types.dart <dir>`. <dir> holds the sources and their package config; the
 // caller writes both. A request is one JSON line on stdin: {"changed": [paths written or removed since the last request],
