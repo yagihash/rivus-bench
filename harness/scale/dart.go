@@ -172,14 +172,15 @@ func checkDart(dir string, m Meta) error {
 		return err
 	}
 	var env []string
-	if m.Shape == "wrapdep" { // pub get writes into the application and into the cache: it runs on a copy
-		if abs, env, err = dartResolveCopy(abs, tmp, m); err != nil {
+	dep := dependencyOf("dart", m.Shape)
+	if dep != nil && dep.Kind == "pub-cache" { // pub get writes into the application and into the cache: it runs on a copy
+		if abs, env, err = dartResolveCopy(abs, tmp, *dep); err != nil {
 			return err
 		}
 	}
 	args := []string{"compile", "kernel", "-o", dill}
-	if m.Shape == "bigdep" { // pub get would write .dart_tool into the committed directory: the package config goes to the temp directory
-		pc, err := dartPackageConfig(abs, tmp, m.LangVersion)
+	if dep != nil && dep.Kind == "path" { // pub get would write .dart_tool into the committed directory: the package config goes to the temp directory
+		pc, err := dartPackageConfig(abs, tmp, dep.Dir, m.LangVersion)
 		if err != nil {
 			return err
 		}
@@ -209,12 +210,12 @@ func checkDart(dir string, m Meta) error {
 }
 
 // dartPackageConfig writes the package_config.json of a bigdep program into tmp, the file `dart pub get` would make: the application
-// (scalebench, at dir) and the path package biglib (dir/biglib). It returns the path of the file.
-func dartPackageConfig(dir, tmp, version string) (string, error) {
+// (scalebench, at dir) and the path package lib (dir/lib). It returns the path of the file.
+func dartPackageConfig(dir, tmp, lib, version string) (string, error) {
 	uri := func(p string) string { return (&url.URL{Scheme: "file", Path: filepath.ToSlash(p)}).String() }
 	lv := strings.Join(strings.SplitN(version, ".", 3)[:2], ".")
 	doc := map[string]any{"configVersion": 2, "packages": []map[string]string{
-		{"name": "biglib", "rootUri": uri(filepath.Join(dir, "biglib")), "packageUri": "lib/", "languageVersion": lv},
+		{"name": lib, "rootUri": uri(filepath.Join(dir, lib)), "packageUri": "lib/", "languageVersion": lv},
 		{"name": "scalebench", "rootUri": uri(dir), "packageUri": "lib/", "languageVersion": lv},
 	}}
 	b, err := json.Marshal(doc)
