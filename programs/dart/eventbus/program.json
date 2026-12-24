@@ -432,8 +432,10 @@
       "call",
       "closure",
       "field",
+      "file",
       "iface",
       "listen",
+      "pkg",
       "return",
       "then"
     ]

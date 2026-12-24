@@ -582,7 +582,9 @@
       "closure",
       "elem",
       "field",
+      "file",
       "iface",
+      "pkg",
       "return"
     ]
   },

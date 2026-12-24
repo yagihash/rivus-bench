@@ -610,8 +610,10 @@
       "closure",
       "elem",
       "field",
+      "file",
       "generic",
       "iface",
+      "pkg",
       "return"
     ]
   },

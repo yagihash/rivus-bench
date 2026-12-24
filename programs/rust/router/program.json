@@ -516,10 +516,13 @@
     "ctxs": [
       "call",
       "closure",
+      "elem",
       "field",
-      "return",
+      "file",
+      "iface",
+      "pkg",
       "ref",
-      "elem"
+      "return"
     ]
   },
   "uses_kinds": "declared"
