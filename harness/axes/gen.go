@@ -28,7 +28,7 @@ type lang struct {
 	render     func(id string, bodies []pairBody) ([]byte, error) // the fixture file, before the probes
 	probe      func(src []byte) ([]byte, []string)                // puts the entry probes of the language in it
 	driverFile string                                             // the other file of a fixture: main.go, main.dart
-	driver     []byte
+	driver     func(types []string) []byte                        // the driver of a fixture with the pairs of these types
 	// more files of a fixture, by name (Rust: its Cargo.toml; Go: go.mod and go.sum of a fixture that is a module of its own)
 	extras func(root string, f Fixture) (map[string][]byte, error)
 }
@@ -51,7 +51,7 @@ var langs = map[string]lang{"go": {
 		"string": {"string", "String", "string", "sourceString()", "sinkString", `"c20"`, `"c30"`},
 	},
 	render: renderGo,
-	driver: []byte(goDriver),
+	driver: fixedDriver(goDriver),
 	extras: func(root string, f Fixture) (map[string][]byte, error) {
 		if !goOwnModule(f.Axis) {
 			return nil, nil
@@ -67,7 +67,7 @@ var langs = map[string]lang{"go": {
 		"string": {"String", "String", "string", "sourceString()", "sinkString", "'c20'", "'c30'"},
 	},
 	render: renderDart,
-	driver: []byte(dartDriver),
+	driver: fixedDriver(dartDriver),
 }, "rust": {
 	file:       "fixture.rs",
 	probe:      gen.FillProbesRust,
@@ -77,11 +77,16 @@ var langs = map[string]lang{"go": {
 		"string": {"String", "String", "string", "source_string()", "sink_string", `"c20".to_string()`, `"c30".to_string()`},
 	},
 	render: renderRust,
-	driver: []byte(rustDriver),
+	driver: rustDriver,
 	extras: func(_ string, f Fixture) (map[string][]byte, error) {
 		return map[string][]byte{"Cargo.toml": rustCargoToml(f.ID)}, nil
 	},
 }}
+
+// fixedDriver is a driver that runs whatever functions the fixture file lists, so it is the same for every set of types.
+func fixedDriver(src string) func([]string) []byte {
+	return func([]string) []byte { return []byte(src) }
+}
 
 func fill(lines []string, s TypeSlots) []string {
 	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{U}", strings.ToUpper(s.L), "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2)
@@ -149,6 +154,7 @@ type Fixture struct {
 	ID      string
 	Axis    string
 	Variant Variant
+	Types   []string // the types of its pairs, in the order of the rows (Table.PairTypes)
 }
 
 // Fixtures lists the fixtures of the tables of lang (the variants with a body), in the order of its plan.
@@ -157,7 +163,7 @@ func Fixtures(lang string, tables map[string]Table) []Fixture {
 	for _, p := range PlanFor(lang) {
 		for _, v := range tables[p.Axis].Variants {
 			if v.NA == "" {
-				out = append(out, Fixture{ID(p.Axis, v.Name), p.Axis, v})
+				out = append(out, Fixture{ID: ID(p.Axis, v.Name), Axis: p.Axis, Variant: v, Types: tables[p.Axis].PairTypes()})
 			}
 		}
 	}
@@ -182,7 +188,7 @@ func Generate(root, name string) (map[string][]byte, []string) {
 	var errs []string
 	for _, f := range Fixtures(name, tables) {
 		var bodies []pairBody
-		for _, typ := range Types {
+		for _, typ := range f.Types {
 			s := l.types[typ]
 			p := pairBody{typ: typ, flow: fill(f.Variant.Flow, s), ctrl: fill(f.Variant.Ctrl, s), flowFn: FlowFunc(typ), ctrlFn: CtrlFunc(typ)}
 			p.decls = fill(f.Variant.Decls, s)
@@ -199,7 +205,7 @@ func Generate(root, name string) (map[string][]byte, []string) {
 			errs = append(errs, f.ID+": "+e)
 		}
 		dir := filepath.Join("axes", name, "fixtures", f.ID)
-		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, l.driverFile)] = probed, l.driver
+		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, l.driverFile)] = probed, l.driver(f.Types)
 		if l.extras != nil {
 			extras, err := l.extras(root, f)
 			if err != nil {

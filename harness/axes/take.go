@@ -186,12 +186,14 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 	}
 	var rows []Row
 	var prs []pairs.Row
-	for _, typ := range Types {
+	ran := map[string]bool{}
+	for _, typ := range f.Types {
 		for _, isFlow := range []bool{true, false} {
 			fn := CtrlFunc(typ)
 			if isFlow {
 				fn = FlowFunc(typ)
 			}
+			ran[fn] = true
 			if msg := checkRun(fn, isFlow, typ, obs, strs); msg != "" {
 				return fail("%s", msg)
 			}
@@ -208,7 +210,7 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 		return fail("%v", err)
 	}
 	for fn := range obs {
-		if !strings.HasPrefix(fn, "flow_") && !strings.HasPrefix(fn, "ctrl_") {
+		if !ran[fn] {
 			return fail("the driver ran %s, which is not a function of a pair", fn)
 		}
 	}

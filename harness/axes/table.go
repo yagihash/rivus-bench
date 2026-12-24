@@ -1,5 +1,5 @@
 // Package axes is the axes set (G24): for each axis of the value flow (the request context, a field, an index, the receiver, the
-// allocation site, an overwrite, a branch, a closure) a few variants, each a fixture with a pair of functions for each type. The flow
+// allocation site, an overwrite, a branch, a closure) a few variants, each a fixture with a pair of functions for each type of its axis. The flow
 // function carries the source to the sink; its control is the same function with exactly one thing changed, so that the sink no longer
 // depends on the source. The pair is the unit: a tool that cannot tell a pair apart (its control reports the flow's source and sink) fails
 // it.
@@ -305,13 +305,23 @@ func optionsVariants() []string {
 	return append(out, "into-const", "into-other")
 }
 
-// Types are the types of the pairs of every fixture, in the order of the rows.
+// Types are the types of the set, in the order of the rows. A fixture has a pair for each of them, or, when its table names a type, for
+// that one only (Table.PairTypes).
 var Types = []string{"int", "string"}
 
 // Table is templates/<lang>/axes/<axis>.json.
 type Table struct {
 	Axis     string    `json:"axis"`
+	Type     string    `json:"type,omitempty"` // the one type of an axis that is natural with it only; "" is each of Types
 	Variants []Variant `json:"variants"`
+}
+
+// PairTypes are the types of the pairs of the fixtures of the axis.
+func (t Table) PairTypes() []string {
+	if t.Type != "" {
+		return []string{t.Type}
+	}
+	return Types
 }
 
 // Variant is one fixture of an axis. A variant that the language cannot express has NA (the reason, in the language's terms) and no
@@ -391,6 +401,9 @@ func Validate(lang string, tables map[string]Table) []string {
 		t, ok := tables[p.Axis]
 		if !ok {
 			continue // an axis not written yet has no table: the coverage says todo
+		}
+		if t.Type != "" && !slices.Contains(Types, t.Type) {
+			errs = append(errs, fmt.Sprintf("%s: the type is %q, and the types are %v", p.Axis, t.Type, Types))
 		}
 		var names []string
 		for _, v := range t.Variants {
