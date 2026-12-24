@@ -310,7 +310,7 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
-	calls, hops, err := p.calls(l, obs)
+	calls, hops, kinds, err := p.calls(l, obs)
 	if err != nil {
 		return nil, fmt.Errorf("program %s: %w", p.Name, err)
 	}
@@ -318,12 +318,16 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	var maps []map[string]any
 	var prs []pairs.Row
 	for _, e := range p.Reach.Reach {
-		row, err := p.row(l, e, hops[e.Scenario], obs.Marks[e.Scenario+"--"+e.From+"--"+e.To])
+		row, err := p.row(l, e, hops[e.Scenario], kinds[e.Scenario], obs.Marks[e.Scenario+"--"+e.From+"--"+e.To])
 		if err != nil {
-			return nil, fmt.Errorf("program %s: %w", p.Name, err)
+			fail("%v", err)
+			continue
 		}
 		maps = append(maps, row)
 		prs = append(prs, pairs.Row{ID: fmt.Sprint(len(prs)), Pair: pairs.Pair{Source: row["source"].(string), Sink: row["sink"].(string)}, Flow: e.Reached})
+	}
+	if len(errs) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
 	// shared_pair is derived: a control with the positions of a flow row of the program (docs/SPEC.md §8).
 	var shared []string
@@ -368,7 +372,7 @@ type hop struct {
 	Callee string `json:"callee,omitempty"`
 }
 
-func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, valueDependent bool) (map[string]any, error) {
+func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds map[string]string, valueDependent bool) (map[string]any, error) {
 	id := e.Scenario + "--" + e.From + "--" + e.To
 	so, st, err := p.callAt("source", e.From)
 	if err != nil {
@@ -405,9 +409,9 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, value
 		if e.AlsoReason != "" {
 			row["also_reason"] = e.AlsoReason
 		}
-		return row, nil
+		return row, checkCtxs(id, p.Reach.Uses.Ctxs, e, nil, nil)
 	}
-	hops := []hop{}
+	hops, hopKinds := []hop{}, []string{}
 	for _, v := range e.Via {
 		la, want := programs.SplitVia(v)
 		m := p.Marker["layer "+la]
@@ -423,7 +427,10 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, value
 				return nil, fmt.Errorf("%s: the %s hop at %s (layer %q): %w (runs of %s)", id, h.Edge, h.Site, la, err, e.Scenario)
 			}
 		}
-		hops = append(hops, h)
+		hops, hopKinds = append(hops, h), append(hopKinds, kinds[h.Site+" "+h.Callee])
+	}
+	if err := checkCtxs(id, p.Reach.Uses.Ctxs, e, hops, hopKinds); err != nil {
+		return nil, err
 	}
 	ctxs := append([]string{}, e.Ctxs...)
 	sort.Strings(ctxs)
@@ -485,24 +492,26 @@ func line(m map[string]any) (string, error) {
 }
 
 // calls resolves the calls the runs of each scenario saw (the take of G13: from the flow runs) and returns the calls lines, and per
-// scenario the callees of each site, for the hop check.
-func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]string, error) {
+// scenario the callees of each site, for the hop check, and the kind of each implicit call by "<site> <callee>", for the ctxs check.
+func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]string, map[string]map[string]string, error) {
 	var lines []string
 	bySite := map[string]map[string][]string{}
+	kinds := map[string]map[string]string{}
 	for _, s := range p.Reach.Scenarios {
 		res, err := l.Resolve(p, s, obs.Calls[s])
 		if ne := (*truth.NotObservedError)(nil); errors.As(err, &ne) {
 			err = nil // a listed kind that this scenario does not observe is allowed; an observed one that no kind claims is not
 		}
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", s, err)
+			return nil, nil, nil, fmt.Errorf("%s: %w", s, err)
 		}
-		bySite[s] = map[string][]string{}
+		bySite[s], kinds[s] = map[string][]string{}, map[string]string{}
 		for _, r := range res {
 			site := fmt.Sprintf("%s:%d:%d", r.File, r.Line, r.Col)
 			m := map[string]any{"callee": r.Callee, "fixture": p.Name, "prog": l.Name + "-prog-" + p.Name, "scenario": s, "implicit": r.Implicit, "site": site}
 			if r.Kind != "" {
 				m["kind"] = r.Kind
+				kinds[s][site+" "+r.Callee] = r.Kind
 			}
 			if r.Stmt != 0 {
 				m["stmt"] = fmt.Sprintf("%s:%d:%d", r.File, r.Stmt, r.StmtCol)
@@ -515,7 +524,7 @@ func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]s
 			}
 			ln, err := line(m)
 			if err != nil {
-				return nil, nil, err
+				return nil, nil, nil, err
 			}
 			lines = append(lines, ln)
 			if !slices.Contains(bySite[s][site], r.Callee) {
@@ -524,7 +533,7 @@ func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]s
 		}
 	}
 	sort.Strings(lines)
-	return []byte(strings.Join(lines, "")), bySite, nil
+	return []byte(strings.Join(lines, "")), bySite, kinds, nil
 }
 
 // SortedKeys are the keys of m, sorted.
