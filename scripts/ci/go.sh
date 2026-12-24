@@ -87,6 +87,7 @@ tests_mode() {
     ./scripts/ci/release-version_test.sh
     ./scripts/ci/check-meta-pins_test.sh
     ./scripts/ci/programs-mode_test.sh
+    ./scripts/ci/smoke-deps_test.sh
   fi
 
   # harness/rt/rust is not tested here: it runs cargo (the rust job tests it). The job installs the pinned toolchain in a step before this

@@ -9,7 +9,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
-func TestStaticViaEntry(t *testing.T) {
+func TestTextViaEntry(t *testing.T) {
 	src := `void e() {
   Set<int> xs = {};
   var k = 1;
@@ -86,7 +86,7 @@ void f() {
 		if strings.Contains(c.site, ").toList") {
 			off += strings.Index(c.site, ".toList") + 1
 		}
-		got, err := staticViaEntry(src, src[off:], off)
+		got, err := textViaEntry(src, src[off:], off)
 		if c.err != "" {
 			if err == nil || !strings.Contains(err.Error(), c.err) {
 				t.Errorf("%q: err %v, want %q", c.site, err, c.err)
@@ -133,7 +133,7 @@ func TestResolveDartFunctionApplyAndDynamicCall(t *testing.T) {
 		{"apply(c, []);\n}", "", "static type"},          // not an import prefix of the file
 	} {
 		off := strings.Index(src, c.site)
-		got, err := staticViaEntry(src, src[off:], off)
+		got, err := textViaEntry(src, src[off:], off)
 		if c.err == "" && (err != nil || got != c.want) || c.err != "" && (err == nil || !strings.Contains(err.Error(), c.err)) {
 			t.Errorf("%q: %q, %v", c.site, got, err)
 		}
@@ -141,7 +141,7 @@ func TestResolveDartFunctionApplyAndDynamicCall(t *testing.T) {
 }
 
 // Named constructors and static methods of SDK classes give the class; getters of Stream are entries at an await site.
-func TestStaticViaEntrySDKStaticsAndGetters(t *testing.T) {
+func TestTextViaEntrySDKStaticsAndGetters(t *testing.T) {
 	src := `class Set {}
 Stream<int> ags() async* {}
 void f() {
@@ -206,7 +206,7 @@ void f() {
 		if off < 0 {
 			t.Fatalf("site %q not in the source", c.site)
 		}
-		got, err := staticViaEntry(src, src[off:], off)
+		got, err := textViaEntry(src, src[off:], off)
 		if c.err != "" {
 			if err == nil || !strings.Contains(err.Error(), c.err) {
 				t.Errorf("%q: %q, %v, want error %q", c.site, got, err, c.err)
@@ -221,18 +221,7 @@ void f() {
 // constructor without a written type.
 func TestTakeDartStaticsAndGetters(t *testing.T) {
 	testtool.Need(t, "dart")
-	root := t.TempDir()
-	rtSrc, err := os.ReadFile("../rt/dart/lib/rt.dart")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for name, content := range map[string]string{
-		"harness/rt/dart/lib/rt.dart":  string(rtSrc),
-		"harness/rt/dart/pubspec.yaml": "name: rivus_bench_rt\nenvironment:\n  sdk: ^3.14.0\n",
-		"grammar/dart/pubspec.yaml":    "environment:\n  sdk: ^3.14.0\n",
-		"templates/dart/rows/X.json":   `[{"kind":"X","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":["await-std"],"fresh_process":true}]`,
-		"fixtures/dart/x/main.dart":    "import 'package:rivus_bench_rt/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n",
-		"fixtures/dart/x/fixture.dart": `import 'package:rivus_bench_rt/rt.dart';
+	root := dartTakeRoot(t, "await-std", `import 'package:rivus_bench_rt/rt.dart';
 
 Stream<int> gen() async* {
   p('fixture.dart:3:13 gen');
@@ -251,16 +240,7 @@ bool odd(int x) {
   p('fixture.dart:16:6 odd');
   return true;
 }
-`,
-	} {
-		p := filepath.Join(root, name)
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
+`)
 	files, err := Take(root, DartLang)
 	if err != nil {
 		t.Fatal(err)
@@ -271,4 +251,232 @@ bool odd(int x) {
 			t.Errorf("calls lack %s: %s", w, calls)
 		}
 	}
+}
+
+// analyzerSrc has the forms that the text matching does not type, and some that both type. A `// <name>` comment marks a line.
+const analyzerSrc = `import 'dart:collection';
+import 'package:rivus_bench_rt/rt.dart';
+
+class H {
+  H();
+  H.make();
+  Future<int> first() => Stream.fromIterable([1]).first;
+  Future<List<int>> get all => Future.value([1]);
+}
+
+class L extends ListBase<int> {
+  int length = 0;
+  int operator [](int i) => 0;
+  void operator []=(int i, int v) {}
+}
+
+class Box {
+  final H h = H();
+  final L l = L();
+}
+
+class Node {
+  List<Node> kids = [];
+  List<int>? maybe;
+}
+
+int cmp(int a, int b) => a - b;
+void use(Object? x) {}
+
+Future<void> f(List<int> param, Node node, dynamic dyn, Object? obj, Stream<int> s) async {
+  final xs = [3, 1];
+  final lists = [xs];
+  List<int>? late1;
+  [...xs]..sort(cmp); // spread
+  xs
+    ..add(1)
+    ..sort(cmp); // two
+  node.kids.forEach(use); // field
+  lists[0].sort(cmp); // index
+  param.sort(cmp); // param
+  (xs).sort(cmp); // paren
+  node.maybe?.sort(cmp); // null-aware
+  if (obj is List<int>) {
+    obj.sort(cmp); // is
+  }
+  late1 = [1];
+  late1.sort(cmp); // promoted
+  'é😀'.runes.forEach(use); // wide
+  List.generate(2, (i) => i); // constructor
+  Future.wait([]); // static
+  await s.first == 1; // getter
+  dyn.sort(cmp); // dynamic
+  obj.nope(); // unknown
+  await xs.first; // sync getter
+  use(cmp); // no receiver
+  final h = H();
+  await h.first(); // own local
+  await Box().h.first(); // own field
+  await Box().h.all; // own getter
+  H.make(); // own constructor
+  Box().l.sort(cmp); // inherited
+}
+`
+
+// siteIn is the site that a take would have for the member text on the marked line.
+func siteIn(t *testing.T, src, mark, member string) int {
+	t.Helper()
+	end := strings.Index(src, "// "+mark+"\n")
+	if end < 0 {
+		t.Fatalf("no line %q", mark)
+	}
+	start := strings.LastIndexByte(src[:end], '\n') + 1
+	i := strings.LastIndex(src[start:end], member)
+	if i < 0 {
+		t.Fatalf("no %q on line %q", member, mark)
+	}
+	return start + i
+}
+
+func TestDartAnalyzerViaEntry(t *testing.T) {
+	testtool.Need(t, "dart")
+	srcs := map[string][]byte{"fixture.dart": []byte(analyzerSrc)}
+	for _, c := range []struct{ mark, member, want, err string }{
+		{"spread", "..sort", "List.sort", ""},
+		{"spread", "sort", "List.sort", ""},
+		{"two", "..sort", "List.sort", ""},
+		{"field", ".forEach", "List.forEach", ""},
+		{"index", "sort", "List.sort", ""},
+		{"param", "sort", "List.sort", ""},
+		{"paren", "sort", "List.sort", ""},
+		{"null-aware", "?.sort", "List.sort", ""},
+		{"is", "sort", "List.sort", ""},
+		{"promoted", "sort", "List.sort", ""},
+		{"wide", "forEach", "Runes.forEach", ""},
+		{"constructor", "generate", "List.generate", ""},
+		{"static", "wait", "Future.wait", ""},
+		{"getter", "await ", "Stream.first", ""},
+		{"dynamic", "sort", "", "static type: dynamic"},
+		{"unknown", "nope", "", "has no member nope"},
+		{"sync getter", "await ", "", "not a known getter"},
+		{"no receiver", "use", "", "has no receiver"},
+		{"own local", "await ", "", "H.first is not declared in the SDK"},
+		{"own field", "await ", "", "H.first is not declared in the SDK"},
+		{"own getter", "await ", "", "H.all is not declared in the SDK"},
+		{"inherited", "sort", "L.sort", ""},
+	} {
+		off := siteIn(t, analyzerSrc, c.mark, c.member)
+		got, err := staticViaEntry(srcs, "fixture.dart", analyzerSrc[off:], off)
+		if c.err != "" {
+			if err == nil || !strings.Contains(err.Error(), c.err) {
+				t.Errorf("%s: %q, %v, want error %q", c.mark, got, err, c.err)
+			}
+		} else if err != nil || got != c.want {
+			t.Errorf("%s %s: %q, %v, want %q", c.mark, c.member, got, err, c.want)
+		}
+	}
+}
+
+// The text matching types a named constructor, so the analyzer's answer for a fixture's own one is asked for directly.
+func TestDartAnalyzerOwnConstructor(t *testing.T) {
+	testtool.Need(t, "dart")
+	srcs := map[string][]byte{"fixture.dart": []byte(analyzerSrc)}
+	off := siteIn(t, analyzerSrc, "own constructor", "make")
+	got, err := analyzerViaEntry(srcs, "fixture.dart", analyzerSrc[off:], off)
+	if err == nil || !strings.Contains(err.Error(), "H.make is not declared in the SDK") {
+		t.Errorf("%q, %v", got, err)
+	}
+}
+
+// On the forms that the text matching types, the analyzer gives the same entry.
+func TestDartViaEntryPathsAgree(t *testing.T) {
+	testtool.Need(t, "dart")
+	const src = `import 'dart:async';
+
+Stream<int> ags() async* {}
+Iterable<int> gen() sync* {}
+int twice(int x) => 2 * x;
+bool odd(int x) => true;
+
+Future<void> f() async {
+  final xs = [2, 1];
+  final fl = <int>[];
+  var g = gen();
+  var m = ags().map(twice);
+  final s = Stream.fromIterable([1]);
+  xs.sort(); // literal
+  fl.forEach(twice); // typed
+  xs?.sort(); // null-aware
+  g.toList(); // call
+  [1].map(twice).toList(); // map
+  [1].where(odd).toList(); // where
+  m.toList(); // stream map
+  await s.first; // getter
+  await s.toList(); // await call
+  await ags().single; // await single
+  Function.apply(twice, [1]); // apply
+}
+`
+	srcs := map[string][]byte{"fixture.dart": []byte(src)}
+	for mark, member := range map[string]string{
+		"literal": "sort", "typed": "forEach", "null-aware": "sort", "call": "toList", "map": "toList", "where": "toList",
+		"stream map": "toList", "getter": "await ", "await call": "await ", "await single": "await ", "apply": "apply",
+	} {
+		off := siteIn(t, src, mark, member)
+		text, err := textViaEntry(src, src[off:], off)
+		if err != nil {
+			t.Errorf("%s: text: %v", mark, err)
+		}
+		ana, err := analyzerViaEntry(srcs, "fixture.dart", src[off:], off)
+		if err != nil || ana != text {
+			t.Errorf("%s: analyzer %q, %v; text %q", mark, ana, err, text)
+		}
+	}
+}
+
+// A take of a fixture with a cascade, which only the analyzer types.
+func TestTakeDartCascade(t *testing.T) {
+	testtool.Need(t, "dart")
+	root := dartTakeRoot(t, "std-callback", `import 'package:rivus_bench_rt/rt.dart';
+
+int cmp(int a, int b) {
+  p('fixture.dart:3:5 cmp');
+  return a - b;
+}
+
+void fixture() {
+  p('fixture.dart:8:6 fixture');
+  final xs = [2, 1];
+  [...xs]..sort(cmp);
+}
+`)
+	files, err := Take(root, DartLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls := string(files["x.calls.jsonl"]); !strings.Contains(calls, `"via_entry":"List.sort"`) {
+		t.Errorf("calls lack List.sort: %s", calls)
+	}
+}
+
+// dartTakeRoot is a repository in a temporary directory with one Dart fixture, x, whose row lists the implicit call kind.
+func dartTakeRoot(t *testing.T, kind, fixture string) string {
+	t.Helper()
+	root := t.TempDir()
+	rtSrc, err := os.ReadFile("../rt/dart/lib/rt.dart")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, content := range map[string]string{
+		"harness/rt/dart/lib/rt.dart":  string(rtSrc),
+		"harness/rt/dart/pubspec.yaml": "name: rivus_bench_rt\nenvironment:\n  sdk: ^3.14.0\n",
+		"grammar/dart/pubspec.yaml":    "environment:\n  sdk: ^3.14.0\n",
+		"templates/dart/rows/X.json":   `[{"kind":"X","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":["` + kind + `"],"fresh_process":true}]`,
+		"fixtures/dart/x/main.dart":    "import 'package:rivus_bench_rt/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n",
+		"fixtures/dart/x/fixture.dart": fixture,
+	} {
+		p := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root
 }

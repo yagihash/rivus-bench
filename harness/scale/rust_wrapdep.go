@@ -76,5 +76,5 @@ func rustWrapdep(o Options) (Program, error) {
 	nl := len(lanes)
 	c := Counts{Functions: sh.Functions(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl,
 		LibFuncs: (o.N + 1) * nl, LibFiles: libFiles + 2} // the sources, lib.rs and Cargo.toml
-	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c, Dependency: &Dependency{Dir: "wraplib", Kind: "crate"}}}, nil
+	return Program{Sources: srcs, Flows: flows, Meta: Meta{Counts: c, Dependency: dependencyOf("rust", "wrapdep")}}, nil
 }
