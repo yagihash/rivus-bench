@@ -1,5 +1,30 @@
 # Changelog
 
+## [v0.67.0](https://github.com/yagihash/rivus-bench/compare/v0.66.0...v0.67.0) - 2026-12-24
+
+### Features
+- feat: add the sheet holdout program in Go (part 1 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1047
+- feat(axes): options axis, functional options in a vendored dependency by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1058
+### Bug Fixes
+- fix(axes): keep the options dependency out of the root module by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1060
+- fix: correct the sheet holdout program before release (Go, Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1061
+### Dependencies
+- chore(deps): update actions/upload-pages-artifact action to v5.0.1 by @renovate[bot] in https://github.com/yagihash/rivus-bench/pull/1056
+### Other changes
+- ci: choose the programs parts by size, not by the holdout mark by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1045
+- feat(harness): Go probes: range over a value whose type is of another package by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1048
+- feat(harness): Go take: two calls of one name on a line by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1049
+- feat: add the sheet holdout program in Go (part 2 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1051
+- feat(harness): Dart take: named constructors and getters of SDK classes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1050
+- docs: correct SPEC sections 9 and 11 and four comments by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1052
+- refactor(scale): decide each shape's dependency in one place by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1054
+- feat(harness): Dart take: static receiver types from the analyzer by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1055
+- feat: add the sheet holdout program in Dart (part 1 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1053
+- perf(harness): run the scenarios of a program's take in parallel by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1057
+- feat: add the sheet holdout program in Dart (part 2 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1059
+- feat(harness): an axis table may name its types by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1062
+- chore: docsearch and memfs are no longer holdouts in Go and Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1064
+
 ## [v0.66.0](https://github.com/yagihash/rivus-bench/compare/v0.65.0...v0.66.0) - 2026-12-24
 
 ### Features
