@@ -1,0 +1,95 @@
+package main
+
+import "github.com/yagihash/rivus-bench/programs/go/sheet/fakes"
+
+// form is what the client typed: the texts and the numbers of the boxes on its screen.
+type form struct {
+	Title  string
+	Item   string
+	Other  string
+	Label  string
+	First  string
+	Last   string
+	Target string
+	Area   string
+	Qty    int
+	Price  int
+	Count  int
+	Cost   int
+	Limit  int
+	Spend  int
+	Raise  int
+	ScoreA int
+	ScoreB int
+	ScoreC int
+}
+
+// submit sends the boxes of the screen as frames, one for each box, over a fake connection.
+func submit() *fakes.Conn {
+	c := &fakes.Conn{}
+	c.Push(fakes.Frame{Kind: 1, Text: {{source "s-title"}}sourceString("s-title")})
+	c.Push(fakes.Frame{Kind: 2, Text: {{source "s-item"}}sourceString("s-item")})
+	c.Push(fakes.Frame{Kind: 3, Text: {{source "s-other"}}sourceString("s-other")})
+	c.Push(fakes.Frame{Kind: 4, Text: {{source "s-label"}}sourceString("s-label")})
+	c.Push(fakes.Frame{Kind: 5, Text: {{source "s-first"}}sourceString("s-first")})
+	c.Push(fakes.Frame{Kind: 6, Text: {{source "s-last"}}sourceString("s-last")})
+	c.Push(fakes.Frame{Kind: 7, Text: {{source "s-target"}}sourceString("s-target")})
+	c.Push(fakes.Frame{Kind: 8, Text: {{source "s-area"}}sourceString("s-area")})
+	c.Push(fakes.Frame{Kind: 9, N: {{source "s-qty"}}source("s-qty")})
+	c.Push(fakes.Frame{Kind: 10, N: {{source "s-price"}}source("s-price")})
+	c.Push(fakes.Frame{Kind: 11, N: {{source "s-count"}}source("s-count")})
+	c.Push(fakes.Frame{Kind: 12, N: {{source "s-cost"}}source("s-cost")})
+	c.Push(fakes.Frame{Kind: 13, N: {{source "s-limit"}}source("s-limit")})
+	c.Push(fakes.Frame{Kind: 14, N: {{source "s-spend"}}source("s-spend")})
+	c.Push(fakes.Frame{Kind: 15, N: {{source "s-raise"}}source("s-raise")})
+	c.Push(fakes.Frame{Kind: 16, N: {{source "s-scorea"}}source("s-scorea")})
+	c.Push(fakes.Frame{Kind: 17, N: {{source "s-scoreb"}}source("s-scoreb")})
+	c.Push(fakes.Frame{Kind: 18, N: {{source "s-scorec"}}source("s-scorec")})
+	return c
+}
+
+// receive reads the form back from the connection.
+func receive(c *fakes.Conn) form {
+	var f form
+	for m := c.Read(); m.Kind >= 0; m = c.Read() {
+		switch m.Kind {
+		case 1:
+			{{layer "ftitle"}}f.Title = m.Text
+		case 2:
+			{{layer "fitem"}}f.Item = m.Text
+		case 3:
+			{{layer "fother"}}f.Other = m.Text
+		case 4:
+			{{layer "flabel"}}f.Label = m.Text
+		case 5:
+			{{layer "ffirst"}}f.First = m.Text
+		case 6:
+			{{layer "flast"}}f.Last = m.Text
+		case 7:
+			{{layer "ftarget"}}f.Target = m.Text
+		case 8:
+			{{layer "farea"}}f.Area = m.Text
+		case 9:
+			{{layer "fqty"}}f.Qty = m.N
+		case 10:
+			{{layer "fprice"}}f.Price = m.N
+		case 11:
+			{{layer "fcount"}}f.Count = m.N
+		case 12:
+			{{layer "fcost"}}f.Cost = m.N
+		case 13:
+			{{layer "flimit"}}f.Limit = m.N
+		case 14:
+			{{layer "fspend"}}f.Spend = m.N
+		case 15:
+			{{layer "fraise"}}f.Raise = m.N
+		case 16:
+			{{layer "fsca"}}f.ScoreA = m.N
+		case 17:
+			{{layer "fscb"}}f.ScoreB = m.N
+		case 18:
+			{{layer "fscc"}}f.ScoreC = m.N
+		}
+	}
+	return f
+}
