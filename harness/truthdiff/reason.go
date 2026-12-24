@@ -207,7 +207,8 @@ func Classify(changes []Change, ctx Context) error {
 //   - a bodiless row: the Dart list of bodiless constructors;
 //   - a coverage row: it is built from the table files of its syntax kind (templates/<lang>/rows,
 //     meaning and the template) and from the truth it lists, so any of those, and the fixture
-//     directory (but not the input hash of a Rust fixture, which follows the harness).
+//     directory (but not the input hash of a Rust fixture, which follows the harness);
+//   - the coverage row of a program ("prog-<name>"): its program.json (uses.ctxs, uses.kinds) and its truth files.
 func (c Change) paths() []string {
 	if c.Lang == "" || c.Fixture == "" {
 		return nil
@@ -229,6 +230,10 @@ func (c Change) paths() []string {
 	}
 	if k, ok := strings.CutPrefix(c.Kind, "prog-"); ok {
 		return []string{"programs/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
+	if progCoverage(c) {
+		name := strings.TrimPrefix(c.Fixture, "prog-")
+		return []string{"programs/" + c.Lang + "/" + name + "/program.json", "programs/" + c.Lang + "/truth/" + name + ".*"}
 	}
 	if k, ok := strings.CutPrefix(c.Kind, "combo-async-"); ok {
 		return []string{"combos/" + c.Lang + "/async/truth/" + c.Fixture + "." + k + ".jsonl"}
