@@ -5,7 +5,12 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
 # `go.sh xmod` is the `combos-xmod-go` job (G17: a callee in another module); `go.sh combos` is the `combos-go` job; `go.sh truth` is the
-# `truth-go` job (the grammar, fixtures, scale programs and the truth take); no argument is the `go` job (vet and the tests).
+# `truth-go` job (the grammar, fixtures, scale programs and the truth take); `go.sh release-version` is a step of the `release-main-ci` job; no argument is the `go` job (vet and the tests).
+if [ "${1:-}" = release-version ]; then # the version step of `release-main-ci`, which runs for the release PR of tagpr only
+  tag=$(latest_tag)
+  ./scripts/ci/release-version.sh "${GITHUB_EVENT_PATH:-/dev/null}" "$tag"
+  exit 0
+fi
 if [ "${1:-}" = async ]; then # the `combos-async-go` job (G18: the body runs in an async or concurrent callee)
   COMBOS_BATCH=40 async_mode go
   exit 0
@@ -84,6 +89,7 @@ tests_mode() {
     ./scripts/ci/release-notes_test.sh
     ./scripts/ci/release-assets_test.sh
     ./scripts/ci/release-version_test.sh
+    ./scripts/ci/release-main-ci_test.sh
     ./scripts/ci/check-meta-pins_test.sh
     ./scripts/ci/programs-mode_test.sh
     ./scripts/ci/smoke-deps_test.sh
@@ -162,10 +168,6 @@ truth_mode() {
     # A pull request is checked out as GitHub's merge commit: HEAD^1 is its base, so the diff is the PR's own.
     "$HARNESS" truth-diff -check-reasons -old HEAD^1 -new HEAD -pr-title "${PR_TITLE:-}" -reasons release/reasons.json
   fi
-
-  # The release PR of tagpr (Release for vX.Y.Z): a patch version fails when the truth changed. Other PRs pass.
-  group "Check the version of the release PR"
-  ./scripts/ci/release-version.sh "${GITHUB_EVENT_PATH:-/dev/null}" "$tag"
 
   group "Check the fixtures"
   "$HARNESS" generate -lang go
