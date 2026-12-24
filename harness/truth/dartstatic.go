@@ -1,11 +1,24 @@
 package truth
 
 import (
+	"bufio"
+	"bytes"
+	"encoding/json"
 	"fmt"
+	"io"
+	"maps"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
+	"unicode/utf16"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
 )
 
 // via_entry of a Dart std edge is decided from the source (§2.3), never from the stack:
@@ -16,8 +29,11 @@ import (
 // constructor or static method of an SDK class that returns the class (dartStatics), and
 // `.map(...)` / `.toList()` on those. At an `await` site the awaited text, up to the `;`, is one
 // postfix expression, and its last member may also be a getter of Stream (streamGetters).
-// Anything else is an error: the template has to be written so that the type can be told (a
-// typed local).
+//
+// Where this text matching gives an error, Dart's analyzer is asked for the static type of the
+// receiver in the resolved AST (grammar/dart/bin/receiver_types.dart), so any other form is typed
+// too. A receiver with no class as its static type (`dynamic`) or a member that does not resolve
+// is still an error.
 
 // The fixed names of the syntax constructs that call into the SDK without any API call in
 // the source (`via_syntax`, §3).
@@ -69,9 +85,24 @@ func isPostfix(s string) bool {
 	}
 }
 
-// staticViaEntry is "Type.method" for the SDK call whose method name starts the site text
+// staticViaEntry is textViaEntry of the site in srcs[file], or, where that is an error, the answer of the analyzer (srcs are
+// all the sources of the fixture, by path).
+func staticViaEntry(srcs map[string][]byte, file, text string, off int) (string, error) {
+	src := string(srcs[file])
+	via, textErr := textViaEntry(src, text, off)
+	if textErr == nil {
+		return via, nil
+	}
+	via, err := analyzerViaEntry(srcs, file, text, off)
+	if err != nil {
+		return "", fmt.Errorf("%w; the analyzer: %w", textErr, err)
+	}
+	return via, nil
+}
+
+// textViaEntry is "Type.method" for the SDK call whose method name starts the site text
 // (`.forEach(...)`, `sort(...)`), or, for an `await recv.method(...)` or `await recv.getter` site, that call or getter.
-func staticViaEntry(src, text string, off int) (string, error) {
+func textViaEntry(src, text string, off int) (string, error) {
 	var recv, name string
 	var getter bool
 	if strings.HasPrefix(text, "await ") {
@@ -115,10 +146,164 @@ func staticViaEntry(src, text string, off int) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("the static type of the receiver of .%s: %w (write the receiver as a typed local)", name, err)
 	}
+	return viaEntry(t, name, getter)
+}
+
+// viaEntry is the entry of the member name of the class t; a getter has to be one that listens to a Stream.
+func viaEntry(t, name string, getter bool) (string, error) {
 	if getter && (t != "Stream" || !slices.Contains(streamGetters, name)) {
 		return "", fmt.Errorf("%s.%s is not a known getter of Stream", t, name)
 	}
 	return t + "." + name, nil
+}
+
+var memberNameRe = regexp.MustCompile(`^[?.\s]*([\w$])`)
+
+// analyzerViaEntry asks the analyzer for the site that starts at byte off of srcs[file] with text.
+func analyzerViaEntry(srcs map[string][]byte, file, text string, off int) (string, error) {
+	src := string(srcs[file])
+	await := strings.HasPrefix(text, "await ")
+	if !await { // the member's name, after `.`, `?.` or `..`
+		m := memberNameRe.FindStringSubmatchIndex(src[off:])
+		if m == nil {
+			return "", fmt.Errorf("no method name at %q", text)
+		}
+		off += m[2]
+	}
+	a, err := dartTypes.ask(srcs, file, len(utf16.Encode([]rune(src[:off]))), await)
+	if err != nil {
+		return "", err
+	}
+	if a.Error != "" {
+		return "", fmt.Errorf("%s", a.Error)
+	}
+	return viaEntry(a.Type, a.Name, a.Getter)
+}
+
+type dartTypeAnswer struct {
+	Type   string `json:"type"`
+	Name   string `json:"name"`
+	Getter bool   `json:"getter"`
+	Error  string `json:"error"`
+}
+
+// dartTypes is the one receiver_types.dart process of this process: it starts at the first question and ends, removing its
+// directory, when its stdin closes with this process.
+var dartTypes dartTypeServer
+
+type dartTypeServer struct {
+	sync.Mutex
+	dir    string
+	files  map[string][]byte // what dir holds, by path below it
+	cmd    *exec.Cmd
+	in     io.WriteCloser
+	out    *bufio.Reader
+	stderr bytes.Buffer
+}
+
+func (s *dartTypeServer) ask(srcs map[string][]byte, file string, offset int, await bool) (dartTypeAnswer, error) {
+	s.Lock()
+	defer s.Unlock()
+	var a dartTypeAnswer
+	if s.cmd == nil {
+		if err := s.start(); err != nil {
+			return a, err
+		}
+	}
+	changed := []string{}
+	for f := range s.files {
+		if _, ok := srcs[f]; !ok {
+			p := filepath.Join(s.dir, f)
+			if err := os.Remove(p); err != nil {
+				return a, err
+			}
+			changed = append(changed, p)
+		}
+	}
+	for f, b := range srcs {
+		if old, ok := s.files[f]; ok && bytes.Equal(old, b) {
+			continue
+		}
+		p := filepath.Join(s.dir, f)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return a, err
+		}
+		if err := os.WriteFile(p, b, 0o644); err != nil {
+			return a, err
+		}
+		changed = append(changed, p)
+	}
+	s.files = maps.Clone(srcs)
+	q, err := json.Marshal(map[string]any{"changed": changed, "file": filepath.Join(s.dir, file), "offset": offset, "await": await})
+	if err != nil {
+		return a, err
+	}
+	var line []byte
+	if _, err = s.in.Write(append(q, '\n')); err == nil {
+		line, err = s.out.ReadBytes('\n')
+	}
+	if err == nil {
+		err = json.Unmarshal(line, &a)
+	}
+	if err != nil { // the process is of no more use: the next question starts another
+		s.in.Close()
+		s.cmd.Process.Kill()
+		s.cmd.Wait()
+		s.cmd = nil
+		return a, fmt.Errorf("receiver_types.dart (run `dart pub get` in grammar/dart first): %w\n%s", err, s.stderr.String())
+	}
+	return a, nil
+}
+
+// start makes the directory with the package config of the fixtures and starts the process. The script and the runtime are
+// those of the repository that holds this source file, whatever root the take reads.
+func (s *dartTypeServer) start() error {
+	_, self, _, ok := runtime.Caller(0)
+	if !ok {
+		return fmt.Errorf("the repository of the harness is not known")
+	}
+	repo := filepath.Dir(filepath.Dir(filepath.Dir(self)))
+	tmp, err := os.MkdirTemp("", "rivus-bench-types-")
+	if err != nil {
+		return err
+	}
+	if s.dir, err = filepath.EvalSymlinks(tmp); err != nil { // the analyzer wants the real path
+		return err
+	}
+	s.files = nil
+	lv := strings.Join(strings.SplitN(strings.TrimPrefix(gen.DartSDK, "^"), ".", 3)[:2], ".")
+	pkg := func(name, rootURI string) string {
+		return fmt.Sprintf(`{"name":%q,"rootUri":%q,"packageUri":"lib/","languageVersion":%q}`, name, rootURI, lv)
+	}
+	dir := func(p string) string { return (&url.URL{Scheme: "file", Path: filepath.ToSlash(p)}).String() }
+	cfg := `{"configVersion":2,"packages":[` + strings.Join([]string{
+		pkg("rivus_bench_take", "../"), pkg("xmod_lib", "../lib"),
+		pkg("rivus_bench_rt", dir(filepath.Join(repo, "harness", "rt", "dart"))),
+		pkg("rb_hostdep", dir(filepath.Join(repo, filepath.FromSlash(DartPubCache), "hosted", "example.invalid", "rb_hostdep-1.0.0"))),
+	}, ",") + `]}`
+	if err := os.Mkdir(filepath.Join(s.dir, ".dart_tool"), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(s.dir, ".dart_tool", "package_config.json"), []byte(cfg), 0o644); err != nil {
+		return err
+	}
+	cmd := exec.Command("dart", "run", "bin/receiver_types.dart", s.dir)
+	cmd.Dir = filepath.Join(repo, "grammar", "dart")
+	s.stderr.Reset()
+	cmd.Stderr = &s.stderr
+	in, err := cmd.StdinPipe()
+	if err != nil {
+		return err
+	}
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	s.cmd, s.in, s.out = cmd, in, bufio.NewReader(out)
+	return nil
 }
 
 // sdkClass is the class of dartStatics that the text p ends with, written bare or with type arguments (`Map<String, List<int>>`),

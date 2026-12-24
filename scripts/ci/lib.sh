@@ -489,6 +489,10 @@ stdlib_mode() {
   group "Check the stdlib files ($lang)"
   "$HARNESS" gen-stdlib -lang "$lang"
   check_clean "stdlib/$lang"
+  if [ "$lang" = dart ]; then # the take asks the analyzer of grammar/dart for the receiver types its text matching does not know
+    group "dart pub get"
+    (cd grammar/dart && dart pub get)
+  fi
   kinds=$(ls "templates/$lang/stdlib" | sed -n 's/\.json$//p' | { grep -v '^na$' || true; } | awk -v s="$shard" -v n="$shards" 'NR % n == s % n' | paste -sd, -)
   group "Check the stdlib truth ($lang, shard $shard of $shards: $kinds)"
   if [ -n "$kinds" ]; then
