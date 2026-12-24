@@ -49,7 +49,7 @@ func TestScaleKnobHelp(t *testing.T) {
 	runScale("gen-scale", []string{"-h"}, &out, &errb)
 	for _, want := range []string{
 		"-shape wide or wrap -wrap-arg wide; lang go, dart, rust (1 to S-1, S = (nest+1)*fields; -n times -filled at most 800000; default 1)",
-		"-shape wrap (with or without -wrap-arg wide); lang go, dart, rust (1 to 1000; default 4)",
+		"-shape wrap (with or without -wrap-arg wide) or funnel; lang go, dart, rust (1 to 1000; default 4, 1 for funnel)",
 	} {
 		if !strings.Contains(errb.String(), want) {
 			t.Errorf("help does not have %q:\n%s", want, errb.String())

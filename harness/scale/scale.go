@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel"}
 )
 
 // The values of -place.
@@ -93,6 +93,7 @@ type Dependency struct {
 type Meta struct {
 	API         int         `json:"api,omitempty"`      // bigdep only: -api M, the API functions the application calls
 	Calls       int         `json:"calls,omitempty"`    // ctxscc only: -calls K, when not 1
+	Captures    int         `json:"captures,omitempty"` // funnel only: -captures M
 	Closures    *int        `json:"closures,omitempty"` // ctxscc only: -closures C (a pointer, since 0 is a value)
 	Complete    bool        `json:"complete"`
 	Counts      Counts      `json:"counts"`
@@ -105,13 +106,13 @@ type Meta struct {
 	Hops        int         `json:"hops,omitempty"`  // wide and wrap -wrap-arg wide: -hops H
 	Lang        string      `json:"lang"`
 	LangVersion string      `json:"lang_version"`
-	Levels      int         `json:"levels,omitempty"` // wrap only: -levels L
+	Levels      int         `json:"levels,omitempty"` // wrap and funnel: -levels L
 	MaxN        int         `json:"max_n,omitempty"`  // the largest N the language builds (a cap), 0 for none
 	N           int         `json:"n"`
 	PerFile     int         `json:"per_file"`
 	PerFunc     int         `json:"per_func,omitempty"`  // hooks only: -per-func Q, when not 100
 	Pkgs        int         `json:"pkgs,omitempty"`      // -pkgs P, only when the program is split (P > 1)
-	Place       string      `json:"place,omitempty"`     // adapters, unwind and tables: -place, "app" or "dep"
+	Place       string      `json:"place,omitempty"`     // adapters, unwind, tables and funnel: -place, "app" or "dep"
 	Places      int         `json:"places,omitempty"`    // hooks only: -places P
 	Preds       int         `json:"preds,omitempty"`     // tables only: -preds Q
 	Rebuild     int         `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
@@ -248,7 +249,7 @@ func (o Options) Validate() error {
 	}
 	if o.Pkgs > 1 {
 		switch o.Shape {
-		case "bigdep", "wrapdep", "adapters", "unwind", "tables":
+		case "bigdep", "wrapdep", "adapters", "unwind", "tables", "funnel":
 			return fmt.Errorf("-pkgs %d: %s is one application and one dependency, not P packages", o.Pkgs, o.Shape)
 		case "scc", "ctxscc":
 			return fmt.Errorf("-pkgs %d: %s is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs, o.Shape)
@@ -391,6 +392,8 @@ func Generate(o Options) (Program, error) {
 			meta.Depth, meta.Window = &v, RecvWindow
 		case "closures":
 			meta.Closures = &v
+		case "captures":
+			meta.Captures = v
 		case "calls":
 			if v > 1 { // left out at the default, as filled
 				meta.Calls = v
