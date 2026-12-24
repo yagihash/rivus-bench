@@ -56,13 +56,13 @@ func TestValidate(t *testing.T) {
 		t    Table
 		want string
 	}{
-		{"fine", Table{"branch", append([]Variant{{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {SRC}", "{SINK}({K})"}}}, naRest(branchVariants())...)}, ""},
-		{"unknown axis", Table{"nope", nil}, "nope: no such axis"},
-		{"missing variant", Table{"ctx", []Variant{ok}}, "the variants are [local]"},
-		{"two sources", Table{"ctx", []Variant{{Name: "local", Flow: []string{"{SRC} {SRC}", "{SINK}(x)"}, Ctrl: []string{"{SRC} {K}", "{SINK}(x)"}}, {Name: "call", NA: "r"}}}, "flow has 2 of {SRC}"},
-		{"two lines changed", Table{"ctx", []Variant{{Name: "local", Flow: []string{"a := {SRC}", "{SINK}(a)", "b"}, Ctrl: []string{"a := {K}", "{SINK}({K})", "b"}}, {Name: "call", NA: "r"}}}, "differs from flow in 2 lines"},
-		{"unknown slot", Table{"ctx", []Variant{{Name: "local", Flow: []string{"{SRC}{X}", "{SINK}"}, Ctrl: []string{"{SRC}{X}", "{SINK}()"}}, {Name: "call", NA: "r"}}}, "the slot {X}"},
-		{"n/a with a body", Table{"ctx", []Variant{{Name: "local", NA: "r", Flow: []string{"x"}}, {Name: "call", NA: "r"}}}, "n_a has no imports, decls"},
+		{"fine", Table{Axis: "branch", Variants: append([]Variant{{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {SRC}", "{SINK}({K})"}}}, naRest(branchVariants())...)}, ""},
+		{"unknown axis", Table{Axis: "nope", Variants: nil}, "nope: no such axis"},
+		{"missing variant", Table{Axis: "ctx", Variants: []Variant{ok}}, "the variants are [local]"},
+		{"two sources", Table{Axis: "ctx", Variants: []Variant{{Name: "local", Flow: []string{"{SRC} {SRC}", "{SINK}(x)"}, Ctrl: []string{"{SRC} {K}", "{SINK}(x)"}}, {Name: "call", NA: "r"}}}, "flow has 2 of {SRC}"},
+		{"two lines changed", Table{Axis: "ctx", Variants: []Variant{{Name: "local", Flow: []string{"a := {SRC}", "{SINK}(a)", "b"}, Ctrl: []string{"a := {K}", "{SINK}({K})", "b"}}, {Name: "call", NA: "r"}}}, "differs from flow in 2 lines"},
+		{"unknown slot", Table{Axis: "ctx", Variants: []Variant{{Name: "local", Flow: []string{"{SRC}{X}", "{SINK}"}, Ctrl: []string{"{SRC}{X}", "{SINK}()"}}, {Name: "call", NA: "r"}}}, "the slot {X}"},
+		{"n/a with a body", Table{Axis: "ctx", Variants: []Variant{{Name: "local", NA: "r", Flow: []string{"x"}}, {Name: "call", NA: "r"}}}, "n_a has no imports, decls"},
 	}
 	for _, c := range cases {
 		got := strings.Join(Validate("go", map[string]Table{c.t.Axis: c.t}), "\n")

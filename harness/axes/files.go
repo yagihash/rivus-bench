@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -48,7 +49,8 @@ func WriteTruth(root, lang string, files map[string][]byte) error {
 	return nil
 }
 
-// Meta is the content of axes/<lang>/_meta.json: the toolchain record of the base truth, and the axes of the set.
+// Meta is the content of axes/<lang>/_meta.json: the toolchain record of the base truth, the axes of the set, its types and, when an
+// axis has not each of them, axis_types: the types of each such axis.
 func Meta(root, lang string) ([]byte, error) {
 	b, err := os.ReadFile(filepath.Join(root, "truth", lang, "_meta.json"))
 	if err != nil {
@@ -64,6 +66,19 @@ func Meta(root, lang string) ([]byte, error) {
 		axes[p.Axis] = p.Variants
 	}
 	m["axes"], m["types"] = axes, Types
+	tables, err := Load(TablesDir(root, lang))
+	if err != nil {
+		return nil, err
+	}
+	axisTypes := map[string][]string{}
+	for _, p := range PlanFor(lang) {
+		if t := tables[p.Axis]; t.Type != "" {
+			axisTypes[p.Axis] = t.PairTypes()
+		}
+	}
+	if len(axisTypes) > 0 {
+		m["axis_types"] = axisTypes
+	}
 	if lang == "dart" { // the fixtures that import a hosted dependency, and the pub cache that has it (docs/SPEC.md §11)
 		m["pub_cache"] = map[string]any{"dir": truth.DartPubCache, "axes": []string{"hostdep", "throwdep"}}
 	}
@@ -74,7 +89,8 @@ func Meta(root, lang string) ([]byte, error) {
 }
 
 // CheckTruth checks the committed truth of the set: the tables and the fixtures (CheckTree), a flow and a calls file for each fixture and
-// none for another, and in each flow file the four rows of a fixture (a flow and a control for each type) with the fields of the set and
+// none for another, and in each flow file the rows of a fixture (a flow and a control for each of its types, and none of another type)
+// with the fields of the set and
 // no control that shares its (source, sink) with a flow row (the position-pair rule). The positions are checked against the source by the take.
 func CheckTruth(root, lang string) []string {
 	errs := CheckTree(root, lang)
@@ -122,10 +138,13 @@ func checkFlowFile(root, lang string, f Fixture) []string {
 		if r.Fixture != f.ID || r.Axis != f.Axis || r.Variant != f.Variant.Name || r.Pair != PairID(f.ID, r.Type) || r.ID != RowID(r.Type, r.Flow) {
 			errs = append(errs, fmt.Sprintf("%s: the row %s has the fixture, axis, variant, pair or id of another", f.ID, r.ID))
 		}
+		if !slices.Contains(f.Types, r.Type) {
+			errs = append(errs, fmt.Sprintf("%s: the row %s is of type %q, and the fixture has %v", f.ID, r.ID, r.Type, f.Types))
+		}
 		have[r.ID] = true
 		prs = append(prs, pairs.Row{ID: r.ID, Pair: pairs.Pair{Source: r.Source, Sink: r.Sink}, Flow: r.Flow})
 	}
-	for _, typ := range Types {
+	for _, typ := range f.Types {
 		for _, flow := range []bool{true, false} {
 			if !have[RowID(typ, flow)] {
 				errs = append(errs, fmt.Sprintf("%s: no row %s", f.ID, RowID(typ, flow)))
