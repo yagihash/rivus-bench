@@ -38,7 +38,7 @@ func TestGoSharedLine(t *testing.T) {
 			t.Fatal(err)
 		}
 		edges, _ := edgesOf([]rt.Run{{Calls: calls}})
-		res, err := Resolve(src, []string{"tostring"}, edges)
+		res, err := Resolve(src, []string{"tostring", "defer"}, edges)
 		var got []string
 		for _, r := range res {
 			got = append(got, fmt.Sprintf("%d:%d %s %s", r.Line, r.Col, r.Callee, r.ViaEntry))
@@ -52,21 +52,28 @@ func TestGoSharedLine(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"40:2 two ",
-		"40:6 at ",
-		"40:15 at ",
+		"41:2 two ",
 		"41:6 at ",
-		"41:11 at ",
-		"42:6 step ",
-		"42:25 step ",
-		"44:9 at ",
-		"44:18 b.at ",
-		"45:9 String fmt.Sprint",
-		"45:26 String fmt.Sprintln",
-		"46:9 lit ",
-		"47:10 at ",
-		"47:20 at ",
-		"48:7 at ",
+		"41:15 at ",
+		"42:6 at ",
+		"42:11 at ",
+		"43:6 step ",
+		"43:25 step ",
+		"45:9 at ",
+		"45:18 b.at ",
+		"46:9 String fmt.Sprint",
+		"46:26 String fmt.Sprintln",
+		"47:9 lit ",
+		"48:10 at ",
+		"48:20 at ",
+		"49:7 at ",
+		"50:2 load ",
+		"51:2 both ",
+		"68:2 clean ", // the return, once, for the runs that panic and those that return
+		"68:28 pattern ",
+		"74:2 clean ",
+		"74:28 pattern ",
+		"74:65 pattern ",
 	}
 	slices.Sort(want)
 	if !slices.Equal(got, want) {

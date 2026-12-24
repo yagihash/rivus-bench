@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"regexp"
 
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 )
@@ -46,6 +47,31 @@ func fixture() {rt.P("fixture")
 	_, _ = func() int {rt.P("lit")
 		return x.at(6) + x.at(7)
 	}(), x.at(8)
+	load()
+	both()
+}
+
+func clean() {rt.P("clean")
+	_ = recover()
+}
+
+func pattern(bad bool) string {rt.P("pattern")
+	if bad {
+		return "("
+	}
+	return "a"
+}
+
+// load panics in some runs and returns in the others: clean is one row, at the return.
+func load() *regexp.Regexp {rt.P("load")
+	defer clean()
+	return regexp.MustCompile(pattern(rt.D()))
+}
+
+// Either call of MustCompile can panic: the site of clean is the return, not a call.
+func both() (*regexp.Regexp, *regexp.Regexp) {rt.P("both")
+	defer clean()
+	return regexp.MustCompile(pattern(rt.D())), regexp.MustCompile(pattern(rt.D()))
 }
 
 func chain() {rt.P("chain")

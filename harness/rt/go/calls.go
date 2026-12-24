@@ -278,6 +278,10 @@ func bareIterator(fn string) bool {
 	}
 }
 
+// LineStep splits a line that the runtime reports for a fixture: the copy that the take runs gives the calls of a
+// shared line the lines k*LineStep + the committed line (wrap.CallLines).
+const LineStep = 1 << 16
+
 var rangeSuffixRe = regexp.MustCompile(`(-range\d+)+$`)
 
 // enter records the call and opens the activation, for P and PB; it returns the act and
@@ -305,11 +309,16 @@ func enter(callee string) (int, string) {
 	first := true    // the frame right above the callee
 	driven := false  // the runtime made the call (defer/panic handling): never via
 	between := false // a non-runtime, non-fixture frame lies between callee and fixture
+	exiting := false // a panic or runtime.Goexit lies between: the fixture frame is being left
 	for {
 		f, more := frames.Next()
 		atInit = atInit || (first && f.Function == "main.init")
+		exiting = exiting || f.Function == "runtime.gopanic" || f.Function == "runtime.Goexit"
 		if fn := fixtureName(f.File); fn != "" {
 			c.File, c.Line = fn, f.Line
+			if exiting { // the line says where the frame is left from, not which call made this one
+				c.Line %= LineStep
+			}
 			if between && !driven {
 				c.Via = "std"
 			}

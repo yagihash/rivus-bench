@@ -1,4 +1,4 @@
-// The driver of the fixture of TestGoSharedLine: the calls of one run of fixture() or chain().
+// The driver of the fixture of TestGoSharedLine: the calls of the runs of fixture() or chain().
 package main
 
 import (
@@ -19,6 +19,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	b, _ := json.Marshal(runs[0].Calls)
+	var calls []rt.Call
+	for _, r := range runs {
+		calls = append(calls, r.Calls...)
+	}
+	b, _ := json.Marshal(calls)
 	fmt.Println(string(b))
 }
