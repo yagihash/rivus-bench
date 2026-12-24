@@ -333,7 +333,7 @@ Each row's state is `template` (a fixture and truth exist), `nondeterministic` (
 
 ### Shapes the language forces
 
-A template may keep a shape that looks unlike the others when the language needs it. These are not bends of the harness (the shape stays if the harness changes), and none of them changes a verdict. A forced shape of a holdout program that is not in the table is noted in comments of its templates.
+A template may keep a shape that looks unlike the others when the language needs it. These are not bends of the harness (the shape stays if the harness changes), and none of them changes a verdict.
 
 | Shape | Language, set | Why the language forces it | Rows it affects |
 |---|---|---|---|

@@ -21,10 +21,7 @@ class Graph {
   /// The cells that read at, in address order.
   List<Ref> readers(Ref at) {
     {{probe}}
-    // A typed local, not a cascade: the take reads the receiver of a sort from its declared type.
-    final List<Ref> found = [...?_readers[at]];
-    found.sort(compareRefs);
-    return found;
+    return [...?_readers[at]]..sort(compareRefs);
   }
 
   /// Says whether at would depend on itself if it read the given cells.

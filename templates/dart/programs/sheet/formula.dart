@@ -58,10 +58,7 @@ class Call extends Node {
   Call(this.name, this.args);
 
   @override
-  List<Ref> get refs {
-    {{probe}}
-    return [for (final a in args) ...a.refs];
-  }
+  List<Ref> get refs => [for (final a in args) ...a.refs];
 }
 
 /// Reads a formula, written without its leading equals sign.

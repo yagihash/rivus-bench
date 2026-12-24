@@ -474,61 +474,55 @@
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 62,
-      "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "formula.dart",
-      "line": 69,
+      "line": 66,
       "col": 3
     },
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 87,
+      "line": 84,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 96,
+      "line": 93,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 105,
+      "line": 102,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 116,
+      "line": 113,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 126,
+      "line": 123,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 136,
+      "line": 133,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 157,
+      "line": 154,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "formula.dart",
-      "line": 174,
+      "line": 171,
       "col": 5
     },
     {
@@ -600,25 +594,25 @@
     {
       "kind": "probe",
       "file": "graph.dart",
-      "line": 32,
+      "line": 29,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "graph.dart",
-      "line": 35,
+      "line": 32,
       "col": 7
     },
     {
       "kind": "probe",
       "file": "graph.dart",
-      "line": 60,
+      "line": 57,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "graph.dart",
-      "line": 64,
+      "line": 61,
       "col": 7
     },
     {
