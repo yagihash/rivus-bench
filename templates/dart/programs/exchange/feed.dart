@@ -17,6 +17,7 @@ class Input {
   final int qty2;
   final int price;
   final int price2;
+  final String day;
 
   Input({
     required this.account,
@@ -31,6 +32,7 @@ class Input {
     required this.qty2,
     required this.price,
     required this.price2,
+    required this.day,
   });
 }
 
@@ -49,6 +51,7 @@ Input typed() {
     qty2: {{source "s-qty2"}}source('s-qty2'),
     price: {{source "s-px"}}source('s-px'),
     price2: {{source "s-px2"}}source('s-px2'),
+    day: {{source "s-wday"}}sourceString('s-wday'),
   );
 }
 

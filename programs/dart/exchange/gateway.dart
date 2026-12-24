@@ -4,16 +4,24 @@ import 'dart:typed_data';
 import 'account.dart';
 import 'book.dart';
 import 'frame.dart';
+import 'ledger.dart';
 import 'market.dart';
+import 'match.dart';
 import 'message.dart';
 import 'reply.dart';
+import 'settle.dart';
+import 'tape.dart';
 
-/// What the gateway writes: replies to the members, the blotter of accepted orders, the audit trail and the exposure report.
+/// What the gateway writes: replies to the members, the blotter of accepted orders, the audit trail, the exposure report,
+/// the journal of the ledger, the tape and the settlement file.
 abstract interface class Out {
   void send(Uint8List frame);
   void blot(Order o);
   void audit(String line);
   void exposure(String line);
+  void post(Entry entry);
+  void printLine(String line);
+  void settle(String line);
 }
 
 /// One session of the order gateway.
@@ -21,6 +29,9 @@ class Gateway {
   final Reframer _stream = Reframer();
   final Registry _accounts = Registry();
   final Market _market = Market();
+  late final Matcher _matcher = Matcher(_market);
+  final Ledger _ledger = Ledger();
+  final Tape _tape = Tape();
   final Out _out;
   late final Map<int, bool Function(Uint8List)> _routes;
   int _lastId = 0;
@@ -81,6 +92,14 @@ class Gateway {
         final m = parseExposure(body);
         if (m != null) {
           _exposure(m);
+        }
+        return m != null;
+      },
+      tClose: (body) {
+        
+        final m = parseClose(body);
+        if (m != null) {
+          _closeDay(m);
         }
         return m != null;
       },
@@ -165,7 +184,11 @@ class Gateway {
       price: m.price,
       note: m.note,
     );
-    _place(a, o);
+    final trades = _matcher.cross(o);
+    _clear(trades);
+    if (o.qty > 0) {
+      _place(a, o);
+    }
     _ack(o);
     _out.blot(o);
   }
@@ -203,8 +226,12 @@ class Gateway {
       qty: m.qty,
       price: m.price,
       note: o.note,
+      filled: o.filled,
     );
-    _place(a, changed);
+    _clear(_matcher.cross(changed));
+    if (changed.qty > 0) {
+      _place(a, changed);
+    }
     _ack(changed);
   }
 
@@ -258,5 +285,37 @@ class Gateway {
       return;
     }
     _out.exposure('${a.owner} ${a.open}');
+  }
+
+  /// Does what follows from the trades: the maker has less open, both sides are told, the ledger is posted and the trade
+  /// is printed.
+  void _clear(List<Trade> trades) {
+    
+    for (final t in trades) {
+      final maker = _accounts.find(t.maker.account);
+      if (maker != null) {
+        maker.open -= t.qty * t.price;
+      }
+      _fill(t.maker.ref, t.makerState, t.price, t.qty);
+      _fill(t.taker.ref, t.takerState, t.price, t.qty);
+      for (final entry in _ledger.record(t.buyer, t.seller, t.price, t.qty)) {
+        _out.post(entry);
+      }
+      final line = _tape.add(t.symbol, t.price, t.qty);
+      _out.printLine(line);
+    }
+  }
+
+  void _fill(String ref, String state, int price, int qty) {
+    
+    _reply(Fill(ref: ref, state: state, price: price, qty: qty));
+  }
+
+  /// Writes the settlement file.
+  void _closeDay(Close m) {
+    
+    for (final s in net(_ledger, _tape)) {
+      _out.settle(s.line(m.day));
+    }
   }
 }

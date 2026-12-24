@@ -15,6 +15,9 @@ class Order {
   final int price;
   final String note;
 
+  /// How much of the order has traded; [qty] is what is left of it.
+  int filled;
+
   Order({
     required this.id,
     required this.ref,
@@ -24,6 +27,7 @@ class Order {
     required this.qty,
     required this.price,
     required this.note,
+    this.filled = 0,
   });
 }
 
@@ -110,5 +114,15 @@ class Book {
       {{layer "qts"}}quotes.add(q);
     }
     return quotes;
+  }
+
+  /// The order of a side that trades first, or null when the side is empty.
+  Order? best(int side) {
+    {{probe}}
+    final levels = _levels(side);
+    if (levels.isEmpty) {
+      return null;
+    }
+    return levels.first.queue.first;
   }
 }
