@@ -67,9 +67,10 @@
 //     the `yield*`; no `via`, no `stmt`. It is only the async* case: in a `sync*` generator the inner body runs
 //     from the SDK's iterator, so it is recorded like the outer one (std-callback at the consumer, or
 //     sync-star-iterate under a for-in), with no yield-star edge.
-//   - await-std: the body of an `async*` generator that an SDK stream consumer (`await s.toList()`) starts. The
-//     stack of the run ends at the `await` where the function is suspended, so that is the `site`;
-//     `via: "std"`, `via_entry` is the consumer (Stream.toList, from the source); no `stmt`.
+//   - await-std: the body of an `async*` generator that an SDK stream consumer (`await s.toList()`) starts, or a
+//     closure of the fixture that an SDK stream consumer calls while the function is suspended at its `await` (the
+//     predicate of `Stream.firstWhere`). The stack of the run ends at that `await`, so that is the `site`;
+//     `via: "std"`, `via_entry` is the consumer (Stream.toList, Stream.firstWhere, from the source); no `stmt`.
 //   - Calling a generator (sync* / async*) is not itself a call edge: the call only creates the iterable or
 //     stream, and the body runs later at the consumer. The edge recorded is the consumer's one above, never an
 //     edge at the call that created it.
