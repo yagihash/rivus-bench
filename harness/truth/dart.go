@@ -420,7 +420,7 @@ func ResolveDartFiles(srcs map[string][]byte, main string, kinds []string, edges
 			switch r.Kind { // via_entry from the source, never from the stack frames (§2.3)
 			case "std-callback", "await-std":
 				var err error
-				if r.ViaEntry, err = staticViaEntry(string(src), text, off); err != nil {
+				if r.ViaEntry, err = staticViaEntry(srcs, file, text, off); err != nil {
 					return nil, fmt.Errorf("%s: %w", at, err)
 				}
 			case "tostring":
