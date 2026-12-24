@@ -5,7 +5,7 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `rust.sh xmod` is the `combos-xmod-rust` job (G17: a callee in another module); `rust.sh combos` is the `combos-rust` job; no argument is
+# `rust.sh xmod` is the xmod step of the `axes-xmod-rust` job (G17: a callee in another module); `rust.sh combos` is the `combos-rust` job; no argument is
 # the `rust` job.
 if [ "${1:-}" = async ]; then # the `combos-async-rust` job (G18: the body runs in an async or concurrent callee)
   COMBOS_BATCH=30 async_mode rust "${2:-1}" "${3:-1}" # `async <shard> <shards>`: the job is a matrix of three shards
@@ -15,11 +15,11 @@ if [ "${1:-}" = dyn ]; then # the `combos-dyn-rust` job (G22: the callee is reac
   COMBOS_BATCH=30 dyn_mode rust "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`: the job is a matrix of two shards
   exit 0
 fi
-if [ "${1:-}" = nest ]; then # the `combos-nest-rust` job (G23: a context inside a context)
+if [ "${1:-}" = nest ]; then # the nest step of `small-rust` (G23: a context inside a context)
   COMBOS_BATCH=30 nest_mode rust
   exit 0
 fi
-if [ "${1:-}" = try ]; then # the `combos-try-rust` job (TRY-a: the body sits inside exception handling)
+if [ "${1:-}" = try ]; then # the try step of `small-rust` (TRY-a: the body sits inside exception handling)
   COMBOS_BATCH=30 try_mode rust
   exit 0
 fi
@@ -28,19 +28,19 @@ if [ "${1:-}" = xmod ]; then
   exit 0
 fi
 if [ "${1:-}" = programs ]; then # the `programs-rust` job (G15, G19: the programs and their truth)
-  # `programs [<program>|rest]`: the job is a matrix of parts, one for each large program plus `rest` (see programs_mode). No argument runs all.
-  programs_mode rust "${2:-}"
+  # `programs <shard> <shards>`: the job is a matrix of shards (see programs_shard). No argument runs all.
+  programs_mode rust "${2:-1}" "${3:-1}"
   exit 0
 fi
-if [ "${1:-}" = axes ]; then # the `axes-rust` job (G24: the pairs of a flow and its control, by axis)
+if [ "${1:-}" = axes ]; then # the axes step of `axes-xmod-rust` (G24: the pairs of a flow and its control, by axis)
   axes_mode rust
   exit 0
 fi
-if [ "${1:-}" = codegen ]; then # the `codegen-rust` job (G29: generated code and macros)
+if [ "${1:-}" = codegen ]; then # the codegen step of `small-rust` (G29: generated code and macros)
   codegen_mode rust
   exit 0
 fi
-if [ "${1:-}" = stdlib ]; then # the `stdlib-rust` job (G16, G20: the std functions; shard N of M takes every Mth kind)
+if [ "${1:-}" = stdlib ]; then # the stdlib step of `small-rust` (G16, G20: the std functions; shard N of M takes every Mth kind)
   stdlib_mode rust "${2:-1}" "${3:-1}"
   exit 0
 fi

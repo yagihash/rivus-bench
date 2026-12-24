@@ -14,11 +14,11 @@ if [ "${1:-}" = dyn ]; then # the `combos-dyn-go` job (G22: the callee is reache
   COMBOS_BATCH=40 dyn_mode go "${2:-1}" "${3:-1}"
   exit 0
 fi
-if [ "${1:-}" = nest ]; then # the `combos-nest-go` job (G23: a context inside a context)
+if [ "${1:-}" = nest ]; then # the nest step of `small-go` (G23: a context inside a context)
   COMBOS_BATCH=40 nest_mode go
   exit 0
 fi
-if [ "${1:-}" = try ]; then # the `combos-try-go` job (TRY-a: the body sits inside exception handling)
+if [ "${1:-}" = try ]; then # the try step of `small-go` (TRY-a: the body sits inside exception handling)
   COMBOS_BATCH=40 try_mode go
   exit 0
 fi
@@ -26,11 +26,11 @@ if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=40 xmod_mode go
   exit 0
 fi
-if [ "${1:-}" = axes ]; then # the `axes-go` job (G24: the pairs of a flow and its control, by axis)
+if [ "${1:-}" = axes ]; then # the axes step of `axes-programs-go` (G24: the pairs of a flow and its control, by axis)
   axes_mode go
   exit 0
 fi
-if [ "${1:-}" = codegen ]; then # the `codegen-go` job (G29: generated code and macros)
+if [ "${1:-}" = codegen ]; then # the codegen step of `small-go` (G29: generated code and macros)
   if [ -d codegen/go/fixtures ]; then
     # Our generator (codegen/go/gen) writes each fixture_gen.go: what it writes is what is committed.
     group "Check that go generate writes the committed files"
@@ -40,12 +40,11 @@ if [ "${1:-}" = codegen ]; then # the `codegen-go` job (G29: generated code and 
   codegen_mode go
   exit 0
 fi
-if [ "${1:-}" = programs ]; then # the `programs-go` job (G15, G19: the programs and their truth)
-  # `programs [rest]`: the job is one part, `rest`, which takes every Go program (see programs_mode). No argument runs all.
-  programs_mode go "${2:-}"
+if [ "${1:-}" = programs ]; then # the programs step of `axes-programs-go` (G15, G19: the programs and their truth)
+  programs_mode go "${2:-1}" "${3:-1}" # `programs <shard> <shards>`; no argument runs all, as CI does
   exit 0
 fi
-if [ "${1:-}" = stdlib ]; then # the `stdlib-go` job (G16, G20: the std functions; shard N of M takes every Mth kind)
+if [ "${1:-}" = stdlib ]; then # the stdlib step of `small-go` (G16, G20: the std functions; shard N of M takes every Mth kind)
   stdlib_mode go "${2:-1}" "${3:-1}"
   exit 0
 fi

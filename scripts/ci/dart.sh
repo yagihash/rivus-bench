@@ -35,7 +35,7 @@ JSON
   dart compile kernel -o entry.dill entry.dart
 )
 
-# `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; `dart.sh <shard> <shards>`
+# `dart.sh xmod` is the xmod step of the `axes-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; `dart.sh <shard> <shards>`
 # is a shard of the `dart` job (the default is `1 1`: the whole job, which is what no argument runs).
 if [ "${1:-}" = compile ]; then # that compile alone; in CI it is a step of the `static` part of the `dart` job (so it runs in one shard)
   group "Compile the committed Dart fixtures"
@@ -50,11 +50,11 @@ if [ "${1:-}" = dyn ]; then # the `combos-dyn-dart` job (G22: the callee is reac
   COMBOS_BATCH=20 dyn_mode dart "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`
   exit 0
 fi
-if [ "${1:-}" = nest ]; then # the `combos-nest-dart` job (G23: a context inside a context)
+if [ "${1:-}" = nest ]; then # the nest step of `small-dart` (G23: a context inside a context)
   COMBOS_BATCH=20 nest_mode dart
   exit 0
 fi
-if [ "${1:-}" = try ]; then # the `combos-try-dart` job (TRY-a: the body sits inside exception handling)
+if [ "${1:-}" = try ]; then # the try step of `small-dart` (TRY-a: the body sits inside exception handling)
   COMBOS_BATCH=20 try_mode dart
   exit 0
 fi
@@ -63,19 +63,19 @@ if [ "${1:-}" = xmod ]; then
   exit 0
 fi
 if [ "${1:-}" = programs ]; then # the `programs-dart` job (G15, G19: the programs and their truth)
-  # `programs [<program>|rest]`: the job is a matrix of parts, one for each large program plus `rest` (see programs_mode). No argument runs all.
-  programs_mode dart "${2:-}"
+  # `programs <shard> <shards>`: the job is a matrix of shards (see programs_shard). No argument runs all.
+  programs_mode dart "${2:-1}" "${3:-1}"
   exit 0
 fi
-if [ "${1:-}" = axes ]; then # the `axes-dart` job (G24: the pairs of a flow and its control, by axis)
+if [ "${1:-}" = axes ]; then # the axes step of `axes-xmod-dart` (G24: the pairs of a flow and its control, by axis)
   axes_mode dart
   exit 0
 fi
-if [ "${1:-}" = codegen ]; then # the `codegen-dart` job (G29: generated code and macros)
+if [ "${1:-}" = codegen ]; then # the codegen step of `small-dart` (G29: generated code and macros)
   codegen_mode dart
   exit 0
 fi
-if [ "${1:-}" = stdlib ]; then # the `stdlib-dart` job (G16, G20: the std functions; shard N of M takes every Mth kind)
+if [ "${1:-}" = stdlib ]; then # the stdlib step of `small-dart` (G16, G20: the std functions; shard N of M takes every Mth kind)
   stdlib_mode dart "${2:-1}" "${3:-1}"
   exit 0
 fi
@@ -86,8 +86,8 @@ if [ "${1:-}" = combos ]; then
 fi
 
 # The `dart` job: a matrix of <shards> shards (`dart.sh <shard> <shards>`, CI-TIME-2 2026-12-16: one job took 250-376 s). The parts below are
-# listed in order and part N goes to shard N mod <shards>: with 2 shards, shard 1 runs the static checks and the truth take, shard 2 runs
-# the tests. Every shard runs pub get and the kinds check (the first steps). shard_packages_check fails when the shards together do not
+# listed in order and part N goes to shard N mod <shards>: with 2 shards, shard 1 runs the static checks (with the tests of darttake, so that
+# shard 2 stays under 300 s) and the truth take, shard 2 runs the other tests. Every shard runs pub get and the kinds check (the first steps). shard_packages_check fails when the shards together do not
 # list each part exactly once.
 dart_parts="static
 tests
@@ -128,9 +128,9 @@ if run_part tests; then
   go test -v ./harness/scale -run Dart
 
   # The tests of the program take that need dart, picked by name as above. -v for the same reason. They generate and take their own
-  # testdata programs and no program of programs/dart, so no holdout.
+  # testdata programs and no program of programs/dart, so no holdout. Those of darttake, the slow ones, are in the `static` part.
   group "Test the Dart program take"
-  go test -v ./harness/programs ./harness/programs/darttake -run Dart
+  go test -v ./harness/programs -run Dart
 fi
 
 if run_part static; then
@@ -167,6 +167,10 @@ if run_part static; then
 
   group "Compile the committed Dart fixtures"
   check_dart_compiles
+
+  # See "Test the Dart program take" in the `tests` part.
+  group "Test the Dart program take (darttake)"
+  go test -v ./harness/programs/darttake -run Dart
 fi
 
 if run_part truth; then
