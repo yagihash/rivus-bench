@@ -7,10 +7,12 @@ import 'fakes/fs.dart';
 import 'fakes/net.dart';
 import 'frame.dart';
 import 'gateway.dart';
+import 'ledger.dart';
 import 'message.dart';
 import 'reply.dart';
 
-/// The replies go over the network, the blotter into the database, and the audit trail and the exposure report into files.
+/// The replies go over the network, the blotter and the journal into the database, and the audit trail, the exposure
+/// report, the tape and the settlement into files.
 class Effects implements Out {
   final Conn conn = Conn();
   final FS fs = FS();
@@ -42,6 +44,29 @@ class Effects implements Out {
     fs.append('exposure.txt', line);
     sinkString('k-expo', line);
   }
+
+  @override
+  void post(Entry entry) {
+    
+    db.insert(Row(entry.seq, entry.account, entry.amount, entry.memo));
+    sinkString('k-led-acct', '${entry.account} ${entry.asset}');
+    sink('k-led-amt', entry.amount);
+    sinkString('k-led-memo', entry.memo);
+  }
+
+  @override
+  void printLine(String line) {
+    
+    fs.append('tape.csv', line);
+    sinkString('k-tape', line);
+  }
+
+  @override
+  void settle(String line) {
+    
+    fs.append('settlement.txt', line);
+    sinkString('k-net', line);
+  }
 }
 
 /// The member's end of the connection: it reads the replies and shows each on the screen.
@@ -70,5 +95,11 @@ void show(Packet f) {
       final m = parseLevel(f.body)!;
       sink('k-lvl-px', m.price);
       sink('k-lvl-qty', m.qty);
+    case tFill:
+      final m = parseFill(f.body)!;
+      sinkString('k-fill-ref', m.ref);
+      sinkString('k-fill-st', m.state);
+      sink('k-fill-px', m.price);
+      sink('k-fill-qty', m.qty);
   }
 }
