@@ -7,10 +7,12 @@ import 'fakes/fs.dart';
 import 'fakes/net.dart';
 import 'frame.dart';
 import 'gateway.dart';
+import 'ledger.dart';
 import 'message.dart';
 import 'reply.dart';
 
-/// The replies go over the network, the blotter into the database, and the audit trail and the exposure report into files.
+/// The replies go over the network, the blotter and the journal into the database, and the audit trail, the exposure
+/// report, the tape and the settlement into files.
 class Effects implements Out {
   final Conn conn = Conn();
   final FS fs = FS();
@@ -42,6 +44,29 @@ class Effects implements Out {
     fs.append('exposure.txt', line);
     {{sink "k-expo"}}sinkString('k-expo', line);
   }
+
+  @override
+  void post(Entry entry) {
+    {{probe}}
+    db.insert(Row(entry.seq, entry.account, entry.amount, entry.memo));
+    {{sink "k-led-acct"}}sinkString('k-led-acct', '${entry.account} ${entry.asset}');
+    {{sink "k-led-amt"}}sink('k-led-amt', entry.amount);
+    {{sink "k-led-memo"}}sinkString('k-led-memo', entry.memo);
+  }
+
+  @override
+  void printLine(String line) {
+    {{probe}}
+    fs.append('tape.csv', line);
+    {{sink "k-tape"}}sinkString('k-tape', line);
+  }
+
+  @override
+  void settle(String line) {
+    {{probe}}
+    fs.append('settlement.txt', line);
+    {{sink "k-net"}}sinkString('k-net', line);
+  }
 }
 
 /// The member's end of the connection: it reads the replies and shows each on the screen.
@@ -70,5 +95,11 @@ void show(Packet f) {
       final m = {{layer "glv"}}parseLevel(f.body)!;
       {{sink "k-lvl-px"}}sink('k-lvl-px', m.price);
       {{sink "k-lvl-qty"}}sink('k-lvl-qty', m.qty);
+    case tFill:
+      final m = {{layer "gfl"}}parseFill(f.body)!;
+      {{sink "k-fill-ref"}}sinkString('k-fill-ref', m.ref);
+      {{sink "k-fill-st"}}sinkString('k-fill-st', m.state);
+      {{sink "k-fill-px"}}sink('k-fill-px', m.price);
+      {{sink "k-fill-qty"}}sink('k-fill-qty', m.qty);
   }
 }

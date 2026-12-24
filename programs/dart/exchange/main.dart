@@ -75,3 +75,54 @@ void bookSweep() {
   ]));
   receive(out);
 }
+
+/// bookCross has a buyer take what two offers of another account hold, as far as the size of the order goes.
+void bookCross() {
+  
+  final out = Effects();
+  final req = typed();
+  final g = Gateway(out);
+  serve(g, send(48, [
+    Open(account: req.account, owner: 'desk one', tier: 0x50),
+    Open(account: req.account2, owner: req.owner, tier: 0x50),
+    NewOrder(account: req.account, ref: req.ref, symbol: req.symbol, side: sell, qty: req.qty, price: req.price, note: req.note),
+    NewOrder(account: req.account, ref: 'second', symbol: req.symbol, side: sell, qty: 8, price: req.price2, note: 'day'),
+    NewOrder(account: req.account2, ref: req.ref2, symbol: req.symbol, side: buy, qty: 10, price: 2000, note: req.note2),
+    Depth(symbol: req.symbol, levels: 5),
+  ]));
+  receive(out);
+}
+
+/// bookTake sends one typed order against a book that already offers at two prices.
+void bookTake() {
+  
+  final out = Effects();
+  final req = typed();
+  final g = Gateway(out);
+  serve(g, send(21, [
+    Open(account: 'maker', owner: 'desk one', tier: 0x50),
+    Open(account: req.account, owner: req.owner, tier: 0x50),
+    NewOrder(account: 'maker', ref: 'low', symbol: 'ACME', side: sell, qty: 40, price: 25, note: 'resting'),
+    NewOrder(account: 'maker', ref: 'high', symbol: 'ACME', side: sell, qty: 40, price: 55, note: 'resting'),
+    NewOrder(account: req.account, ref: req.ref, symbol: 'ACME', side: buy, qty: req.qty, price: req.price, note: req.note),
+    Depth(symbol: 'ACME', levels: 2),
+    Exposure(account: req.account),
+  ]));
+  receive(out);
+}
+
+/// bookClose has two accounts trade and then settles the day.
+void bookClose() {
+  
+  final out = Effects();
+  final req = typed();
+  final g = Gateway(out);
+  serve(g, send(56, [
+    Open(account: req.account, owner: 'desk one', tier: 0x50),
+    Open(account: req.account2, owner: req.owner, tier: 0x50),
+    NewOrder(account: req.account, ref: req.ref, symbol: req.symbol, side: sell, qty: req.qty, price: req.price, note: req.note),
+    NewOrder(account: req.account2, ref: req.ref2, symbol: req.symbol, side: buy, qty: req.qty2, price: req.price2, note: req.note2),
+    Close(day: req.day),
+  ]));
+  receive(out);
+}

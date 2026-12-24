@@ -99,3 +99,37 @@ Level? parseLevel(Uint8List body) {
   );
   return r.bad ? null : m;
 }
+
+/// Tells a member that an order has traded.
+class Fill implements Message {
+  final String ref;
+  final String state;
+  final int price;
+  final int qty;
+
+  Fill({required this.ref, required this.state, required this.price, required this.qty});
+
+  @override
+  Uint8List encode() {
+    
+    final e = Encoder();
+    e.text(ref, wRef);
+    e.text(state, wState);
+    e.num32(price);
+    e.num32(qty);
+    return e.frame(tFill);
+  }
+}
+
+/// Reads the body of a Fill frame, and gives null for a body that is too short.
+Fill? parseFill(Uint8List body) {
+  
+  final r = Decoder(body);
+  final m = Fill(
+    ref: r.text(wRef),
+    state: r.text(wState),
+    price: r.num32(),
+    qty: r.num32(),
+  );
+  return r.bad ? null : m;
+}

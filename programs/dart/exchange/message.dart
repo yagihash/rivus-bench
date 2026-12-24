@@ -11,9 +11,11 @@ const tCancel = 0x43; // C
 const tCancelAll = 0x4b; // K
 const tDepth = 0x44; // D
 const tExposure = 0x45; // E
+const tClose = 0x5a; // Z
 const tAck = 0x61; // a
 const tReject = 0x72; // r
 const tLevel = 0x76; // v
+const tFill = 0x66; // f
 
 // The widths of the text fields.
 const wAccount = 8;
@@ -22,6 +24,8 @@ const wRef = 12;
 const wSymbol = 8;
 const wNote = 16;
 const wText = 64;
+const wDay = 12;
+const wState = 8;
 
 /// Anything that can be put on the wire.
 abstract interface class Message {
@@ -238,6 +242,31 @@ Exposure? parseExposure(Uint8List body) {
   final r = Decoder(body);
   final m = Exposure(
     account: r.text(wAccount),
+  );
+  return r.bad ? null : m;
+}
+
+/// Asks for the settlement of the day.
+class Close implements Message {
+  final String day;
+
+  Close({required this.day});
+
+  @override
+  Uint8List encode() {
+    
+    final e = Encoder();
+    e.text(day, wDay);
+    return e.frame(tClose);
+  }
+}
+
+/// Reads the body of a Close frame, and gives null for a body that is too short.
+Close? parseClose(Uint8List body) {
+  
+  final r = Decoder(body);
+  final m = Close(
+    day: r.text(wDay),
   );
   return r.bad ? null : m;
 }
