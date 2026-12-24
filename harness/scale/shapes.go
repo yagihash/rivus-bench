@@ -104,7 +104,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters and unwind.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind and tables.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -168,6 +168,8 @@ var ShapeTables = []Shape{
 	wrapdep(),
 	adapters(),
 	unwind(true),
+	// tables: see tables.
+	tables(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -277,6 +279,33 @@ func unwind(throw bool) Shape {
 		s.Reach = func(int) []Reach { return []Reach{{Src: 0, Sink: 2}} }
 	}
 	return s
+}
+
+// tablesMaxN is the largest -n of tables.
+const tablesMaxN = 10000
+
+// tables is N tables, each with an entity, a mutation and the builders Create, Update and Query, over one configuration and one
+// execute function that reads the whole spec a builder makes: the fields, the predicates and the edges. Create and Update wrap the
+// function that executes in the configuration's hooks, from the last to the first; Query wraps it in the interceptors. The
+// application calls all three on every table. -fields is the columns of a table, -hooks the hooks of the configuration and -preds
+// the predicates of the one observed query (every other has one). Source 0 is a column that the Create of table 0 sets and reaches
+// sink 0, the entity it returns; source 1 is one that the Update of table 1 sets (sink 1); source 2 is the value of a predicate of
+// the Query of table 2 (sink 2); source 3 is set and never read. The sizes of the meaning do not depend on any knob.
+func tables(k KnobSet) Shape {
+	o := Options{Shape: "tables", Knobs: k}
+	fields, hooks := o.knob("fields"), o.knob("hooks")
+	return Shape{Name: "tables",
+		// the library's (tableLibFuncs), and the application's: a unit per table, the hooks, the interceptor, newConfig and the driver's three
+		Functions: func(n int) int { return tableLibFuncs(n, fields) + n + hooks + 5 },
+		// five per table, and the runtime's Driver, Selector, Pred, Field, Edge, Spec, Mutation, Mutator, Querier, Hook,
+		// Interceptor and Config with the application's driver; what only one language declares is not counted
+		Types:   func(n int) int { return 5*n + 13 },
+		Sources: fixed(tableSources), Sinks: fixed(3),
+		Units: func(int) []Unit {
+			return []Unit{{Sources: []int{0, 3}, Sinks: []int{0}}, {Sources: []int{1}, Sinks: []int{1}}, {Sources: []int{2}, Sinks: []int{2}}}
+		},
+		Reach: func(int) []Reach { return []Reach{{Src: 0, Sink: 0}, {Src: 1, Sink: 1}, {Src: 2, Sink: 2}} },
+		MaxN:  tablesMaxN, Placed: true, WithKnobs: tables}
 }
 
 // adapterLevels is the wrapper class of each level of adapters, from the inside out: n-1+rewrap levels over the n-1 classes.

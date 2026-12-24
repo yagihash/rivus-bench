@@ -49,16 +49,22 @@ const maxRecFields = 4 * MaxN
 // maxAdapterFields caps -n times -fields of adapters, a class of which is about 2F+15 lines per lane (F = -fields).
 const maxAdapterFields = 100000
 
+// maxTableFields caps -n times -fields of tables, a table of which is about 40+10F lines per lane (F = -fields).
+const maxTableFields = 40000
+
 // maxSiblings caps -n times -siblings of unwind, an element of which is one line per lane.
 const maxSiblings = 100000
 
 // Knobs are the per-shape size flags. The caps are provisional: they limit code size, and a change is a one-number edit.
 var Knobs = []Knob{
 	// wide: scalar fields per level type; ctxscc: the fields of the context that carry values; recclosure: the fields read and captured;
-	// adapters: the fields of each class
-	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: []string{"wide", wrapWideForm, "ctxscc", "recclosure", "adapters"}, MaxOf: map[string]int{"ctxscc": CtxsccMaxFields},
-		MinOf: map[string]int{"recclosure": 1}, DefOf: map[string]int{"recclosure": 4, "adapters": 4},
-		TimesNOf: map[string]int{"recclosure": maxRecFields, "adapters": maxAdapterFields}},
+	// adapters: the fields of each class; tables: the columns of each table
+	{Flag: "fields", Min: 2, Def: 8, Max: 256, Shapes: []string{"wide", wrapWideForm, "ctxscc", "recclosure", "adapters", "tables"}, MaxOf: map[string]int{"ctxscc": CtxsccMaxFields},
+		MinOf: map[string]int{"recclosure": 1, "tables": 1}, DefOf: map[string]int{"recclosure": 4, "adapters": 4, "tables": 4},
+		TimesNOf: map[string]int{"recclosure": maxRecFields, "adapters": maxAdapterFields, "tables": maxTableFields}},
+	// tables: the hooks of the configuration, and the predicates of the observed query
+	{Flag: "hooks", Min: 1, Def: 2, Max: 1000, Shapes: []string{"tables"}},
+	{Flag: "preds", Min: 1, Def: 2, Max: 1000, Shapes: []string{"tables"}},
 	// unwind: the elements of each level
 	{Flag: "siblings", Min: 1, Def: 3, Max: 1000, Shapes: []string{"unwind"}, TimesN: maxSiblings},
 	// adapters: levels of wrapping beyond one of each class
