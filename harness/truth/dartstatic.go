@@ -32,8 +32,8 @@ import (
 //
 // Where this text matching gives an error, Dart's analyzer is asked for the static type of the
 // receiver in the resolved AST (grammar/dart/bin/receiver_types.dart), so any other form is typed
-// too. A receiver with no class as its static type (`dynamic`) or a member that does not resolve
-// is still an error.
+// too. A receiver with no class as its static type (`dynamic`), or a member that does not resolve or
+// is not declared in the SDK, is still an error.
 
 // The fixed names of the syntax constructs that call into the SDK without any API call in
 // the source (`via_syntax`, §3).

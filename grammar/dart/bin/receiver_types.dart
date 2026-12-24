@@ -1,5 +1,5 @@
 // Says, for a call site of a Dart fixture, the static type of the receiver and the name of the member, from the AST that the
-// pinned `analyzer` resolved (nothing is run). harness/truth/dartstatic.go asks it for the sites whose receiver its text
+// pinned `analyzer` resolved (nothing is run). The member has to be declared in the SDK: a fixture's own method is not a std call. harness/truth/dartstatic.go asks it for the sites whose receiver its text
 // matching cannot type. It is one process for all the sites of a take.
 //
 // Run from grammar/dart: `dart run bin/receiver_types.dart <dir>`. <dir> holds the sources and their package config; the
@@ -22,9 +22,9 @@ Future<void> main(List<String> args) async {
     stderr.writeln('usage: receiver_types.dart <dir>');
     exit(2);
   }
-  final context = AnalysisContextCollection(
-    includedPaths: [args[0]],
-  ).contexts.single;
+  final context = AnalysisContextCollection(includedPaths: [args[0]])
+      .contexts
+      .single;
   final lines = stdin.transform(utf8.decoder).transform(const LineSplitter());
   await for (final line in lines) {
     final q = jsonDecode(line) as Map<String, dynamic>;
@@ -39,8 +39,7 @@ Future<void> main(List<String> args) async {
     if (result is ResolvedUnitResult) {
       final find = _Find(q['offset'] as int, q['await'] as bool);
       result.unit.accept(find);
-      answer =
-          find.answer ?? {'error': 'no method call or getter at the site'};
+      answer = find.answer ?? {'error': 'no method call or getter at the site'};
     } else {
       answer = {'error': 'the file is not resolved: $result'};
     }
@@ -86,9 +85,21 @@ class _Find extends RecursiveAstVisitor<void> {
     final name = node.constructorName.name;
     if (!isAwait && name != null && name.offset == offset) {
       final type = node.staticType;
-      answer = type is InterfaceType
-          ? {'type': type.element.name!, 'name': name.name, 'getter': false}
-          : {'error': 'the constructor is not resolved'};
+      final member = node.constructorName.element;
+      if (type is! InterfaceType || member == null) {
+        answer = {'error': 'the constructor is not resolved'};
+      } else if (!member.library.isInSdk) {
+        answer = {
+          'error':
+              '${type.element.name}.${name.name} is not declared in the SDK',
+        };
+      } else {
+        answer = {
+          'type': type.element.name!,
+          'name': name.name,
+          'getter': false,
+        };
+      }
     }
     super.visitInstanceCreationExpression(node);
   }
@@ -116,8 +127,14 @@ class _Find extends RecursiveAstVisitor<void> {
         'error':
             'the receiver has no class as its static type: ${type?.getDisplayString() ?? 'none'}',
       };
-    } else if (name.element == null || (getter && name.element is! GetterElement)) {
-      answer = {'error': '$cls has no ${getter ? 'getter' : 'member'} ${name.name}'};
+    } else if (name.element == null ||
+        (getter && name.element is! GetterElement)) {
+      answer = {
+        'error': '$cls has no ${getter ? 'getter' : 'member'} ${name.name}',
+      };
+    } else if (!(name.element!.library?.isInSdk ?? false)) {
+      // The member's library, not the receiver's class: a member that a fixture class inherits from the SDK is one of the SDK.
+      answer = {'error': '$cls.${name.name} is not declared in the SDK'};
     } else {
       answer = {'type': cls, 'name': name.name, 'getter': getter};
     }

@@ -254,7 +254,26 @@ bool odd(int x) {
 }
 
 // analyzerSrc has the forms that the text matching does not type, and some that both type. A `// <name>` comment marks a line.
-const analyzerSrc = `import 'package:rivus_bench_rt/rt.dart';
+const analyzerSrc = `import 'dart:collection';
+import 'package:rivus_bench_rt/rt.dart';
+
+class H {
+  H();
+  H.make();
+  Future<int> first() => Stream.fromIterable([1]).first;
+  Future<List<int>> get all => Future.value([1]);
+}
+
+class L extends ListBase<int> {
+  int length = 0;
+  int operator [](int i) => 0;
+  void operator []=(int i, int v) {}
+}
+
+class Box {
+  final H h = H();
+  final L l = L();
+}
 
 class Node {
   List<Node> kids = [];
@@ -290,6 +309,12 @@ Future<void> f(List<int> param, Node node, dynamic dyn, Object? obj, Stream<int>
   obj.nope(); // unknown
   await xs.first; // sync getter
   use(cmp); // no receiver
+  final h = H();
+  await h.first(); // own local
+  await Box().h.first(); // own field
+  await Box().h.all; // own getter
+  H.make(); // own constructor
+  Box().l.sort(cmp); // inherited
 }
 `
 
@@ -330,6 +355,10 @@ func TestDartAnalyzerViaEntry(t *testing.T) {
 		{"unknown", "nope", "", "has no member nope"},
 		{"sync getter", "await ", "", "not a known getter"},
 		{"no receiver", "use", "", "has no receiver"},
+		{"own local", "await ", "", "H.first is not declared in the SDK"},
+		{"own field", "await ", "", "H.first is not declared in the SDK"},
+		{"own getter", "await ", "", "H.all is not declared in the SDK"},
+		{"inherited", "sort", "L.sort", ""},
 	} {
 		off := siteIn(t, analyzerSrc, c.mark, c.member)
 		got, err := staticViaEntry(srcs, "fixture.dart", analyzerSrc[off:], off)
@@ -340,6 +369,17 @@ func TestDartAnalyzerViaEntry(t *testing.T) {
 		} else if err != nil || got != c.want {
 			t.Errorf("%s %s: %q, %v, want %q", c.mark, c.member, got, err, c.want)
 		}
+	}
+}
+
+// The text matching types a named constructor, so the analyzer's answer for a fixture's own one is asked for directly.
+func TestDartAnalyzerOwnConstructor(t *testing.T) {
+	testtool.Need(t, "dart")
+	srcs := map[string][]byte{"fixture.dart": []byte(analyzerSrc)}
+	off := siteIn(t, analyzerSrc, "own constructor", "make")
+	got, err := analyzerViaEntry(srcs, "fixture.dart", analyzerSrc[off:], off)
+	if err == nil || !strings.Contains(err.Error(), "H.make is not declared in the SDK") {
+		t.Errorf("%q, %v", got, err)
 	}
 }
 
