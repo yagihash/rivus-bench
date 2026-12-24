@@ -1,7 +1,12 @@
 // A spreadsheet that recalculates: each scenario is one user's work on a sheet.
 import 'cell.dart';
+import 'desk.dart';
 import 'feed.dart';
+import 'format.dart';
+import 'load.dart';
+import 'report.dart';
 import 'session.dart';
+import 'upload.dart';
 
 Range _area(String from, String to) {
   
@@ -97,4 +102,71 @@ void scores() {
   s.book.clear(_cell('A3'));
   s.status(_cell('B1'));
   s.status(_cell('C1'));
+}
+
+/// Changes a plan, takes some of the changes back and keeps the list of those that are left.
+void revise() {
+  
+  final desk = Desk();
+  final f = receive(submit());
+  desk.write('A1', f.title);
+  desk.write('B1', '${f.limit}');
+  desk.write('B2', '${f.spend}');
+  desk.write('B2', '${f.raise}');
+  desk.write('B3', '=B1-B2');
+  desk.write('A1', f.label);
+  desk.undo();
+  desk.draw(_area('A1', 'B3'));
+  desk.undo();
+  desk.undo();
+  desk.status(_cell('B2'));
+  desk.redo();
+  desk.pending();
+}
+
+/// Reads the lines of an uploaded file into the sheet and passes parts of it on.
+void intake() {
+  
+  final desk = Desk();
+  final u = unpack(attach());
+  load(u.lines, _cell('A1'), desk.enter, desk.fail);
+  desk.draw(_area('A1', 'C1'));
+  desk.status(_cell('A2'));
+  desk.export('intake.csv', _area('A1', 'C3'));
+  desk.save(_area('A3', 'C3'));
+}
+
+/// Prices two lines, shows them with the tax on each as money and saves the sum of the tax.
+void statement() {
+  
+  final desk = Desk();
+  final f = receive(submit());
+  final u = unpack(attach());
+  desk.write('A1', f.item);
+  desk.write('B1', '${f.price}');
+  desk.write('A2', f.other);
+  desk.write('B2', '${f.cost}');
+  desk.write('C1', '=B1*${u.rate}/100');
+  desk.write('C2', '=B2*${u.rate}/100');
+  desk.styles.set(2, Money(u.currency));
+  final layout = Layout(heading: u.heading, columns: ['item', u.column], footer: u.footer);
+  desk.page(_area('A1', 'B2'), layout);
+  desk.total(_area('C1', 'C2'));
+}
+
+/// Names two ranges, adds up a range by its name and lists the names.
+void catalog() {
+  
+  final desk = Desk();
+  final f = receive(submit());
+  final u = unpack(attach());
+  desk.write('A1', '${f.scoreA}');
+  desk.write('A2', '${f.scoreB}');
+  desk.write('B1', '${f.count}');
+  desk.names.define(u.alias, _area('A1', 'A2'));
+  desk.names.define('visits', _area('B1', 'B1'));
+  desk.sum('C1', u.alias);
+  desk.sum('C2', u.wanted);
+  desk.status(_cell('C1'));
+  desk.listNames();
 }

@@ -5,13 +5,20 @@
     "book.dart",
     "calc.dart",
     "cell.dart",
+    "desk.dart",
     "feed.dart",
+    "format.dart",
     "formula.dart",
     "functions.dart",
     "graph.dart",
+    "history.dart",
     "lex.dart",
+    "load.dart",
     "main.dart",
+    "names.dart",
+    "report.dart",
     "session.dart",
+    "upload.dart",
     "view.dart"
   ],
   "fakes": [
@@ -205,6 +212,131 @@
       "kind": "probe",
       "file": "cell.dart",
       "line": 91,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "desk.dart",
+      "line": 20,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "dwrite",
+      "file": "desk.dart",
+      "line": 22,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "dfail",
+      "file": "desk.dart",
+      "line": 24,
+      "col": 7
+    },
+    {
+      "kind": "probe",
+      "file": "desk.dart",
+      "line": 29,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "desk.dart",
+      "line": 38,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "desk.dart",
+      "line": 48,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "dpast",
+      "file": "desk.dart",
+      "line": 49,
+      "col": 26
+    },
+    {
+      "kind": "sink",
+      "id": "k-undo",
+      "file": "desk.dart",
+      "line": 51,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "desk.dart",
+      "line": 56,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "dmissing",
+      "file": "desk.dart",
+      "line": 59,
+      "col": 7
+    },
+    {
+      "kind": "probe",
+      "file": "desk.dart",
+      "line": 66,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "dlist",
+      "file": "desk.dart",
+      "line": 67,
+      "col": 27
+    },
+    {
+      "kind": "sink",
+      "id": "k-names",
+      "file": "desk.dart",
+      "line": 69,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "desk.dart",
+      "line": 73,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "dpage",
+      "file": "desk.dart",
+      "line": 74,
+      "col": 28
+    },
+    {
+      "kind": "sink",
+      "id": "k-page",
+      "file": "desk.dart",
+      "line": 76,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "desk.dart",
+      "line": 81,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "dtotal",
+      "file": "desk.dart",
+      "line": 82,
+      "col": 27
+    },
+    {
+      "kind": "sink",
+      "id": "k-total",
+      "file": "desk.dart",
+      "line": 84,
       "col": 5
     },
     {
@@ -473,6 +605,44 @@
     },
     {
       "kind": "probe",
+      "file": "format.dart",
+      "line": 25,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "format.dart",
+      "line": 34,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "format.dart",
+      "line": 48,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tset",
+      "file": "format.dart",
+      "line": 49,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "format.dart",
+      "line": 54,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tapply",
+      "file": "format.dart",
+      "line": 56,
+      "col": 18
+    },
+    {
+      "kind": "probe",
       "file": "formula.dart",
       "line": 66,
       "col": 3
@@ -617,15 +787,100 @@
     },
     {
       "kind": "probe",
+      "file": "history.dart",
+      "line": 23,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "hin",
+      "file": "history.dart",
+      "line": 25,
+      "col": 25
+    },
+    {
+      "kind": "layer",
+      "id": "hset",
+      "file": "history.dart",
+      "line": 26,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "hpush",
+      "file": "history.dart",
+      "line": 27,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "history.dart",
+      "line": 33,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "hback",
+      "file": "history.dart",
+      "line": 39,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "history.dart",
+      "line": 44,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "history.dart",
+      "line": 54,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "hput",
+      "file": "history.dart",
+      "line": 58,
+      "col": 12
+    },
+    {
+      "kind": "probe",
+      "file": "history.dart",
+      "line": 64,
+      "col": 5
+    },
+    {
+      "kind": "probe",
       "file": "lex.dart",
       "line": 23,
       "col": 3
     },
     {
       "kind": "probe",
-      "file": "main.dart",
-      "line": 7,
+      "file": "load.dart",
+      "line": 6,
       "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "load.dart",
+      "line": 33,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "lsplit",
+      "file": "load.dart",
+      "line": 37,
+      "col": 16
+    },
+    {
+      "kind": "layer",
+      "id": "lput",
+      "file": "load.dart",
+      "line": 43,
+      "col": 10
     },
     {
       "kind": "probe",
@@ -636,235 +891,442 @@
     {
       "kind": "probe",
       "file": "main.dart",
-      "line": 18,
+      "line": 17,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 23,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "otitle",
       "file": "main.dart",
-      "line": 21,
+      "line": 26,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "oitem",
       "file": "main.dart",
-      "line": 26,
+      "line": 31,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "oqty",
       "file": "main.dart",
-      "line": 27,
+      "line": 32,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "oprice",
       "file": "main.dart",
-      "line": 28,
+      "line": 33,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "oother",
       "file": "main.dart",
-      "line": 30,
+      "line": 35,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "ocount",
       "file": "main.dart",
-      "line": 31,
+      "line": 36,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "odraw",
       "file": "main.dart",
-      "line": 35,
+      "line": 40,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "osave",
       "file": "main.dart",
-      "line": 36,
+      "line": 41,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "main.dart",
-      "line": 41,
+      "line": 46,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "blabel",
       "file": "main.dart",
-      "line": 44,
+      "line": 49,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "blimit",
       "file": "main.dart",
-      "line": 45,
+      "line": 50,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "bspend",
       "file": "main.dart",
-      "line": 46,
+      "line": 51,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "bstat3",
       "file": "main.dart",
-      "line": 49,
+      "line": 54,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "braise",
       "file": "main.dart",
-      "line": 50,
+      "line": 55,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "bstat4",
       "file": "main.dart",
-      "line": 51,
+      "line": 56,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "bjour",
       "file": "main.dart",
-      "line": 52,
+      "line": 57,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "main.dart",
-      "line": 58,
+      "line": 63,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "mtarget",
       "file": "main.dart",
-      "line": 61,
+      "line": 66,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "marea",
       "file": "main.dart",
-      "line": 62,
+      "line": 67,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "mcost",
       "file": "main.dart",
-      "line": 63,
+      "line": 68,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "mdraw",
       "file": "main.dart",
-      "line": 67,
+      "line": 72,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "main.dart",
-      "line": 72,
+      "line": 77,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "gfirst",
       "file": "main.dart",
-      "line": 75,
+      "line": 80,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "glast",
       "file": "main.dart",
-      "line": 76,
+      "line": 81,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "gexport",
       "file": "main.dart",
-      "line": 80,
+      "line": 85,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "gstat",
       "file": "main.dart",
-      "line": 81,
+      "line": 86,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "main.dart",
-      "line": 86,
+      "line": 91,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "ha",
       "file": "main.dart",
-      "line": 89,
+      "line": 94,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "hb",
       "file": "main.dart",
-      "line": 90,
+      "line": 95,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "hc",
       "file": "main.dart",
-      "line": 91,
+      "line": 96,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "hexp",
       "file": "main.dart",
-      "line": 96,
+      "line": 101,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "hstat1",
       "file": "main.dart",
-      "line": 98,
+      "line": 103,
       "col": 5
     },
     {
       "kind": "layer",
       "id": "hstat2",
       "file": "main.dart",
-      "line": 99,
+      "line": 104,
       "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 109,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "rtitle",
+      "file": "main.dart",
+      "line": 112,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "rlimit",
+      "file": "main.dart",
+      "line": 113,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "rspend",
+      "file": "main.dart",
+      "line": 114,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "rraise",
+      "file": "main.dart",
+      "line": 115,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "rlabel",
+      "file": "main.dart",
+      "line": 117,
+      "col": 8
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 129,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "iload",
+      "file": "main.dart",
+      "line": 132,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 141,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "sitem",
+      "file": "main.dart",
+      "line": 145,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "sprice",
+      "file": "main.dart",
+      "line": 146,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "sother",
+      "file": "main.dart",
+      "line": 147,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "scost",
+      "file": "main.dart",
+      "line": 148,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "srate",
+      "file": "main.dart",
+      "line": 149,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "smoney",
+      "file": "main.dart",
+      "line": 151,
+      "col": 15
+    },
+    {
+      "kind": "layer",
+      "id": "spage",
+      "file": "main.dart",
+      "line": 153,
+      "col": 8
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 159,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "ca",
+      "file": "main.dart",
+      "line": 163,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "cb",
+      "file": "main.dart",
+      "line": 164,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "cc",
+      "file": "main.dart",
+      "line": 165,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "cdef",
+      "file": "main.dart",
+      "line": 166,
+      "col": 14
+    },
+    {
+      "kind": "layer",
+      "id": "cwanted",
+      "file": "main.dart",
+      "line": 169,
+      "col": 8
+    },
+    {
+      "kind": "probe",
+      "file": "names.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "nadd",
+      "file": "names.dart",
+      "line": 11,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "names.dart",
+      "line": 16,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "names.dart",
+      "line": 26,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "report.dart",
+      "line": 17,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "pshow",
+      "file": "report.dart",
+      "line": 22,
+      "col": 25
+    },
+    {
+      "kind": "probe",
+      "file": "report.dart",
+      "line": 34,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "rat",
+      "file": "report.dart",
+      "line": 37,
+      "col": 24
     },
     {
       "kind": "probe",
@@ -998,6 +1460,144 @@
       "file": "session.dart",
       "line": 69,
       "col": 7
+    },
+    {
+      "kind": "probe",
+      "file": "upload.dart",
+      "line": 18,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-line1",
+      "file": "upload.dart",
+      "line": 20,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-line2",
+      "file": "upload.dart",
+      "line": 21,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-line3",
+      "file": "upload.dart",
+      "line": 22,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-heading",
+      "file": "upload.dart",
+      "line": 23,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-column",
+      "file": "upload.dart",
+      "line": 24,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-currency",
+      "file": "upload.dart",
+      "line": 25,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-footer",
+      "file": "upload.dart",
+      "line": 26,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-alias",
+      "file": "upload.dart",
+      "line": 27,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-wanted",
+      "file": "upload.dart",
+      "line": 28,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-rate",
+      "file": "upload.dart",
+      "line": 29,
+      "col": 22
+    },
+    {
+      "kind": "probe",
+      "file": "upload.dart",
+      "line": 35,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "ulines",
+      "file": "upload.dart",
+      "line": 40,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "uheading",
+      "file": "upload.dart",
+      "line": 42,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "ucolumn",
+      "file": "upload.dart",
+      "line": 44,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "ucurrency",
+      "file": "upload.dart",
+      "line": 46,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "ufooter",
+      "file": "upload.dart",
+      "line": 48,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "ualias",
+      "file": "upload.dart",
+      "line": 50,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "uwanted",
+      "file": "upload.dart",
+      "line": 52,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "urate",
+      "file": "upload.dart",
+      "line": 54,
+      "col": 9
     },
     {
       "kind": "probe",
