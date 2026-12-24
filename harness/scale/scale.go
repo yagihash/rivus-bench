@@ -74,7 +74,7 @@ type Counts struct {
 type Dependency struct {
 	App  string `json:"app,omitempty"` // the application's directory, when it is not the whole program (Dart)
 	Dir  string `json:"dir"`           // Kind "pub-cache": what PUB_CACHE names; else the directory of the dependency
-	Kind string `json:"kind"`          // "module" (Go), "crate" (Rust) or "pub-cache" (Dart)
+	Kind string `json:"kind"`          // "module" (Go), "crate" (Rust), "pub-cache" or "path" (Dart; "path" is not in meta.json)
 }
 
 // Meta is meta.json (keys in alphabetical order, see Flow).

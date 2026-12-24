@@ -125,7 +125,7 @@ sdks:
 	nl := len(lanes)
 	c := Counts{Functions: sh.Functions(o.N) * nl, Sources: sh.Sources(o.N) * nl, Sinks: sh.Sinks(o.N) * nl,
 		LibFuncs: (o.N + 1) * nl, LibFiles: len(lib)}
-	dep := &Dependency{App: wrapdepApp, Dir: wrapdepCache, Kind: "pub-cache"}
+	dep := dependencyOf("dart", "wrapdep")
 	return Program{Sources: srcs, Flows: rows, Meta: Meta{Counts: c, Dependency: dep}}, nil
 }
 
@@ -140,16 +140,13 @@ func nextMajor(major string) string {
 
 // dartResolveCopy copies the program in dir below tmp and runs `dart pub get` in its application, offline, with PUB_CACHE at the
 // copy's cache. It returns the copy's application directory and the environment to compile it in.
-func dartResolveCopy(dir, tmp string, m Meta) (app string, env []string, err error) {
-	if m.Dependency == nil {
-		return "", nil, fmt.Errorf("%s has no dependency", MetaFile)
-	}
+func dartResolveCopy(dir, tmp string, dep Dependency) (app string, env []string, err error) {
 	root := filepath.Join(tmp, "program")
 	if err := os.CopyFS(root, os.DirFS(dir)); err != nil {
 		return "", nil, err
 	}
-	app = filepath.Join(root, wrapdepApp)
-	env = append(os.Environ(), "PUB_CACHE="+filepath.Join(root, wrapdepCache))
+	app = filepath.Join(root, dep.App)
+	env = append(os.Environ(), "PUB_CACHE="+filepath.Join(root, dep.Dir))
 	get := exec.Command("dart", "pub", "get", "--offline", "--enforce-lockfile")
 	get.Dir, get.Env = app, env
 	if out, err := get.CombinedOutput(); err != nil {
