@@ -2,7 +2,7 @@
   "scenarios": ["batch-ok", "batch-seed", "batch-cell"],
   "uses": {
     "kinds": ["Implementation", "TraitObjectType", "ClosureExpression", "IteratorLoopExpression", "MatchExpression", "StructBase", "IfExpression", "GenericParams"],
-    "ctxs": ["call", "closure", "iface", "elem", "file", "pkg", "generic", "return"]
+    "ctxs": ["call", "closure", "iface", "elem", "file", "pkg", "generic", "return", "field", "ref"]
   },
   "layers": {"ingest": "arg-param", "chain": "arg-param", "run": "arg-param", "step": "closure-call", "fan": "arg-param", "take": "dispatch", "lbl": "arg-param", "pfx": "arg-param", "zip": "arg-param", "report": "return-result",
     "cmark": "arg-param", "ctake": "elem-load", "cwrite": "field-store", "cread": "field-load"},
