@@ -2,8 +2,11 @@ package truth
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func TestStaticViaEntry(t *testing.T) {
@@ -133,6 +136,122 @@ func TestResolveDartFunctionApplyAndDynamicCall(t *testing.T) {
 		got, err := staticViaEntry(src, src[off:], off)
 		if c.err == "" && (err != nil || got != c.want) || c.err != "" && (err == nil || !strings.Contains(err.Error(), c.err)) {
 			t.Errorf("%q: %q, %v", c.site, got, err)
+		}
+	}
+}
+
+// Named constructors and static methods of SDK classes give the class; getters of SDK classes are entries at an await site.
+func TestStaticViaEntrySDKStaticsAndGetters(t *testing.T) {
+	src := `class Set {}
+Stream<int> ags() async* {}
+void f() {
+  final s = Stream.fromIterable([1]);
+  await s.first;
+  final g = Stream<List<int>>.value([1]);
+  await g.toList(c1);
+  var w = Future.wait<int>([]);
+  w.then(c2);
+  var m = Stream.fromIterable([1]).map(h);
+  await m.last;
+  await ags().single;
+  var ys = List.generate(2, h).where(h);
+  await ys.isNotEmpty;
+  var u = Stream.nope();
+  u.toList(c3);
+  var v = Set.of([1]);
+  v.sort(c4);
+  var x = other.Stream.fromIterable([1]);
+  x.toList(c5);
+  await s.isBroadcast;
+  await s.nope;
+  Foo k;
+  await k.first;
+  await s;
+}
+`
+	cases := []struct{ site, want, err string }{
+		{"await s.first;", "Stream.first", ""},
+		{"toList(c1)", "Stream.toList", ""},
+		{"then(c2)", "Future.then", ""},
+		{"await m.last;", "Stream.last", ""},
+		{"await ags().single;", "Stream.single", ""},
+		{"await ys.isNotEmpty;", "Iterable.isNotEmpty", ""},
+		{"toList(c3)", "", "Stream.nope is not known"},
+		{"sort(c4)", "", "no declaration of Set"}, // the file declares a Set of its own
+		{"toList(c5)", "", "a receiver that is not a plain variable"},
+		{"await s.isBroadcast;", "", "not a known getter"},
+		{"await s.nope;", "", "not a known getter"},
+		{"await k.first;", "", "not a known getter"},
+		{"await s;", "", "not a method call or a getter"},
+	}
+	for _, c := range cases {
+		off := strings.Index(src, c.site)
+		if off < 0 {
+			t.Fatalf("site %q not in the source", c.site)
+		}
+		got, err := staticViaEntry(src, src[off:], off)
+		if c.err != "" {
+			if err == nil || !strings.Contains(err.Error(), c.err) {
+				t.Errorf("%q: %q, %v, want error %q", c.site, got, err, c.err)
+			}
+		} else if err != nil || got != c.want {
+			t.Errorf("%q: %q, %v, want %q", c.site, got, err, c.want)
+		}
+	}
+}
+
+// A take of both forms: an `await` of an SDK getter whose source is an async* function, and a receiver that is a named
+// constructor without a written type.
+func TestTakeDartStaticsAndGetters(t *testing.T) {
+	testtool.Need(t, "dart")
+	root := t.TempDir()
+	rtSrc, err := os.ReadFile("../rt/dart/lib/rt.dart")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, content := range map[string]string{
+		"harness/rt/dart/lib/rt.dart":  string(rtSrc),
+		"harness/rt/dart/pubspec.yaml": "name: rivus_bench_rt\nenvironment:\n  sdk: ^3.14.0\n",
+		"grammar/dart/pubspec.yaml":    "environment:\n  sdk: ^3.14.0\n",
+		"templates/dart/rows/X.json":   `[{"kind":"X","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":["await-std"],"fresh_process":true}]`,
+		"fixtures/dart/x/main.dart":    "import 'package:rivus_bench_rt/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n",
+		"fixtures/dart/x/fixture.dart": `import 'package:rivus_bench_rt/rt.dart';
+
+Stream<int> gen() async* {
+  p('fixture.dart:3:13 gen');
+  yield 1;
+}
+
+Future<void> fixture() async {
+  p('fixture.dart:8:14 fixture');
+  final s = gen();
+  await s.first;
+  final u = Stream.fromIterable([1]);
+  await u.firstWhere(odd);
+}
+
+bool odd(int x) {
+  p('fixture.dart:16:6 odd');
+  return true;
+}
+`,
+	} {
+		p := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	files, err := Take(root, DartLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := string(files["x.calls.jsonl"])
+	for _, w := range []string{`"via_entry":"Stream.first"`, `"via_entry":"Stream.firstWhere"`} {
+		if !strings.Contains(calls, w) {
+			t.Errorf("calls lack %s: %s", w, calls)
 		}
 	}
 }

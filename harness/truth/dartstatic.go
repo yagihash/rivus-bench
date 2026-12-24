@@ -12,9 +12,11 @@ import (
 // the static type of the receiver and the method name, as the fixture writes them
 // ("List.sort", "Iterable.toList", "Stream.toList"). Only the forms the templates use are
 // understood: a list literal, a variable declared with a type or initialised with an
-// understood expression, a call of a fixture function with a declared return type, and
-// `.map(...)` / `.toList()` on those. Anything else is an error: the template has to
-// be written so that the type can be told (a typed local).
+// understood expression, a call of a fixture function with a declared return type, a named
+// constructor or static method of an SDK class that returns the class (dartStatics), and
+// `.map(...)` / `.toList()` on those. At an `await` site the call may also be a getter of an
+// SDK class (dartGetters). Anything else is an error: the template has to be written so that
+// the type can be told (a typed local).
 
 // The fixed names of the syntax constructs that call into the SDK without any API call in
 // the source (`via_syntax`, §3).
@@ -31,27 +33,49 @@ var (
 	functionRecvRe = regexp.MustCompile(`(?:^|[^\w$.])Function$`)
 )
 
+// dartStatics are, per SDK class, the named constructors and the static methods whose declared return type is the class
+// (`static Future<List<T>> wait` of Future; not `static void copyRange` of List), as the SDK's source declares them.
+var dartStatics = map[string][]string{
+	"Future":   {"any", "delayed", "doWhile", "error", "forEach", "microtask", "pause", "sync", "syncValue", "value", "wait"},
+	"Iterable": {"castFrom", "empty", "generate", "withIterator"},
+	"List":     {"castFrom", "empty", "filled", "from", "generate", "of", "unmodifiable", "unmodifiableOf"},
+	"Map":      {"castFrom", "from", "fromEntries", "fromIterable", "fromIterables", "identity", "of", "unmodifiable", "unmodifiableOf"},
+	"Set":      {"castFrom", "from", "identity", "of", "unmodifiable"},
+	"Stream":   {"castFrom", "empty", "error", "eventTransformed", "fromFuture", "fromFutures", "fromIterable", "multi", "periodic", "value"},
+}
+
+// dartGetters are, per SDK class, the getters that run the elements of the receiver, so that a fixture function can run under them.
+var dartGetters = map[string][]string{
+	"Iterable": iterableGetters,
+	"List":     iterableGetters,
+	"Set":      iterableGetters,
+	"Stream":   {"first", "isEmpty", "last", "length", "single"},
+}
+
+var iterableGetters = []string{"first", "isEmpty", "isNotEmpty", "last", "length", "single"}
+
 // staticViaEntry is "Type.method" for the SDK call whose method name starts the site text
-// (`.forEach(...)`, `sort(...)`), or, for an `await recv.method(...)` site, that call.
+// (`.forEach(...)`, `sort(...)`), or, for an `await recv.method(...)` or `await recv.getter` site, that call or getter.
 func staticViaEntry(src, text string, off int) (string, error) {
 	var recv, name string
+	var getter bool
 	if rest, ok := strings.CutPrefix(text, "await "); ok {
 		if i := strings.IndexByte(rest, ';'); i >= 0 {
 			rest = rest[:i]
 		}
 		rest = strings.TrimRight(rest, " \t")
-		if !strings.HasSuffix(rest, ")") {
-			return "", fmt.Errorf("await site is not a method call: %q", rest)
+		head := rest
+		if getter = !strings.HasSuffix(rest, ")"); !getter {
+			open := matchBack(rest, len(rest)-1)
+			if open < 0 {
+				return "", fmt.Errorf("unbalanced call in %q", rest)
+			}
+			head = strings.TrimRight(rest[:open], " \t")
 		}
-		open := matchBack(rest, len(rest)-1)
-		if open < 0 {
-			return "", fmt.Errorf("unbalanced call in %q", rest)
-		}
-		head := strings.TrimRight(rest[:open], " \t")
 		name = identEndRe.FindString(head)
 		head = strings.TrimRight(head[:len(head)-len(name)], " \t")
 		if name == "" || !strings.HasSuffix(head, ".") {
-			return "", fmt.Errorf("await site is not a method call: %q", rest)
+			return "", fmt.Errorf("await site is not a method call or a getter: %q", rest)
 		}
 		recv = src[:off+len("await ")+len(head)-1]
 	} else {
@@ -72,7 +96,31 @@ func staticViaEntry(src, text string, off int) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("the static type of the receiver of .%s: %w (write the receiver as a typed local)", name, err)
 	}
+	if getter && !slices.Contains(dartGetters[t], name) {
+		return "", fmt.Errorf("%s.%s is not a known getter of an SDK class", t, name)
+	}
 	return t + "." + name, nil
+}
+
+// sdkClass is the class of dartStatics that the text p ends with, written bare or with type arguments (`Map<String, List<int>>`),
+// or "" when p ends with something else, or the file declares that name itself.
+func sdkClass(src, p string) string {
+	p = strings.TrimRight(p, " \t\n")
+	if strings.HasSuffix(p, ">") {
+		lt := matchBack(p, len(p)-1)
+		if lt < 0 {
+			return ""
+		}
+		p = strings.TrimRight(p[:lt], " \t\n")
+	}
+	name := identEndRe.FindString(p)
+	if dartStatics[name] == nil || strings.HasSuffix(strings.TrimRight(p[:len(p)-len(name)], " \t\n"), ".") {
+		return ""
+	}
+	if regexp.MustCompile(`\b(?:class|mixin|enum|typedef|extension[ \t]+type(?:[ \t]+const)?)[ \t]+` + name + `\b`).MatchString(src) {
+		return ""
+	}
+	return name
 }
 
 // prefixedFunction tells whether the text before the site (recv) ends with `prefix.Function` for an import prefix of the file
@@ -96,7 +144,7 @@ var prefixedFunctionRe = regexp.MustCompile(`(?:^|[^\w$.])([\w$]+)\.Function$`)
 
 // matchBack is the index of the bracket that matches the closing one at s[i].
 func matchBack(s string, i int) int {
-	open := map[byte]byte{')': '(', ']': '['}[s[i]]
+	open := map[byte]byte{')': '(', ']': '[', '>': '<'}[s[i]]
 	d := 0
 	for j := i; j >= 0; j-- {
 		switch s[j] {
@@ -146,7 +194,14 @@ func staticType(src, p string, pos, depth int) (string, error) {
 		}
 		before := strings.TrimRight(head[:len(head)-len(name)], " \t\n")
 		if strings.HasSuffix(before, ".") {
-			recv, err := staticType(src, strings.TrimSuffix(before, "."), pos, depth+1)
+			target := strings.TrimSuffix(before, ".")
+			if class := sdkClass(src, target); class != "" { // `Stream.fromIterable(..)`: the class, not a variable
+				if !slices.Contains(dartStatics[class], name) {
+					return "", fmt.Errorf("the type of %s.%s is not known", class, name)
+				}
+				return class, nil
+			}
+			recv, err := staticType(src, target, pos, depth+1)
 			if err != nil {
 				return "", err
 			}
