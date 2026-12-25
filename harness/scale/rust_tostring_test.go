@@ -56,7 +56,7 @@ func TestRustTostringProgram(t *testing.T) {
 		checkAt(t, files, f.Source, source)
 		checkAt(t, files, f.Sink, sink)
 	}
-	// per lane: 7 methods, 750 places, 7 buckets; two part functions for buckets 0 and 1 (108 places) and for the others (107); build,
+	// per lane: 7 methods, 750 places, 7 buckets; two part functions for bucket 0 (108 places) and for the others (107); build,
 	// run, quiet and the driver
 	if c := p.Meta.Counts; c.Functions != 2*(764+14+4) || c.Types != 15 || c.Sources != 14 || c.Sinks != 16 {
 		t.Errorf("counts %+v", c)
