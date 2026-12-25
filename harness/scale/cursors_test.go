@@ -14,7 +14,7 @@ import (
 // cursorsRun is the program of cursors run on sets of source ids: what each sink records. The cursor of place i yields its source,
 // then a literal (the empty set), in every implementation; that the storage of each yields that order is what running the programs
 // checks (TestGoCursorsBuilds and check-scale).
-func cursorsRun(n, impls int) []map[int]bool {
+func cursorsRun(n int) []map[int]bool {
 	sinks := make([]map[int]bool, n)
 	for i := range n {
 		cursor := []map[int]bool{{i: true}, {}}
@@ -33,25 +33,25 @@ func cursorsRun(n, impls int) []map[int]bool {
 	return sinks
 }
 
-// TestCursorsRuns: what the program carries is exactly the table, at every -impls, and every implementation is built.
+// TestCursorsRuns: what the program carries is exactly the table, and at every -impls every implementation is built.
 func TestCursorsRuns(t *testing.T) {
 	s := shape(t, "cursors")
 	for _, n := range []int{3, 12, 40} {
+		want := make([]map[int]bool, s.Sinks(n))
+		for j := range want {
+			want[j] = map[int]bool{}
+		}
+		for _, r := range s.Reach(n) {
+			want[r.Sink][r.Src] = true
+		}
+		for j, got := range cursorsRun(n) {
+			if !maps.Equal(got, want[j]) {
+				t.Errorf("N=%d: sink %d records %v, the table says %v", n, j, got, want[j])
+			}
+		}
 		for _, impls := range []int{3, 5, 9} {
 			if impls > n {
 				continue
-			}
-			want := make([]map[int]bool, s.Sinks(n))
-			for j := range want {
-				want[j] = map[int]bool{}
-			}
-			for _, r := range s.Reach(n) {
-				want[r.Sink][r.Src] = true
-			}
-			for j, got := range cursorsRun(n, impls) {
-				if !maps.Equal(got, want[j]) {
-					t.Errorf("N=%d I=%d: sink %d records %v, the table says %v", n, impls, j, got, want[j])
-				}
 			}
 			built := map[int]bool{}
 			for i := range n {
@@ -65,17 +65,15 @@ func TestCursorsRuns(t *testing.T) {
 }
 
 // TestCursorsRows: CheckPasses accepts the rows against what the simulated runs record, so every source has a row; and the number of
-// positive rows and rows of the programs n3, n12 and n3-min.
+// positive rows and rows of the programs n3 and n12.
 func TestCursorsRows(t *testing.T) {
 	s := shape(t, "cursors")
 	for _, c := range []struct {
 		name      string
 		n         int
-		knobs     KnobSet
 		pos, rows int
-	}{{"n3", 3, nil, 2, 5}, {"n12", 12, nil, 8, 20}, {"n3-min", 3, MinKnobs("cursors"), 2, 5}} {
-		o := Options{Shape: "cursors", N: c.n, Knobs: c.knobs}
-		sinks := cursorsRun(c.n, o.knob("impls"))
+	}{{"n3", 3, 2, 5}, {"n12", 12, 8, 20}} {
+		sinks := cursorsRun(c.n)
 		var rows []Flow
 		var passes []Pass
 		for _, lane := range []string{"int", "string"} {
@@ -118,6 +116,19 @@ func TestCursorsRows(t *testing.T) {
 		if err := CheckPasses(dir, passes); err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
+	}
+}
+
+// TestCursorsCommitted: impls has its default at its minimum, so there is no n3-min, which would be n3 again.
+func TestCursorsCommitted(t *testing.T) {
+	var dirs []string
+	for _, tg := range Committed(repoRoot(t)) {
+		if tg.Opts.Shape == "cursors" && tg.Opts.Lang == "go" {
+			dirs = append(dirs, tg.Dir)
+		}
+	}
+	if got := strings.Join(dirs, " "); got != "perf/go/cursors/n12 perf/go/cursors/n12-i9 perf/go/cursors/n3" {
+		t.Errorf("Committed = %s", got)
 	}
 }
 
