@@ -49,7 +49,8 @@ const maxRecFields = 4 * MaxN
 // maxAdapterFields caps -n times -fields of adapters, a class of which is about 2F+15 lines per lane (F = -fields).
 const maxAdapterFields = 100000
 
-// maxTableFields caps -n times -fields of tables, a table of which is about 40+10F lines per lane (F = -fields).
+// maxTableFields caps -n times -fields of tables, a table of which is about 100+20F lines per lane (F = -fields; at the
+// default -hooks and -preds: Go 21F+89, Dart 18F+91, Rust 19F+117).
 const maxTableFields = 40000
 
 // maxCaptures caps -n times -captures of funnel, a call site of which is about 2M+6 lines per lane (M = -captures). It lets -n
