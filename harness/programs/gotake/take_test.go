@@ -113,6 +113,11 @@ func TestTakeFails(t *testing.T) {
 			"req-ok--r-name--k-str: the run sees the source reach the sink, and reach.json does not list it as reached"},
 		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
 			"is listed as unreached (sanitised), but the sink's traces change"},
+		{"other-request on a source that the scenario calls", `"reached": false, "reason": "overwritten"`, `"reached": false, "reason": "other-request"`,
+			`req-ow--r-id2--k-ow is listed as unreached (other-request), but the runs of req-ow call source "r-id2"`},
+		{"another reason on a source that the scenario does not call", `{"scenario": "req-ow", "from": "r-san"`,
+			`{"scenario": "req-ow", "from": "r-id", "to": "k-ow", "reached": false, "reason": "overwritten"}, {"scenario": "req-ow", "from": "r-san"`,
+			`req-ow--r-id--k-ow is listed as unreached (overwritten), but the runs of req-ow do not call source "r-id"`},
 		{"implicit, but the value reaches", `"from": "r-id", "to": "k-out", "reached": true,`, `"from": "r-id", "to": "k-out", "reached": true, "implicit": true,`,
 			"req-ok--r-id--k-out is listed with implicit=true, but the run sees the explicit"},
 		{"explicit, but only a branch", `"to": "k-aud", "reached": true, "implicit": true`, `"to": "k-aud", "reached": true`,
@@ -146,7 +151,7 @@ func TestTakeRoleAndSharedPair(t *testing.T) {
 		return func(s string) string {
 			s = strings.Replace(s, `"scenarios": ["req-ok", "req-ow"],`, `"scenarios": ["req-ok", "req-ow"], `+distinct+`"role": "holdout",`, 1)
 			return strings.Replace(s, `{"scenario": "req-ow", "from": "r-san"`,
-				`{"scenario": "req-ow", "from": "r-id", "to": "k-out", "reached": false, "reason": "overwritten"},`+"\n    "+`{"scenario": "req-ow", "from": "r-san"`, 1)
+				`{"scenario": "req-ow", "from": "r-id", "to": "k-out", "reached": false, "reason": "other-request"},`+"\n    "+`{"scenario": "req-ow", "from": "r-san"`, 1)
 		}
 	}
 	files, err := Take(root(t, add("")), nil)

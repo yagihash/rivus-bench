@@ -8,7 +8,7 @@
 //
 // "--flows -1,6" is the pass loop ("--scenarios a,b" picks its scenarios): it writes one JSON document, the same shape as the Go driver (harness/rt/go/prog):
 //
-//   {"flows":{scenario:{source:[per value: [{"seq":[..],"sinks":[{"id":..,"val":..}]}]]}},"calls":{scenario:[call..]}}
+//   {"flows":{scenario:{source:[per value: [{"seq":[..],"sinks":[{"id":..,"val":..}]}]]}},"calls":{scenario:[call..]},"called":{scenario:[source..]}}
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -21,6 +21,7 @@ String _active = ''; // the source of the current pass
 int _value = 0; // its value
 List<String> _ids = [];
 List<Map<String, String>> _records = [];
+Set<String> _called = {}; // the sources that the runs of the scenario under way called
 
 int _constant(String id) {
   final k = _ids.indexOf(id);
@@ -29,7 +30,10 @@ int _constant(String id) {
 }
 
 /// The int source of the call site [id]: the pass value in the pass of this source, else the constant 10*(k+1) of the site.
-int source(String id) => id == _active ? _value : _constant(id);
+int source(String id) {
+  _called.add(id);
+  return id == _active ? _value : _constant(id);
+}
 
 /// The string form of [source]: "src" and the decimal of the value.
 String sourceString(String id) => 'src${source(id)}';
@@ -82,10 +86,12 @@ Future<Map<String, Object>> runProg(Map<String, FutureOr<void> Function()> scena
   _ids = [...sources]..sort();
   final flows = <String, Object>{};
   final calls = <String, Object>{};
+  final called = <String, Object>{};
   for (final n in scenarios.keys.toList()..sort()) {
     final perSource = <String, Object>{};
     final log = <Object>[];
     final seen = <String>{};
+    _called = {};
     for (final s in _ids) {
       final perValue = <Object>[];
       for (final v in vals) {
@@ -105,9 +111,10 @@ Future<Map<String, Object>> runProg(Map<String, FutureOr<void> Function()> scena
     }
     flows[n] = perSource;
     calls[n] = log;
+    called[n] = _called.toList()..sort();
   }
   _active = '';
-  return {'flows': flows, 'calls': calls};
+  return {'flows': flows, 'calls': calls, 'called': called};
 }
 
 /// The scenarios that the comma-separated [names] say; a name that is not a scenario is an error.

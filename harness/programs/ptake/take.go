@@ -315,6 +315,15 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 				changed, explicit := reaches(obs.Flows[s][src], snk)
 				e, ok := listed[id]
 				u.pairs++
+				// other-request both ways (docs/SPEC.md §8): a control has it exactly when its scenario does not call its source. Not a case
+				// of the switch below: an earlier match must not hide it.
+				if called := slices.Contains(obs.Called[s], src); ok && !e.Reached && called == (e.Reason == "other-request") {
+					if called {
+						fail("%s is listed as unreached (other-request), but the runs of %s call source %q", id, s, src)
+					} else {
+						fail("%s is listed as unreached (%s), but the runs of %s do not call source %q: its reason is other-request", id, e.Reason, s, src)
+					}
+				}
 				switch {
 				case ok && e.Reached && !changed:
 					fail("%s is listed as reached, but the sink's traces do not change with the source's value", id)
@@ -744,7 +753,7 @@ func runProcess(pass context.Context, timeout time.Duration, command func(ctx co
 
 // join is the results of the processes of a pass as one: every scenario of scenarios is in exactly one of them, and nothing else is.
 func join(scenarios []string, parts []prog.Obs) (prog.Obs, error) {
-	o := prog.Obs{Flows: map[string]map[string][][]prog.PassRun{}, Calls: map[string][]rt.Call{}}
+	o := prog.Obs{Flows: map[string]map[string][][]prog.PassRun{}, Calls: map[string][]rt.Call{}, Called: map[string][]string{}}
 	for _, p := range parts {
 		for _, s := range SortedKeys(p.Flows) {
 			if !slices.Contains(scenarios, s) {
@@ -753,7 +762,10 @@ func join(scenarios []string, parts []prog.Obs) (prog.Obs, error) {
 			if _, ok := o.Flows[s]; ok {
 				return prog.Obs{}, fmt.Errorf("join: the scenario %s is in the result twice", s)
 			}
-			o.Flows[s] = p.Flows[s]
+			if _, ok := p.Called[s]; !ok {
+				return prog.Obs{}, fmt.Errorf("join: a result has the flows of the scenario %q without the sources it called", s)
+			}
+			o.Flows[s], o.Called[s] = p.Flows[s], p.Called[s]
 		}
 		for _, s := range SortedKeys(p.Calls) {
 			if _, ok := p.Flows[s]; !ok {

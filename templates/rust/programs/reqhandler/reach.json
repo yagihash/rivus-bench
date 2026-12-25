@@ -27,10 +27,10 @@
     {"scenario": "req-upd", "from": "r-line", "to": "k-push", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
     {"scenario": "req-upd", "from": "r-key", "to": "k-name", "reached": false, "reason": "other-field"},
     {"scenario": "req-bad", "from": "r-id", "to": "k-audit", "reached": false, "reason": "other-request"},
-    {"scenario": "req-bad", "from": "r-hdr", "to": "k-audit", "reached": false, "reason": "other-request"},
-    {"scenario": "req-bad", "from": "r-name", "to": "k-push", "reached": false, "reason": "other-request"},
-    {"scenario": "req-bad", "from": "r-qty", "to": "k-qty", "reached": false, "reason": "other-request"},
-    {"scenario": "req-bad", "from": "r-line", "to": "k-push", "reached": false, "reason": "other-request"},
-    {"scenario": "req-bad", "from": "r-key", "to": "k-body", "reached": false, "reason": "other-request"}
+    {"scenario": "req-bad", "from": "r-hdr", "to": "k-audit", "reached": false, "reason": "dead-branch"},
+    {"scenario": "req-bad", "from": "r-name", "to": "k-push", "reached": false, "reason": "dead-branch"},
+    {"scenario": "req-bad", "from": "r-qty", "to": "k-qty", "reached": false, "reason": "dead-branch"},
+    {"scenario": "req-bad", "from": "r-line", "to": "k-push", "reached": false, "reason": "dead-branch"},
+    {"scenario": "req-bad", "from": "r-key", "to": "k-body", "reached": false, "reason": "dead-branch"}
   ]
 }
