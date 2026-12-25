@@ -193,7 +193,7 @@ smoke_deps() {
 scale_smoke() {
   local lang=$1 build=$2 smoke="$RUNNER_TEMP/scale-smoke-$1" shape i rlib failed=0
   local pids=() names=()
-  local skip="rust:unwind rust:visitor"
+  local skip="rust:unwind"
   group "Scale smoke: build every shape at N = 1000"
   rm -rf "$smoke"
   mkdir -p "$smoke"
