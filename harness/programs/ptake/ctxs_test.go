@@ -98,6 +98,7 @@ func TestCheckCtxsHop(t *testing.T) {
 		test{"Future.then without then", "arg-param", await("Future.then"), "await", "then"},
 		test{"Stream.toList needs none", "arg-param", await("Stream.toList"), "call", ""},
 		test{"Stream.firstWhere needs none", "arg-param", await("Stream.firstWhere"), "call", ""},
+		test{"Future.whenComplete without then", "arg-param", await("Future.whenComplete"), "await", "then"},
 	)
 	for _, c := range cases {
 		e := programs.Entry{Reached: true, Via: []string{"put"}, Ctxs: []string{c.ctx}}

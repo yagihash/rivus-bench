@@ -42,16 +42,19 @@ var kindCtxs = map[string][]string{
 	"go":           {"go", "wg", "chan"},
 	"thread-spawn": {"thread", "mpsc"},
 	"thread-scope": {"scope"},
-	"await-std":    {"then"}, // of Future.then alone, see implicitCall.ctxs
+	"await-std":    {"then"}, // not of the streamEntries, see implicitCall.ctxs
 }
 
 // implicitCall is what the calls row of a hop says about an implicit call; the zero value is a hop that is none.
 type implicitCall struct{ Kind, ViaEntry string }
 
-// ctxs are the contexts of which a row with the call on its path names one. await-std is also the kind of the calls that other consumers
-// of the SDK start (Stream.toList, the predicate of Stream.firstWhere; SPEC §3), to which SPEC gives no context.
+// streamEntries are the entries of an await-std call to which SPEC gives no context: the SDK stream consumers that SPEC §3 names.
+var streamEntries = []string{"Stream.toList", "Stream.firstWhere"}
+
+// ctxs are the contexts of which a row with the call on its path names one. await-std is also the kind of the calls that the
+// streamEntries start, which ask for none; every other entry asks for then, also one that SPEC does not name.
 func (c implicitCall) ctxs() []string {
-	if c.Kind == "await-std" && c.ViaEntry != "Future.then" {
+	if c.Kind == "await-std" && slices.Contains(streamEntries, c.ViaEntry) {
 		return nil
 	}
 	return kindCtxs[c.Kind]
