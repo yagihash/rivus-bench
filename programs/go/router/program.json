@@ -274,6 +274,7 @@
       "file",
       "iface",
       "pkg",
+      "ref",
       "return"
     ]
   },

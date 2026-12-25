@@ -69,7 +69,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -89,7 +90,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -106,7 +108,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -139,7 +142,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -158,7 +162,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -175,7 +180,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -194,7 +200,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -211,7 +218,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -230,7 +238,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -247,7 +256,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -266,7 +276,8 @@
     "file",
     "generic",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -312,7 +323,6 @@
    "ctxs": [
     "call",
     "closure",
-    "file",
     "generic",
     "pkg"
    ]
@@ -461,7 +471,8 @@
     "call",
     "elem",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -480,7 +491,8 @@
     "call",
     "elem",
     "iface",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
@@ -510,7 +522,8 @@
     "call",
     "elem",
     "field",
-    "pkg"
+    "pkg",
+    "return"
    ]
   },
   {
