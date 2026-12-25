@@ -1,5 +1,33 @@
 # Changelog
 
+## [v0.70.0](https://github.com/yagihash/rivus-bench/compare/v0.69.0...v0.70.0) - 2026-12-25
+
+### Features
+- feat: tostring scale shape for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1121
+- feat: tostring scale shape for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1123
+- feat: cursors scale shape for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1126
+- feat: cursors scale shape for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1128
+- feat: observed scale shape for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1130
+- feat: observed scale shape for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1131
+- feat: observed scale shape for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1132
+### Bug Fixes
+- fix(scale): cursors commits no program twice by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1127
+- fix(programs): check the kind names of Rust programs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1138
+- fix(programs): ctxs of eventbus as their paths are by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1140
+### Dependencies
+- chore(deps): update songmu/tagpr action to v1.22.1 by @renovate[bot] in https://github.com/yagihash/rivus-bench/pull/1136
+### Other changes
+- ci: give the Dart scale checks a step of their own in dart-2 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1119
+- feat: tostring scale shape for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1122
+- docs: SPEC §9 for the tostring scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1124
+- feat: cursors scale shape for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1125
+- docs: SPEC §9 for the cursors scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1129
+- fix(scale): observed refuses a product of -n and -chain above 100000 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1133
+- docs: SPEC §9 for the observed scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1134
+- docs: SPEC on ref and return in program rows, and on visitor by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1135
+- fix(scale): check-scale compares the dependency of wrapdep by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1137
+- docs: SPEC on what a context in a program row means by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1139
+
 ## [v0.69.0](https://github.com/yagihash/rivus-bench/compare/v0.68.0...v0.69.0) - 2026-12-25
 
 ### Features
