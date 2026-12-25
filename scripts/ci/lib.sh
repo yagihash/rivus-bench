@@ -193,7 +193,7 @@ smoke_deps() {
 scale_smoke() {
   local lang=$1 build=$2 smoke="$RUNNER_TEMP/scale-smoke-$1" shape i rlib failed=0
   local pids=() names=()
-  local skip="rust:unwind"
+  local skip="rust:unwind dart:cursors rust:cursors"
   group "Scale smoke: build every shape at N = 1000"
   rm -rf "$smoke"
   mkdir -p "$smoke"
@@ -203,7 +203,7 @@ scale_smoke() {
     shift
     "$smoke/harness" gen-scale -lang "$lang" -n 1000 -type int -out "$smoke/$name" "$@" && (cd "$smoke/$name" && smoke_deps "$lang" "$name" "$smoke" && "$build" "$name" "$smoke")
   }
-  for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk ctxscc hooks recclosure twice wrapdep adapters unwind tables funnel visitor tostring; do
+  for shape in chain scc callsites nest dispatch closure bigdep wide wrap recvswap treewalk ctxscc hooks recclosure twice wrapdep adapters unwind tables funnel visitor tostring cursors; do
     case " $skip " in *" $lang:$shape "*) continue ;; esac
     _smoke_one "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
     pids+=($!)
