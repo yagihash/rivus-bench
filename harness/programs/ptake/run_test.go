@@ -16,12 +16,13 @@ import (
 
 // part is what a driver writes for the scenarios.
 func part(scenarios ...string) string {
-	var flows, calls []string
+	var flows, calls, called []string
 	for _, s := range scenarios {
 		flows = append(flows, fmt.Sprintf(`%q:{"a":[[{"seq":[],"sinks":[{"id":"k","val":%q}]}]]}`, s, s))
 		calls = append(calls, fmt.Sprintf(`%q:[{"Callee":%q}]`, s, s))
+		called = append(called, fmt.Sprintf(`%q:["a"]`, s))
 	}
-	return `{"flows":{` + strings.Join(flows, ",") + `},"calls":{` + strings.Join(calls, ",") + `}}`
+	return `{"flows":{` + strings.Join(flows, ",") + `},"calls":{` + strings.Join(calls, ",") + `},"called":{` + strings.Join(called, ",") + `}}`
 }
 
 // fake is a driver that writes out(scenario), and fails when that is empty.

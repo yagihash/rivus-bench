@@ -9,9 +9,14 @@
 //
 // "--flows -1,6" is the pass loop ("--scenarios a,b" picks its scenarios): it writes one JSON document, the same shape as the Go and Dart drivers:
 //
-//   {"flows":{scenario:{source:[per value: [{"seq":[..],"sinks":[{"id":..,"val":..}]}]]}},"calls":{scenario:[call..]}}
+//   {"flows":{scenario:{source:[per value: [{"seq":[..],"sinks":[{"id":..,"val":..}]}]]}},"calls":{scenario:[call..]},"called":{scenario:[source..]}}
 use super::rt;
 use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
+use std::sync::Mutex;
+
+/// The sources that the runs of the scenario under way called, on any thread.
+static CALLED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 type Rec = (String, String);
 
@@ -26,6 +31,7 @@ thread_local! {
 
 /// The int source of the call site `id`: the pass value in the pass of this source, else the constant 10*(k+1) of the site.
 pub fn source_at(id: &str) -> i64 {
+    CALLED.lock().unwrap().insert(id.to_string());
     if ACTIVE.with(|a| *a.borrow() == id) {
         return VALUE.with(|v| v.get());
     }
@@ -115,9 +121,10 @@ pub fn run_prog(scenarios: &[(&str, &dyn Fn())], sources: &[&str], vals: &[i64])
     IDS.with(|s| *s.borrow_mut() = ids.clone());
     let mut ss: Vec<&(&str, &dyn Fn())> = scenarios.iter().collect();
     ss.sort_by_key(|s| s.0);
-    let (mut flows, mut calls) = (vec![], vec![]);
+    let (mut flows, mut calls, mut called) = (vec![], vec![], vec![]);
     for &&(name, f) in &ss {
         let (mut per_source, mut log) = (vec![], Vec::<rt::Call>::new());
+        CALLED.lock().unwrap().clear();
         for s in &ids {
             let mut per_value = vec![];
             for &v in vals {
@@ -138,9 +145,11 @@ pub fn run_prog(scenarios: &[(&str, &dyn Fn())], sources: &[&str], vals: &[i64])
         }
         flows.push(format!("{}:{{{}}}", json_string(name), per_source.join(",")));
         calls.push(format!("{}:[{}]", json_string(name), log.iter().map(rt::Call::json).collect::<Vec<_>>().join(",")));
+        let ids_called: Vec<String> = CALLED.lock().unwrap().iter().map(|s| json_string(s)).collect();
+        called.push(format!("{}:[{}]", json_string(name), ids_called.join(",")));
     }
     ACTIVE.with(|a| a.borrow_mut().clear());
-    Ok(format!("{{\"flows\":{{{}}},\"calls\":{{{}}}}}", flows.join(","), calls.join(",")))
+    Ok(format!("{{\"flows\":{{{}}},\"calls\":{{{}}},\"called\":{{{}}}}}", flows.join(","), calls.join(","), called.join(",")))
 }
 
 /// The scenarios that the comma-separated `names` say; a name that is not a scenario is an error.

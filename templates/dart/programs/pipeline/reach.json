@@ -213,42 +213,42 @@
       "from": "p-hdr",
       "to": "k-msg",
       "reached": false,
-      "reason": "other-request"
+      "reason": "dead-branch"
     },
     {
       "scenario": "batch-bad",
       "from": "p-qty",
       "to": "k-total",
       "reached": false,
-      "reason": "other-request"
+      "reason": "dead-branch"
     },
     {
       "scenario": "batch-bad",
       "from": "p-name",
       "to": "k-names",
       "reached": false,
-      "reason": "other-request"
+      "reason": "dead-branch"
     },
     {
       "scenario": "batch-bad",
       "from": "p-tag",
       "to": "k-msg",
       "reached": false,
-      "reason": "other-request"
+      "reason": "dead-branch"
     },
     {
       "scenario": "batch-bad",
       "from": "p-bonus",
       "to": "k-total",
       "reached": false,
-      "reason": "other-request"
+      "reason": "dead-branch"
     },
     {
       "scenario": "batch-bad",
       "from": "p-qty",
       "to": "k-row-qty",
       "reached": false,
-      "reason": "other-request"
+      "reason": "dead-branch"
     },
     {
       "scenario": "batch-cell",

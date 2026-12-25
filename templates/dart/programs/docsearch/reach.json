@@ -818,7 +818,7 @@
    "from": "s-user",
    "to": "k-qlog2",
    "reached": false,
-   "reason": "other-request"
+   "reason": "other-call"
   },
   {
    "scenario": "ds-repeat",
@@ -1273,21 +1273,21 @@
    "from": "s-user",
    "to": "k-raudit2",
    "reached": false,
-   "reason": "other-request"
+   "reason": "other-call"
   },
   {
    "scenario": "ds-report",
    "from": "s-tenant",
    "to": "k-rmetric2",
    "reached": false,
-   "reason": "other-request"
+   "reason": "other-call"
   },
   {
    "scenario": "ds-report",
    "from": "s-query",
    "to": "k-raudit2",
    "reached": false,
-   "reason": "other-request"
+   "reason": "other-call"
   }
  ]
 }

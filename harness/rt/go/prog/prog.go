@@ -27,10 +27,12 @@ type PassRun struct {
 }
 
 // Obs is what the pass loop saw. Flows[scenario][source][i] is the runs of the i-th source value; Calls[scenario] is every call the
-// probes saw in any run of the scenario, in the order first seen.
+// probes saw in any run of the scenario, in the order first seen; Called[scenario] is the sorted ids of the sources that any run of the
+// scenario called.
 type Obs struct {
-	Flows map[string]map[string][][]PassRun `json:"flows"`
-	Calls map[string][]rt.Call              `json:"calls"`
+	Flows  map[string]map[string][][]PassRun `json:"flows"`
+	Calls  map[string][]rt.Call              `json:"calls"`
+	Called map[string][]string               `json:"called"`
 	// Marks is set by the take, not the driver: the pairs (scenario--source--sink) whose sink takes more than one value over the probe
 	// strings (ptake.Program.ProbeMarks).
 	Marks map[string]bool `json:"-"`
@@ -42,6 +44,7 @@ var (
 	value   int    // its value
 	ids     []string
 	records []SinkRec
+	called  map[string]bool // the sources that the runs of the scenario under way called
 )
 
 func konst(id string) int {
@@ -57,6 +60,9 @@ func konst(id string) int {
 func SourceAt(id string) int {
 	mu.Lock()
 	defer mu.Unlock()
+	if called != nil {
+		called[id] = true
+	}
 	if id == active {
 		return value
 	}
@@ -154,7 +160,7 @@ func Pick(scenarios map[string]func(), names string) (map[string]func(), error) 
 func Run(scenarios map[string]func(), sources []string, vals []int) (Obs, error) {
 	ids = append([]string{}, sources...)
 	sort.Strings(ids)
-	o := Obs{map[string]map[string][][]PassRun{}, map[string][]rt.Call{}, nil}
+	o := Obs{Flows: map[string]map[string][][]PassRun{}, Calls: map[string][]rt.Call{}, Called: map[string][]string{}}
 	var names []string
 	for n := range scenarios {
 		names = append(names, n)
@@ -163,6 +169,9 @@ func Run(scenarios map[string]func(), sources []string, vals []int) (Obs, error)
 	for _, n := range names {
 		o.Flows[n] = map[string][][]PassRun{}
 		seen := map[rt.Call]bool{}
+		mu.Lock()
+		called = map[string]bool{}
+		mu.Unlock()
 		for _, s := range ids {
 			for _, v := range vals {
 				mu.Lock()
@@ -181,6 +190,14 @@ func Run(scenarios map[string]func(), sources []string, vals []int) (Obs, error)
 				}
 			}
 		}
+		mu.Lock()
+		o.Called[n] = []string{}
+		for s := range called {
+			o.Called[n] = append(o.Called[n], s)
+		}
+		sort.Strings(o.Called[n])
+		called = nil
+		mu.Unlock()
 	}
 	mu.Lock()
 	active = ""

@@ -63,7 +63,7 @@
     {"scenario": "ds-search", "from": "s-user", "to": "k-qslow", "reached": false, "reason": "dead-branch"},
     {"scenario": "ds-search", "from": "s-boost", "to": "k-qrec", "reached": false, "reason": "other-closure"},
     {"scenario": "ds-search", "from": "s-tenant", "to": "k-qrec", "reached": false, "reason": "other-closure"},
-    {"scenario": "ds-repeat", "from": "s-user", "to": "k-qlog2", "reached": false, "reason": "other-request"},
+    {"scenario": "ds-repeat", "from": "s-user", "to": "k-qlog2", "reached": false, "reason": "other-call"},
     {"scenario": "ds-repeat", "from": "s-tenant", "to": "k-ckey2", "reached": false, "reason": "wrong-instance"},
     {"scenario": "ds-repeat", "from": "s-salt", "to": "k-ckey2", "reached": false, "reason": "wrong-instance"},
     {"scenario": "ds-report", "from": "s-title", "to": "k-rpage", "reached": true, "via": ["fst", "ld", "lda", "sdoc", "hhl", "rhtok", "hti", "stop", "rpplain", "rlt", "rppage=Outbox::page"]},
@@ -102,8 +102,8 @@
     {"scenario": "ds-report", "from": "s-filter", "to": "k-raudit", "reached": false, "reason": "overwritten"},
     {"scenario": "ds-report", "from": "s-tenant", "to": "k-raudit", "reached": false, "reason": "dead-branch"},
     {"scenario": "ds-report", "from": "s-query", "to": "k-rpage", "reached": false, "reason": "other-call"},
-    {"scenario": "ds-report", "from": "s-user", "to": "k-raudit2", "reached": false, "reason": "other-request"},
-    {"scenario": "ds-report", "from": "s-tenant", "to": "k-rmetric2", "reached": false, "reason": "other-request"},
-    {"scenario": "ds-report", "from": "s-query", "to": "k-raudit2", "reached": false, "reason": "other-request"}
+    {"scenario": "ds-report", "from": "s-user", "to": "k-raudit2", "reached": false, "reason": "other-call"},
+    {"scenario": "ds-report", "from": "s-tenant", "to": "k-rmetric2", "reached": false, "reason": "other-call"},
+    {"scenario": "ds-report", "from": "s-query", "to": "k-raudit2", "reached": false, "reason": "other-call"}
   ]
 }
