@@ -1062,7 +1062,7 @@ func tostringPlaces(n, p, b int) (places []int) {
 // classes; a renderer adds the interface of a method that the language does not have.
 func tostring(k KnobSet) Shape {
 	mixed, places := k.Knob("mixed"), k.Knob("places")
-	return Shape{Name: "tostring", Langs: []string{"go"},
+	return Shape{Name: "tostring", Langs: []string{"go", "dart"},
 		Functions: func(n int) int { return 2*n + places }, Types: plus(0),
 		Sources: plus(0), Sinks: func(n int) int { return n + (n+4)/6 },
 		Units: func(n int) (u []Unit) {

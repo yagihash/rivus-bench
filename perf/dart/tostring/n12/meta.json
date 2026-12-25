@@ -1,0 +1,1 @@
+{"complete":true,"counts":{"files":8,"functions":72,"lines":636,"rows":60,"sinks":28,"sources":24,"types":24},"flow_sources":[-1,6,-37,1000],"lang":"dart","lang_version":"3.14.0","mixed":2,"n":12,"per_file":5,"places":8,"schema":1,"shape":"tostring","toolchain":"3.14.5 (stable)","types":["int","string"]}
