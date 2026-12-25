@@ -223,13 +223,13 @@
       "call",
       "chan",
       "closure",
+      "elem",
       "field",
       "file",
       "go",
       "iface",
       "pkg",
-      "return",
-      "wg"
+      "return"
     ]
   },
   "uses_kinds": "source"

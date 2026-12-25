@@ -73,7 +73,6 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
@@ -81,7 +80,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -108,7 +106,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -126,7 +123,6 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
@@ -134,7 +130,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -161,7 +156,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -182,7 +176,6 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
@@ -190,7 +183,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -211,7 +203,6 @@
         "closure",
         "elem",
         "field",
-        "iface",
         "mpsc",
         "pkg",
         "return",
@@ -236,11 +227,9 @@
         "closure",
         "elem",
         "field",
-        "iface",
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -258,7 +247,6 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
@@ -266,7 +254,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -293,7 +280,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -315,7 +301,6 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
@@ -344,7 +329,6 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
@@ -352,7 +336,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -370,16 +353,11 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
         "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "scope",
-        "thread"
+        "pkg"
       ]
     },
     {
@@ -399,16 +377,13 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
         "iface",
-        "mpsc",
         "pkg",
         "return",
-        "scope",
-        "thread"
+        "scope"
       ]
     },
     {
@@ -427,16 +402,11 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
         "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "scope",
-        "thread"
+        "pkg"
       ]
     },
     {
@@ -453,7 +423,6 @@
       ],
       "ctxs": [
         "call",
-        "closure",
         "elem",
         "field",
         "file",
@@ -461,7 +430,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
@@ -488,7 +456,6 @@
         "mpsc",
         "pkg",
         "return",
-        "scope",
         "thread"
       ]
     },
