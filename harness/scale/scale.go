@@ -593,10 +593,10 @@ type Target struct {
 
 // Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild,
 // n12-dep (-place dep) for a placed shape, n12-nothrow and n12-nothrow-dep (-throw no) of a shape with -throw, n12-c0 (-closures 0)
-// and n12-k2 (-calls 2) of ctxscc, n12-s1 (-switch 1) of visitor, n12-i9 (-impls 9) of cursors, n6, n3-r2 (-reads 2) and n3-c8 (-chain 8) of observed, the packages programs of the shapes
-// that registered -pkgs, the n12-wide program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir. A shape whose every size
-// knob has its default equal to its minimum has no n3-min: it would be the same program as n3 (a size that follows N is not one of
-// these knobs, as n3-min leaves it at its default).
+// and n12-k2 (-calls 2) of ctxscc, n12-s1 (-switch 1) of visitor, n12-i9 (-impls 9) of cursors, n6, n3-r2 (-reads 2) and n3-c8
+// (-chain 8) of observed, the packages programs of the shapes that registered -pkgs, the n12-wide program of wrap (-wrap-arg wide)
+// and n25 of treewalk, sorted by Dir. A shape whose every size knob has its default equal to its minimum has no n3-min: it would be
+// the same program as n3 (a size that follows N is not one of these knobs, as n3-min leaves it at its default).
 func Committed(root string) []Target {
 	var ts []Target
 	for k := range renderers {
@@ -638,7 +638,7 @@ func Committed(root string) []Target {
 			add("n12-i9", 12, 5, 1, KnobSet{"impls": 9}) // all nine implementations
 		}
 		if k.shape == "observed" {
-			add("n6", 6, 5, 1, nil)                      // between n3 and n12: the cost of the form grows fast with N
+			add("n6", 6, 5, 1, nil)                      // between n3 and n12: 6 computed classes per lane
 			add("n3-r2", 3, 250, 1, KnobSet{"reads": 2}) // every computed value reads two values
 			add("n3-c8", 3, 250, 1, KnobSet{"chain": 8}) // a chain of computed values
 		}
