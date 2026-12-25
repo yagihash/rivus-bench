@@ -5401,21 +5401,30 @@
    "from": "s-acct",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-acct",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-acct",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
@@ -5478,28 +5487,40 @@
    "from": "s-owner",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-owner",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-owner",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-owner",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
@@ -5513,49 +5534,70 @@
    "from": "s-ref",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-ref2",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-ref2",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-ref2",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-ref2",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-sym",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
    "from": "s-sym",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-build",
@@ -5569,21 +5611,30 @@
    "from": "s-sym",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
    "from": "s-acct",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
    "from": "s-acct",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
@@ -5618,7 +5669,10 @@
    "from": "s-note2",
    "to": "k-audit",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
@@ -5632,14 +5686,20 @@
    "from": "s-owner",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
    "from": "s-owner",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
@@ -5653,28 +5713,40 @@
    "from": "s-ref",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
    "from": "s-ref",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
    "from": "s-ref",
    "to": "k-expo",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
    "from": "s-ref2",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
@@ -5688,21 +5760,30 @@
    "from": "s-ref2",
    "to": "k-expo",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
    "from": "s-sym",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
    "from": "s-sym",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-amend",
@@ -5730,14 +5811,20 @@
    "from": "s-acct2",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-refuse",
    "from": "s-acct2",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-refuse",
@@ -5786,14 +5873,20 @@
    "from": "s-owner",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-refuse",
    "from": "s-owner",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-refuse",
@@ -5807,7 +5900,10 @@
    "from": "s-ref",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-refuse",
@@ -5821,21 +5917,30 @@
    "from": "s-ref2",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-refuse",
    "from": "s-sym",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-refuse",
    "from": "s-sym",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-refuse",
@@ -5849,7 +5954,10 @@
    "from": "s-sym",
    "to": "k-rej",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
@@ -5863,21 +5971,30 @@
    "from": "s-acct",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-acct2",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-acct2",
    "to": "k-audit",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
@@ -5966,35 +6083,50 @@
    "from": "s-owner",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-owner",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-owner",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-ref",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-ref",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
@@ -6008,49 +6140,70 @@
    "from": "s-ref",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-ref",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-ref2",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-ref2",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-sym",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-sym",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-sym",
    "to": "k-audit",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
@@ -6064,14 +6217,20 @@
    "from": "s-sym",
    "to": "k-expo",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-sweep",
    "from": "s-sym",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15397,21 +15556,30 @@
    "from": "s-wday",
    "to": "k-fill-st",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-ref",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-owner",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15432,7 +15600,10 @@
    "from": "s-ref",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15474,7 +15645,10 @@
    "from": "s-owner",
    "to": "k-fill-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -15544,7 +15718,10 @@
    "from": "s-acct",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15558,14 +15735,20 @@
    "from": "s-acct2",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-wday",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -15579,42 +15762,60 @@
    "from": "s-owner",
    "to": "k-fill-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-sym",
    "to": "k-fill-st",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-ref",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-owner",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-owner",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-acct",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -15635,7 +15836,10 @@
    "from": "s-acct2",
    "to": "k-fill-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -15649,7 +15853,10 @@
    "from": "s-acct2",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -15663,7 +15870,10 @@
    "from": "s-sym",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -15677,7 +15887,10 @@
    "from": "s-acct2",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -15691,35 +15904,50 @@
    "from": "s-ref2",
    "to": "k-fill-st",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-owner",
    "to": "k-rej",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-acct",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-ref",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-acct",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15733,7 +15961,10 @@
    "from": "s-acct2",
    "to": "k-fill-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15747,7 +15978,10 @@
    "from": "s-owner",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15761,14 +15995,20 @@
    "from": "s-ref2",
    "to": "k-net",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-wday",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -15782,14 +16022,20 @@
    "from": "s-ref",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-sym",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15824,14 +16070,20 @@
    "from": "s-sym",
    "to": "k-fill-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-acct2",
    "to": "k-fill-st",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -15873,7 +16125,10 @@
    "from": "s-ref",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -15901,7 +16156,10 @@
    "from": "s-acct",
    "to": "k-fill-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15915,7 +16173,10 @@
    "from": "s-sym",
    "to": "k-rej",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15929,7 +16190,10 @@
    "from": "s-ref2",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -15950,14 +16214,20 @@
    "from": "s-acct",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-owner",
    "to": "k-fill-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -15978,7 +16248,10 @@
    "from": "s-acct2",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -15992,28 +16265,40 @@
    "from": "s-owner",
    "to": "k-rej",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-acct2",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-acct",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-ref2",
    "to": "k-fill-st",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -16062,7 +16347,10 @@
    "from": "s-owner",
    "to": "k-fill-st",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -16090,14 +16378,20 @@
    "from": "s-owner",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-owner",
    "to": "k-fill-st",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -16111,14 +16405,20 @@
    "from": "s-ref",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-ref",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -16132,21 +16432,30 @@
    "from": "s-ref",
    "to": "k-fill-st",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-sym",
    "to": "k-led-amt",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-sym",
    "to": "k-led-amt",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -16160,7 +16469,10 @@
    "from": "s-owner",
    "to": "k-tape",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -16197,14 +16509,20 @@
    "from": "s-ref2",
    "to": "k-fill-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
    "from": "s-owner",
    "to": "k-tape",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -16218,14 +16536,20 @@
    "from": "s-acct",
    "to": "k-ack-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-acct",
    "to": "k-fill-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -16239,7 +16563,10 @@
    "from": "s-sym",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -16260,21 +16587,30 @@
    "from": "s-ref",
    "to": "k-ack-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-sym",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-ref",
    "to": "k-net",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -16339,14 +16675,20 @@
    "from": "s-wday",
    "to": "k-rej",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-wday",
    "to": "k-fill-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -16374,14 +16716,20 @@
    "from": "s-sym",
    "to": "k-rej",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-owner",
    "to": "k-led-acct",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -16402,7 +16750,10 @@
    "from": "s-wday",
    "to": "k-led-memo",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -16444,7 +16795,10 @@
    "from": "s-acct",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
@@ -16458,7 +16812,10 @@
    "from": "s-ref",
    "to": "k-expo",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -16472,7 +16829,10 @@
    "from": "s-owner",
    "to": "k-lvl-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
@@ -16507,14 +16867,20 @@
    "from": "s-owner",
    "to": "k-ack-ref",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-close",
    "from": "s-owner",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
@@ -16563,14 +16929,20 @@
    "from": "s-acct",
    "to": "k-fill-px",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-cross",
    "from": "s-owner",
    "to": "k-lvl-qty",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "book-take",
