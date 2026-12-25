@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel", "visitor", "tostring", "cursors"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel", "visitor", "tostring", "cursors", "observed"}
 )
 
 // The values of -place.
@@ -94,6 +94,7 @@ type Meta struct {
 	API         int         `json:"api,omitempty"`      // bigdep only: -api M, the API functions the application calls
 	Calls       int         `json:"calls,omitempty"`    // ctxscc only: -calls K, when not 1
 	Captures    int         `json:"captures,omitempty"` // funnel only: -captures M
+	Chain       int         `json:"chain,omitempty"`    // observed only: -chain C
 	Closures    *int        `json:"closures,omitempty"` // ctxscc only: -closures C (a pointer, since 0 is a value)
 	Complete    bool        `json:"complete"`
 	Counts      Counts      `json:"counts"`
@@ -118,6 +119,7 @@ type Meta struct {
 	Place       string      `json:"place,omitempty"`     // adapters, unwind, tables and funnel: -place, "app" or "dep"
 	Places      int         `json:"places,omitempty"`    // hooks and tostring: -places P
 	Preds       int         `json:"preds,omitempty"`     // tables only: -preds Q
+	Reads       int         `json:"reads,omitempty"`     // observed only: -reads R
 	Rebuild     int         `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
 	Rewrap      *int        `json:"rewrap,omitempty"`    // adapters only: -rewrap R (a pointer, since 0 is a value)
 	RunMaxN     int         `json:"run_max_n,omitempty"` // the largest N at which the program may be run, 0 for no limit
@@ -416,6 +418,10 @@ func Generate(o Options) (Program, error) {
 			meta.Mixed = v
 		case "impls":
 			meta.Impls = v
+		case "chain":
+			meta.Chain = v
+		case "reads":
+			meta.Reads = v
 		}
 	}
 	if o.wrapWide() {
@@ -587,7 +593,7 @@ type Target struct {
 
 // Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild,
 // n12-dep (-place dep) for a placed shape, n12-nothrow and n12-nothrow-dep (-throw no) of a shape with -throw, n12-c0 (-closures 0)
-// and n12-k2 (-calls 2) of ctxscc, n12-s1 (-switch 1) of visitor, n12-i9 (-impls 9) of cursors, the packages programs of the shapes
+// and n12-k2 (-calls 2) of ctxscc, n12-s1 (-switch 1) of visitor, n12-i9 (-impls 9) of cursors, n6, n3-r2 (-reads 2) and n3-c8 (-chain 8) of observed, the packages programs of the shapes
 // that registered -pkgs, the n12-wide program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir. A shape whose every size
 // knob has its default equal to its minimum has no n3-min: it would be the same program as n3 (a size that follows N is not one of
 // these knobs, as n3-min leaves it at its default).
@@ -630,6 +636,11 @@ func Committed(root string) []Target {
 		}
 		if k.shape == "cursors" {
 			add("n12-i9", 12, 5, 1, KnobSet{"impls": 9}) // all nine implementations
+		}
+		if k.shape == "observed" {
+			add("n6", 6, 5, 1, nil)                      // between n3 and n12: the cost of the form grows fast with N
+			add("n3-r2", 3, 250, 1, KnobSet{"reads": 2}) // every computed value reads two values
+			add("n3-c8", 3, 250, 1, KnobSet{"chain": 8}) // a chain of computed values
 		}
 		if k.shape == "wrap" {
 			add("n12-wide", 12, 5, 1, nil)
