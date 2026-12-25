@@ -29,7 +29,7 @@ func TestGoVisitorProgram(t *testing.T) {
 		},
 		{
 			"u0000.go": {"\tr := n.child.Accept(v.next, x, t)\n\tif t != 2 {\n\t\treturn r\n\t}\n\tsink(2, r)\n", "\treturn n.child.Accept(v.next, x, t)\n"},
-			"drive.go": {"\tvs[2].(*V2).next = vs[0]\n", "\t\troot.Accept(vs[i-i%2], 1, -1)\n", "\t\tx = root.Accept(vs[i-i%2], x, i)\n"},
+			"drive.go": {"\tvs[2].(*V2).next = vs[0]\n", "\tfor _, v := range vs {\n\t\troot.Accept(v, 1, -1)\n\t}\n", "\t\tx = root.Accept(vs[i-i%2], x, i)\n"},
 		},
 	} {
 		p := visitorProgram(t, Options{N: 3, PerFile: 3, Types: "int", Knobs: KnobSet{"kinds": 2, "switch": sw}})

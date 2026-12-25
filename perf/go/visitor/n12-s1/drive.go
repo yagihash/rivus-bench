@@ -43,8 +43,8 @@ func drive() {
 	buildAll(vs)
 	linkAll(vs)
 	root := new0()
-	for i := range 12 {
-		root.Accept(vs[i-i%4], 1, -1)
+	for _, v := range vs {
+		root.Accept(v, 1, -1)
 	}
 	x := source(12)
 	for i := range 12 {
@@ -96,8 +96,8 @@ func s_drive() {
 	s_buildAll(vs)
 	s_linkAll(vs)
 	root := s_new0()
-	for i := range 12 {
-		root.Accept(vs[i-i%4], "a", -1)
+	for _, v := range vs {
+		root.Accept(v, "a", -1)
 	}
 	x := sourceString(12)
 	for i := range 12 {

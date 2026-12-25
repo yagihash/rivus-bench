@@ -112,8 +112,8 @@ func goVisitor(o Options) (Program, error) {
 			drive.Line(fmt.Sprintf("root := %snew0()", p))
 			start := fmt.Sprintf("vs[i-i%%%d]", kinds) // visitorStart
 			if switched {
-				drive.Line(fmt.Sprintf("for i := range %d {", n))
-				drive.Line(fmt.Sprintf("\troot.Accept(%s, %s, -1)", start, l.Lit))
+				drive.Line("for _, v := range vs {")
+				drive.Line(fmt.Sprintf("\troot.Accept(v, %s, -1)", l.Lit))
 				drive.Line("}")
 			}
 			drive.Tok("x := ")
