@@ -310,7 +310,7 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
-	calls, hops, kinds, err := p.calls(l, obs)
+	calls, hops, implicit, err := p.calls(l, obs)
 	if err != nil {
 		return nil, fmt.Errorf("program %s: %w", p.Name, err)
 	}
@@ -318,7 +318,7 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	var maps []map[string]any
 	var prs []pairs.Row
 	for _, e := range p.Reach.Reach {
-		row, err := p.row(l, e, hops[e.Scenario], kinds[e.Scenario], obs.Marks[e.Scenario+"--"+e.From+"--"+e.To])
+		row, err := p.row(l, e, hops[e.Scenario], implicit[e.Scenario], obs.Marks[e.Scenario+"--"+e.From+"--"+e.To])
 		if err != nil {
 			fail("%v", err)
 			continue
@@ -372,7 +372,7 @@ type hop struct {
 	Callee string `json:"callee,omitempty"`
 }
 
-func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds map[string]string, valueDependent bool) (map[string]any, error) {
+func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, implicit map[string]implicitCall, valueDependent bool) (map[string]any, error) {
 	id := e.Scenario + "--" + e.From + "--" + e.To
 	so, st, err := p.callAt("source", e.From)
 	if err != nil {
@@ -411,7 +411,7 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds
 		}
 		return row, checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, nil, nil)
 	}
-	hops, hopKinds := []hop{}, []string{}
+	hops, hopCalls := []hop{}, []implicitCall{}
 	for _, v := range e.Via {
 		la, want := programs.SplitVia(v)
 		m := p.Marker["layer "+la]
@@ -427,9 +427,9 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds
 				return nil, fmt.Errorf("%s: the %s hop at %s (layer %q): %w (runs of %s)", id, h.Edge, h.Site, la, err, e.Scenario)
 			}
 		}
-		hops, hopKinds = append(hops, h), append(hopKinds, kinds[h.Site+" "+h.Callee])
+		hops, hopCalls = append(hops, h), append(hopCalls, implicit[h.Site+" "+h.Callee])
 	}
-	if err := checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, hops, hopKinds); err != nil {
+	if err := checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, hops, hopCalls); err != nil {
 		return nil, err
 	}
 	ctxs := append([]string{}, e.Ctxs...)
@@ -492,11 +492,11 @@ func line(m map[string]any) (string, error) {
 }
 
 // calls resolves the calls the runs of each scenario saw (the take of G13: from the flow runs) and returns the calls lines, and per
-// scenario the callees of each site, for the hop check, and the kind of each implicit call by "<site> <callee>", for the ctxs check.
-func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]string, map[string]map[string]string, error) {
+// scenario the callees of each site, for the hop check, and each implicit call by "<site> <callee>", for the ctxs check.
+func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]string, map[string]map[string]implicitCall, error) {
 	var lines []string
 	bySite := map[string]map[string][]string{}
-	kinds := map[string]map[string]string{}
+	implicit := map[string]map[string]implicitCall{}
 	for _, s := range p.Reach.Scenarios {
 		res, err := l.Resolve(p, s, obs.Calls[s])
 		if ne := (*truth.NotObservedError)(nil); errors.As(err, &ne) {
@@ -505,13 +505,13 @@ func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]s
 		if err != nil {
 			return nil, nil, nil, fmt.Errorf("%s: %w", s, err)
 		}
-		bySite[s], kinds[s] = map[string][]string{}, map[string]string{}
+		bySite[s], implicit[s] = map[string][]string{}, map[string]implicitCall{}
 		for _, r := range res {
 			site := fmt.Sprintf("%s:%d:%d", r.File, r.Line, r.Col)
 			m := map[string]any{"callee": r.Callee, "fixture": p.Name, "prog": l.Name + "-prog-" + p.Name, "scenario": s, "implicit": r.Implicit, "site": site}
 			if r.Kind != "" {
 				m["kind"] = r.Kind
-				kinds[s][site+" "+r.Callee] = r.Kind
+				implicit[s][site+" "+r.Callee] = implicitCall{r.Kind, r.ViaEntry}
 			}
 			if r.Stmt != 0 {
 				m["stmt"] = fmt.Sprintf("%s:%d:%d", r.File, r.Stmt, r.StmtCol)
@@ -533,7 +533,7 @@ func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]s
 		}
 	}
 	sort.Strings(lines)
-	return []byte(strings.Join(lines, "")), bySite, kinds, nil
+	return []byte(strings.Join(lines, "")), bySite, implicit, nil
 }
 
 // SortedKeys are the keys of m, sorted.
@@ -647,8 +647,9 @@ func Write(root string, l Lang, files map[string][]byte) error {
 
 // RunDriver is one pass of a built program's driver, the same in every language: one process for each scenario, at most Workers of them at
 // once, each the command that command builds for the comma-separated values and the scenario (the driver's `--flows` and `--scenarios`
-// arguments), within timeout; the JSON of the pass loop of each, from its standard output, is joined into one (join). A scenario that
-// fails fails the pass, with its name.
+// arguments), within timeout; the JSON of the pass loop of each, from its standard output, is joined into one (join). The first
+// scenario that fails or times out fails the pass, with its name: the processes that run are killed and no other one starts, so that the
+// timeouts of several hanging scenarios do not add up.
 func RunDriver(timeout time.Duration, vals []int, scenarios []string, command func(ctx context.Context, flows, scenario string) *exec.Cmd) (prog.Obs, error) {
 	vs := make([]string, len(vals))
 	for i, v := range vals {
@@ -656,24 +657,33 @@ func RunDriver(timeout time.Duration, vals []int, scenarios []string, command fu
 	}
 	flows := strings.Join(vs, ",")
 	parts := make([]prog.Obs, len(scenarios))
-	errs := make([]error, len(scenarios))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var failed sync.Once
+	var first error // the failure that cancelled the pass; those of the cancelled processes come after it
 	slots := make(chan struct{}, workers())
 	var wg sync.WaitGroup
 	for i, s := range scenarios {
 		slots <- struct{}{}
+		if ctx.Err() != nil {
+			break
+		}
 		wg.Add(1)
 		go func() {
 			defer func() { <-slots; wg.Done() }()
 			var err error
-			parts[i], err = runProcess(timeout, func(ctx context.Context) *exec.Cmd { return command(ctx, flows, s) })
+			parts[i], err = runProcess(ctx, timeout, func(ctx context.Context) *exec.Cmd { return command(ctx, flows, s) })
 			if err != nil {
-				errs[i] = fmt.Errorf("scenario %s: %w", s, err)
+				failed.Do(func() {
+					first = fmt.Errorf("scenario %s: %w", s, err)
+					cancel()
+				})
 			}
 		}()
 	}
 	wg.Wait()
-	if err := errors.Join(errs...); err != nil {
-		return prog.Obs{}, err
+	if first != nil {
+		return prog.Obs{}, first
 	}
 	return join(scenarios, parts)
 }
@@ -688,8 +698,8 @@ func workers() int {
 	return n
 }
 
-func runProcess(timeout time.Duration, command func(ctx context.Context) *exec.Cmd) (prog.Obs, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+func runProcess(pass context.Context, timeout time.Duration, command func(ctx context.Context) *exec.Cmd) (prog.Obs, error) {
+	ctx, cancel := context.WithTimeout(pass, timeout)
 	defer cancel()
 	var out, errb bytes.Buffer
 	cmd := command(ctx)

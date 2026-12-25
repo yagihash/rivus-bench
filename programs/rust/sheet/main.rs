@@ -1,8 +1,8 @@
 // A spreadsheet that recalculates: what is typed into a cell is read as a number, a text or a formula, and every cell that reads it
 // is computed again.
-use crate::cell::{Range, Ref};
-use crate::effects::Session;
-use crate::feed::{receive, submit};
+use crate::{cell::{Range, Ref}, format::Money, report::Layout};
+use crate::effects::{Desk, Session};
+use crate::{feed::{receive, submit}, upload::{attach, unpack}};
 
 fn area(from: &str, to: &str) -> Range {
     
@@ -100,4 +100,75 @@ pub fn scores() {
     s.clear(at("A3"));
     s.status(at("B1"));
     s.status(at("C1"));
+}
+
+/// revise changes a plan, takes some of the changes back and keeps the list of those that are left.
+pub fn revise() {
+    
+    let mut d = Desk::new();
+    let f = receive(submit());
+    d.write("A1", &f.title);
+    d.write("B1", &f.limit.to_string());
+    d.write("B2", &f.spend.to_string());
+    d.write("B2", &f.raise.to_string());
+    d.write("B3", "=B1-B2");
+    d.write("A1", &f.label);
+    d.undo();
+    d.session.draw(area("A1", "B3"));
+    d.undo();
+    d.undo();
+    d.session.status(at("B2"));
+    d.redo();
+    d.pending();
+}
+
+/// intake reads the lines of an uploaded file into the sheet and passes parts of it on.
+pub fn intake() {
+    
+    let mut d = Desk::new();
+    let u = unpack(attach());
+    d.load(&u.lines, at("A1"));
+    d.session.draw(area("A1", "C1"));
+    d.session.status(at("A2"));
+    d.session.export("intake.csv", area("A1", "C3"));
+    d.session.save(area("A3", "C3"));
+}
+
+/// statement prices two lines, shows each with its amount as money and saves the sum of the tax on them.
+pub fn statement() {
+    
+    let mut d = Desk::new();
+    let f = receive(submit());
+    let u = unpack(attach());
+    d.write("A1", &f.item);
+    d.write("B1", &f.price.to_string());
+    d.write("A2", &f.other);
+    d.write("B2", &f.cost.to_string());
+    d.write("D1", &u.rate.to_string());
+    if u.rate < 0 || u.rate > 500 {
+        d.reject(&format!("rate out of range: {}", u.rate));
+    }
+    d.write("C1", "=B1*D1/100");
+    d.write("C2", "=B2*D1/100");
+    d.styles.set(2, Box::new(Money { symbol: u.currency }));
+    let layout = Layout { heading: u.heading, columns: vec!["item".to_string(), u.column], footer: u.footer };
+    d.page(area("A1", "B2"), &layout);
+    d.total(area("C1", "C2"));
+}
+
+/// catalog names two ranges, adds up a range by its name and lists the names.
+pub fn catalog() {
+    
+    let mut d = Desk::new();
+    let f = receive(submit());
+    let u = unpack(attach());
+    d.write("A1", &f.score_a.to_string());
+    d.write("A2", &f.score_b.to_string());
+    d.write("B1", &f.count.to_string());
+    d.names.define(&u.alias, area("A1", "A2"));
+    d.names.define("visits", area("B1", "B1"));
+    d.sum("C1", &u.alias);
+    d.sum("C2", &u.wanted);
+    d.session.status(at("C1"));
+    d.list_names();
 }

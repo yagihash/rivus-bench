@@ -185,9 +185,9 @@ func (b back) Back(line, col int) (int, error) {
 	return b.exprs.Back(line, col)
 }
 
-// obs compiles the program with the driver and runs the pass loop with the values of truth.FlowSources. The call sites it returns are
-// in the lines and columns of the program on disk.
-func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
+// build compiles the program with the driver into a kernel file, and returns its path and, by file, the map of the columns of the copy
+// back to the program.
+func build(p *ptake.Program, root, tmp string) (string, map[string]back, error) {
 	dir := filepath.Join(tmp, p.Name+".src")
 	var imports, files []string
 	maps := map[string]back{}
@@ -197,11 +197,11 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		}
 		filled, err := fillProbes(p, f)
 		if err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 		filled, em, err := wrapExprs(f, filled)
 		if err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 		prefix, isPart := importProg, partOfRE.Match(filled)
 		if isPart {
@@ -209,14 +209,14 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		}
 		w, m, err := wrap.Dart([]byte(prefix + string(filled)))
 		if err != nil {
-			return prog.Obs{}, fmt.Errorf("%s: wrap: %w", f, err)
+			return "", nil, fmt.Errorf("%s: wrap: %w", f, err)
 		}
 		maps[f] = back{m, em}
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, f)), 0o755); err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 		if err := os.WriteFile(filepath.Join(dir, f), w, 0o644); err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 		files = append(files, f)
 		if !strings.HasPrefix(f, "fakes/") && !isPart {
@@ -224,7 +224,7 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		}
 	}
 	if p.Srcs[Main] == nil {
-		return prog.Obs{}, fmt.Errorf("program %s: no %s", p.Name, Main)
+		return "", nil, fmt.Errorf("program %s: no %s", p.Name, Main)
 	}
 	var scen []string
 	for _, s := range p.Reach.Scenarios {
@@ -232,27 +232,37 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	}
 	text := fmt.Sprintf(driver, strings.Join(imports, "\n"), strings.Join(scen, ", "), ptake.Quote(p.IDs("source")), ptake.Quote(files))
 	if err := os.WriteFile(filepath.Join(dir, "zz_driver.dart"), []byte(text), 0o644); err != nil {
-		return prog.Obs{}, err
+		return "", nil, err
 	}
 	abs, err := filepath.Abs(filepath.Join(root, "harness", "rt", "dart"))
 	if err != nil {
-		return prog.Obs{}, err
+		return "", nil, err
 	}
 	lv := strings.Join(strings.SplitN(strings.TrimPrefix(gen.DartSDK, "^"), ".", 3)[:2], ".")
 	cfg := fmt.Sprintf(`{"configVersion":2,"packages":[{"name":"rivus_bench_rt","rootUri":%q,"packageUri":"lib/","languageVersion":%q}]}`,
 		(&url.URL{Scheme: "file", Path: filepath.ToSlash(abs)}).String(), lv)
 	if err := os.MkdirAll(filepath.Join(dir, ".dart_tool"), 0o755); err != nil {
-		return prog.Obs{}, err
+		return "", nil, err
 	}
 	if err := os.WriteFile(filepath.Join(dir, ".dart_tool", "package_config.json"), []byte(cfg), 0o644); err != nil {
-		return prog.Obs{}, err
+		return "", nil, err
 	}
 	dill := filepath.Join(tmp, p.Name+".dill")
 	var errb bytes.Buffer
 	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, filepath.Join(dir, "zz_driver.dart"))
 	cmd.Stdout, cmd.Stderr = &errb, &errb
 	if err := cmd.Run(); err != nil {
-		return prog.Obs{}, fmt.Errorf("compile: %w\n%s", err, errb.Bytes())
+		return "", nil, fmt.Errorf("compile: %w\n%s", err, errb.Bytes())
+	}
+	return dill, maps, nil
+}
+
+// obs builds the program and runs the pass loop with the values of truth.FlowSources. The call sites it returns are in the lines and
+// columns of the program on disk.
+func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
+	dill, maps, err := build(p, root, tmp)
+	if err != nil {
+		return prog.Obs{}, err
 	}
 	run := func(vals []int) (prog.Obs, error) {
 		// The driver runs its scenario with each value one after the other, so a process takes as long as it has values: a fixed

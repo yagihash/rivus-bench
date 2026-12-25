@@ -11,8 +11,7 @@ import (
 )
 
 // edgeCtxs is the context table of docs/SPEC.md §8 read from the hops: an edge of a hop needs one of its contexts in ctxs. An edge
-// with several contexts is one that several rows of the table list. arg-param is in most rows of the table, so it decides none and is
-// not here.
+// with several contexts is one that several rows of the table list. An edge of programs.Edges that is not here is in noCtxEdges.
 var edgeCtxs = map[string][]string{
 	"dispatch":      {"iface", "bound-dyn"},
 	"generic-bind":  {"generic"},
@@ -26,10 +25,16 @@ var edgeCtxs = map[string][]string{
 	"ref-load":      {"ref"},
 	"chan-send":     {"chan", "mpsc"},
 	"chan-recv":     {"chan", "mpsc"},
-	"stream-add":    {"listen", "awaitfor"},
-	"stream-event":  {"listen", "awaitfor"},
+	"stream-add":    {"listen", "listen-async", "awaitfor"},
+	"stream-event":  {"listen", "listen-async", "awaitfor"},
 	"then-callback": {"then"},
 	"return-result": {"return", "go", "wg", "await", "then", "thread", "scope"},
+}
+
+// noCtxEdges are the edges that decide no context, each with its reason.
+var noCtxEdges = map[string]string{
+	"arg-param": "most rows of the table list it",
+	"unwind":    "not a step of the value: the function that the unwind of a try context runs (SPEC §8)",
 }
 
 // kindCtxs is the same for the implicit call that a hop is: the kind of the calls row at the hop's site and callee.
@@ -37,7 +42,22 @@ var kindCtxs = map[string][]string{
 	"go":           {"go", "wg", "chan"},
 	"thread-spawn": {"thread", "mpsc"},
 	"thread-scope": {"scope"},
-	"await-std":    {"then"},
+	"await-std":    {"then"}, // not of the streamEntries, see implicitCall.ctxs
+}
+
+// implicitCall is what the calls row of a hop says about an implicit call; the zero value is a hop that is none.
+type implicitCall struct{ Kind, ViaEntry string }
+
+// streamEntries are the entries of an await-std call to which SPEC gives no context: the SDK stream consumers that SPEC §3 names.
+var streamEntries = []string{"Stream.toList", "Stream.firstWhere"}
+
+// ctxs are the contexts of which a row with the call on its path names one. await-std is also the kind of the calls that the
+// streamEntries start, which ask for none; every other entry asks for then, also one that SPEC does not name.
+func (c implicitCall) ctxs() []string {
+	if c.Kind == "await-std" && slices.Contains(streamEntries, c.ViaEntry) {
+		return nil
+	}
+	return kindCtxs[c.Kind]
 }
 
 // position is a site or a callee that is in a file: <file>:<line>:<col>, then the callee's name. A callee of std is a name alone.
@@ -59,15 +79,15 @@ func (h hop) otherFileCtxs(lang string) []string {
 	return []string{"pkg"}
 }
 
-// checkCtxs checks that the ctxs of an entry of reach.json agree with its via, and that the program declares those of a reached entry
-// in uses.ctxs
-// (declared): lang is the program's language, hops are those of the via, in its order, and kinds are the implicit-call kinds of their calls ("" for a hop that is
-// none).
+// checkCtxs checks that the ctxs of an entry of reach.json agree with its via, and that the program declares those of a reached entry in
+// uses.ctxs (declared): lang is the program's language, hops are those of the via, in its order, and calls are the implicit calls that
+// those hops are.
 //
-// A context that a hop needs and ctxs does not have is an error. The other direction, a context that nothing on the path gives, cannot
-// be decided for a reached entry, and is not checked: via names only the layers that a template marks, not every step of the path, and
-// no edge gives call alone, nor does a path need a hop to go into another file or package. It is decided for a control, which has no path: its ctxs must be empty.
-func checkCtxs(lang, id string, declared []string, e programs.Entry, hops []hop, kinds []string) error {
+// A context that a hop needs and ctxs does not have is an error. The other direction, a context that nothing on the path gives, cannot be
+// decided for a reached entry, and is not checked: via names only the layers that a template marks, not every step of the path, and no
+// edge gives call alone, nor does a path need a hop to go into another file or package. It is decided for a control, which has no path:
+// its ctxs must be empty.
+func checkCtxs(lang, id string, declared []string, e programs.Entry, hops []hop, calls []implicitCall) error {
 	bad := func(why string) error {
 		return fmt.Errorf("%s: ctxs %v does not agree with via %v: %s", id, e.Ctxs, e.Via, why)
 	}
@@ -91,7 +111,7 @@ func checkCtxs(lang, id string, declared []string, e programs.Entry, hops []hop,
 	}
 	for i, h := range hops {
 		need(h.Edge+" hop", e.Via[i], edgeCtxs[h.Edge])
-		need(kinds[i]+" call", e.Via[i], kindCtxs[kinds[i]])
+		need(calls[i].Kind+" call", e.Via[i], calls[i].ctxs())
 		need(h.Edge+" hop into another file", e.Via[i], h.otherFileCtxs(lang))
 	}
 	if len(wrong) > 0 {
