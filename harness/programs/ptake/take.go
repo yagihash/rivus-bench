@@ -310,7 +310,7 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
-	calls, hops, kinds, err := p.calls(l, obs)
+	calls, hops, implicit, err := p.calls(l, obs)
 	if err != nil {
 		return nil, fmt.Errorf("program %s: %w", p.Name, err)
 	}
@@ -318,7 +318,7 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	var maps []map[string]any
 	var prs []pairs.Row
 	for _, e := range p.Reach.Reach {
-		row, err := p.row(l, e, hops[e.Scenario], kinds[e.Scenario], obs.Marks[e.Scenario+"--"+e.From+"--"+e.To])
+		row, err := p.row(l, e, hops[e.Scenario], implicit[e.Scenario], obs.Marks[e.Scenario+"--"+e.From+"--"+e.To])
 		if err != nil {
 			fail("%v", err)
 			continue
@@ -372,7 +372,7 @@ type hop struct {
 	Callee string `json:"callee,omitempty"`
 }
 
-func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds map[string]string, valueDependent bool) (map[string]any, error) {
+func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, implicit map[string]implicitCall, valueDependent bool) (map[string]any, error) {
 	id := e.Scenario + "--" + e.From + "--" + e.To
 	so, st, err := p.callAt("source", e.From)
 	if err != nil {
@@ -411,7 +411,7 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds
 		}
 		return row, checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, nil, nil)
 	}
-	hops, hopKinds := []hop{}, []string{}
+	hops, hopCalls := []hop{}, []implicitCall{}
 	for _, v := range e.Via {
 		la, want := programs.SplitVia(v)
 		m := p.Marker["layer "+la]
@@ -427,9 +427,9 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, kinds
 				return nil, fmt.Errorf("%s: the %s hop at %s (layer %q): %w (runs of %s)", id, h.Edge, h.Site, la, err, e.Scenario)
 			}
 		}
-		hops, hopKinds = append(hops, h), append(hopKinds, kinds[h.Site+" "+h.Callee])
+		hops, hopCalls = append(hops, h), append(hopCalls, implicit[h.Site+" "+h.Callee])
 	}
-	if err := checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, hops, hopKinds); err != nil {
+	if err := checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, hops, hopCalls); err != nil {
 		return nil, err
 	}
 	ctxs := append([]string{}, e.Ctxs...)
@@ -492,11 +492,11 @@ func line(m map[string]any) (string, error) {
 }
 
 // calls resolves the calls the runs of each scenario saw (the take of G13: from the flow runs) and returns the calls lines, and per
-// scenario the callees of each site, for the hop check, and the kind of each implicit call by "<site> <callee>", for the ctxs check.
-func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]string, map[string]map[string]string, error) {
+// scenario the callees of each site, for the hop check, and each implicit call by "<site> <callee>", for the ctxs check.
+func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]string, map[string]map[string]implicitCall, error) {
 	var lines []string
 	bySite := map[string]map[string][]string{}
-	kinds := map[string]map[string]string{}
+	implicit := map[string]map[string]implicitCall{}
 	for _, s := range p.Reach.Scenarios {
 		res, err := l.Resolve(p, s, obs.Calls[s])
 		if ne := (*truth.NotObservedError)(nil); errors.As(err, &ne) {
@@ -505,13 +505,13 @@ func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]s
 		if err != nil {
 			return nil, nil, nil, fmt.Errorf("%s: %w", s, err)
 		}
-		bySite[s], kinds[s] = map[string][]string{}, map[string]string{}
+		bySite[s], implicit[s] = map[string][]string{}, map[string]implicitCall{}
 		for _, r := range res {
 			site := fmt.Sprintf("%s:%d:%d", r.File, r.Line, r.Col)
 			m := map[string]any{"callee": r.Callee, "fixture": p.Name, "prog": l.Name + "-prog-" + p.Name, "scenario": s, "implicit": r.Implicit, "site": site}
 			if r.Kind != "" {
 				m["kind"] = r.Kind
-				kinds[s][site+" "+r.Callee] = r.Kind
+				implicit[s][site+" "+r.Callee] = implicitCall{r.Kind, r.ViaEntry}
 			}
 			if r.Stmt != 0 {
 				m["stmt"] = fmt.Sprintf("%s:%d:%d", r.File, r.Stmt, r.StmtCol)
@@ -533,7 +533,7 @@ func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]s
 		}
 	}
 	sort.Strings(lines)
-	return []byte(strings.Join(lines, "")), bySite, kinds, nil
+	return []byte(strings.Join(lines, "")), bySite, implicit, nil
 }
 
 // SortedKeys are the keys of m, sorted.
