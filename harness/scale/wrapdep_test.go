@@ -1,7 +1,10 @@
 package scale
 
 import (
+	"encoding/json"
 	"go/format"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -127,4 +130,29 @@ func TestWrapdepTableIsTaken(t *testing.T) {
 func TestWrapdepDartTableIsTaken(t *testing.T) {
 	testtool.Need(t, "dart")
 	wrapdepTaken(t, "dart")
+}
+
+// TestWrapdepCheckDependency: check-scale refuses a wrapdep program whose meta.json names another dependency than the language's, or
+// none, and says both. It fails before anything is built, so it needs no toolchain.
+func TestWrapdepCheckDependency(t *testing.T) {
+	const table = `the shape table says {"dir":"wraplib","kind":"module"} for go`
+	for name, c := range map[string]struct {
+		dep  *Dependency
+		want string
+	}{
+		"wrong value": {&Dependency{Dir: "wraplib", Kind: "crate"}, `dependency is {"dir":"wraplib","kind":"crate"}, ` + table},
+		"none":        {nil, "dependency is null, " + table},
+	} {
+		dir := t.TempDir()
+		meta, err := json.Marshal(Meta{Schema: Schema, Shape: "wrapdep", Lang: "go", N: 3, Dependency: c.dep})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, MetaFile), meta, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := CheckDir(dir); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: error %v, want %q", name, err, c.want)
+		}
+	}
 }
