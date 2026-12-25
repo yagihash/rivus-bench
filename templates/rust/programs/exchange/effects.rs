@@ -1,12 +1,13 @@
-// effects: the fake writes of the gateway and the member's end of the connection. Replies go over the network, the blotter into the
-// database, and the audit trail and the exposure report into files.
+// effects: the fake writes of the gateway and the member's end of the connection. Replies go over the network, the blotter and the
+// journal into the database, and the audit trail, the exposure report, the tape and the settlement into files.
 use crate::book::Order;
 use crate::fakes_conn::{Conn, Frame};
 use crate::fakes_db::{Db, Row};
 use crate::fakes_fs::Fs;
 use crate::frame::{self, to_bytes, to_text, Reframer};
 use crate::gateway::Out;
-use crate::reply::{parse_ack, parse_level, parse_reject, T_ACK, T_LEVEL, T_REJECT};
+use crate::ledger::Entry;
+use crate::reply::{parse_ack, parse_fill, parse_level, parse_reject, T_ACK, T_FILL, T_LEVEL, T_REJECT};
 
 pub struct Effects {
     conn: Conn,
@@ -45,6 +46,26 @@ impl Out for Effects {
         self.fs.append("exposure.txt", line);
         {{sink "k-expo"}}sink_string_at("k-expo", line);
     }
+
+    fn post(&mut self, e: &Entry) {
+        {{probe}}
+        self.db.insert(Row { key: e.seq, name: e.account.clone(), qty: e.amount, note: e.memo.clone() });
+        {{sink "k-led-acct"}}sink_string_at("k-led-acct", &format!("{} {}", e.account, e.asset));
+        {{sink "k-led-amt"}}sink_at("k-led-amt", e.amount);
+        {{sink "k-led-memo"}}sink_string_at("k-led-memo", &e.memo);
+    }
+
+    fn print(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("tape.csv", line);
+        {{sink "k-tape"}}sink_string_at("k-tape", line);
+    }
+
+    fn settle(&mut self, line: &str) {
+        {{probe}}
+        self.fs.append("settlement.txt", line);
+        {{sink "k-net"}}sink_string_at("k-net", line);
+    }
 }
 
 /// receive is the member's end of the connection: it reads the replies and shows each on the screen.
@@ -79,6 +100,14 @@ fn show(f: &frame::Frame) {
             if let Some(m) = {{layer "glv"}}parse_level(&f.body) {
                 {{sink "k-lvl-px"}}sink_at("k-lvl-px", m.price);
                 {{sink "k-lvl-qty"}}sink_at("k-lvl-qty", m.qty);
+            }
+        }
+        T_FILL => {
+            if let Some(m) = {{layer "gfl"}}parse_fill(&f.body) {
+                {{sink "k-fill-ref"}}sink_string_at("k-fill-ref", &m.reference);
+                {{sink "k-fill-st"}}sink_string_at("k-fill-st", &m.state);
+                {{sink "k-fill-px"}}sink_at("k-fill-px", m.price);
+                {{sink "k-fill-qty"}}sink_at("k-fill-qty", m.qty);
             }
         }
         _ => {}

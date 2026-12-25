@@ -9,12 +9,14 @@ pub const T_CANCEL: u8 = b'C';
 pub const T_CANCEL_ALL: u8 = b'K';
 pub const T_DEPTH: u8 = b'D';
 pub const T_EXPOSURE: u8 = b'E';
+pub const T_CLOSE: u8 = b'Z';
 
 const W_ACCOUNT: usize = 8;
 const W_OWNER: usize = 16;
 pub const W_REF: usize = 12;
 const W_SYMBOL: usize = 8;
 const W_NOTE: usize = 16;
+const W_DAY: usize = 12;
 
 /// Message is anything that can be put on the wire.
 pub trait Message {
@@ -235,5 +237,26 @@ pub fn parse_exposure(body: &[u8]) -> Option<Exposure> {
     {{probe}}
     let mut d = Decoder::new(body);
     let m = Exposure { account: d.text(W_ACCOUNT) };
+    (!d.bad).then_some(m)
+}
+
+/// Close asks for the settlement of the day.
+pub struct Close {
+    pub day: String,
+}
+
+impl Message for Close {
+    fn encode(&self) -> Vec<u8> {
+        {{probe}}
+        let mut e = Encoder::new();
+        e.{{layer "cdy"}}text(&self.day, W_DAY);
+        e.{{layer "kfr"}}frame(T_CLOSE)
+    }
+}
+
+pub fn parse_close(body: &[u8]) -> Option<Close> {
+    {{probe}}
+    let mut d = Decoder::new(body);
+    let m = Close { {{layer "pdy"}}day: d.text(W_DAY) };
     (!d.bad).then_some(m)
 }
