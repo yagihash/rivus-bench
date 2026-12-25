@@ -601,7 +601,6 @@
       "Implementation",
       "IteratorLoopExpression",
       "IfExpression",
-      "IfLetExpression",
       "StructExpression",
       "CallExpression"
     ],

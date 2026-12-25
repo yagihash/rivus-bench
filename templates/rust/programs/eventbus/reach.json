@@ -10,7 +10,7 @@
       "TraitObjectType",
       "Implementation",
       "IteratorLoopExpression",
-      "PredicatePatternLoopExpression",
+      "PredicateLoopExpression",
       "IfExpression",
       "StructExpression",
       "CallExpression"

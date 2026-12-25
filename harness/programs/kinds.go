@@ -12,6 +12,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 // kindsJob is one program whose uses.kinds wait for the lister: Dart starts one process for all programs of a command.
@@ -22,15 +24,19 @@ type kindsJob struct {
 }
 
 // checkKinds checks uses.kinds against the generated text: Go with go/ast, Dart with grammar/dart/bin/source_kinds.dart (the pinned
-// analyzer). Rust has no parser of the source in the harness: its kinds stay a declared list (Meta.KindsFrom says so). For Dart the
-// check is deferred: it returns a job for checkDartKinds.
-func checkKinds(lang, name string, m *Meta, files map[string][]byte) ([]string, *kindsJob) {
-	ext := map[string]string{"go": ".go", "dart": ".dart"}[lang]
+// analyzer). For Dart the check is deferred: it returns a job for checkDartKinds. Rust has no parser of the source in the harness: only
+// the names are checked, against grammar/rust/kinds.txt under root; whether a kind is in the text is not, so its kinds stay a declared
+// list (Meta.KindsFrom says so).
+func checkKinds(root, lang, name string, m *Meta, files map[string][]byte) ([]string, *kindsJob) {
+	ext := map[string]string{"go": ".go", "dart": ".dart", "rust": ".rs"}[lang]
 	if ext == "" {
 		return nil, nil
 	}
 	if len(m.Uses.Kinds) == 0 {
 		return []string{"uses.kinds: empty (a program lists the syntax kinds it contains)"}, nil
+	}
+	if lang == "rust" {
+		return checkRustKindNames(root, m.Uses.Kinds), nil
 	}
 	text := map[string][]byte{} // the program's own files, not the fakes
 	for _, f := range m.Files {
@@ -43,6 +49,25 @@ func checkKinds(lang, name string, m *Meta, files map[string][]byte) ([]string, 
 	}
 	have, err := goKinds(text)
 	return compareKinds(m.Uses.Kinds, have, err), nil
+}
+
+// checkRustKindNames: a program writes a kind as the part of a kinds.txt line (<chapter>.<Kind>) after the last dot.
+func checkRustKindNames(root string, want []string) []string {
+	lines, err := table.LoadKinds(filepath.Join(root, "grammar", "rust", "kinds.txt"))
+	if err != nil {
+		return []string{"uses.kinds: " + err.Error()}
+	}
+	have := map[string]bool{}
+	for _, l := range lines {
+		have[l[strings.LastIndex(l, ".")+1:]] = true
+	}
+	var errs []string
+	for _, k := range want {
+		if !have[k] {
+			errs = append(errs, fmt.Sprintf("uses.kinds: %s is not a kind of grammar/rust/kinds.txt", k))
+		}
+	}
+	return errs
 }
 
 func compareKinds(want, have []string, err error) []string {

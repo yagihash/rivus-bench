@@ -29,7 +29,7 @@ func root(t *testing.T, edit func(string) string) string {
 		t.Setenv("CARGO_HOME", t.TempDir())
 	}
 	root := t.TempDir()
-	for _, f := range []string{"harness", "rust-toolchain.toml"} {
+	for _, f := range []string{"grammar", "harness", "rust-toolchain.toml"} {
 		abs, err := filepath.Abs(filepath.Join("..", "..", "..", f))
 		if err == nil {
 			err = os.Symlink(abs, filepath.Join(root, f))
