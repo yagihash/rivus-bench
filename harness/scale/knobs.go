@@ -89,6 +89,9 @@ var Knobs = []Knob{
 	{Flag: "calls", Min: 1, Def: 1, Max: 8, Shapes: []string{"ctxscc"}},                                                       // calls into the group per function
 	{Flag: "places", Min: 1, Def: 8, Max: MaxPlaces, Shapes: []string{"hooks"}},                                               // stirring calls
 	{Flag: "per-func", Min: 1, Def: 100, Max: MaxPlaces, Shapes: []string{"hooks"}},                                           // stirring calls per function
+	// visitor: node kinds, each a node class and a visit method of every visitor; whether the visitor changes at every node
+	{Flag: "kinds", Min: 2, Def: 4, Max: 64, Shapes: []string{"visitor"}, TimesN: maxVisitorMethods},
+	{Flag: "switch", Min: 0, Def: 0, Max: 1, Shapes: []string{"visitor"}},
 }
 
 // Help is the text of the knob's flag: the shapes that take it, the languages that have those shapes, its range and default, and its

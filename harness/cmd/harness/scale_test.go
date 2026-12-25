@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -43,7 +44,8 @@ func TestScaleCLIRefusals(t *testing.T) {
 	}
 }
 
-// TestScaleKnobHelp: the flag help names the shapes and languages of each knob, and the real range of -filled.
+// TestScaleKnobHelp: the flag help names the shapes and languages of each knob, and the real range of -filled; a
+// size flag says its default once.
 func TestScaleKnobHelp(t *testing.T) {
 	var out, errb bytes.Buffer
 	runScale("gen-scale", []string{"-h"}, &out, &errb)
@@ -54,5 +56,8 @@ func TestScaleKnobHelp(t *testing.T) {
 		if !strings.Contains(errb.String(), want) {
 			t.Errorf("help does not have %q:\n%s", want, errb.String())
 		}
+	}
+	if regexp.MustCompile(`default \d+\) \(default `).Match(errb.Bytes()) { // Help's, then the flag package's
+		t.Errorf("a default is said twice:\n%s", errb.String())
 	}
 }

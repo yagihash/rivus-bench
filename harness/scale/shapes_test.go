@@ -60,6 +60,11 @@ func TestShapeCounts(t *testing.T) {
 		"adapters": func(n int) c { return c{n + 3, n + 1, 3, 2, 2, 2} },
 		// funnel: a function per call site, run and one level at the default; the sources of sites 0, 1 and N-1; see funnel_test.go
 		"funnel": func(n int) c { return c{n + 2, 0, 3, 2, 2, 2} },
+		// visitor at K=4: the 4N visit methods and five accept; N+1 sources and 2N+1 sinks, of which the N spare ones are dry; see
+		// visitor_test.go for the positives
+		"visitor": func(n int) c {
+			return c{4*n + 5, n + 7, n + 1, 2*n + 1, map[int]int{3: 6, 12: 34}[n], 2*n + 1}
+		},
 		// unwind: a function per level, the builder's constructor, element and cur, and u0; see unwind_test.go
 		"unwind": func(n int) c { return c{n + 4, 3, 3, 3, 3, 3} },
 	}
@@ -358,7 +363,7 @@ func legacyRows(s Shape, n int, lane string) []Flow {
 
 func TestOldShapesRowsUnchanged(t *testing.T) {
 	for _, s := range ShapeTables {
-		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" || s.Name == "ctxscc" || s.Name == "hooks" || s.Name == "wrapdep" { // shapes with dry sinks came later
+		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" || s.Name == "ctxscc" || s.Name == "hooks" || s.Name == "wrapdep" || s.Name == "visitor" { // shapes with dry sinks came later
 			continue
 		}
 		for _, n := range []int{3, 12, 50} {

@@ -14,7 +14,7 @@ import (
 
 // runScale is gen-scale and check-scale.
 //
-//	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-api M] [-fields F] [-nest D] [-hops H] [-rebuild R] [-filled K] [-levels L] [-depth D] [-closures C] [-calls K] [-places P] [-per-func Q] [-wrap-arg lane|wide] [-rewrap R] [-place app|dep] [-siblings W] [-throw yes|no] [-hooks H] [-preds Q] [-captures M] [-root .]
+//	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-api M] [-fields F] [-nest D] [-hops H] [-rebuild R] [-filled K] [-levels L] [-depth D] [-closures C] [-calls K] [-places P] [-per-func Q] [-wrap-arg lane|wide] [-rewrap R] [-place app|dep] [-siblings W] [-throw yes|no] [-hooks H] [-preds Q] [-captures M] [-kinds K] [-switch S] [-root .]
 //	harness gen-scale -committed -lang L [-root .]
 //	harness check-scale -lang L [-only globs] [-root .]
 //	harness check-scale -dir dir
@@ -32,7 +32,7 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 	api := fs.Int("api", 0, "gen-scale: API functions the application calls (bigdep; 0 is the default, max(2, min(24, N/2)))")
 	knobs := map[string]*int{} // the size flags of scale.Knobs, set only when given
 	for _, k := range scale.Knobs {
-		knobs[k.Flag] = fs.Int(k.Flag, k.Def, "gen-scale: "+k.Help())
+		knobs[k.Flag] = fs.Int(k.Flag, 0, "gen-scale: "+k.Help()) // 0: Help says the default, and only a given value is used
 	}
 	wrapArg := fs.String("wrap-arg", "", "gen-scale: wrap, what the request is: lane (the default) or wide (then the knobs of wide apply)")
 	place := fs.String("place", "", "gen-scale: -shape adapters, unwind, tables or funnel, where the library stands: app (the default) or dep, a dependency")

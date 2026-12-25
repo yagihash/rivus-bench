@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel", "visitor"}
 )
 
 // The values of -place.
@@ -104,6 +104,7 @@ type Meta struct {
 	FlowSources []int       `json:"flow_sources"`
 	Hooks       int         `json:"hooks,omitempty"` // tables only: -hooks H
 	Hops        int         `json:"hops,omitempty"`  // wide and wrap -wrap-arg wide: -hops H
+	Kinds       int         `json:"kinds,omitempty"` // visitor only: -kinds K
 	Lang        string      `json:"lang"`
 	LangVersion string      `json:"lang_version"`
 	Levels      int         `json:"levels,omitempty"` // wrap and funnel: -levels L
@@ -121,6 +122,7 @@ type Meta struct {
 	Schema      int         `json:"schema"`
 	Shape       string      `json:"shape"`
 	Siblings    int         `json:"siblings,omitempty"` // unwind only: -siblings W
+	Switch      int         `json:"switch,omitempty"`   // visitor only: -switch 1, left out at 0
 	Throw       string      `json:"throw,omitempty"`    // unwind only: -throw, "yes" or "no"
 	Toolchain   string      `json:"toolchain"`
 	Types       []string    `json:"types"`
@@ -404,6 +406,10 @@ func Generate(o Options) (Program, error) {
 			if v != k.Def { // left out at the default
 				meta.PerFunc = v
 			}
+		case "kinds":
+			meta.Kinds = v
+		case "switch":
+			meta.Switch = v
 		}
 	}
 	if o.wrapWide() {

@@ -104,7 +104,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind, tables and funnel.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind, tables, funnel and visitor.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -172,6 +172,8 @@ var ShapeTables = []Shape{
 	tables(nil),
 	// funnel: see funnel.
 	funnel(nil),
+	// visitor: see visitor.
+	visitor(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -949,4 +951,74 @@ func twice() Shape {
 	return Shape{Name: "twice", Functions: plus(2), Types: fixed(0), Sources: fixed(2), Sinks: fixed(1), RunMaxN: twiceRunMaxN,
 		RunMaxWhy: "the run time of the program doubles with each level",
 		Reach:     func(int) []Reach { return []Reach{{Src: 0, Sink: 0}} }}
+}
+
+// The program of visitor: K node classes (-kinds), accept(v, x) of kind k calling the method of v for kind k, and N visitor classes,
+// each with all K methods. The tree is a fixed chain of one node of each kind, from kind 0 down, ending in a leaf that returns x, so the
+// recursion is 2K calls deep at any N; by declared types the methods of all visitors and kinds form one group.
+//
+// Every method calls accept of its node's child with its own receiver. In visitor i only the method of kind visitorKind(i, K) is the
+// active one, the others return what the child returns. The active one takes r from the child, records r at sink i and its spare
+// field, which nothing writes, at sink visitorSpare(n, i), and returns r + source(i), or, in a dead visitor, source(i) alone. The
+// driver takes x := source(n), walks the tree with visitor 0 to n-1, each from the value the one before returned, and records the
+// last value at sink visitorFinal(n).
+//
+// With -switch 1 the visitor changes at every node: a method hands its child not its receiver but the next one (visitorNext), and
+// every accept and method also takes t, the visitor whose active method does its work. Walk i starts at visitor visitorStart(i, K)
+// with t = i, so visitor i meets the node of its kind. Before those walks, one walk from each visitor with t = -1 and a literal
+// value, the result dropped, so that every method runs.
+
+// maxVisitorMethods caps -n times -kinds of visitor, the visit methods of one lane.
+const maxVisitorMethods = 100000
+
+// visitorKind is the kind of the one active method of visitor i of k kinds.
+func visitorKind(i, k int) int { return i % k }
+
+// visitorDead says that the active method of visitor i drops the value of its child.
+func visitorDead(i int) bool { return i%5 == 1 }
+
+// visitorStart is the visitor that walk i starts at with -switch 1.
+func visitorStart(i, k int) int { return i - i%k }
+
+// visitorNext is the visitor that visitor i of n hands its child with -switch 1.
+func visitorNext(n, i int) int { return (i + 1) % n }
+
+// visitorFinal is the sink of the value the last walk returns, and visitorSpare the sink of the spare field of visitor i. Source i
+// (below n) is visitor i's, sink i too, and source n is the value the first walk starts from.
+func visitorFinal(n int) int    { return n }
+func visitorSpare(n, i int) int { return n + 1 + i }
+
+// visitor makes the table of the shape for the size knobs k (nil is the defaults). Sink i, and the final sink as sink n, takes the
+// value as it is after the walks of visitors 0 to i-1, so it is reached by the sources d to i-1, d the last dead visitor below i, and
+// without one by the sources 0 to i-1 and source n. The spare sinks are dry. Neither -kinds nor -switch changes this.
+//
+// Functions are the n*K visit methods and the accept of the K node classes and of the leaf; a renderer adds the drivers. The types are
+// the two interfaces, the n visitors, the K node classes and the leaf.
+func visitor(k KnobSet) Shape {
+	kinds := k.Knob("kinds")
+	return Shape{Name: "visitor",
+		Functions: func(n int) int { return n*kinds + kinds + 1 }, Types: func(n int) int { return n + kinds + 3 },
+		Sources: plus(1), Sinks: func(n int) int { return 2*n + 1 },
+		Units: func(n int) (u []Unit) {
+			for i := range n {
+				u = append(u, Unit{Sources: []int{i}, Sinks: []int{i, visitorSpare(n, i)}})
+			}
+			return
+		},
+		Reach: func(n int) (r []Reach) {
+			dead := -1
+			for i := range n + 1 { // sink i; i = n is the final one
+				if dead < 0 {
+					r = append(r, Reach{Src: n, Sink: i})
+				}
+				for src := max(dead, 0); src < i; src++ {
+					r = append(r, Reach{Src: src, Sink: i})
+				}
+				if i < n && visitorDead(i) {
+					dead = i
+				}
+			}
+			return
+		},
+		WithKnobs: visitor}
 }
