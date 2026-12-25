@@ -275,11 +275,34 @@ func TestGenerateRejects(t *testing.T) {
 }
 
 func TestCheckKindsEmpty(t *testing.T) {
-	errs, _ := checkKinds("go", "p", &Meta{}, nil)
-	if len(errs) != 1 || !strings.Contains(errs[0], "uses.kinds: empty") {
-		t.Fatal(errs)
+	for _, lang := range []string{"go", "rust"} {
+		errs, _ := checkKinds("", lang, "p", &Meta{}, nil)
+		if len(errs) != 1 || !strings.Contains(errs[0], "uses.kinds: empty") {
+			t.Fatal(lang, errs)
+		}
 	}
-	if errs, job := checkKinds("rust", "p", &Meta{}, nil); errs != nil || job != nil {
-		t.Fatal(errs, job)
+}
+
+func TestRustKindNames(t *testing.T) {
+	root := t.TempDir()
+	for f, text := range map[string]string{
+		"grammar/rust/kinds.txt":               "expressions/if-expr.IfExpression\n",
+		"templates/rust/programs/p/reach.json": `{"uses": {"kinds": ["IfExpression", "IfLetExpression"]}}`,
+	} {
+		p := filepath.Join(root, f)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, errs, err := Generate(root, "rust")
+	if err != nil {
+		t.Fatal(err)
+	}
+	all := strings.Join(errs, "\n")
+	if !strings.Contains(all, "programs/rust/p: uses.kinds: IfLetExpression is not a kind") || strings.Contains(all, "IfExpression is not") {
+		t.Fatal(all)
 	}
 }

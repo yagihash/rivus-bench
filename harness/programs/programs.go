@@ -371,7 +371,7 @@ func genOne(root, lang, name string, fakes map[string][]byte, files map[string][
 		meta.Fakes = append(meta.Fakes, f)
 	}
 	errs := r.Check(lang, meta.Markers)
-	kerrs, job := checkKinds(lang, name, &meta, files)
+	kerrs, job := checkKinds(root, lang, name, &meta, files)
 	errs = append(errs, kerrs...)
 	for i, e := range errs {
 		errs[i] = fmt.Sprintf("programs/%s/%s: %s", lang, name, e)
