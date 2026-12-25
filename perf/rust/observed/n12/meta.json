@@ -1,0 +1,1 @@
+{"chain":1,"complete":true,"counts":{"files":9,"functions":114,"lines":1172,"rows":48,"sinks":24,"sources":24,"types":32},"flow_sources":[-1,6,-37,1000],"lang":"rust","lang_version":"2024","n":12,"per_file":5,"reads":1,"schema":1,"shape":"observed","toolchain":"1.100.0 (0ef1bc386 2026-11-09)","types":["int","string"]}

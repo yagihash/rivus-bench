@@ -76,7 +76,7 @@ func TestObservedRuns(t *testing.T) {
 	}
 }
 
-// TestObservedCommitted: every knob has its default at its minimum, so there is no n3-min; Rust does not have the shape.
+// TestObservedCommitted: every knob has its default at its minimum, so there is no n3-min.
 func TestObservedCommitted(t *testing.T) {
 	var dirs []string
 	for _, tg := range Committed(repoRoot(t)) {
@@ -85,7 +85,8 @@ func TestObservedCommitted(t *testing.T) {
 		}
 	}
 	want := "perf/dart/observed/n12 perf/dart/observed/n3 perf/dart/observed/n3-c8 perf/dart/observed/n3-r2 perf/dart/observed/n6 " +
-		"perf/go/observed/n12 perf/go/observed/n3 perf/go/observed/n3-c8 perf/go/observed/n3-r2 perf/go/observed/n6"
+		"perf/go/observed/n12 perf/go/observed/n3 perf/go/observed/n3-c8 perf/go/observed/n3-r2 perf/go/observed/n6 " +
+		"perf/rust/observed/n12 perf/rust/observed/n3 perf/rust/observed/n3-c8 perf/rust/observed/n3-r2 perf/rust/observed/n6"
 	if got := strings.Join(dirs, " "); got != want {
 		t.Errorf("Committed = %s", got)
 	}
@@ -103,7 +104,6 @@ func TestObservedRefusals(t *testing.T) {
 		{"reads 0", func(o *Options) { o.Knobs = KnobSet{"reads": 0} }, "-reads 0: must be from 1 to 2"},
 		{"reads 3", func(o *Options) { o.Knobs = KnobSet{"reads": 3} }, "-reads 3: must be from 1 to 2"},
 		{"pkgs", func(o *Options) { o.Pkgs = 2 }, "only chain and dispatch"},
-		{"rust", func(o *Options) { o.Lang = "rust" }, "shape observed is Go and Dart only"},
 		{"chain on cursors", func(o *Options) { o.Shape = "cursors"; o.Knobs = KnobSet{"chain": 2} }, "only observed takes it"},
 	} {
 		o := ok
