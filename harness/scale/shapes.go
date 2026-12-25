@@ -1115,7 +1115,7 @@ func cursorsCase(i int) int { return i % 3 }
 // implementations and the node of the linked one.
 func cursors(k KnobSet) Shape {
 	impls := k.Knob("impls")
-	return Shape{Name: "cursors", Langs: []string{"go"}, // Dart and Rust follow, a renderer at a time
+	return Shape{Name: "cursors", Langs: []string{"go", "dart"}, // Rust follows with its renderer
 		Functions: func(n int) int { return n + 2*impls }, Types: fixed(impls + 2),
 		Sources: plus(0), Sinks: plus(0),
 		Units: func(n int) (u []Unit) {
