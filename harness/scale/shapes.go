@@ -1155,12 +1155,9 @@ func cursors(k KnobSet) Shape {
 //
 // Functions are the N columns, the getter and refresh of every computed value, and follow, the getter and setter of Item and
 // refresh of Watch; a renderer adds the drivers. Types are Follower, Item, Watch and the N*C classes of the computed values.
-//
-// The shape is for Go and Dart for now: Rust is not written yet.
 func observed(k KnobSet) Shape {
 	chain := k.Knob("chain")
 	s := mkDiagonal("observed", func(n int) int { return n*(2*chain+1) + 4 }, func(n int) int { return n*chain + 3 }, plus(0))
-	s.Langs = []string{"go", "dart"}
 	s.OwnSink = func(n, src int) int { return src }
 	s.WithKnobs = observed
 	return s
