@@ -208,7 +208,7 @@
     {"scenario": "catalog", "from": "s-raise", "to": "k-error", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
     {"scenario": "statement", "from": "s-count", "to": "k-page", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
     {"scenario": "intake", "from": "s-rate", "to": "k-grid", "reached": false, "reason": "other-field"},
-    {"scenario": "catalog", "from": "s-scorea", "to": "k-error", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the sheet reads the text of any number, so the write of this value is not refused and its error branch is not taken"},
+    {"scenario": "catalog", "from": "s-scorea", "to": "k-error", "reached": false, "reason": "dead-branch"},
     {"scenario": "revise", "from": "s-target", "to": "k-status", "reached": false, "reason": "other-field"},
     {"scenario": "catalog", "from": "s-price", "to": "k-names", "reached": false, "reason": "other-field"},
     {"scenario": "catalog", "from": "s-scorea", "to": "k-names", "reached": false, "reason": "other-field"},
