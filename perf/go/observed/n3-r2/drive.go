@@ -1,0 +1,21 @@
+package main
+
+func drivePart0() {
+	column0()
+	column1()
+	column2()
+}
+
+func drive() {
+	drivePart0()
+}
+
+func s_drivePart0() {
+	s_column0()
+	s_column1()
+	s_column2()
+}
+
+func s_drive() {
+	s_drivePart0()
+}
