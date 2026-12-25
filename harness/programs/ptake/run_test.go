@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -101,6 +102,42 @@ func TestWorkersLocalCap(t *testing.T) {
 		t.Setenv("CI", ci)
 		if n := workers(); n != want {
 			t.Errorf("CI=%q: %d processes at once, want %d", ci, n, want)
+		}
+	}
+}
+
+// The first scenario that fails or times out ends the pass: the hanging processes are killed, no other one starts, and the error names
+// that scenario and not a killed one.
+func TestRunDriverStopsAtFirstFailure(t *testing.T) {
+	old := truth.JobsFlag
+	defer func() { truth.JobsFlag = old }()
+	truth.JobsFlag = 2
+	for _, c := range []struct {
+		name    string
+		timeout time.Duration
+		fail    string // the scenario that fails at once; the others hang
+		want    string
+	}{
+		{"failure", time.Minute, "s1", "scenario s1:"},
+		{"timeout", 500 * time.Millisecond, "", "scenario s"},
+	} {
+		var started atomic.Int32
+		begin := time.Now()
+		_, err := RunDriver(c.timeout, []int{1}, []string{"s0", "s1", "s2", "s3", "s4", "s5"}, func(ctx context.Context, _, scenario string) *exec.Cmd {
+			started.Add(1)
+			if scenario == c.fail {
+				return exec.CommandContext(ctx, "false")
+			}
+			return exec.CommandContext(ctx, "sleep", "30")
+		})
+		if err == nil || !strings.Contains(err.Error(), c.want) || strings.Count(err.Error(), "scenario ") != 1 {
+			t.Errorf("%s: want one scenario, %q, in the error, got %v", c.name, c.want, err)
+		}
+		if d := time.Since(begin); d > 10*time.Second {
+			t.Errorf("%s: the pass took %v", c.name, d)
+		}
+		if n := started.Load(); n > 2 {
+			t.Errorf("%s: %d processes started, want those of the two workers only", c.name, n)
 		}
 	}
 }
