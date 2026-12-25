@@ -265,17 +265,6 @@
       "IfStmt",
       "ReturnStmt",
       "CallExpr"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "file",
-      "iface",
-      "pkg",
-      "ref",
-      "return"
     ]
   },
   "uses_kinds": "source"

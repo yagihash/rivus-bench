@@ -409,15 +409,6 @@
       "ForStatement",
       "IfStatement",
       "StringInterpolation"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "field",
-      "generic",
-      "iface",
-      "pkg",
-      "return"
     ]
   },
   "uses_kinds": "source"

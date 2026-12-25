@@ -218,18 +218,6 @@
       "IfStmt",
       "ReturnStmt",
       "UnaryExpr"
-    ],
-    "ctxs": [
-      "call",
-      "chan",
-      "closure",
-      "elem",
-      "field",
-      "file",
-      "go",
-      "iface",
-      "pkg",
-      "return"
     ]
   },
   "uses_kinds": "source"

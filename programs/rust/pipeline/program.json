@@ -419,17 +419,6 @@
       "StructBase",
       "IfExpression",
       "GenericParams"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "generic",
-      "iface",
-      "pkg",
-      "ref",
-      "return"
     ]
   },
   "uses_kinds": "declared"

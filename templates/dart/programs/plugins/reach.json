@@ -13,15 +13,6 @@
       "ForStatement",
       "IfStatement",
       "StringInterpolation"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "field",
-      "generic",
-      "iface",
-      "pkg",
-      "return"
     ]
   },
   "layers": {
@@ -52,12 +43,6 @@
         "send=Logged.send",
         "inner=FilePlug.send",
         "file"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -68,12 +53,6 @@
       "via": [
         "send=Logged.send",
         "log"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -87,15 +66,6 @@
         "pstore",
         "pload",
         "file"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "field",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -107,12 +77,6 @@
         "send=Logged.send",
         "inner=DbPlug.send",
         "db"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -123,12 +87,6 @@
       "via": [
         "send=Logged.send",
         "log"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -140,12 +98,6 @@
         "send=Logged.send",
         "inner=FilePlug.send",
         "file"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -157,12 +109,6 @@
         "send=Logged.send",
         "inner=NetPlug.send",
         "net"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -173,12 +119,6 @@
       "via": [
         "send=Logged.send",
         "log"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -191,14 +131,6 @@
         "astore",
         "aload",
         "net"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "field",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -209,12 +141,6 @@
       "via": [
         "send=Logged.send",
         "log"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -226,12 +152,6 @@
         "tstore",
         "tload",
         "log"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -242,12 +162,6 @@
       "via": [
         "send=Logged.send",
         "log"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -259,12 +173,6 @@
         "send=Logged.send",
         "inner=NetPlug.send",
         "net"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -276,12 +184,6 @@
         "send=Logged.send",
         "inner=DbPlug.send",
         "db"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -292,12 +194,6 @@
       "via": [
         "send=Logged.send",
         "log"
-      ],
-      "ctxs": [
-        "call",
-        "field",
-        "iface",
-        "pkg"
       ]
     },
     {

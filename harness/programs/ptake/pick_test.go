@@ -1,7 +1,6 @@
 package ptake
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/programs"
@@ -35,12 +34,32 @@ func TestPickCallee(t *testing.T) {
 	}
 }
 
-// A program with an async context in uses.ctxs is taken 3 times; one without, once.
+// A program that declares an async implicit call or layer is taken 3 times; one without, once.
 func TestRuns(t *testing.T) {
-	for ctxs, want := range map[string]int{"call": 1, "return": 1, "call,chan": 3, "listen": 3, "mpsc": 3, "scope": 3} {
-		p := &Program{Reach: &programs.Reach{Uses: programs.Uses{Ctxs: strings.Split(ctxs, ",")}}}
-		if got := p.runs(); got != want {
-			t.Errorf("ctxs %s: %d runs, want %d", ctxs, got, want)
+	for _, c := range []struct {
+		kind, edge string
+		want       int
+	}{
+		{"call", "return-result", 1}, {"std-callback", "capture", 1},
+		{"go", "", 3}, {"thread-spawn", "", 3}, {"thread-scope", "", 3}, {"await-std", "", 3},
+		{"", "chan-send", 3}, {"", "chan-recv", 3}, {"", "stream-add", 3}, {"", "stream-event", 3}, {"", "then-callback", 3},
+	} {
+		p := &Program{Reach: &programs.Reach{ImplicitCalls: []string{c.kind}, Layers: map[string]string{"a": c.edge}}}
+		if got := p.runs(); got != c.want {
+			t.Errorf("kind %q edge %q: %d runs, want %d", c.kind, c.edge, got, c.want)
+		}
+	}
+}
+
+// The committed programs that declared an async context, when reach.json still did (uses.ctxs), are still taken 3 times.
+func TestRunsCommitted(t *testing.T) {
+	for _, lang := range []string{"go", "dart", "rust"} {
+		r, err := programs.LoadReach("../../../templates/" + lang + "/programs/eventbus/reach.json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := (&Program{Reach: r}).runs(); got != 3 {
+			t.Errorf("%s eventbus: %d runs, want 3", lang, got)
 		}
 	}
 }

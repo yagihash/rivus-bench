@@ -17,16 +17,6 @@
    "ClassDeclaration",
    "GenericTypeAlias",
    "RecordLiteral"
-  ],
-  "ctxs": [
-   "call",
-   "closure",
-   "elem",
-   "field",
-   "file",
-   "iface",
-   "pkg",
-   "return"
   ]
  },
  "layers": {
@@ -73,14 +63,6 @@
     "limr",
     "logr",
     "write"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -97,15 +79,6 @@
     "limr",
     "logr",
     "size"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -119,15 +92,6 @@
     "authn",
     "limn",
     "route"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -140,15 +104,6 @@
     "logn",
     "bset",
     "ulog"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -167,14 +122,6 @@
     "limr",
     "logr",
     "write"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -193,15 +140,6 @@
     "limr",
     "logr",
     "size"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -211,14 +149,6 @@
    "reached": true,
    "via": [
     "recn"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -237,14 +167,6 @@
     "limr",
     "logr",
     "write"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -263,15 +185,6 @@
     "limr",
     "logr",
     "size"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -282,14 +195,6 @@
    "via": [
     "recn",
     "logn"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -300,14 +205,6 @@
    "via": [
     "recn",
     "logn"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -318,13 +215,6 @@
    "implicit": true,
    "via": [
     "logr"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -336,14 +226,6 @@
    "via": [
     "logr",
     "size"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -354,13 +236,6 @@
    "via": [
     "logr",
     "write"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "file",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -499,14 +374,6 @@
     "tnext",
     "tout",
     "tread"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "pkg"
    ]
   },
   {

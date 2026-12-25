@@ -14,17 +14,6 @@
    "IfExpression",
    "StructExpression",
    "CallExpression"
-  ],
-  "ctxs": [
-   "call",
-   "closure",
-   "elem",
-   "field",
-   "file",
-   "generic",
-   "iface",
-   "pkg",
-   "return"
   ]
  },
  "layers": {
@@ -62,14 +51,6 @@
    "via": [
     "enc=UserCodec::enc",
     "put"
-   ],
-   "ctxs": [
-    "call",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -82,15 +63,6 @@
     "tadd",
     "tover",
     "tget"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -101,14 +73,6 @@
    "via": [
     "enc=UserCodec::enc",
     "put"
-   ],
-   "ctxs": [
-    "call",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -119,12 +83,6 @@
    "via": [
     "tset",
     "tload"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "generic",
-    "pkg"
    ]
   },
   {
@@ -135,14 +93,6 @@
    "via": [
     "enc=OrderCodec::enc",
     "put"
-   ],
-   "ctxs": [
-    "call",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -154,15 +104,6 @@
     "enc=OrderCodec::enc",
     "tadd",
     "tget"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -173,14 +114,6 @@
    "via": [
     "enc=OrderCodec::enc",
     "put"
-   ],
-   "ctxs": [
-    "call",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -192,15 +125,6 @@
     "enc=OrderCodec::enc",
     "tadd",
     "tget"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -211,14 +135,6 @@
    "via": [
     "enc=UserCodec::enc",
     "put"
-   ],
-   "ctxs": [
-    "call",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -230,15 +146,6 @@
     "enc=UserCodec::enc",
     "tadd",
     "tget"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -249,14 +156,6 @@
    "via": [
     "enc=UserCodec::enc",
     "put"
-   ],
-   "ctxs": [
-    "call",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -268,15 +167,6 @@
     "enc=UserCodec::enc",
     "tadd",
     "tget"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "file",
-    "generic",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -287,12 +177,6 @@
    "via": [
     "tset",
     "tload"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "generic",
-    "pkg"
    ]
   },
   {
@@ -302,11 +186,6 @@
    "reached": true,
    "via": [
     "cache"
-   ],
-   "ctxs": [
-    "call",
-    "generic",
-    "pkg"
    ]
   },
   {
@@ -318,12 +197,6 @@
     "cache",
     "load",
     "gk"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "generic",
-    "pkg"
    ]
   },
   {
@@ -334,12 +207,6 @@
    "via": [
     "tset",
     "tload"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "generic",
-    "pkg"
    ]
   },
   {
@@ -465,13 +332,6 @@
     "lcopy",
     "lent",
     "lget"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -485,13 +345,6 @@
     "lcopy",
     "lent",
     "lget"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -516,13 +369,6 @@
    "via": [
     "dset",
     "dget"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "pkg",
-    "return"
    ]
   },
   {

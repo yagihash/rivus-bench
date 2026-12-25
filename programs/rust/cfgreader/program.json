@@ -424,15 +424,6 @@
       "TryPropagationExpression",
       "Implementation",
       "Enumeration"
-    ],
-    "ctxs": [
-      "call",
-      "elem",
-      "field",
-      "file",
-      "pkg",
-      "ref",
-      "return"
     ]
   },
   "uses_kinds": "declared"

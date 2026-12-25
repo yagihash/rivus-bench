@@ -603,17 +603,6 @@
       "IfExpression",
       "StructExpression",
       "CallExpression"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "file",
-      "generic",
-      "iface",
-      "pkg",
-      "return"
     ]
   },
   "uses_kinds": "declared"

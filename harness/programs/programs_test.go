@@ -44,19 +44,16 @@ func TestGenerateTiny(t *testing.T) {
 
 func TestCheck(t *testing.T) {
 	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "sink", ID: "b"}, {Kind: "layer", ID: "l"}, {Kind: "layer", ID: "L"}, {Kind: "layer", ID: "l"}}
-	r := &Reach{Scenarios: []string{"s"}, Uses: Uses{Ctxs: []string{"call", "nope", "ref"}}, Reach: []Entry{
+	r := &Reach{Scenarios: []string{"s"}, Reach: []Entry{
 		{Scenario: "s", From: "a", To: "b", Reached: true, Via: []string{"l", "zz"}},
 		{Scenario: "t", From: "x", To: "y", Reason: "magic"},
 		{Scenario: "s", From: "a", To: "b", Reached: true, Reason: "sanitised"},
 	}}
 	got := strings.Join(r.Check("dart", ms), "\n")
-	for _, w := range []string{`id "L"`, `id "l" is used twice`, `scenario "t"`, `no {{source "x"}}`, `no {{sink "y"}}`, `via "zz"`, `reason "magic"`, `listed twice`, `reached, so no reason`, `"nope"`, `"ref" is not a context of dart`} {
+	for _, w := range []string{`id "L"`, `id "l" is used twice`, `scenario "t"`, `no {{source "x"}}`, `no {{sink "y"}}`, `via "zz"`, `reason "magic"`, `listed twice`, `reached, so no reason`} {
 		if !strings.Contains(got, w) {
 			t.Errorf("no %q in\n%s", w, got)
 		}
-	}
-	if strings.Contains(got, `"call"`) {
-		t.Error("call is a context")
 	}
 }
 
@@ -121,20 +118,15 @@ func TestDartKindsBatch(t *testing.T) {
 	}
 }
 
-// The async contexts of a language (G18) and the G18 edges are accepted; the contexts of another language and an unknown edge are not.
-func TestCheckAsyncAndEdges(t *testing.T) {
-	for lang, ctx := range map[string]string{"go": "chan", "dart": "listen", "rust": "mpsc"} {
-		r := &Reach{Uses: Uses{Ctxs: []string{ctx}}, Layers: map[string]string{"a": "chan-send", "b": "chan-recv", "c": "stream-add", "d": "stream-event", "e": "then-callback", "f": "return-result", "g": "generic-bind"}}
-		if errs := r.Check(lang, nil); len(errs) > 0 {
-			t.Errorf("%s %s: %v", lang, ctx, errs)
-		}
+// The G18 edges are accepted, an unknown edge is not.
+func TestCheckEdges(t *testing.T) {
+	r := &Reach{Layers: map[string]string{"a": "chan-send", "b": "chan-recv", "c": "stream-add", "d": "stream-event", "e": "then-callback", "f": "return-result", "g": "generic-bind"}}
+	if errs := r.Check("go", nil); len(errs) > 0 {
+		t.Error(errs)
 	}
-	r := &Reach{Uses: Uses{Ctxs: []string{"chan"}}, Layers: map[string]string{"a": "teleport"}}
-	got := strings.Join(r.Check("dart", nil), "\n")
-	for _, w := range []string{`"chan" is not a context of dart`, `"teleport"`} {
-		if !strings.Contains(got, w) {
-			t.Errorf("no %q in\n%s", w, got)
-		}
+	r = &Reach{Layers: map[string]string{"a": "teleport"}}
+	if got := strings.Join(r.Check("dart", nil), "\n"); !strings.Contains(got, `"teleport"`) {
+		t.Error(got)
 	}
 }
 

@@ -73,7 +73,7 @@ func TestTake(t *testing.T) {
 	}
 	flow := string(files["truth/tiny.flow.jsonl"])
 	for _, w := range []string{
-		`"id":"req-ok--r-id--k-out"`, `"prog":"go-prog-tiny"`, `"func":"reqOk"`, `"source_id":"r-id"`, `"sink_id":"k-out"`, `"ctxs":["call","return"]`,
+		`"id":"req-ok--r-id--k-out"`, `"prog":"go-prog-tiny"`, `"func":"reqOk"`, `"source_id":"r-id"`, `"sink_id":"k-out"`, `"ctxs":["call"]`,
 		`"edge":"arg-param"`, `"callee":"main.go:5:6 handle"`, `"site":"main.go:15:7"`, `"type":"string"`, `"id":"req-ok--r-k--k-aud"`, `"implicit":true`,
 		`"flow":false`, `"reason":"overwritten"`, `"reason":"sanitised"`, `"func":"reqOw"`,
 	} {
@@ -111,7 +111,7 @@ func TestTakeFails(t *testing.T) {
 			"req-ow--r-id2--k-ow is listed as reached, but the sink's traces do not change"},
 		{"a reach the table does not list", `{"scenario": "req-ok", "from": "r-name", "to": "k-str", "reached": true},`, ``,
 			"req-ok--r-name--k-str: the run sees the source reach the sink, and reach.json does not list it as reached"},
-		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc"], "ctxs": ["return", "call"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
+		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
 			"is listed as unreached (sanitised), but the sink's traces change"},
 		{"implicit, but the value reaches", `"from": "r-id", "to": "k-out", "reached": true,`, `"from": "r-id", "to": "k-out", "reached": true, "implicit": true,`,
 			"req-ok--r-id--k-out is listed with implicit=true, but the run sees the explicit"},

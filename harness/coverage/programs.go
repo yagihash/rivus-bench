@@ -62,13 +62,13 @@ func buildPrograms(root, lang string) (*ProgLang, error) {
 		reach := filepath.Join(root, "templates", lang, "programs", n, "reach.json")
 		var rc *programs.Reach
 		if exists(reach) {
-			if rc, err = programs.LoadReach(reach); err != nil {
+			if rc, err = readReach(reach); err != nil {
 				return nil, err
 			}
 		}
 		if rc != nil {
 			r.Sources, r.Sinks = uniq(rc.Reach, func(e programs.Entry) string { return e.From }), uniq(rc.Reach, func(e programs.Entry) string { return e.To })
-			r.Ctxs, r.Kinds = sorted(rc.Uses.Ctxs), sorted(rc.Uses.Kinds)
+			r.Ctxs, r.Kinds = []string{}, sorted(rc.Uses.Kinds)
 		}
 		base := filepath.Join(root, "programs", lang)
 		flow := filepath.Join(base, "truth", n+".flow.jsonl")
@@ -87,7 +87,7 @@ func buildPrograms(root, lang string) (*ProgLang, error) {
 			r.State, r.Reason = "todo", "no truth taken"
 		default:
 			r.State = "template"
-			if r.Reached, r.Unreached, err = countReach(flow); err != nil {
+			if r.Reached, r.Unreached, r.Ctxs, err = countReach(flow); err != nil {
 				return nil, err
 			}
 			if r.CallsRows, err = countLines(filepath.Join(base, "truth", n+".calls.jsonl")); err != nil {
@@ -97,6 +97,20 @@ func buildPrograms(root, lang string) (*ProgLang, error) {
 		out.Rows = append(out.Rows, r)
 	}
 	return out, nil
+}
+
+// readReach reads what a coverage row takes from reach.json. Unknown fields pass, unlike in programs.LoadReach, with which the take
+// reads the file: truth-diff builds the table of a released tree with this code, and its reach.json may have fields that are gone.
+func readReach(path string) (*programs.Reach, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var rc programs.Reach
+	if err := json.Unmarshal(b, &rc); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return &rc, nil
 }
 
 func uniq(es []programs.Entry, f func(programs.Entry) string) []string {
@@ -139,13 +153,15 @@ func countLines(path string) (n int, err error) {
 	return
 }
 
-// countReach counts the rows of a program's flow truth: reached, and unreached by their reason class.
-func countReach(path string) (int, map[string]int, error) {
-	reached, un := 0, map[string]int{}
+// countReach counts the rows of a program's flow truth (reached, and unreached by their reason class) and returns the union of their
+// ctxs.
+func countReach(path string) (int, map[string]int, []string, error) {
+	reached, un, ctxs := 0, map[string]int{}, map[string]bool{}
 	err := jsonLines(path, func(l []byte) error {
 		var r struct {
-			Flow   bool   `json:"flow"`
-			Reason string `json:"reason"`
+			Flow   bool     `json:"flow"`
+			Reason string   `json:"reason"`
+			Ctxs   []string `json:"ctxs"`
 		}
 		if err := json.Unmarshal(l, &r); err != nil {
 			return err
@@ -155,9 +171,16 @@ func countReach(path string) (int, map[string]int, error) {
 		} else {
 			un[r.Reason]++
 		}
+		for _, c := range r.Ctxs {
+			ctxs[c] = true
+		}
 		return nil
 	})
-	return reached, un, err
+	var cs []string
+	for c := range ctxs {
+		cs = append(cs, c)
+	}
+	return reached, un, sorted(cs), err
 }
 
 func (r ProgRow) unreachedLine() string {

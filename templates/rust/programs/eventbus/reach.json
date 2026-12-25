@@ -14,19 +14,6 @@
       "IfExpression",
       "StructExpression",
       "CallExpression"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "file",
-      "iface",
-      "mpsc",
-      "pkg",
-      "return",
-      "scope",
-      "thread"
     ]
   },
   "layers": {
@@ -70,17 +57,6 @@
         "route",
         "deliver=Auditor::handle",
         "aud"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -95,18 +71,6 @@
         "deliver=Func::handle",
         "adapt=in:met",
         "met"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -120,17 +84,6 @@
         "route",
         "deliver=Auditor::handle",
         "aud"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -145,18 +98,6 @@
         "deliver=Func::handle",
         "adapt=in:met",
         "met"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -173,17 +114,6 @@
         "lload",
         "pull",
         "last"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -197,17 +127,6 @@
         "dead",
         "dsend",
         "dcap"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "field",
-        "mpsc",
-        "pkg",
-        "return",
-        "scope",
-        "thread"
       ]
     },
     {
@@ -221,16 +140,6 @@
         "dead",
         "dsend",
         "dpub"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "field",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -244,17 +153,6 @@
         "route",
         "deliver=Auditor::handle",
         "aud"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -269,18 +167,6 @@
         "deliver=Func::handle",
         "adapt=in:met",
         "met"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -298,18 +184,6 @@
         "rdead",
         "dsend",
         "dcap"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "scope",
-        "thread"
       ]
     },
     {
@@ -326,17 +200,6 @@
         "lload",
         "pull",
         "last"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -350,14 +213,6 @@
         "route",
         "deliver=Auditor::handle",
         "aud"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -374,16 +229,6 @@
         "rdead",
         "dsend",
         "dcap"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "pkg",
-        "return",
-        "scope"
       ]
     },
     {
@@ -399,14 +244,6 @@
         "rej",
         "rdead",
         "dpub"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "pkg"
       ]
     },
     {
@@ -420,17 +257,6 @@
         "route",
         "deliver=Auditor::handle",
         "aud"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {
@@ -445,18 +271,6 @@
         "deliver=Func::handle",
         "adapt=in:met",
         "met"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "field",
-        "file",
-        "iface",
-        "mpsc",
-        "pkg",
-        "return",
-        "thread"
       ]
     },
     {

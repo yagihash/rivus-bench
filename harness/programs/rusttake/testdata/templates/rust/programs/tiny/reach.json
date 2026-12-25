@@ -1,10 +1,10 @@
 {
   "implicit_calls": ["fmt"],
   "scenarios": ["req-ok", "req-ow"],
-  "uses": {"kinds": ["CallExpression"], "ctxs": ["call", "return"]},
+  "uses": {"kinds": ["CallExpression"]},
   "layers": {"svc": "arg-param", "dead": "arg-param"},
   "reach": [
-    {"scenario": "req-ok", "from": "r-id", "to": "k-out", "reached": true, "via": ["svc"], "ctxs": ["return", "call"]},
+    {"scenario": "req-ok", "from": "r-id", "to": "k-out", "reached": true, "via": ["svc"]},
     {"scenario": "req-ok", "from": "r-name", "to": "k-str", "reached": true},
     {"scenario": "req-ok", "from": "r-k", "to": "k-aud", "reached": true, "implicit": true},
     {"scenario": "req-ow", "from": "r-id2", "to": "k-ow", "reached": false, "reason": "overwritten"},

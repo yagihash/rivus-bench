@@ -18,16 +18,6 @@
       "RecordLiteral",
       "ForPartsWithDeclarations",
       "ClassDeclaration"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "generic",
-      "iface",
-      "pkg",
-      "return"
     ]
   },
   "layers": {
@@ -53,14 +43,6 @@
       "via": [
         "ing",
         "stg"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -72,15 +54,6 @@
         "ing",
         "stg",
         "fan=Tally.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -92,15 +65,6 @@
         "ing",
         "stg",
         "fan=StoreRx.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -112,15 +76,6 @@
         "ing",
         "stg",
         "fan=Tally.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -128,10 +83,7 @@
       "from": "p-key",
       "to": "k-seq",
       "reached": true,
-      "via": [],
-      "ctxs": [
-        "pkg"
-      ]
+      "via": []
     },
     {
       "scenario": "batch-ok",
@@ -142,15 +94,6 @@
         "ing",
         "stg",
         "fan=Tally.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -163,15 +106,6 @@
         "ing",
         "stg",
         "fan=Tally.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -183,15 +117,6 @@
         "ing",
         "stg",
         "fan=StoreRx.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -203,15 +128,6 @@
         "ing",
         "stg",
         "fan=Tally.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -222,15 +138,6 @@
       "via": [
         "stg",
         "fan=Tally.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -241,15 +148,6 @@
       "via": [
         "stg",
         "fan=StoreRx.take"
-      ],
-      "ctxs": [
-        "call",
-        "closure",
-        "elem",
-        "generic",
-        "iface",
-        "pkg",
-        "return"
       ]
     },
     {
@@ -257,10 +155,7 @@
       "from": "p-key",
       "to": "k-seq",
       "reached": true,
-      "via": [],
-      "ctxs": [
-        "pkg"
-      ]
+      "via": []
     },
     {
       "scenario": "batch-ok",
@@ -365,13 +260,6 @@
         "ctake",
         "cwrite",
         "cread"
-      ],
-      "ctxs": [
-        "call",
-        "elem",
-        "field",
-        "pkg",
-        "return"
       ]
     },
     {

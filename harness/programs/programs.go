@@ -47,7 +47,6 @@ type Entry struct {
 	Reached  bool     `json:"reached"`
 	Implicit bool     `json:"implicit"`
 	Via      []string `json:"via,omitempty"`
-	Ctxs     []string `json:"ctxs,omitempty"` // the contexts on the path of a reached entry
 	Reason   string   `json:"reason,omitempty"`
 	// DataDependent marks a control whose branch is decided by the data the program holds at run time (docs/SPEC.md §8), and DataReason
 	// is the one-line claim why. The mark is designed, not observed: the take copies it into the flow truth as data_dependent.
@@ -71,10 +70,9 @@ func SplitVia(v string) (layer, callee string) {
 	return
 }
 
-// Uses is what a program says it contains: syntax kinds and G13 context names.
+// Uses is what a program says it contains: syntax kinds. The contexts of its rows are derived from their hops (docs/SPEC.md §8).
 type Uses struct {
 	Kinds []string `json:"kinds"`
-	Ctxs  []string `json:"ctxs"`
 }
 
 // Reach is reach.json.
@@ -237,15 +235,6 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 		}
 		if !e.DataDependent && e.DataReason != "" {
 			add("reach %s: data_reason without data_dependent", key)
-		}
-	}
-	ctxs := map[string]bool{"return": true} // the G14 return direction
-	for _, c := range combos.Contexts(lang) {
-		ctxs[c.Name] = c.NA == ""
-	}
-	for _, c := range r.Uses.Ctxs {
-		if !ctxs[c] {
-			add("uses.ctxs: %q is not a context of %s", c, lang)
 		}
 	}
 	sort.Strings(errs)

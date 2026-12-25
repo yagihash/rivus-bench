@@ -430,19 +430,6 @@
       "IfExpression",
       "StructExpression",
       "CallExpression"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "file",
-      "iface",
-      "mpsc",
-      "pkg",
-      "return",
-      "scope",
-      "thread"
     ]
   },
   "uses_kinds": "declared"
