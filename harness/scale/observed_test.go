@@ -103,6 +103,8 @@ func TestObservedRefusals(t *testing.T) {
 		{"chain 101", func(o *Options) { o.Knobs = KnobSet{"chain": 101} }, "-chain 101: must be from 1 to 100"},
 		{"reads 0", func(o *Options) { o.Knobs = KnobSet{"reads": 0} }, "-reads 0: must be from 1 to 2"},
 		{"reads 3", func(o *Options) { o.Knobs = KnobSet{"reads": 3} }, "-reads 3: must be from 1 to 2"},
+		{"product", func(o *Options) { o.N, o.Knobs = 1001, KnobSet{"chain": 100} },
+			"-n 1001 and -chain 100: -n times -chain is 100100, at most 100000"},
 		{"pkgs", func(o *Options) { o.Pkgs = 2 }, "only chain and dispatch"},
 		{"chain on cursors", func(o *Options) { o.Shape = "cursors"; o.Knobs = KnobSet{"chain": 2} }, "only observed takes it"},
 	} {
@@ -111,6 +113,11 @@ func TestObservedRefusals(t *testing.T) {
 		if err := o.Validate(); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v, want an error with %q", c.name, err, c.want)
 		}
+	}
+	largest := ok
+	largest.N, largest.Knobs = 1000, KnobSet{"chain": 100}
+	if err := largest.Validate(); err != nil {
+		t.Errorf("-n times -chain at the cap: %v", err)
 	}
 }
 

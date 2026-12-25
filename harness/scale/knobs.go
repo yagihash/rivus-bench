@@ -61,6 +61,10 @@ const maxCaptures = 4 * MaxN
 // maxSiblings caps -n times -siblings of unwind, an element of which is one line per lane.
 const maxSiblings = 100000
 
+// maxChainValues caps -n times -chain of observed, the computed values of a lane (N columns of C = -chain each), each of them a class
+// of its own. It lets -n reach MaxN with the default -chain.
+const maxChainValues = 100000
+
 // Knobs are the per-shape size flags. The caps are provisional: they limit code size, and a change is a one-number edit.
 var Knobs = []Knob{
 	// wide: scalar fields per level type; ctxscc: the fields of the context that carry values; recclosure: the fields read and captured;
@@ -98,7 +102,7 @@ var Knobs = []Knob{
 	// cursors: the implementations of the cursor interface
 	{Flag: "impls", Min: 3, Def: 3, Max: 9, Shapes: []string{"cursors"}, AtMostN: true, UpTo: "9, and at most N"},
 	// observed: the computed values of each column, and the values each of them reads
-	{Flag: "chain", Min: 1, Def: 1, Max: 100, Shapes: []string{"observed"}},
+	{Flag: "chain", Min: 1, Def: 1, Max: 100, Shapes: []string{"observed"}, TimesN: maxChainValues},
 	{Flag: "reads", Min: 1, Def: 1, Max: 2, Shapes: []string{"observed"}},
 }
 
