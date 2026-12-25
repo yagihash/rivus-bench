@@ -49,10 +49,11 @@ const maxRecFields = 4 * MaxN
 // maxAdapterFields caps -n times -fields of adapters, a class of which is about 2F+15 lines per lane (F = -fields).
 const maxAdapterFields = 100000
 
-// maxTableFields caps -n times -fields of tables, a table of which is about 40+10F lines per lane (F = -fields).
+// maxTableFields caps -n times -fields of tables, a table of which is about 100+20F lines per lane (F = -fields; at the
+// default -hooks and -preds: Go 21F+89, Dart 18F+91, Rust 19F+117).
 const maxTableFields = 40000
 
-// maxCaptures caps -n times -captures of funnel, a call site of which is about 2M+6 lines per lane (M = -captures). It lets -n
+// maxCaptures caps -n times -captures of funnel, a call site of which is about 2M+5 lines per lane (M = -captures). It lets -n
 // reach MaxN with the default -captures.
 const maxCaptures = 4 * MaxN
 
@@ -79,7 +80,7 @@ var Knobs = []Knob{
 	{Flag: "rebuild", Min: 0, Def: 0, Max: 64, Shapes: wideForms},  // times the value is rebuilt field by field before the hops
 	{Flag: "filled", Min: 1, Def: 1, Max: MaxSlots - 1, Shapes: wideForms, // slots a caller writes its source into
 		UpTo: "S-1, S = (nest+1)*fields", TimesN: maxFills},
-	// wrap: the wrappers a request passes before its handler; funnel: the wrapping functions of the dependency
+	// wrap: the wrappers a request passes before its handler; funnel: the functions the closure is handed through after run
 	{Flag: "levels", Min: 1, Def: 4, Max: 1000, Shapes: []string{"wrap", wrapWideForm, "funnel"}, DefOf: map[string]int{"funnel": 1}},
 	// funnel: the variables each closure captures
 	{Flag: "captures", Min: 1, Def: 4, Max: 256, Shapes: []string{"funnel"}, TimesN: maxCaptures},
