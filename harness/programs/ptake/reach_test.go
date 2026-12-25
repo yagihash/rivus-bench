@@ -1,10 +1,13 @@
 package ptake
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/rt/go/prog"
 )
 
 // writeTree writes the program.json of a program without files and the reach.json of each language of reach.
@@ -36,26 +39,30 @@ func reachJSON(declared, named string, reached bool) string {
 	return `{"scenarios":["s"],"uses":{"ctxs":[` + declared + `]},"reach":[{"scenario":"s","from":"a","to":"b","reached":` + r + `,"ctxs":[` + named + `]}]}`
 }
 
-// loadErr checks the error of Load: none for an empty want, else one that has it.
-func loadErr(t *testing.T, root, lang, want string) {
+// takeErr checks what Take says about the reach.json: nothing for an empty want, else an error that has it. The program is never run: the
+// error of the run is there in every case, next to that of the table.
+func takeErr(t *testing.T, root, lang, want string) {
 	t.Helper()
-	_, err := Load(root, Lang{Name: lang}, "p")
+	l := Lang{Name: lang, Obs: func(*Program, string, string) (prog.Obs, error) { return prog.Obs{}, errors.New("not run") }}
+	_, err := Take(root, l, nil)
 	switch {
-	case want == "" && err != nil:
+	case err == nil || !strings.Contains(err.Error(), "not run"):
+		t.Errorf("%s: the error of the run is lost: %v", lang, err)
+	case want == "" && err.Error() != "program p: not run":
 		t.Errorf("%s: %v", lang, err)
-	case want != "" && (err == nil || !strings.Contains(err.Error(), want)):
+	case !strings.Contains(err.Error(), want):
 		t.Errorf("%s: error %v, want %q in it", lang, err, want)
 	}
 }
 
-func TestLoadUnusedCtxs(t *testing.T) {
-	loadErr(t, writeTree(t, map[string]string{"go": reachJSON(`"call","ref"`, `"call","ref"`, true)}), "go", "")
-	loadErr(t, writeTree(t, map[string]string{"go": reachJSON(`"call","ref"`, `"call"`, true)}), "go", `["ref"]`)
+func TestTakeUnusedCtxs(t *testing.T) {
+	takeErr(t, writeTree(t, map[string]string{"go": reachJSON(`"call","ref"`, `"call","ref"`, true)}), "go", "")
+	takeErr(t, writeTree(t, map[string]string{"go": reachJSON(`"call","ref"`, `"call"`, true)}), "go", `["ref"]`)
 	// A control has no path: what it names uses nothing.
-	loadErr(t, writeTree(t, map[string]string{"go": reachJSON(`"ref"`, `"ref"`, false)}), "go", `["ref"]`)
+	takeErr(t, writeTree(t, map[string]string{"go": reachJSON(`"ref"`, `"ref"`, false)}), "go", `["ref"]`)
 }
 
-func TestLoadLayoutCtxs(t *testing.T) {
+func TestTakeLayoutCtxs(t *testing.T) {
 	for _, c := range []struct{ name, goNamed, named, want string }{
 		{"the same", `"call","pkg"`, `"pkg"`, ""},
 		{"neither", `"call"`, `"call"`, ""},
@@ -67,16 +74,16 @@ func TestLoadLayoutCtxs(t *testing.T) {
 			t.Run(lang+" "+c.name, func(t *testing.T) {
 				// Nothing is declared, so that checkDeclared has nothing to say.
 				root := writeTree(t, map[string]string{"go": reachJSON("", c.goNamed, true), lang: reachJSON("", c.named, true)})
-				loadErr(t, root, lang, c.want)
+				takeErr(t, root, lang, c.want)
 			})
 		}
 	}
 	// Nothing to compare: the program is not in Go, or only one of the two reaches the row.
-	loadErr(t, writeTree(t, map[string]string{"dart": reachJSON("", `"file"`, true)}), "dart", "")
-	loadErr(t, writeTree(t, map[string]string{"go": reachJSON("", "", false), "rust": reachJSON("", `"file"`, true)}), "rust", "")
+	takeErr(t, writeTree(t, map[string]string{"dart": reachJSON("", `"file"`, true)}), "dart", "")
+	takeErr(t, writeTree(t, map[string]string{"go": reachJSON("", "", false), "rust": reachJSON("", `"file"`, true)}), "rust", "")
 }
 
-// The committed programs of every language pass the checks of Load. The take of a language runs only when its own files change, and
+// The committed programs of every language pass the checks of their reach.json that need no run. The take of a language runs only when its own files change, and
 // this test runs on any change of a template, also of the Go reach.json that the other languages are compared with.
 func TestLoadCommittedPrograms(t *testing.T) {
 	const root = "../../.."
@@ -86,7 +93,11 @@ func TestLoadCommittedPrograms(t *testing.T) {
 			t.Fatalf("%s: no programs (%v)", lang, err)
 		}
 		for _, f := range dirs {
-			if _, err := Load(root, Lang{Name: lang}, filepath.Base(filepath.Dir(f))); err != nil {
+			p, err := Load(root, Lang{Name: lang}, filepath.Base(filepath.Dir(f)))
+			if err == nil {
+				err = p.checkReach()
+			}
+			if err != nil {
 				t.Errorf("%s: %v", lang, err)
 			}
 		}

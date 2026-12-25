@@ -75,10 +75,25 @@ type Program struct {
 	Reach  *programs.Reach
 	Srcs   map[string][]byte // by path below the program: its files and fakes/<f>
 	Marker map[string]programs.Marker
+
+	goReach *programs.Reach // the reach.json of the program in Go; nil in Go itself and where Go does not have the program
 }
 
-// Load reads programs/<lang>/<name> and the reach.json of its template, which is checked against itself (checkDeclared) and, for another
-// language than Go, against that of the Go template where there is one (checkLayout).
+// checkReach checks reach.json against itself (checkDeclared) and against that of the Go program (checkLayout). Take reports it next to
+// what the run says about the same table, so that neither hides the other.
+func (p *Program) checkReach() error {
+	err := checkDeclared(p.Reach)
+	if p.goReach != nil {
+		err = errors.Join(err, checkLayout(p.Reach, p.goReach))
+	}
+	if err != nil {
+		return fmt.Errorf("program %s: %w", p.Name, err)
+	}
+	return nil
+}
+
+// Load reads programs/<lang>/<name> and the reach.json of its template and, for another language than Go, that of the Go template where
+// there is one.
 func Load(root string, l Lang, name string) (*Program, error) {
 	p := &Program{Name: name, Srcs: map[string][]byte{}, Marker: map[string]programs.Marker{}}
 	dir := filepath.Join(root, l.Dir(), name)
@@ -92,16 +107,9 @@ func Load(root string, l Lang, name string) (*Program, error) {
 	if err == nil {
 		p.Reach, err = programs.LoadReach(reachFile(l.Name))
 	}
-	if err == nil {
-		err = checkDeclared(p.Reach)
-	}
 	if err == nil && l.Name != "go" {
-		var goReach *programs.Reach
-		switch goReach, err = programs.LoadReach(reachFile("go")); {
-		case errors.Is(err, fs.ErrNotExist): // a program that Go does not have
+		if p.goReach, err = programs.LoadReach(reachFile("go")); errors.Is(err, fs.ErrNotExist) { // a program that Go does not have
 			err = nil
-		case err == nil:
-			err = checkLayout(p.Reach, goReach)
 		}
 	}
 	if err != nil {
@@ -613,6 +621,7 @@ func Take(root string, l Lang, only []string) (map[string][]byte, error) {
 		var u *unit
 		if err == nil {
 			u, err = p.take(l, root, tmp)
+			err = errors.Join(err, p.checkReach())
 		}
 		if err != nil {
 			errs = append(errs, err.Error())
