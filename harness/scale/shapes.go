@@ -1092,8 +1092,10 @@ func tostring(k KnobSet) Shape {
 		WithKnobs: tostring}
 }
 
-// The program of cursors: N calling places, a function use_i(c) each, and I implementations (-impls) of a cursor interface of the
-// program's own, with a call that advances and a call that reads the current element. Every implementation yields the same sequence
+// The program of cursors: N calling places, a function use_i(c) each, and I implementations (-impls) of a cursor interface, with a
+// call that advances and a call that reads the current element. The interface is the program's own in Go (Next and Value) and in
+// Rust (the trait Cursor, advance and current; std's Iterator::next does both), and Iterator of dart:core in Dart (moveNext and
+// current). Every implementation yields the same sequence
 // through different storage and different code: (0) an array and an index, (1) linked nodes, (2) two fields and a state number,
 // (3) a ring buffer with a head offset, (4) a reversed array read from the end, (5) a front and a back stack with a refill, (6) two
 // arrays for the even and the odd positions, (7) a data array behind an index table, (8) an array of chunks.
@@ -1112,10 +1114,11 @@ func cursorsCase(i int) int { return i % 3 }
 // does not change this.
 //
 // Functions are the N places and the two methods of each implementation; a renderer adds the drivers. Types are the interface, the I
-// implementations and the node of the linked one.
+// implementations and the node of the linked one. That is the count of a lane in Go and Rust; the Dart renderer counts one type
+// less, since its interface is not a type of the program.
 func cursors(k KnobSet) Shape {
 	impls := k.Knob("impls")
-	return Shape{Name: "cursors", Langs: []string{"go", "dart"}, // Rust follows with its renderer
+	return Shape{Name: "cursors",
 		Functions: func(n int) int { return n + 2*impls }, Types: fixed(impls + 2),
 		Sources: plus(0), Sinks: plus(0),
 		Units: func(n int) (u []Unit) {
