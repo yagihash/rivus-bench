@@ -831,7 +831,7 @@ jobs:
 
   rust-4:
     needs: changes
-    if: needs.changes.outputs.programs-rust == 'true' || needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.programs-rust == 'true' || needs.changes.outputs.axes-xmod-rust == 'true' || needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -860,9 +860,25 @@ jobs:
         if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/rust.sh xmod
 
+      - name: 'small-rust: Rust codegen checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh codegen
+
+      - name: 'small-rust: Rust nest combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh nest
+
+      - name: 'small-rust: Rust try combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh try
+
+      - name: 'small-rust: Rust stdlib checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh stdlib
+
   rust-5:
     needs: changes
-    if: needs.changes.outputs.combos-async-rust == 'true' || needs.changes.outputs.small-rust == 'true' || needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.combos-async-rust == 'true' || needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -886,22 +902,6 @@ jobs:
       - name: 'combos-async-rust: Rust async combos checks (shard 2 of 2)'
         if: ${{ !cancelled() && (needs.changes.outputs.combos-async-rust == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/rust.sh async 2 2
-
-      - name: 'small-rust: Rust codegen checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh codegen
-
-      - name: 'small-rust: Rust nest combos checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh nest
-
-      - name: 'small-rust: Rust try combos checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh try
-
-      - name: 'small-rust: Rust stdlib checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh stdlib
 
       - name: 'programs-rust: Rust programs checks (shard 1 of 2)'
         if: ${{ !cancelled() && (needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request') }}
