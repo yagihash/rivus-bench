@@ -1,5 +1,51 @@
 # Changelog
 
+## [v0.68.0](https://github.com/yagihash/rivus-bench/compare/v0.67.0...v0.68.0) - 2026-12-25
+
+### Features
+- feat(axes): writer axis, a value written through an io.Writer (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1063
+- feat: add the exchange holdout program in Go (part 2 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1069
+- feat: add the unwind scale shape (Go and Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1081
+- feat: add the exchange holdout program in Dart (part 1 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1084
+- feat: add the tables scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1090
+- feat: add the funnel scale shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1094
+- feat: add the sheet holdout program in Rust (part 1 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1097
+- feat: add the sheet holdout program in Rust (part 2 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1099
+### Bug Fixes
+- fix(programs): name every context on a row's path in ctxs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1076
+- fix(truthdiff): find the pull request of a program's coverage row by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1082
+- fix(programs): name file and pkg in ctxs, and check it by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1088
+- fix(programs): name file in ctxs of the holdout programs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1091
+- fix(programs): check exchange once more before its release (Go, Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1093
+- fix(programs): complete the paths of exchange (Go, Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1095
+- fix(truthdiff): find the PR of a program's coverage row on a state change by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1098
+- fix(programs): correct one control of sheet (Rust) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1103
+- fix(programs): complete the lookup marks of the other-field controls by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1104
+### Other changes
+- fix(harness): Go take: a deferred Close of an os file is a std call by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1065
+- feat: add the exchange holdout program in Go (part 1 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1067
+- ci: put the short jobs together, 35 jobs in place of 55 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1068
+- fix(harness): Dart take: via_entry is a member of the SDK only by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1070
+- ci: the release pull request requires main's CI, not a second full run by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1071
+- refactor(scale): common parts for shapes in a module cache or in two languages by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1072
+- ci: run the checks in 16 jobs in place of 37 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1073
+- ci(ghmint): give the gate's policy a read of Actions by @yagihash in https://github.com/yagihash/rivus-bench/pull/1074
+- ci(ghmint): add the reviewer agent's read-only policy by @yagihash in https://github.com/yagihash/rivus-bench/pull/1075
+- feat: add the adapters scale shape and a knob that puts it into a dependency by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1077
+- ci: more room in the Dart jobs, one step per Rust combos direction by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1078
+- feat(harness): a program's ctxs must agree with its via by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1080
+- ci: split rust-2, retry release API calls, read before grep by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1085
+- feat: add the exchange holdout program in Dart (part 2 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1087
+- refactor(scale): leftovers of the shapes in a dependency by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1089
+- ci: auto-merge decides on the pull request as it is when the job runs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1092
+- ci: move steps between the Rust jobs and between the Dart jobs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1096
+- fix(harness): stop a program's take at its first failure by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1102
+- fix(harness): the check of ctxs knows every edge and await-std entry by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1101
+- docs: correct statements on ctxs, unwind and the build files in SPEC by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1100
+- fix(programs): correct ctxs of repo and router and one mark of sheet by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1105
+- chore(deps): update Dart to 3.14.5 and take its truth again by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1106
+- feat(harness): compare a program's reach.json with itself and across languages by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1107
+
 ## [v0.67.0](https://github.com/yagihash/rivus-bench/compare/v0.66.0...v0.67.0) - 2026-12-24
 
 ### Features
