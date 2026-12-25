@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel", "visitor"}
 )
 
 // The values of -place.
@@ -104,6 +104,7 @@ type Meta struct {
 	FlowSources []int       `json:"flow_sources"`
 	Hooks       int         `json:"hooks,omitempty"` // tables only: -hooks H
 	Hops        int         `json:"hops,omitempty"`  // wide and wrap -wrap-arg wide: -hops H
+	Kinds       int         `json:"kinds,omitempty"` // visitor only: -kinds K
 	Lang        string      `json:"lang"`
 	LangVersion string      `json:"lang_version"`
 	Levels      int         `json:"levels,omitempty"` // wrap and funnel: -levels L
@@ -121,6 +122,7 @@ type Meta struct {
 	Schema      int         `json:"schema"`
 	Shape       string      `json:"shape"`
 	Siblings    int         `json:"siblings,omitempty"` // unwind only: -siblings W
+	Switch      int         `json:"switch,omitempty"`   // visitor only: -switch 1, left out at 0
 	Throw       string      `json:"throw,omitempty"`    // unwind only: -throw, "yes" or "no"
 	Toolchain   string      `json:"toolchain"`
 	Types       []string    `json:"types"`
@@ -404,6 +406,10 @@ func Generate(o Options) (Program, error) {
 			if v != k.Def { // left out at the default
 				meta.PerFunc = v
 			}
+		case "kinds":
+			meta.Kinds = v
+		case "switch":
+			meta.Switch = v
 		}
 	}
 	if o.wrapWide() {
@@ -575,7 +581,7 @@ type Target struct {
 
 // Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild,
 // n12-dep (-place dep) for a placed shape, n12-nothrow and
-// n12-nothrow-dep (-throw no) of a shape with -throw, n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, the packages programs of the shapes that registered -pkgs, the n12-wide
+// n12-nothrow-dep (-throw no) of a shape with -throw, n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, n12-s1 (-switch 1) of visitor, the packages programs of the shapes that registered -pkgs, the n12-wide
 // program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
@@ -610,6 +616,9 @@ func Committed(root string) []Target {
 		if k.shape == "ctxscc" {
 			add("n12-c0", 12, 5, 1, KnobSet{"closures": 0}) // direct calls only
 			add("n12-k2", 12, 5, 1, KnobSet{"calls": 2})    // a hub
+		}
+		if k.shape == "visitor" {
+			add("n12-s1", 12, 5, 1, KnobSet{"switch": 1}) // the visitor changes at every node
 		}
 		if k.shape == "wrap" {
 			add("n12-wide", 12, 5, 1, nil)
