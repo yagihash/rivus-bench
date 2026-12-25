@@ -104,7 +104,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind, tables, funnel, visitor, tostring and cursors.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind, tables, funnel, visitor, tostring, cursors and observed.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -178,6 +178,8 @@ var ShapeTables = []Shape{
 	tostring(nil),
 	// cursors: see cursors.
 	cursors(nil),
+	// observed: see observed.
+	observed(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -1137,4 +1139,29 @@ func cursors(k KnobSet) Shape {
 		},
 		OwnSink:   func(n, src int) int { return src },
 		WithKnobs: cursors}
+}
+
+// The program of observed: values that can be observed, and their subscribers. An Item holds a value and a list of Followers; its
+// setter returns when the value does not change, and else calls refresh on every follower. N columns, a function column_i each: a
+// value written from outside (base), a chain of C (-chain) computed values over it and a Watch, a subscriber that records the last
+// value at sink i. Every computed value is an instance of a class of its own (N*C classes), which is an Item and a Follower: its
+// getter assigns through the inherited setter on first use, and its refresh assigns again. With -reads 2 a computed value adds (or
+// concatenates) a second value, other, an Item of the column that holds a constant. So the getters, the setter and the refresh
+// methods call each other, and the group of functions that do so grows with N. column_i writes source(i) into its base, and no
+// function grows with N.
+
+// observed makes the table of the shape for the size knobs k (nil is the defaults). Source i reaches sink i and nothing else;
+// neither -chain nor -reads changes this.
+//
+// Functions are the N columns, the getter and refresh of every computed value, and follow, the getter and setter of Item and
+// refresh of Watch; a renderer adds the drivers. Types are Follower, Item, Watch and the N*C classes of the computed values.
+//
+// The shape is Dart only for now: Go and Rust are not written yet.
+func observed(k KnobSet) Shape {
+	chain := k.Knob("chain")
+	s := mkDiagonal("observed", func(n int) int { return n*(2*chain+1) + 4 }, func(n int) int { return n*chain + 3 }, plus(0))
+	s.Langs = []string{"dart"}
+	s.OwnSink = func(n, src int) int { return src }
+	s.WithKnobs = observed
+	return s
 }

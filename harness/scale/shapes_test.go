@@ -72,6 +72,8 @@ func TestShapeCounts(t *testing.T) {
 		// cursors at I=3: N places and 3*2 methods, the interface, 3 implementations and a node; a case 1 place (i%3) skips its
 		// source; see cursors_test.go
 		"cursors": func(n int) c { return c{n + 6, 5, n, n, map[int]int{3: 2, 12: 8}[n], map[int]int{3: 3, 12: 12}[n]} },
+		// observed at C=1: N columns, 2N methods of computed values and 4 shared ones; see observed_test.go
+		"observed": func(n int) c { return c{3*n + 4, n + 3, n, n, n, n} },
 		// unwind: a function per level, the builder's constructor, element and cur, and u0; see unwind_test.go
 		"unwind": func(n int) c { return c{n + 4, 3, 3, 3, 3, 3} },
 	}
