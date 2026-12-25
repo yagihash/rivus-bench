@@ -262,6 +262,11 @@ func MinKnobs(shape string) KnobSet {
 	return m
 }
 
+// minIsDefault says that every knob MinKnobs sets for the shape has its default at its minimum already.
+func minIsDefault(shape string) bool {
+	return !slices.ContainsFunc(KnobsOf(shape), func(k Knob) bool { return k.DefN == nil && k.defFor(shape) != k.minFor(shape) })
+}
+
 // validateKnobs refuses -wrap-arg for another shape, a flag that the shape does not take, or out of its range, and a wide value
 // with too many slots, or a knob whose product with -n is above its cap.
 func (o Options) validateKnobs() error {
