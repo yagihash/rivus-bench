@@ -212,15 +212,15 @@ func (b back) Back(line, col int) (int, error) {
 
 func mod(f string) string { return strings.ReplaceAll(strings.TrimSuffix(f, ".rs"), "/", "_") }
 
-// obs builds the program with the driver and runs the pass loop with the values of truth.FlowSources. The call sites it returns are in the
-// lines and columns of the program on disk.
-func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
+// build builds the program with the driver, and returns the binary's path and, by file, the map of the columns of the copy back to the
+// program.
+func build(p *ptake.Program, root, tmp string) (string, map[string]back, error) {
 	if p.Srcs[Main] == nil {
-		return prog.Obs{}, fmt.Errorf("program %s: no %s", p.Name, Main)
+		return "", nil, fmt.Errorf("program %s: no %s", p.Name, Main)
 	}
 	tmp, err := os.MkdirTemp(tmp, "obs") // a program with an async context is taken more than once with one tmp
 	if err != nil {
-		return prog.Obs{}, err
+		return "", nil, err
 	}
 	maps := map[string]back{}
 	extra := map[string][]byte{}
@@ -229,15 +229,15 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	for _, f := range ptake.SortedKeys(p.Srcs) {
 		filled, err := fillProbes(p, f)
 		if err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 		w, m, err := wrap.Rust([]byte(imports + string(filled)))
 		if err != nil {
-			return prog.Obs{}, fmt.Errorf("%s: wrap: %w", f, err)
+			return "", nil, fmt.Errorf("%s: wrap: %w", f, err)
 		}
 		w, em, err := wrapExprs(f, w, m)
 		if err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 		maps[f] = back{m, em}
 		if f == Main {
@@ -255,24 +255,34 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	// the tree that the build takes as the repository: the runtime and the toolchain of the real one, the program as a combo fixture
 	fx := filepath.Join(tmp, p.Name+".root", "combos", "rust", "fixtures", p.Name)
 	if err := os.MkdirAll(fx, 0o755); err != nil {
-		return prog.Obs{}, err
+		return "", nil, err
 	}
 	for _, n := range []string{"harness", "rust-toolchain.toml"} {
 		abs, err := filepath.Abs(filepath.Join(root, n))
 		if err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 		if err := os.Symlink(abs, filepath.Join(tmp, p.Name+".root", n)); err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 	}
 	text := fmt.Sprintf(driver, strings.Join(mods, "\n"), strings.Join(scen, ", "), ptake.Quote(p.IDs("source")), ptake.Quote(files))
 	for n, b := range map[string]string{"main.rs": text, "Cargo.toml": fmt.Sprintf(cargo, p.Name, p.Name)} {
 		if err := os.WriteFile(filepath.Join(fx, n), []byte(b), 0o644); err != nil {
-			return prog.Obs{}, err
+			return "", nil, err
 		}
 	}
 	bin, err := truth.RustBuildOptimized(filepath.Join(tmp, p.Name+".root"), p.Name, tmp, main, extra)
+	if err != nil {
+		return "", nil, err
+	}
+	return bin, maps, nil
+}
+
+// obs builds the program and runs the pass loop with the values of truth.FlowSources. The call sites it returns are in the lines and
+// columns of the program on disk.
+func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
+	bin, maps, err := build(p, root, tmp)
 	if err != nil {
 		return prog.Obs{}, err
 	}

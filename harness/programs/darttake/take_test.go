@@ -1,13 +1,18 @@
 package darttake
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/programs"
+	"github.com/yagihash/rivus-bench/harness/programs/ptake"
+	"github.com/yagihash/rivus-bench/harness/rt/go/prog"
 	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
@@ -260,5 +265,47 @@ func TestWrapExprs(t *testing.T) {
 	}
 	if _, _, err := wrapExprs("a.dart", []byte("Future<int> f() async => await g();\n")); err == nil {
 		t.Error("async =>: want an error")
+	}
+}
+
+// The driver's --scenarios runs the named scenarios only; an unknown name and a missing value fail with nothing on stdout.
+func TestDartDriverScenarios(t *testing.T) {
+	r := root(t, nil)
+	p, err := ptake.Load(r, Lang, "tiny")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dill, _, err := build(p, r, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		args []string
+		want []string // the scenarios of the result
+		fail string   // on stderr
+	}{
+		{nil, []string{"req-ok", "req-ow"}, ""},
+		{[]string{"--scenarios", "req-ow"}, []string{"req-ow"}, ""},
+		{[]string{"--scenarios", "req-ow,req-ok"}, []string{"req-ok", "req-ow"}, ""},
+		{[]string{"--scenarios", "req-ok,nope"}, nil, `"nope" is not a scenario of the program`},
+		{[]string{"--scenarios"}, nil, "--scenarios needs <names>"},
+	} {
+		var out, errb bytes.Buffer
+		cmd := exec.Command("dart", append([]string{"run", "--enable-asserts", dill, "--flows", "1"}, c.args...)...)
+		cmd.Stdout, cmd.Stderr = &out, &errb
+		err := cmd.Run()
+		if c.fail != "" {
+			if err == nil || out.Len() > 0 || !strings.Contains(errb.String(), c.fail) {
+				t.Errorf("%q: want a failure with %q, got %v, stdout %q, stderr %q", c.args, c.fail, err, out.String(), errb.String())
+			}
+			continue
+		}
+		var o prog.Obs
+		if err == nil {
+			err = json.Unmarshal(out.Bytes(), &o)
+		}
+		if got := ptake.SortedKeys(o.Flows); err != nil || !slices.Equal(got, c.want) {
+			t.Errorf("%q: scenarios %q, want %q: %v %s", c.args, got, c.want, err, errb.String())
+		}
 	}
 }

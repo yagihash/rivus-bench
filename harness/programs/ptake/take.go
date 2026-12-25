@@ -647,8 +647,9 @@ func Write(root string, l Lang, files map[string][]byte) error {
 
 // RunDriver is one pass of a built program's driver, the same in every language: one process for each scenario, at most Workers of them at
 // once, each the command that command builds for the comma-separated values and the scenario (the driver's `--flows` and `--scenarios`
-// arguments), within timeout; the JSON of the pass loop of each, from its standard output, is joined into one (join). A scenario that
-// fails fails the pass, with its name.
+// arguments), within timeout; the JSON of the pass loop of each, from its standard output, is joined into one (join). The first
+// scenario that fails or times out fails the pass, with its name: the processes that run are killed and no other one starts, so that the
+// timeouts of several hanging scenarios do not add up.
 func RunDriver(timeout time.Duration, vals []int, scenarios []string, command func(ctx context.Context, flows, scenario string) *exec.Cmd) (prog.Obs, error) {
 	vs := make([]string, len(vals))
 	for i, v := range vals {
@@ -656,24 +657,33 @@ func RunDriver(timeout time.Duration, vals []int, scenarios []string, command fu
 	}
 	flows := strings.Join(vs, ",")
 	parts := make([]prog.Obs, len(scenarios))
-	errs := make([]error, len(scenarios))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var failed sync.Once
+	var first error // the failure that cancelled the pass; those of the cancelled processes come after it
 	slots := make(chan struct{}, workers())
 	var wg sync.WaitGroup
 	for i, s := range scenarios {
 		slots <- struct{}{}
+		if ctx.Err() != nil {
+			break
+		}
 		wg.Add(1)
 		go func() {
 			defer func() { <-slots; wg.Done() }()
 			var err error
-			parts[i], err = runProcess(timeout, func(ctx context.Context) *exec.Cmd { return command(ctx, flows, s) })
+			parts[i], err = runProcess(ctx, timeout, func(ctx context.Context) *exec.Cmd { return command(ctx, flows, s) })
 			if err != nil {
-				errs[i] = fmt.Errorf("scenario %s: %w", s, err)
+				failed.Do(func() {
+					first = fmt.Errorf("scenario %s: %w", s, err)
+					cancel()
+				})
 			}
 		}()
 	}
 	wg.Wait()
-	if err := errors.Join(errs...); err != nil {
-		return prog.Obs{}, err
+	if first != nil {
+		return prog.Obs{}, first
 	}
 	return join(scenarios, parts)
 }
@@ -688,8 +698,8 @@ func workers() int {
 	return n
 }
 
-func runProcess(timeout time.Duration, command func(ctx context.Context) *exec.Cmd) (prog.Obs, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+func runProcess(pass context.Context, timeout time.Duration, command func(ctx context.Context) *exec.Cmd) (prog.Obs, error) {
+	ctx, cancel := context.WithTimeout(pass, timeout)
 	defer cancel()
 	var out, errb bytes.Buffer
 	cmd := command(ctx)
