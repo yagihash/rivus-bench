@@ -38,7 +38,7 @@ func Unavailable(t testing.TB, format string, args ...any) {
 func failsIn(ci string) bool { return ci != "" }
 
 // required tells whether a missing tool fails the test. job is the id of the job of .github/workflows/ci.yml (GITHUB_JOB). The go
-// job runs the tests of every package and installs no Dart: the Dart tests skip there and run in the dart job, which picks them by
+// job runs the tests of every package and installs no Dart: the Dart tests skip there and run in the Dart jobs, which pick them by
 // package (harness/rt/dart) or by `Dart` in their name (harness/truth, harness/scale, harness/programs, harness/programs/darttake;
 // scripts/ci/dart.sh).
 func required(tool, ci, job string) bool {
