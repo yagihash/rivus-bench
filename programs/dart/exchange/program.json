@@ -2152,16 +2152,6 @@
       "SwitchStatement",
       "ClassDeclaration",
       "MethodInvocation"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "file",
-      "iface",
-      "pkg",
-      "return"
     ]
   },
   "uses_kinds": "source"

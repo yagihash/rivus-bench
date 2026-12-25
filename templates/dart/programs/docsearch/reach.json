@@ -22,16 +22,6 @@
    "StringInterpolation",
    "ReturnStatement",
    "SwitchStatement"
-  ],
-  "ctxs": [
-   "call",
-   "closure",
-   "elem",
-   "field",
-   "file",
-   "iface",
-   "pkg",
-   "return"
   ]
  },
  "distinct_pairs": true,
@@ -189,16 +179,6 @@
     "ast",
     "avo=Stem.vocab",
     "dw=Effects.terms"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -216,16 +196,6 @@
     "ast",
     "avo=Stem.vocab",
     "dw=Effects.terms"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -242,15 +212,6 @@
     "alo",
     "avo=Lower.vocab",
     "dw=Effects.tags"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -268,16 +229,6 @@
     "afo",
     "avo=Fold.vocab",
     "dw=Effects.names"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -293,15 +244,6 @@
     "dget",
     "dtit",
     "dd=Effects.docs"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -316,15 +258,6 @@
     "dput",
     "dget",
     "dd=Effects.docs"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -338,14 +271,6 @@
     "add",
     "adf",
     "aud=Effects.audit"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -363,16 +288,6 @@
     "ast",
     "avo=Stem.vocab",
     "dw=Effects.terms"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -388,15 +303,6 @@
     "dget",
     "dtit",
     "dd"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -409,13 +315,6 @@
     "dput",
     "rdget",
     "raud"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -426,12 +325,6 @@
    "via": [
     "rmf",
     "er"
-   ],
-   "ctxs": [
-    "call",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -526,16 +419,6 @@
     "qmt",
     "qnorm",
     "slog=Qlog.query"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -548,16 +431,6 @@
     "qmu",
     "qlow=Lower.apply",
     "slog=Qlog.query"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -569,16 +442,6 @@
     "se",
     "qmf",
     "slog=Qlog.query"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -590,16 +453,6 @@
     "se",
     "qms",
     "spage=Qlog.page"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -612,16 +465,6 @@
     "qmc",
     "qnormc",
     "spage=Qlog.page"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -642,16 +485,6 @@
     "ssort",
     "rlt",
     "shit=Qlog.hit"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -664,16 +497,6 @@
     "qmb",
     "sprim",
     "shit=Qlog.hit"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -686,16 +509,6 @@
     "qmn2",
     "ssort",
     "shit=Qlog.hit"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -715,15 +528,6 @@
     "stop",
     "hsl",
     "ssnl=Qlog.snippet"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -737,13 +541,6 @@
     "qmsk",
     "stop",
     "shit=Qlog.hit"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -757,13 +554,6 @@
     "qmsk",
     "stop",
     "srec=Qlog.recent"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -777,13 +567,6 @@
     "qmsk",
     "stop",
     "ssnl=Qlog.snippet"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -804,16 +587,6 @@
     "splain",
     "rlt",
     "srec=Qlog.recent"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -827,16 +600,6 @@
     "qfold=Fold.apply",
     "sget",
     "ckey=Qlog.cacheKey"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -849,16 +612,6 @@
     "qmsa",
     "sget",
     "ckey=Qlog.cacheKey"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -876,16 +629,6 @@
     "qvis",
     "sget",
     "ckey=Qlog.cacheKey"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -901,16 +644,6 @@
     "qvis",
     "sget",
     "ckey=Qlog.cacheKey"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -923,16 +656,6 @@
     "qmu",
     "qlow=Lower.apply",
     "slog=Qlog.query"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -946,16 +669,6 @@
     "qfold=Fold.apply",
     "sget",
     "ckey=Qlog.cacheKey"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -968,16 +681,6 @@
     "qmn2",
     "ssort",
     "shit=Qlog.hit"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -990,16 +693,6 @@
     "qmsa",
     "sget",
     "ckey=Qlog.cacheKey"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1158,16 +851,6 @@
     "rpplain",
     "rlt",
     "rppage=Outbox.page"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1181,14 +864,6 @@
     "rpboost",
     "rpby",
     "rppage=Outbox.page"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -1208,15 +883,6 @@
     "rprender",
     "rpfile",
     "rpexp=Outbox.export"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1236,15 +902,6 @@
     "rprender",
     "rplang",
     "rpexp=Outbox.export"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1264,15 +921,6 @@
     "rprender",
     "rpsn",
     "rppage=Outbox.page"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1292,15 +940,6 @@
     "rprender",
     "rpau",
     "rppage=Outbox.page"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1320,15 +959,6 @@
     "rprender",
     "rppf",
     "rppage=Outbox.page"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1348,15 +978,6 @@
     "rprender",
     "rppl",
     "rppage=Outbox.page"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1376,15 +997,6 @@
     "rprender",
     "rpti",
     "rpexp=Outbox.export"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1399,14 +1011,6 @@
     "stop",
     "rprender",
     "rppage=Outbox.page"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1420,14 +1024,6 @@
     "rpheavyc",
     "rpheavy",
     "rpexp=Outbox.export"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -1439,13 +1035,6 @@
     "rprender",
     "rqn",
     "rpmet=Outbox.metric"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -1459,14 +1048,6 @@
     "rpnamedc",
     "rpnamed",
     "rpaud=Outbox.audit"
-   ],
-   "ctxs": [
-    "call",
-    "closure",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -1481,13 +1062,6 @@
     "rpwa",
     "an=Lower.apply",
     "rpaud=Outbox.audit"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -1502,13 +1076,6 @@
     "rpwa",
     "an=Lower.apply",
     "rperr=Outbox.err"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {
@@ -1528,15 +1095,6 @@
     "rpsg",
     "rpterms",
     "rpsug=Outbox.suggest"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1556,15 +1114,6 @@
     "rpsg",
     "rpterms",
     "rpsug=Outbox.suggest"
-   ],
-   "ctxs": [
-    "call",
-    "elem",
-    "field",
-    "file",
-    "iface",
-    "pkg",
-    "return"
    ]
   },
   {
@@ -1579,13 +1128,6 @@
     "rpwa",
     "an=Lower.apply",
     "rpalert=Outbox.alert"
-   ],
-   "ctxs": [
-    "call",
-    "field",
-    "file",
-    "iface",
-    "pkg"
    ]
   },
   {

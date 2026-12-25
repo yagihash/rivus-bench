@@ -23,7 +23,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yagihash/rivus-bench/harness/combos"
 	"github.com/yagihash/rivus-bench/harness/pairs"
 	"github.com/yagihash/rivus-bench/harness/programs"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
@@ -76,24 +75,11 @@ type Program struct {
 	Srcs   map[string][]byte // by path below the program: its files and fakes/<f>
 	Marker map[string]programs.Marker
 
-	goReach *programs.Reach // the reach.json of the program in Go; nil in Go itself and where Go does not have the program
+	goRows map[string][]string // the ctxs of the reached rows of the program in Go, by id; nil in Go itself and where Go does not have the program
 }
 
-// checkReach checks reach.json against itself (checkDeclared) and against that of the Go program (checkLayout). Take reports it next to
-// what the run says about the same table, so that neither hides the other.
-func (p *Program) checkReach() error {
-	err := checkDeclared(p.Reach)
-	if p.goReach != nil {
-		err = errors.Join(err, checkLayout(p.Reach, p.goReach))
-	}
-	if err != nil {
-		return fmt.Errorf("program %s: %w", p.Name, err)
-	}
-	return nil
-}
-
-// Load reads programs/<lang>/<name> and the reach.json of its template and, for another language than Go, that of the Go template where
-// there is one.
+// Load reads programs/<lang>/<name> and the reach.json of its template and, for another language than Go, the flow truth of the Go
+// program where there is a Go template.
 func Load(root string, l Lang, name string) (*Program, error) {
 	p := &Program{Name: name, Srcs: map[string][]byte{}, Marker: map[string]programs.Marker{}}
 	dir := filepath.Join(root, l.Dir(), name)
@@ -108,8 +94,10 @@ func Load(root string, l Lang, name string) (*Program, error) {
 		p.Reach, err = programs.LoadReach(reachFile(l.Name))
 	}
 	if err == nil && l.Name != "go" {
-		if p.goReach, err = programs.LoadReach(reachFile("go")); errors.Is(err, fs.ErrNotExist) { // a program that Go does not have
+		if _, err = os.Stat(reachFile("go")); errors.Is(err, fs.ErrNotExist) { // a program that Go does not have
 			err = nil
+		} else if err == nil {
+			p.goRows, err = goRows(filepath.Join(root, "programs/go/truth", name+".flow.jsonl"))
 		}
 	}
 	if err != nil {
@@ -262,12 +250,22 @@ type unit struct {
 	role        string
 }
 
-// runs is how many times a program is taken: 3 when its uses.ctxs has an async context (G18: a goroutine, a Stream listener or a thread
-// runs inside it), else 1. The runs must give the same flow and calls lines byte for byte; a difference fails the take, with the program
-// named, because the shape is then not deterministic (an order that the language does not decide leaked into it).
+// asyncKinds are the implicit-call kinds, and asyncEdges the edges of the layers, of which a program has one when something runs
+// inside it in an order to be checked: a goroutine, a thread, a channel, a stream or a callback of a Future.
+var (
+	asyncKinds = []string{"go", "thread-spawn", "thread-scope", "await-std"}
+	asyncEdges = []string{"chan-send", "chan-recv", "stream-add", "stream-event", "then-callback"}
+)
+
+// runs is how many times a program is taken: 3 when its reach.json declares something of asyncKinds or asyncEdges (G18), else 1. The
+// runs must give the same flow and calls lines byte for byte; a difference fails the take, with the program named, because the shape
+// is then not deterministic (an order that the language does not decide leaked into it).
 func (p *Program) runs() int {
-	for _, c := range p.Reach.Uses.Ctxs {
-		if combos.IsAsync(c) {
+	if slices.ContainsFunc(p.Reach.ImplicitCalls, func(k string) bool { return slices.Contains(asyncKinds, k) }) {
+		return 3
+	}
+	for _, e := range p.Reach.Layers {
+		if slices.Contains(asyncEdges, e) {
 			return 3
 		}
 	}
@@ -279,7 +277,7 @@ func (p *Program) take(l Lang, root, tmp string) (*unit, error) {
 	for i := 1; err == nil && i < p.runs(); i++ {
 		var again *unit
 		if again, err = p.takeOnce(l, root, tmp); err == nil && (!bytes.Equal(first.flow, again.flow) || !bytes.Equal(first.calls, again.calls)) {
-			err = fmt.Errorf("program %s: run %d of %d differs from run 1 (its uses.ctxs has an async context: the take is repeated and must not change)", p.Name, i+1, p.runs())
+			err = fmt.Errorf("program %s: run %d of %d differs from run 1 (it has async implicit calls or layers: the take is repeated and must not change)", p.Name, i+1, p.runs())
 		}
 	}
 	return first, err
@@ -434,7 +432,7 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, impli
 		if e.AlsoReason != "" {
 			row["also_reason"] = e.AlsoReason
 		}
-		return row, checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, nil, nil)
+		return row, nil
 	}
 	hops, hopCalls := []hop{}, []implicitCall{}
 	for _, v := range e.Via {
@@ -452,13 +450,18 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, impli
 				return nil, fmt.Errorf("%s: the %s hop at %s (layer %q): %w (runs of %s)", id, h.Edge, h.Site, la, err, e.Scenario)
 			}
 		}
-		hops, hopCalls = append(hops, h), append(hopCalls, implicit[h.Site+" "+h.Callee])
+		c := implicit[h.Site+" "+h.Callee]
+		if h.Edge == "capture" {
+			if c, err = spawnCall(h.Site, implicit); err != nil {
+				return nil, fmt.Errorf("%s: %w", id, err)
+			}
+		}
+		hops, hopCalls = append(hops, h), append(hopCalls, c)
 	}
-	if err := checkCtxs(l.Name, id, p.Reach.Uses.Ctxs, e, hops, hopCalls); err != nil {
-		return nil, err
+	ctxs, err := ctxsOf(l.Name, hops, hopCalls, p.Srcs, p.goRows[id])
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", id, err)
 	}
-	ctxs := append([]string{}, e.Ctxs...)
-	sort.Strings(ctxs)
 	row["hops"], row["ctxs"] = hops, ctxs
 	return row, nil
 }
@@ -517,7 +520,7 @@ func line(m map[string]any) (string, error) {
 }
 
 // calls resolves the calls the runs of each scenario saw (the take of G13: from the flow runs) and returns the calls lines, and per
-// scenario the callees of each site, for the hop check, and each implicit call by "<site> <callee>", for the ctxs check.
+// scenario the callees of each site, for the hop check, and each implicit call by "<site> <callee>", for the ctxs of the rows.
 func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]string, map[string]map[string]implicitCall, error) {
 	var lines []string
 	bySite := map[string]map[string][]string{}
@@ -621,7 +624,6 @@ func Take(root string, l Lang, only []string) (map[string][]byte, error) {
 		var u *unit
 		if err == nil {
 			u, err = p.take(l, root, tmp)
-			err = errors.Join(err, p.checkReach())
 		}
 		if err != nil {
 			errs = append(errs, err.Error())

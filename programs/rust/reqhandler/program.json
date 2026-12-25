@@ -310,17 +310,6 @@
       "ClosureExpression",
       "Implementation",
       "Enumeration"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "file",
-      "iface",
-      "pkg",
-      "ref",
-      "return"
     ]
   },
   "uses_kinds": "declared"

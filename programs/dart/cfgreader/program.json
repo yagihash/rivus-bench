@@ -417,14 +417,6 @@
       "StringInterpolation",
       "MethodDeclaration",
       "RecordLiteral"
-    ],
-    "ctxs": [
-      "call",
-      "elem",
-      "field",
-      "file",
-      "pkg",
-      "return"
     ]
   },
   "uses_kinds": "source"

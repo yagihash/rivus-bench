@@ -260,16 +260,6 @@
       "SliceExpr",
       "DeferStmt",
       "IfStmt"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "generic",
-      "iface",
-      "pkg",
-      "return"
     ]
   },
   "uses_kinds": "source"

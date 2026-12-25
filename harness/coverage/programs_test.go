@@ -18,8 +18,9 @@ func writeFile(t *testing.T, root, rel, content string) {
 	}
 }
 
-const reachJSON = `{"scenarios":["s"],"uses":{"kinds":["IfStmt"],"ctxs":["call","ref"]},"reach":[
-{"scenario":"s","from":"r-a","to":"k-x","reached":true,"via":["l"]},
+// reachJSON has a field that reach.json no longer has, as the tree of an old release does: the table is built all the same.
+const reachJSON = `{"scenarios":["s"],"uses":{"kinds":["IfStmt"]},"reach":[
+{"scenario":"s","from":"r-a","to":"k-x","reached":true,"via":["l"],"ctxs":["call"]},
 {"scenario":"s","from":"r-b","to":"k-x","reached":false,"reason":"sanitised"}]}`
 
 func TestProgramsCells(t *testing.T) {
@@ -30,14 +31,14 @@ func TestProgramsCells(t *testing.T) {
 	}
 	writeFile(t, root, "templates/dart/programs/na.json", `{"reqhandler": "n/a: no such thing in Dart"}`)
 	writeFile(t, root, "programs/go/reqhandler/program.json", "{}")
-	writeFile(t, root, "programs/go/truth/reqhandler.flow.jsonl", `{"flow":true}`+"\n"+`{"flow":false,"reason":"sanitised"}`+"\n"+`{"flow":false,"reason":"sanitised"}`+"\n")
+	writeFile(t, root, "programs/go/truth/reqhandler.flow.jsonl", `{"flow":true,"ctxs":["ref","call"]}`+"\n"+`{"flow":true,"ctxs":["call"]}`+"\n"+`{"flow":false,"reason":"sanitised"}`+"\n"+`{"flow":false,"reason":"sanitised"}`+"\n")
 	writeFile(t, root, "programs/go/truth/reqhandler.calls.jsonl", "{}\n{}\n")
 	sum, err := BuildSummary(root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	g, d := sum.Programs["go"].Rows[0], sum.Programs["dart"].Rows[0]
-	if g.ID != "go-prog-reqhandler" || g.State != "template" || g.Reached != 1 || g.Unreached["sanitised"] != 2 || g.CallsRows != 2 ||
+	if g.ID != "go-prog-reqhandler" || g.State != "template" || g.Reached != 2 || g.Unreached["sanitised"] != 2 || g.CallsRows != 2 ||
 		strings.Join(g.Sources, ",") != "r-a,r-b" || strings.Join(g.Sinks, ",") != "k-x" || strings.Join(g.Ctxs, ",") != "call,ref" {
 		t.Errorf("go cell: %+v", g)
 	}

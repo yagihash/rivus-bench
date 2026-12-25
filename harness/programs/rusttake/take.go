@@ -13,8 +13,8 @@
 // generator) has the literal line `{{probe}}`. A closure written with an expression body (`|x| e`) has no probe line: the take finds it
 // (wrap.ScanRust) and wraps its expression in a block with the probe on the copy.
 //
-// The limit of the Rust programs: the harness has no Rust parser of the source, so `uses.kinds` of reach.json is the declared list, and only
-// the contexts are checked (by their hop markers). _meta.json says so (programs_uses).
+// The limit of the Rust programs: the harness has no Rust parser of the source, so the names in `uses.kinds` of reach.json are checked
+// against grammar/rust/kinds.txt, but not whether the program text has them. _meta.json says so (programs_uses).
 package rusttake
 
 import (
@@ -60,7 +60,7 @@ func meta(root string) ([]byte, error) {
 	if err := json.Unmarshal(b, &m); err != nil {
 		return nil, err
 	}
-	m["programs_uses"] = "contexts only: the harness has no Rust source parser, so uses.kinds is the declared list and is not checked"
+	m["programs_uses"] = "uses.kinds is the declared list: its names are checked against grammar/rust/kinds.txt, but the harness has no Rust source parser, so whether the program has them is not checked"
 	return truth.Canon(m)
 }
 

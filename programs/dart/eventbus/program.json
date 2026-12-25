@@ -425,20 +425,6 @@
       "IfStatement",
       "ListLiteral",
       "StringInterpolation"
-    ],
-    "ctxs": [
-      "await",
-      "awaitfor",
-      "call",
-      "closure",
-      "elem",
-      "field",
-      "file",
-      "iface",
-      "listen",
-      "pkg",
-      "return",
-      "then"
     ]
   },
   "uses_kinds": "source"

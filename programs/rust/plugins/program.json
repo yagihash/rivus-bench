@@ -373,16 +373,6 @@
       "IfExpression",
       "StructExpression",
       "CallExpression"
-    ],
-    "ctxs": [
-      "call",
-      "closure",
-      "field",
-      "generic",
-      "iface",
-      "pkg",
-      "ref",
-      "return"
     ]
   },
   "uses_kinds": "declared"

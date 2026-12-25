@@ -208,7 +208,7 @@ func Classify(changes []Change, ctx Context) error {
 //   - a coverage row: it is built from the table files of its syntax kind (templates/<lang>/rows,
 //     meaning and the template) and from the truth it lists, so any of those, and the fixture
 //     directory (but not the input hash of a Rust fixture, which follows the harness);
-//   - the coverage row of a program ("prog-<name>"): its program.json (uses.ctxs, uses.kinds) and its truth files.
+//   - the coverage row of a program ("prog-<name>"): its program.json (uses.kinds) and its truth files.
 func (c Change) paths() []string {
 	if c.Lang == "" || c.Fixture == "" {
 		return nil

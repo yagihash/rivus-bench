@@ -1,90 +1,17 @@
 package ptake
 
 import (
-	"errors"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yagihash/rivus-bench/harness/rt/go/prog"
 )
 
-// writeTree writes the program.json of a program without files and the reach.json of each language of reach.
-func writeTree(t *testing.T, reach map[string]string) string {
-	t.Helper()
-	root := t.TempDir()
-	write := func(rel, data string) {
-		f := filepath.Join(root, rel)
-		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(f, []byte(data), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	for lang, r := range reach {
-		write("programs/"+lang+"/p/program.json", "{}")
-		write("templates/"+lang+"/programs/p/reach.json", r)
-	}
-	return root
-}
-
-// reachJSON is a reach.json that declares the contexts of declared and has one entry s--a--b that names those of named.
-func reachJSON(declared, named string, reached bool) string {
-	r := "false"
-	if reached {
-		r = "true"
-	}
-	return `{"scenarios":["s"],"uses":{"ctxs":[` + declared + `]},"reach":[{"scenario":"s","from":"a","to":"b","reached":` + r + `,"ctxs":[` + named + `]}]}`
-}
-
-// takeErr checks what Take says about the reach.json: nothing for an empty want, else an error that has it. The program is never run: the
-// error of the run is there in every case, next to that of the table.
-func takeErr(t *testing.T, root, lang, want string) {
-	t.Helper()
-	l := Lang{Name: lang, Obs: func(*Program, string, string) (prog.Obs, error) { return prog.Obs{}, errors.New("not run") }}
-	_, err := Take(root, l, nil)
-	switch {
-	case err == nil || !strings.Contains(err.Error(), "not run"):
-		t.Errorf("%s: the error of the run is lost: %v", lang, err)
-	case want == "" && err.Error() != "program p: not run":
-		t.Errorf("%s: %v", lang, err)
-	case !strings.Contains(err.Error(), want):
-		t.Errorf("%s: error %v, want %q in it", lang, err, want)
-	}
-}
-
-func TestTakeUnusedCtxs(t *testing.T) {
-	takeErr(t, writeTree(t, map[string]string{"go": reachJSON(`"call","ref"`, `"call","ref"`, true)}), "go", "")
-	takeErr(t, writeTree(t, map[string]string{"go": reachJSON(`"call","ref"`, `"call"`, true)}), "go", `["ref"]`)
-	// A control has no path: what it names uses nothing.
-	takeErr(t, writeTree(t, map[string]string{"go": reachJSON(`"ref"`, `"ref"`, false)}), "go", `["ref"]`)
-}
-
-func TestTakeLayoutCtxs(t *testing.T) {
-	for _, c := range []struct{ name, goNamed, named, want string }{
-		{"the same", `"call","pkg"`, `"pkg"`, ""},
-		{"neither", `"call"`, `"call"`, ""},
-		{"file for pkg", `"pkg"`, `"file"`, `names ["file"] of ["file" "pkg"], but the Go program names ["pkg"]`},
-		{"one more", `"pkg"`, `"file","pkg"`, `s--a--b: ctxs names ["file" "pkg"]`},
-		{"missing", `"file"`, `"call"`, `names [] of`},
-	} {
-		for _, lang := range []string{"dart", "rust"} {
-			t.Run(lang+" "+c.name, func(t *testing.T) {
-				// Nothing is declared, so that checkDeclared has nothing to say.
-				root := writeTree(t, map[string]string{"go": reachJSON("", c.goNamed, true), lang: reachJSON("", c.named, true)})
-				takeErr(t, root, lang, c.want)
-			})
-		}
-	}
-	// Nothing to compare: the program is not in Go, or only one of the two reaches the row.
-	takeErr(t, writeTree(t, map[string]string{"dart": reachJSON("", `"file"`, true)}), "dart", "")
-	takeErr(t, writeTree(t, map[string]string{"go": reachJSON("", "", false), "rust": reachJSON("", `"file"`, true)}), "rust", "")
-}
-
-// The committed programs of every language pass the checks of their reach.json that need no run. The take of a language runs only when its own files change, and
-// this test runs on any change of a template, also of the Go reach.json that the other languages are compared with.
+// The committed programs of every language load: their reach.json passes the checks that need no run and, outside Go, their committed
+// truth has the file and pkg that the committed Go truth gives. This test runs on any change of a template, so it is what fails when a
+// change takes a Go program again and leaves the other languages' truth behind: their CI jobs do not run on a change of Go alone.
 func TestLoadCommittedPrograms(t *testing.T) {
 	const root = "../../.."
 	for _, lang := range []string{"go", "dart", "rust"} {
@@ -93,13 +20,95 @@ func TestLoadCommittedPrograms(t *testing.T) {
 			t.Fatalf("%s: no programs (%v)", lang, err)
 		}
 		for _, f := range dirs {
-			p, err := Load(root, Lang{Name: lang}, filepath.Base(filepath.Dir(f)))
-			if err == nil {
-				err = p.checkReach()
-			}
+			name := filepath.Base(filepath.Dir(f))
+			p, err := Load(root, Lang{Name: lang}, name)
 			if err != nil {
 				t.Errorf("%s: %v", lang, err)
+				continue
+			}
+			if lang != "go" {
+				checkGoLayout(t, filepath.Join(root, "programs", lang, "truth", name+".flow.jsonl"), p.goRows)
 			}
 		}
+	}
+}
+
+// checkGoLayout checks the file and pkg of the reached rows of a committed flow truth: those of the Go row with the same id, and where
+// Go reaches no such row, those of the directories of the row's own hops.
+func checkGoLayout(t *testing.T, truth string, goRows map[string][]string) {
+	t.Helper()
+	b, err := os.ReadFile(truth)
+	if err != nil {
+		t.Error(err)
+		return
+	}
+	layout := func(ctxs []string) string {
+		var out []string
+		for _, c := range layoutCtxs {
+			if slices.Contains(ctxs, c) {
+				out = append(out, c)
+			}
+		}
+		return strings.Join(out, ",")
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+		var row struct {
+			ID   string   `json:"id"`
+			Flow bool     `json:"flow"`
+			Ctxs []string `json:"ctxs"`
+			Hops []hop    `json:"hops"`
+		}
+		if err := json.Unmarshal([]byte(line), &row); err != nil {
+			t.Errorf("%s: %v", truth, err)
+			return
+		}
+		if !row.Flow {
+			continue
+		}
+		want, ok := goRows[row.ID]
+		if !ok {
+			for _, h := range row.Hops {
+				want = append(want, h.layoutCtx())
+			}
+		}
+		if got := layout(row.Ctxs); got != layout(want) {
+			t.Errorf("%s: %s: file and pkg are %q, want %q (SPEC §8: the Go layout; take this language again)", truth, row.ID, got, layout(want))
+		}
+	}
+}
+
+// writeFiles writes the files below a new root.
+func writeFiles(t *testing.T, files map[string]string) string {
+	t.Helper()
+	root := t.TempDir()
+	for rel, data := range files {
+		f := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root
+}
+
+// Load takes the ctxs of the reached rows of the Go program; a program that Go has and has not taken is an error.
+func TestLoadGoRows(t *testing.T) {
+	const reach = `{"scenarios":["s"],"uses":{},"reach":[]}`
+	files := map[string]string{
+		"programs/dart/p/program.json": "{}", "templates/dart/programs/p/reach.json": reach,
+	}
+	load := func() (*Program, error) { return Load(writeFiles(t, files), Lang{Name: "dart"}, "p") }
+	if p, err := load(); err != nil || p.goRows != nil {
+		t.Fatalf("not in Go: %v", err)
+	}
+	files["templates/go/programs/p/reach.json"] = reach
+	if _, err := load(); err == nil || !strings.Contains(err.Error(), "take Go first") {
+		t.Fatalf("Go not taken: %v", err)
+	}
+	files["programs/go/truth/p.flow.jsonl"] = `{"id":"s--a--b","flow":true,"ctxs":["pkg"]}` + "\n" + `{"id":"s--a--c","flow":false}` + "\n"
+	if p, err := load(); err != nil || len(p.goRows) != 1 || strings.Join(p.goRows["s--a--b"], ",") != "pkg" {
+		t.Fatalf("%v", err)
 	}
 }

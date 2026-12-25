@@ -8,127 +8,107 @@ import (
 	"github.com/yagihash/rivus-bench/harness/programs"
 )
 
-func TestCheckCtxs(t *testing.T) {
-	via := []string{"dec", "put=Store.Put"}
-	hops := []hop{{Edge: "arg-param"}, {Edge: "field-store"}}
+// hopRow is one hop and the implicit call that it is, with the program text where the take reads it.
+type hopRow struct {
+	name, lang string
+	h          hop
+	call       implicitCall
+	text       string // the text of a.dart, for a stream-event
+	want       string // the ctxs, comma separated
+	err        string // a part of the error; empty: no error
+}
+
+func TestCtxsOf(t *testing.T) {
+	await := func(entry string) implicitCall { return implicitCall{"await-std", entry} }
+	call := func(kind string) implicitCall { return implicitCall{Kind: kind} }
+	at := func(edge, callee string) hop { return hop{Edge: edge, Site: "a.go:1:1", Callee: callee} }
+	ev := func(col string) hop { return hop{Edge: "stream-event", Site: "a.dart:1:" + col} }
+	const sync = "c = StreamController<List<int>>(onListen: f(), sync: true);"
+	for _, c := range []hopRow{
+		{name: "one edge one context", h: at("arg-param", "a.go:9:1 F"), want: "call"},
+		{name: "a callee of std has no file", h: at("arg-param", "std::thread::spawn"), want: "call"},
+		{name: "Go: another file of the package", h: at("dispatch", "b.go:9:1 F"), want: "file,iface"},
+		{name: "Go: another package", h: at("field-load", "s/b.go:9:1 F"), want: "field,pkg"},
+		{name: "stream-add gives none", lang: "dart", h: at("stream-add", ""), want: ""},
+		{name: "chan in Go", h: at("chan-send", ""), want: "chan"},
+		{name: "chan in Rust", lang: "rust", h: at("chan-recv", ""), want: "mpsc"},
+		{name: "chan in Dart", lang: "dart", h: at("chan-recv", ""), err: "no context is known"},
+		{name: "unwind has no answer", h: at("unwind", ""), err: "no context is known"},
+		{name: "a new edge has no answer", h: at("teleport", ""), err: "teleport"},
+		{name: "a go call", h: at("arg-param", ""), call: call("go"), want: "call,go"},
+		{name: "a tostring call adds none", h: at("closure-call", ""), call: call("tostring"), want: "closure"},
+		{name: "a return", h: at("return-result", ""), want: "return"},
+		{name: "a return from a thread", lang: "rust", h: at("return-result", ""), call: call("thread-spawn"), want: "thread"},
+		{name: "a return by then", lang: "dart", h: at("return-result", ""), call: await("Future.then"), want: "then"},
+		{name: "a return of Stream.toList", lang: "dart", h: at("return-result", ""), call: await("Stream.toList"), want: "return"},
+		{name: "a capture", lang: "rust", h: at("capture", ""), want: "closure"},
+		{name: "a capture of a thread", lang: "rust", h: at("capture", ""), call: call("thread-spawn"), want: "thread"},
+		{name: "a capture of a scoped thread", lang: "rust", h: at("capture", ""), call: call("thread-scope"), want: "scope"},
+		{name: "await for", lang: "dart", h: ev("7"), text: "await for (final e in s) {}", want: "awaitfor"},
+		{name: "await for, marked at for", lang: "dart", h: ev("7"), text: "await for (final e in s) {}"[0:0] + "      await for (final e in s) {}", want: "awaitfor"},
+		{name: "listen", lang: "dart", h: ev("3"), text: "s.listen(f);\n" + sync, want: "listen"},
+		{name: "listen without sync: true", lang: "dart", h: ev("3"), text: "s.listen(f);\nc = StreamController<int>();", err: "a.dart creates a StreamController without sync: true"},
+		{name: "a broadcast controller without sync: true", lang: "dart", h: ev("3"), text: "s.listen(f);\nc = StreamController.broadcast(onCancel: g());", err: "listen-async"},
+		{name: "another text", lang: "dart", h: ev("1"), text: "s.forEach(f);", err: "neither an await for nor a .listen("},
+		{name: "a position out of the file", lang: "dart", h: ev("99"), text: "x", err: "not in the file"},
+	} {
+		if c.lang == "" {
+			c.lang = "go"
+		}
+		got, err := ctxsOf(c.lang, []hop{c.h}, []implicitCall{c.call}, map[string][]byte{"a.dart": []byte(c.text)}, nil)
+		switch {
+		case c.err == "" && (err != nil || strings.Join(got, ",") != c.want || got == nil):
+			t.Errorf("%s: %q, %v; want %q", c.name, got, err, c.want)
+		case c.err != "" && (err == nil || !strings.Contains(err.Error(), c.err)):
+			t.Errorf("%s: error %v, want %q in it", c.name, err, c.err)
+		}
+	}
+}
+
+// The set of a row is that of all its hops; file and pkg come from the Go row where there is one, also where no hop goes into another file.
+func TestCtxsOfRow(t *testing.T) {
+	hops := []hop{{Edge: "arg-param", Site: "a.rs:1:1", Callee: "b.rs:2:2 f"}, {Edge: "field-store"}, {Edge: "arg-param"}}
+	calls := []implicitCall{{}, {}, {}}
 	for _, c := range []struct {
 		name  string
-		e     programs.Entry
-		calls []implicitCall
-		want  []string // parts of the error; none: no error
+		goRow []string
+		want  []string
 	}{
-		{"agrees", programs.Entry{Reached: true, Via: via, Ctxs: []string{"call", "field"}}, []implicitCall{{}, {}}, nil},
-		{"a context that via does not name is not decided", programs.Entry{Reached: true, Via: via, Ctxs: []string{"call", "elem", "field"}}, []implicitCall{{}, {}}, nil},
-		{"a context of an edge is missing", programs.Entry{Reached: true, Via: via, Ctxs: []string{"call"}}, []implicitCall{{}, {}},
-			[]string{"r--a--b", "ctxs [call]", "via [dec put=Store.Put]", `the field-store hop at layer "put" needs "field"`}},
-		{"a context of an implicit call is missing", programs.Entry{Reached: true, Via: via, Ctxs: []string{"field"}}, []implicitCall{{Kind: "go"}, {}},
-			[]string{`the go call at layer "dec" needs "go|wg|chan"`}},
-		{"a context that the program does not declare", programs.Entry{Reached: true, Via: via, Ctxs: []string{"field", "ref"}}, []implicitCall{{}, {}},
-			[]string{`uses.ctxs [call elem field] does not declare "ref"`}},
-		{"a control with a context has one too many", programs.Entry{Ctxs: []string{"call"}}, nil, []string{"r--a--b", "ctxs [call]", "via []"}},
-		{"a control without one", programs.Entry{}, nil, nil},
+		{"no Go row: the directories", nil, []string{"call", "field", "file"}},
+		{"the Go row has neither", []string{"call"}, []string{"call", "field"}},
+		{"the Go row has pkg", []string{"call", "iface", "pkg"}, []string{"call", "field", "pkg"}},
 	} {
-		h := hops
-		if !c.e.Reached {
-			h = nil
-		}
-		err := checkCtxs("go", "r--a--b", []string{"call", "elem", "field"}, c.e, h, c.calls)
-		if (err == nil) != (len(c.want) == 0) {
-			t.Errorf("%s: %v", c.name, err)
-			continue
-		}
-		for _, w := range c.want {
-			if !strings.Contains(err.Error(), w) {
-				t.Errorf("%s: %q does not have %q", c.name, err, w)
-			}
+		got, err := ctxsOf("rust", hops, calls, nil, c.goRow)
+		if err != nil || !slices.Equal(got, c.want) {
+			t.Errorf("%s: %q, %v; want %q", c.name, got, err, c.want)
 		}
 	}
 }
 
-func TestCheckCtxsOtherFile(t *testing.T) {
-	declared := []string{"call", "file", "pkg"}
-	for _, c := range []struct {
-		name, lang, callee string
-		ctxs               []string
-		want               string // the contexts that the error asks for; empty: no error
-	}{
-		{"the same file", "go", "a.go:9:1 Put", []string{"call"}, ""},
-		{"Go: another file of the package", "go", "b.go:9:1 Put", []string{"call"}, "file"},
-		{"Go: another file of the package, named file", "go", "b.go:9:1 Put", []string{"call", "file"}, ""},
-		{"Go: another file of the package, named pkg alone", "go", "b.go:9:1 Put", []string{"call", "pkg"}, "file"},
-		{"Go: another package, named pkg", "go", "store/b.go:9:1 Put", []string{"call", "pkg"}, ""},
-		{"Go: another package, named file alone", "go", "store/b.go:9:1 Put", []string{"call", "file"}, "pkg"},
-		{"Dart: another file, named neither", "dart", "b.dart:9:1 put", []string{"call"}, "file|pkg"},
-		{"Dart: another file, named pkg", "dart", "b.dart:9:1 put", []string{"call", "pkg"}, ""},
-		{"Rust: another file, named file", "rust", "b.rs:9:1 put", []string{"call", "file"}, ""},
-		{"a callee of std has no file", "go", "std::thread::spawn", []string{"call"}, ""},
-		{"no callee", "go", "", []string{"call"}, ""},
-	} {
-		e := programs.Entry{Reached: true, Via: []string{"put"}, Ctxs: c.ctxs}
-		err := checkCtxs(c.lang, "r--a--b", declared, e, []hop{{Edge: "arg-param", Site: "a.go:3:4", Callee: c.callee}}, []implicitCall{{}})
-		if c.want == "" && err != nil {
-			t.Errorf("%s: %v", c.name, err)
+func TestSpawnCall(t *testing.T) {
+	implicit := map[string]implicitCall{
+		"a.rs:1:1 a.rs:5:5 closure":  {Kind: "thread-scope"},
+		"a.rs:2:2 a.rs:6:6 closure":  {Kind: "std-callback"},
+		"a.rs:3:3 a.rs:5:50 closure": {Kind: "thread-spawn"},
+	}
+	for site, want := range map[string]string{"a.rs:5:5": "thread-scope", "a.rs:6:6": "", "a.rs:7:7": ""} {
+		if c, err := spawnCall(site, implicit); err != nil || c.Kind != want {
+			t.Errorf("%s: %q, %v; want %q", site, c.Kind, err, want)
 		}
-		if c.want != "" && (err == nil || !strings.Contains(err.Error(), `the arg-param hop into another file at layer "put" needs "`+c.want+`"`)) {
-			t.Errorf("%s: %v", c.name, err)
-		}
+	}
+	implicit["a.rs:4:4 a.rs:5:5 closure"] = implicitCall{Kind: "thread-spawn"}
+	if _, err := spawnCall("a.rs:5:5", implicit); err == nil {
+		t.Error("two spawns with different contexts: no error")
 	}
 }
 
-// TestCheckCtxsHop covers the edges and the implicit calls that take one of several contexts, or none.
-func TestCheckCtxsHop(t *testing.T) {
-	declared := []string{"await", "awaitfor", "call", "listen", "listen-async", "then"}
-	const stream = "listen|listen-async|awaitfor"
-	type test struct {
-		name, edge string
-		call       implicitCall
-		ctx        string // the context of the entry
-		want       string // the contexts that the error asks for; empty: no error
-	}
-	var cases []test
-	for _, edge := range []string{"stream-add", "stream-event"} {
-		for _, ctx := range []string{"listen", "listen-async", "awaitfor"} {
-			cases = append(cases, test{edge + " in " + ctx, edge, implicitCall{}, ctx, ""})
-		}
-		cases = append(cases, test{edge + " in call", edge, implicitCall{}, "call", stream})
-	}
-	await := func(entry string) implicitCall { return implicitCall{"await-std", entry} }
-	cases = append(cases,
-		test{"Future.then in then", "arg-param", await("Future.then"), "then", ""},
-		test{"Future.then without then", "arg-param", await("Future.then"), "await", "then"},
-		test{"Stream.toList needs none", "arg-param", await("Stream.toList"), "call", ""},
-		test{"Stream.firstWhere needs none", "arg-param", await("Stream.firstWhere"), "call", ""},
-		test{"Future.whenComplete without then", "arg-param", await("Future.whenComplete"), "await", "then"},
-	)
-	for _, c := range cases {
-		e := programs.Entry{Reached: true, Via: []string{"put"}, Ctxs: []string{c.ctx}}
-		err := checkCtxs("dart", "r--a--b", declared, e, []hop{{Edge: c.edge}}, []implicitCall{c.call})
-		if c.want == "" && err != nil {
-			t.Errorf("%s: %v", c.name, err)
-		}
-		if c.want != "" && (err == nil || !strings.Contains(err.Error(), `at layer "put" needs "`+c.want+`"`)) {
-			t.Errorf("%s: %v", c.name, err)
-		}
-	}
-}
-
-// TestEveryEdgeIsKnown fails when an edge of a program layer is new and the check would skip it silently.
+// Every edge that a layer of a program may have gives its contexts in some language, but unwind, which no program has and which has none.
 func TestEveryEdgeIsKnown(t *testing.T) {
 	for _, edge := range programs.Edges {
-		_, table := edgeCtxs[edge]
-		reason, none := noCtxEdges[edge]
-		if table == none || none && reason == "" {
-			t.Errorf("%s: want it in edgeCtxs, or in noCtxEdges with a reason, not both", edge)
-		}
-	}
-	for edge := range noCtxEdges {
-		if !slices.Contains(programs.Edges, edge) {
-			t.Errorf("noCtxEdges has %s, which is no edge of a program", edge)
-		}
-	}
-	for edge := range edgeCtxs {
-		if !slices.Contains(programs.Edges, edge) {
-			t.Errorf("edgeCtxs has %s, which is no edge of a program", edge)
+		h := hop{Edge: edge, Site: "a.dart:1:1"}
+		_, err := h.ctxs("go", implicitCall{}, map[string][]byte{"a.dart": []byte("await for (;;) {}")})
+		if (err != nil) != (edge == "unwind") {
+			t.Errorf("%s: %v", edge, err)
 		}
 	}
 }

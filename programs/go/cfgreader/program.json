@@ -267,15 +267,6 @@
       "CompositeLit",
       "SelectorExpr",
       "StarExpr"
-    ],
-    "ctxs": [
-      "call",
-      "elem",
-      "field",
-      "file",
-      "pkg",
-      "ref",
-      "return"
     ]
   },
   "uses_kinds": "source"

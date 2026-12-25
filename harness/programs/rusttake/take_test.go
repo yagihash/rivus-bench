@@ -82,7 +82,7 @@ func TestTake(t *testing.T) {
 	}
 	flow := string(files["truth/tiny.flow.jsonl"])
 	for _, w := range []string{
-		`"id":"req-ok--r-id--k-out"`, `"prog":"rust-prog-tiny"`, `"func":"req_ok"`, `"source_id":"r-id"`, `"sink_id":"k-out"`, `"ctxs":["call","return"]`,
+		`"id":"req-ok--r-id--k-out"`, `"prog":"rust-prog-tiny"`, `"func":"req_ok"`, `"source_id":"r-id"`, `"sink_id":"k-out"`, `"ctxs":["call"]`,
 		`"edge":"arg-param"`, `"callee":"main.rs:12:4 handle"`, `"site":"main.rs:25:13"`, `"type":"string"`, `"id":"req-ok--r-k--k-aud"`, `"implicit":true`,
 		`"flow":false`, `"reason":"overwritten"`, `"reason":"sanitised"`, `"func":"req_ow"`,
 	} {
@@ -106,7 +106,7 @@ func TestTake(t *testing.T) {
 		}
 	}
 	// 2 scenarios x 5 sources x 5 sinks, 5 of them listed
-	if m := string(files["_meta.json"]); !strings.Contains(m, `"pairs":50`) || !strings.Contains(m, `"unrelated":45`) || !strings.Contains(m, `"toolchain":"1.`) || !strings.Contains(m, `"programs_uses":"contexts only`) {
+	if m := string(files["_meta.json"]); !strings.Contains(m, `"pairs":50`) || !strings.Contains(m, `"unrelated":45`) || !strings.Contains(m, `"toolchain":"1.`) || !strings.Contains(m, `"programs_uses":"uses.kinds is the declared list`) {
 		t.Errorf("meta: %s", m)
 	}
 	if only, err := Take(r, []string{"nope*"}); err != nil || only["truth/tiny.flow.jsonl"] != nil {
@@ -120,7 +120,7 @@ func TestTakeFails(t *testing.T) {
 			"req-ow--r-id2--k-ow is listed as reached, but the sink's traces do not change"},
 		{"a reach the table does not list", `{"scenario": "req-ok", "from": "r-name", "to": "k-str", "reached": true},`, ``,
 			"req-ok--r-name--k-str: the run sees the source reach the sink, and reach.json does not list it as reached"},
-		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc"], "ctxs": ["return", "call"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
+		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
 			"is listed as unreached (sanitised), but the sink's traces change"},
 		{"implicit, but the value reaches", `"from": "r-id", "to": "k-out", "reached": true,`, `"from": "r-id", "to": "k-out", "reached": true, "implicit": true,`,
 			"req-ok--r-id--k-out is listed with implicit=true, but the run sees the explicit"},
