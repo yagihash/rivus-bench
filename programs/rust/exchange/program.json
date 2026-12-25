@@ -2250,7 +2250,6 @@
   "uses": {
     "kinds": [
       "ClosureExpression",
-      "FunctionPointerType",
       "TraitObjectType",
       "Implementation",
       "IteratorLoopExpression",
