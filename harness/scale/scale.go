@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel", "visitor"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel", "visitor", "tostring"}
 )
 
 // The values of -place.
@@ -109,12 +109,13 @@ type Meta struct {
 	LangVersion string      `json:"lang_version"`
 	Levels      int         `json:"levels,omitempty"` // wrap and funnel: -levels L
 	MaxN        int         `json:"max_n,omitempty"`  // the largest N the language builds (a cap), 0 for none
+	Mixed       int         `json:"mixed,omitempty"`  // tostring only: -mixed M
 	N           int         `json:"n"`
 	PerFile     int         `json:"per_file"`
 	PerFunc     int         `json:"per_func,omitempty"`  // hooks only: -per-func Q, when not 100
 	Pkgs        int         `json:"pkgs,omitempty"`      // -pkgs P, only when the program is split (P > 1)
 	Place       string      `json:"place,omitempty"`     // adapters, unwind, tables and funnel: -place, "app" or "dep"
-	Places      int         `json:"places,omitempty"`    // hooks only: -places P
+	Places      int         `json:"places,omitempty"`    // hooks and tostring: -places P
 	Preds       int         `json:"preds,omitempty"`     // tables only: -preds Q
 	Rebuild     int         `json:"rebuild,omitempty"`   // wide and wrap -wrap-arg wide: -rebuild R
 	Rewrap      *int        `json:"rewrap,omitempty"`    // adapters only: -rewrap R (a pointer, since 0 is a value)
@@ -410,6 +411,8 @@ func Generate(o Options) (Program, error) {
 			meta.Kinds = v
 		case "switch":
 			meta.Switch = v
+		case "mixed":
+			meta.Mixed = v
 		}
 	}
 	if o.wrapWide() {

@@ -104,7 +104,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind, tables, funnel and visitor.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind, tables, funnel, visitor and tostring.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -174,6 +174,8 @@ var ShapeTables = []Shape{
 	funnel(nil),
 	// visitor: see visitor.
 	visitor(nil),
+	// tostring: see tostring.
+	tostring(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -1021,4 +1023,69 @@ func visitor(k KnobSet) Shape {
 			return
 		},
 		WithKnobs: visitor}
+}
+
+// The program of tostring: N classes that implement one method (the standard string method of the language, and an int method of
+// its own for the int lane), P places (-places), each one call expression of the method in a function of its own, and a pool that
+// holds one object of each class. A place receives M classes at run time (-mixed): called for bucket b, it calls the method of the
+// objects b to b+M-1 (mod N) and joins the results. Bucket b (one per class) calls the places p with p%N == b and, without one (b >=
+// P), the place b%P, and records the joined value at sink b. Object i holds source i in a field, which its method returns. A quiet
+// class (tostringQuiet) returns a literal instead and is also called directly, at a sink of its own (tostringQuietSink); the field
+// of an overwritten class (tostringOverwritten) gets a literal before any call. So no function grows with a knob but a bucket, whose
+// calls are split into part functions of hookPart.
+
+// tostringQuiet says that the method of class i does not read the field.
+func tostringQuiet(i int) bool { return i%6 == 1 }
+
+// tostringOverwritten says that the field of object i is overwritten with a literal before any call.
+func tostringOverwritten(i int) bool { return i%6 == 5 }
+
+// tostringQuietSink is the sink of the direct call of the quiet class i of n. Sink b below n is bucket b's, and source i object i's.
+func tostringQuietSink(n, i int) int { return n + i/6 }
+
+// tostringPlaces are the places that bucket b of n calls, of p places, in the order of the calls.
+func tostringPlaces(n, p, b int) (places []int) {
+	for q := b; q < p; q += n {
+		places = append(places, q)
+	}
+	if b >= p {
+		places = append(places, b%p)
+	}
+	return
+}
+
+// tostring makes the table of the shape for the size knobs k (nil is the defaults). Source c reaches bucket sink b when c is one of
+// the M classes from b and is neither quiet nor overwritten; the sinks of the direct calls are dry. -places does not change this. A
+// source without a row (a quiet or overwritten one that is no sink's control) gets a control at sink c.
+//
+// Functions are the N methods, the P places and the N buckets; a renderer adds the part functions and the drivers. Types are the N
+// classes; a renderer adds the interface of a method that the language does not have.
+func tostring(k KnobSet) Shape {
+	mixed, places := k.Knob("mixed"), k.Knob("places")
+	return Shape{Name: "tostring", Langs: []string{"go"},
+		Functions: func(n int) int { return 2*n + places }, Types: plus(0),
+		Sources: plus(0), Sinks: func(n int) int { return n + (n+4)/6 },
+		Units: func(n int) (u []Unit) {
+			for i := range n {
+				sinks := []int{i}
+				if tostringQuiet(i) {
+					sinks = append(sinks, tostringQuietSink(n, i))
+				}
+				u = append(u, Unit{Sources: []int{i}, Sinks: sinks})
+			}
+			return
+		},
+		Reach: func(n int) (r []Reach) {
+			for c := range n {
+				if tostringQuiet(c) || tostringOverwritten(c) {
+					continue
+				}
+				for j := range mixed {
+					r = append(r, Reach{Src: c, Sink: (c - j + n) % n})
+				}
+			}
+			return
+		},
+		OwnSink:   func(n, src int) int { return src },
+		WithKnobs: tostring}
 }
