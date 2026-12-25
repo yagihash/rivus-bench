@@ -145,6 +145,7 @@
     "file",
     "iface",
     "pkg",
+    "ref",
     "return"
    ]
   },
@@ -533,7 +534,8 @@
     "elem",
     "field",
     "file",
-    "pkg"
+    "pkg",
+    "ref"
    ]
   },
   {
