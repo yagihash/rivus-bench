@@ -36,7 +36,8 @@ JSON
 )
 
 # `dart.sh xmod` is the `axes-xmod-dart` xmod step (G17: a callee in another module); `dart.sh combos` is the `combos-dart` step; `dart.sh <shard> <shards>`
-# is a shard of the `dart` step (the default is `1 1`: the whole check, which is what no argument runs, as CI does).
+# is a shard of the `dart` step (the default is `1 1`: that whole step, which is what no argument runs, as CI does); `dart.sh scale` is the
+# `dart` scale step, which the `dart` step does not run.
 if [ "${1:-}" = compile ]; then # that compile alone; in CI it is part of the `static` part of the `dart` step
   group "Compile the committed Dart fixtures"
   check_dart_compiles
@@ -84,6 +85,26 @@ if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=20 combos_ret_mode dart # the return direction (CI choice A)
   exit 0
 fi
+if [ "${1:-}" = scale ]; then # the `dart` scale step: what grows with every scale shape, apart from the rest of the Dart checks (the job time)
+  # The harness/scale tests that need dart, picked by name: a new one gets in only with `Dart` in the name of its top-level test
+  # (func TestDart...). -v so that the log shows each one ran and none skipped.
+  group "Test the Dart scale renderers"
+  go test -v ./harness/scale -run Dart
+
+  # The scale programs: the committed perf/dart/ must be what the generator makes, and a build and run of each
+  # must give the truth it claims.
+  group "Check the Dart scale programs"
+  "$HARNESS" gen-scale -committed -lang dart
+  git add -N perf/dart/
+  git diff --exit-code perf/dart/
+
+  group "Check the Dart scale truth by running"
+  "$HARNESS" check-scale -lang dart
+
+  dart_smoke_build() { dart compile kernel -o "$2/$1.dill" bench.dart; }
+  scale_smoke dart dart_smoke_build
+  exit 0
+fi
 
 # The `dart` step, which can be split (`dart.sh <shard> <shards>`; CI runs it whole). The parts below are listed in order and part N goes to
 # shard N mod <shards>: with 2 shards, shard 1 runs the static checks (with the tests of darttake) and the truth take, shard 2 runs the other
@@ -122,11 +143,6 @@ if run_part tests; then
   go test ./harness/rt/dart
   go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
 
-  # The harness/scale tests that need dart, picked by name: a new one gets in only with `Dart` in the name of its top-level test
-  # (func TestDart...). -v so that the log shows each one ran and none skipped.
-  group "Test the Dart scale renderers"
-  go test -v ./harness/scale -run Dart
-
   # The tests of the program take that need dart, picked by name as above. -v for the same reason. They generate and take their own
   # testdata programs and no program of programs/dart, so no holdout. Those of darttake, the slow ones, are in the `static` part.
   group "Test the Dart program take"
@@ -145,19 +161,6 @@ if run_part static; then
   "$HARNESS" generate -lang dart
   git add -N fixtures/dart
   git diff --exit-code fixtures/dart
-
-  # The scale programs: the committed perf/dart/ must be what the generator makes, and a build and run of each
-  # must give the truth it claims.
-  group "Check the Dart scale programs"
-  "$HARNESS" gen-scale -committed -lang dart
-  git add -N perf/dart/
-  git diff --exit-code perf/dart/
-
-  group "Check the Dart scale truth by running"
-  "$HARNESS" check-scale -lang dart
-
-  dart_smoke_build() { dart compile kernel -o "$2/$1.dill" bench.dart; }
-  scale_smoke dart dart_smoke_build
 
   # The fixtures read the runtime through package:rivus_bench_rt (a path dependency, so pub get needs no download). An analyzer
   # run on one fixture shows that the import resolves, as a tool with fixtures/dart as its root sees it. A warning of the fixture itself (an unused variable) is not fatal; an unresolved import is an error.

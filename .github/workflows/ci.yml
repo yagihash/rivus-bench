@@ -512,6 +512,7 @@ jobs:
         run: ./scripts/ci/go.sh stdlib
 
   # Dart. The programs are in three shards (scripts/ci/lib.sh, programs_shard), async and dyn in two each: whole, none fits beside another check.
+  # The `dart` scale step (what grows with every scale shape) is in `dart-2`, so the `dart` filter starts two jobs.
   dart:
     needs: changes
     if: needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request'
@@ -545,7 +546,7 @@ jobs:
 
   dart-2:
     needs: changes
-    if: needs.changes.outputs.combos-async-dart == 'true' || needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.combos-async-dart == 'true' || needs.changes.outputs.small-dart == 'true' || needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -589,6 +590,10 @@ jobs:
       - name: 'small-dart: Dart stdlib checks'
         if: ${{ !cancelled() && (needs.changes.outputs.small-dart == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/dart.sh stdlib
+
+      - name: 'dart: Dart scale checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh scale
 
   dart-3:
     needs: changes
@@ -660,10 +665,6 @@ jobs:
         if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/dart.sh axes
 
-      - name: 'axes-xmod-dart: Dart xmod combos checks'
-        if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/dart.sh xmod
-
   dart-5:
     needs: changes
     if: needs.changes.outputs.combos-dyn-dart == 'true' || needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request'
@@ -701,7 +702,7 @@ jobs:
 
   dart-6:
     needs: changes
-    if: needs.changes.outputs.combos-dart == 'true' || needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.combos-dart == 'true' || needs.changes.outputs.programs-dart == 'true' || needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -733,6 +734,10 @@ jobs:
       - name: 'programs-dart: Dart programs checks (shard 2 of 3)'
         if: ${{ !cancelled() && (needs.changes.outputs.programs-dart == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/dart.sh programs 2 3
+
+      - name: 'axes-xmod-dart: Dart xmod combos checks'
+        if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-dart == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/dart.sh xmod
 
   # Rust. `rust`: the grammar, fixtures and truth, then the base combos; the return-direction combos are a step of `rust-2`.
   rust:
