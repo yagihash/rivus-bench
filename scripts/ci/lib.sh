@@ -191,7 +191,7 @@ smoke_deps() {
 # `smoke_deps` first prepares the dependency of a program that has one. `skip` lists, as <lang>:<shape>, the pairs that do not exist
 # (Shape.Langs of harness/scale), separated by spaces; TestScaleSmokeShapes checks it.
 scale_smoke() {
-  local lang=$1 build=$2 smoke="$RUNNER_TEMP/scale-smoke-$1" shape i rlib failed=0
+  local lang=$1 build=$2 smoke="$RUNNER_TEMP/scale-smoke-$1" shape i failed=0
   local pids=() names=()
   local skip="rust:unwind"
   group "Scale smoke: build every shape at N = 1000"

@@ -720,5 +720,8 @@ func CheckDir(dir string) error {
 	if !ok {
 		return fmt.Errorf("lang %s: not implemented yet", m.Lang)
 	}
+	if err := checkDependency(m); err != nil {
+		return fmt.Errorf("%s: %w", dir, err)
+	}
 	return c(dir, m)
 }
