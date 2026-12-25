@@ -24,7 +24,7 @@ const Schema = 1
 // Langs and Shapes are the names the CLI accepts.
 var (
 	Langs  = []string{"go", "dart", "rust"}
-	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel", "visitor", "tostring"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure", "bigdep", "wide", "wrap", "recvswap", "treewalk", "ctxscc", "hooks", "recclosure", "twice", "wrapdep", "adapters", "unwind", "tables", "funnel", "visitor", "tostring", "cursors"}
 )
 
 // The values of -place.
@@ -104,6 +104,7 @@ type Meta struct {
 	FlowSources []int       `json:"flow_sources"`
 	Hooks       int         `json:"hooks,omitempty"` // tables only: -hooks H
 	Hops        int         `json:"hops,omitempty"`  // wide and wrap -wrap-arg wide: -hops H
+	Impls       int         `json:"impls,omitempty"` // cursors only: -impls I
 	Kinds       int         `json:"kinds,omitempty"` // visitor only: -kinds K
 	Lang        string      `json:"lang"`
 	LangVersion string      `json:"lang_version"`
@@ -413,6 +414,8 @@ func Generate(o Options) (Program, error) {
 			meta.Switch = v
 		case "mixed":
 			meta.Mixed = v
+		case "impls":
+			meta.Impls = v
 		}
 	}
 	if o.wrapWide() {
@@ -584,7 +587,7 @@ type Target struct {
 
 // Committed is every registered (lang, shape) at n3 and n12, n3-min for a shape with size knobs, n12-rk for one that takes -rebuild,
 // n12-dep (-place dep) for a placed shape, n12-nothrow and
-// n12-nothrow-dep (-throw no) of a shape with -throw, n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, n12-s1 (-switch 1) of visitor, the packages programs of the shapes that registered -pkgs, the n12-wide
+// n12-nothrow-dep (-throw no) of a shape with -throw, n12-c0 (-closures 0) and n12-k2 (-calls 2) of ctxscc, n12-s1 (-switch 1) of visitor, n12-i9 (-impls 9) of cursors, the packages programs of the shapes that registered -pkgs, the n12-wide
 // program of wrap (-wrap-arg wide) and n25 of treewalk, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
@@ -622,6 +625,9 @@ func Committed(root string) []Target {
 		}
 		if k.shape == "visitor" {
 			add("n12-s1", 12, 5, 1, KnobSet{"switch": 1}) // the visitor changes at every node
+		}
+		if k.shape == "cursors" {
+			add("n12-i9", 12, 5, 1, KnobSet{"impls": 9}) // all nine implementations
 		}
 		if k.shape == "wrap" {
 			add("n12-wide", 12, 5, 1, nil)

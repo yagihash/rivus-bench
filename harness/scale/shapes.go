@@ -104,7 +104,7 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 
 func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
 
-// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind, tables, funnel, visitor and tostring.
+// ShapeTables are the six shapes of the plan, then bigdep, wide, wrap, recvswap, treewalk, ctxscc, hooks, recclosure, twice, wrapdep, adapters, unwind, tables, funnel, visitor, tostring and cursors.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
@@ -176,6 +176,8 @@ var ShapeTables = []Shape{
 	visitor(nil),
 	// tostring: see tostring.
 	tostring(nil),
+	// cursors: see cursors.
+	cursors(nil),
 }
 
 // DefaultAPI is the default of -api: max(2, min(24, N/2)), so n3 gives 2, n12 gives 6, and a large N gives 24.
@@ -1088,4 +1090,48 @@ func tostring(k KnobSet) Shape {
 		},
 		OwnSink:   func(n, src int) int { return src },
 		WithKnobs: tostring}
+}
+
+// The program of cursors: N calling places, a function use_i(c) each, and I implementations (-impls) of a cursor interface of the
+// program's own, with a call that advances and a call that reads the current element. Every implementation yields the same sequence
+// through different storage and different code: (0) an array and an index, (1) linked nodes, (2) two fields and a state number,
+// (3) a ring buffer with a head offset, (4) a reversed array read from the end, (5) a front and a back stack with a refill, (6) two
+// arrays for the even and the odd positions, (7) a data array behind an index table, (8) an array of chunks.
+//
+// The driver builds, in place, a cursor of implementation cursorsImpl(i, I) over [source(i), a literal] and calls use_i with it.
+// use_i, by cursorsCase(i): 0 advances once and records the current element at sink i; 1 advances twice and records it, the literal,
+// so the source is skipped; 2 advances until the end, sums or concatenates the elements and records the result.
+
+// cursorsImpl is the implementation, of impls, of the cursor of place i.
+func cursorsImpl(i, impls int) int { return (i + i/impls) % impls }
+
+// cursorsCase is what use_i does with its cursor: 0 reads the first element, 1 the second, 2 all of them.
+func cursorsCase(i int) int { return i % 3 }
+
+// cursors makes the table of the shape for the size knobs k (nil is the defaults). Source i reaches sink i, except in case 1. -impls
+// does not change this.
+//
+// Functions are the N places and the two methods of each implementation; a renderer adds the drivers. Types are the interface, the I
+// implementations and the node of the linked one.
+func cursors(k KnobSet) Shape {
+	impls := k.Knob("impls")
+	return Shape{Name: "cursors", Langs: []string{"go"}, // Dart and Rust follow, a renderer at a time
+		Functions: func(n int) int { return n + 2*impls }, Types: fixed(impls + 2),
+		Sources: plus(0), Sinks: plus(0),
+		Units: func(n int) (u []Unit) {
+			for i := range n {
+				u = append(u, Unit{Sources: []int{i}, Sinks: []int{i}})
+			}
+			return
+		},
+		Reach: func(n int) (r []Reach) {
+			for i := range n {
+				if cursorsCase(i) != 1 {
+					r = append(r, Reach{Src: i, Sink: i})
+				}
+			}
+			return
+		},
+		OwnSink:   func(n, src int) int { return src },
+		WithKnobs: cursors}
 }

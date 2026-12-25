@@ -69,6 +69,9 @@ func TestShapeCounts(t *testing.T) {
 		"tostring": func(n int) c {
 			return c{2*n + 8, n, n, n + (n+4)/6, map[int]int{3: 4, 12: 16}[n], map[int]int{3: 4, 12: 14}[n]}
 		},
+		// cursors at I=3: N places and 3*2 methods, the interface, 3 implementations and a node; a case 1 place (i%3) skips its
+		// source; see cursors_test.go
+		"cursors": func(n int) c { return c{n + 6, 5, n, n, map[int]int{3: 2, 12: 8}[n], map[int]int{3: 3, 12: 12}[n]} },
 		// unwind: a function per level, the builder's constructor, element and cur, and u0; see unwind_test.go
 		"unwind": func(n int) c { return c{n + 4, 3, 3, 3, 3, 3} },
 	}
@@ -367,7 +370,7 @@ func legacyRows(s Shape, n int, lane string) []Flow {
 
 func TestOldShapesRowsUnchanged(t *testing.T) {
 	for _, s := range ShapeTables {
-		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" || s.Name == "ctxscc" || s.Name == "hooks" || s.Name == "wrapdep" || s.Name == "visitor" || s.Name == "tostring" { // shapes with dry sinks came later
+		if s.Name == "bigdep" || s.Name == "wide" || s.Name == "wrap" || s.Name == "recvswap" || s.Name == "treewalk" || s.Name == "ctxscc" || s.Name == "hooks" || s.Name == "wrapdep" || s.Name == "visitor" || s.Name == "tostring" || s.Name == "cursors" { // shapes with dry sinks came later
 			continue
 		}
 		for _, n := range []int{3, 12, 50} {

@@ -95,6 +95,8 @@ var Knobs = []Knob{
 	{Flag: "switch", Min: 0, Def: 0, Max: 1, Shapes: []string{"visitor"}},
 	// tostring: the classes one place receives at run time
 	{Flag: "mixed", Min: 1, Def: 2, Max: 8, Shapes: []string{"tostring"}, AtMostN: true, UpTo: "8, and at most N"},
+	// cursors: the implementations of the cursor interface
+	{Flag: "impls", Min: 3, Def: 3, Max: 9, Shapes: []string{"cursors"}, AtMostN: true, UpTo: "9, and at most N"},
 }
 
 // Help is the text of the knob's flag: the shapes that take it, the languages that have those shapes, its range and default, and its
