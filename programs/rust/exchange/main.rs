@@ -4,7 +4,7 @@ use crate::book::Side;
 use crate::effects::{receive, Effects};
 use crate::feed::{send, serve, typed};
 use crate::gateway::Gateway;
-use crate::message::{Cancel, CancelAll, Depth, Exposure, Modify, NewOrder, Open, Tier};
+use crate::message::{Cancel, CancelAll, Close, Depth, Exposure, Modify, NewOrder, Open, Tier};
 
 /// book_build opens an account, puts two bids and an offer on a book and asks for the depth of it.
 pub fn book_build() {
@@ -73,6 +73,57 @@ pub fn book_sweep() {
         &CancelAll { account: input.account.clone() },
         &Depth { symbol: input.symbol.clone(), levels: 3 },
         &Exposure { account: input.account2.clone() },
+    ]));
+    receive(&out);
+}
+
+/// book_cross has a buyer take what two offers of another account hold, as far as the size of the order goes.
+pub fn book_cross() {
+    
+    let mut out = Effects::new();
+    let input = typed();
+    let mut g = Gateway::new(&mut out);
+    serve(&mut g, send(48, &[
+        &Open { account: input.account.clone(), owner: "desk one".to_string(), tier: Tier::Professional },
+        &Open { account: input.account2.clone(), owner: input.owner.clone(), tier: Tier::Professional },
+        &NewOrder { account: input.account.clone(), reference: input.reference.clone(), symbol: input.symbol.clone(), side: Side::Sell, qty: input.qty, price: input.price, note: input.note.clone() },
+        &NewOrder { account: input.account.clone(), reference: "second".to_string(), symbol: input.symbol.clone(), side: Side::Sell, qty: 8, price: input.price2, note: "day".to_string() },
+        &NewOrder { account: input.account2.clone(), reference: input.reference2.clone(), symbol: input.symbol.clone(), side: Side::Buy, qty: 10, price: 2000, note: input.note2.clone() },
+        &Depth { symbol: input.symbol.clone(), levels: 5 },
+    ]));
+    receive(&out);
+}
+
+/// book_take sends one typed order against a book that already offers at two prices.
+pub fn book_take() {
+    
+    let mut out = Effects::new();
+    let input = typed();
+    let mut g = Gateway::new(&mut out);
+    serve(&mut g, send(21, &[
+        &Open { account: "maker".to_string(), owner: "desk one".to_string(), tier: Tier::Professional },
+        &Open { account: input.account.clone(), owner: input.owner.clone(), tier: Tier::Professional },
+        &NewOrder { account: "maker".to_string(), reference: "low".to_string(), symbol: "ACME".to_string(), side: Side::Sell, qty: 40, price: 25, note: "resting".to_string() },
+        &NewOrder { account: "maker".to_string(), reference: "high".to_string(), symbol: "ACME".to_string(), side: Side::Sell, qty: 40, price: 55, note: "resting".to_string() },
+        &NewOrder { account: input.account.clone(), reference: input.reference.clone(), symbol: "ACME".to_string(), side: Side::Buy, qty: input.qty, price: input.price, note: input.note.clone() },
+        &Depth { symbol: "ACME".to_string(), levels: 2 },
+        &Exposure { account: input.account.clone() },
+    ]));
+    receive(&out);
+}
+
+/// book_close has two accounts trade and then settles the day.
+pub fn book_close() {
+    
+    let mut out = Effects::new();
+    let input = typed();
+    let mut g = Gateway::new(&mut out);
+    serve(&mut g, send(56, &[
+        &Open { account: input.account.clone(), owner: "desk one".to_string(), tier: Tier::Professional },
+        &Open { account: input.account2.clone(), owner: input.owner.clone(), tier: Tier::Professional },
+        &NewOrder { account: input.account.clone(), reference: input.reference.clone(), symbol: input.symbol.clone(), side: Side::Sell, qty: input.qty, price: input.price, note: input.note.clone() },
+        &NewOrder { account: input.account2.clone(), reference: input.reference2.clone(), symbol: input.symbol.clone(), side: Side::Buy, qty: input.qty2, price: input.price2, note: input.note2.clone() },
+        &Close { day: input.day.clone() },
     ]));
     receive(&out);
 }

@@ -2,21 +2,29 @@
 use crate::account::{Account, AccountRef, Registry, PROFESSIONAL, RETAIL};
 use crate::book::{Order, OrderRef, Side};
 use crate::frame::Reframer;
+use crate::ledger::{Entry, Ledger};
 use crate::market::Market;
-use crate::message::{parse_cancel, parse_cancel_all, parse_depth, parse_exposure, parse_modify, parse_new, parse_open};
-use crate::message::{Cancel, CancelAll, Depth, Exposure, Message, Modify, NewOrder, Open, Tier};
-use crate::message::{T_CANCEL, T_CANCEL_ALL, T_DEPTH, T_EXPOSURE, T_MODIFY, T_NEW, T_OPEN};
-use crate::reply::{Ack, Level, Reject};
+use crate::matching::{cross, Trade};
+use crate::message::{parse_cancel, parse_cancel_all, parse_close, parse_depth, parse_exposure, parse_modify, parse_new, parse_open};
+use crate::message::{Cancel, CancelAll, Close, Depth, Exposure, Message, Modify, NewOrder, Open, Tier};
+use crate::message::{T_CANCEL, T_CANCEL_ALL, T_CLOSE, T_DEPTH, T_EXPOSURE, T_MODIFY, T_NEW, T_OPEN};
+use crate::reply::{Ack, Fill, Level, Reject};
+use crate::settle::net;
+use crate::tape::Tape;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-/// Out is what the gateway writes: replies to the members, the blotter of accepted orders, the audit trail and the exposure report.
+/// Out is what the gateway writes: replies to the members, the blotter of accepted orders, the audit trail, the exposure report,
+/// the journal of the ledger, the tape and the settlement file.
 pub trait Out {
     fn send(&mut self, frame: &[u8]);
     fn blot(&mut self, o: &Order);
     fn audit(&mut self, line: &str);
     fn exposure(&mut self, line: &str);
+    fn post(&mut self, e: &Entry);
+    fn print(&mut self, line: &str);
+    fn settle(&mut self, line: &str);
 }
 
 /// Route parses the body of one kind of request and serves it, and says whether the body was whole.
@@ -27,6 +35,8 @@ pub struct Gateway<'a> {
     stream: Reframer,
     accounts: Registry,
     market: Market,
+    ledger: Ledger,
+    tape: Tape,
     out: &'a mut dyn Out,
     routes: BTreeMap<u8, Route>,
     last_id: i64,
@@ -36,7 +46,7 @@ impl<'a> Gateway<'a> {
     pub fn new(out: &'a mut dyn Out) -> Gateway<'a> {
         
         let routes = Gateway::routes();
-        Gateway { stream: Reframer::new(), accounts: Registry::new(), market: Market::new(), out, routes, last_id: 0 }
+        Gateway { stream: Reframer::new(), accounts: Registry::new(), market: Market::new(), ledger: Ledger::new(), tape: Tape::new(), out, routes, last_id: 0 }
     }
 
     fn routes() -> BTreeMap<u8, Route> {
@@ -107,6 +117,16 @@ impl<'a> Gateway<'a> {
             match parse_exposure(body) {
                 Some(m) => {
                     g.exposure(m);
+                    true
+                }
+                None => false,
+            }
+        }));
+        routes.insert(T_CLOSE, Rc::new(|g: &mut Gateway<'_>, body: &[u8]| {
+            
+            match parse_close(body) {
+                Some(m) => {
+                    g.close_day(m);
                     true
                 }
                 None => false,
@@ -196,8 +216,12 @@ impl<'a> Gateway<'a> {
             return;
         }
         self.last_id += 1;
-        let order = Rc::new(RefCell::new(Order { id: self.last_id, reference: m.reference, account: m.account, symbol: m.symbol, side: m.side, qty: m.qty, price: m.price, note: m.note }));
-        self.place(&a, Rc::clone(&order));
+        let order = Rc::new(RefCell::new(Order { id: self.last_id, reference: m.reference, account: m.account, symbol: m.symbol, side: m.side, qty: m.qty, price: m.price, note: m.note, filled: 0 }));
+        let trades = cross(&mut self.market, &order);
+        self.clear(trades);
+        if order.borrow().qty > 0 {
+            self.place(&a, Rc::clone(&order));
+        }
         self.ack(&order);
         self.out.blot(&order.borrow());
     }
@@ -233,9 +257,13 @@ impl<'a> Gateway<'a> {
         self.withdraw(&a, &order);
         let changed = {
             let o = order.borrow();
-            Rc::new(RefCell::new(Order { id: o.id, reference: o.reference.clone(), account: o.account.clone(), symbol: o.symbol.clone(), side: o.side, qty: m.qty, price: m.price, note: o.note.clone() }))
+            Rc::new(RefCell::new(Order { id: o.id, reference: o.reference.clone(), account: o.account.clone(), symbol: o.symbol.clone(), side: o.side, qty: m.qty, price: m.price, note: o.note.clone(), filled: o.filled }))
         };
-        self.place(&a, Rc::clone(&changed));
+        let trades = cross(&mut self.market, &changed);
+        self.clear(trades);
+        if changed.borrow().qty > 0 {
+            self.place(&a, Rc::clone(&changed));
+        }
         self.ack(&changed);
     }
 
@@ -295,5 +323,37 @@ impl<'a> Gateway<'a> {
         let a = a.borrow();
         let line = format!("{} {}", a.owner, a.open);
         self.out.exposure(&line);
+    }
+
+    /// clear does what follows from the trades: the maker has less open, both sides are told, the ledger is posted and the trade is
+    /// printed.
+    fn clear(&mut self, trades: Vec<Trade>) {
+        
+        for t in trades {
+            if let Some(maker) = self.accounts.find(&t.maker.borrow().account) {
+                maker.borrow_mut().open -= t.qty * t.price;
+            }
+            self.fill(&t.maker.borrow().reference, t.maker_state, t.price, t.qty);
+            self.fill(&t.taker.borrow().reference, t.taker_state, t.price, t.qty);
+            let entries = self.ledger.record(&t.buyer().borrow(), &t.seller().borrow(), t.price, t.qty);
+            for e in entries {
+                self.out.post(&e);
+            }
+            let line = self.tape.add(&t.symbol, t.price, t.qty);
+            self.out.print(&line);
+        }
+    }
+
+    fn fill(&mut self, reference: &str, state: &str, price: i64, qty: i64) {
+        
+        self.reply(&Fill { reference: reference.to_string(), state: state.to_string(), price, qty });
+    }
+
+    /// close_day writes the settlement file.
+    fn close_day(&mut self, m: Close) {
+        
+        for s in net(&self.ledger, &self.tape) {
+            self.out.settle(&s.line(&m.day));
+        }
     }
 }

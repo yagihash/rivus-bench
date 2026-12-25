@@ -38,6 +38,8 @@ pub struct Order {
     pub qty: i64,
     pub price: i64,
     pub note: String,
+    /// filled is how much of the order has traded; qty is what is left of it.
+    pub filled: i64,
 }
 
 pub type OrderRef = Rc<RefCell<Order>>;
@@ -109,6 +111,17 @@ impl Book {
                 levels.remove(&price);
             }
         }
+    }
+
+    /// best returns the order of a side that trades first, and None when the side is empty.
+    pub fn best(&mut self, side: Side) -> Option<OrderRef> {
+        {{probe}}
+        let levels = self.levels(side);
+        let queue = match side {
+            Side::Buy => levels.values().next_back(),
+            Side::Sell => levels.values().next(),
+        };
+        queue?.front().cloned()
     }
 
     /// depth returns up to n levels of a side, best first.

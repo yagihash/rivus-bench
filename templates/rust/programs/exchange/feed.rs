@@ -17,6 +17,7 @@ pub struct Input {
     pub qty2: i64,
     pub price: i64,
     pub price2: i64,
+    pub day: String,
 }
 
 pub fn typed() -> Input {
@@ -34,6 +35,7 @@ pub fn typed() -> Input {
         qty2: {{source "s-qty2"}}source_at("s-qty2"),
         price: {{source "s-px"}}source_at("s-px"),
         price2: {{source "s-px2"}}source_at("s-px2"),
+        day: {{source "s-wday"}}source_string_at("s-wday"),
     }
 }
 
