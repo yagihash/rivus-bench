@@ -996,7 +996,7 @@ func visitorSpare(n, i int) int { return n + 1 + i }
 // the two interfaces, the n visitors, the K node classes and the leaf.
 func visitor(k KnobSet) Shape {
 	kinds := k.Knob("kinds")
-	return Shape{Name: "visitor",
+	return Shape{Name: "visitor", Langs: []string{"go"}, // Dart and Rust have no renderer yet
 		Functions: func(n int) int { return n*kinds + kinds + 1 }, Types: func(n int) int { return n + kinds + 3 },
 		Sources: plus(1), Sinks: func(n int) int { return 2*n + 1 },
 		Units: func(n int) (u []Unit) {
