@@ -24,6 +24,7 @@ type Knob struct {
 	// a knob has no n3-min program.
 	DefN    func(n int) int
 	DefHelp string
+	AtMostN bool // a value above -n is refused; the default is at most MinN, so only a given value can be
 }
 
 // wrapWideForm names wrap with -wrap-arg wide in the knob table: it takes the knobs of wrap and of the wide value.
@@ -87,11 +88,13 @@ var Knobs = []Knob{
 	{Flag: "depth", Min: 2, Max: MaxN, Shapes: []string{"recvswap"}, DefN: DefaultDepth, DefHelp: "max(2, N/2)", UpTo: "N"},   // spine length
 	{Flag: "closures", Min: 0, Max: CtxsccMaxN, Shapes: []string{"ctxscc"}, DefN: DefaultClosures, DefHelp: "N/2", UpTo: "N"}, // ring edges made through a closure
 	{Flag: "calls", Min: 1, Def: 1, Max: 8, Shapes: []string{"ctxscc"}},                                                       // calls into the group per function
-	{Flag: "places", Min: 1, Def: 8, Max: MaxPlaces, Shapes: []string{"hooks"}},                                               // stirring calls
+	{Flag: "places", Min: 1, Def: 8, Max: MaxPlaces, Shapes: []string{"hooks", "tostring"}},                                   // stirring calls; tostring: the places
 	{Flag: "per-func", Min: 1, Def: 100, Max: MaxPlaces, Shapes: []string{"hooks"}},                                           // stirring calls per function
 	// visitor: node kinds, each a node class and a visit method of every visitor; whether the visitor changes at every node
 	{Flag: "kinds", Min: 2, Def: 4, Max: 64, Shapes: []string{"visitor"}, TimesN: maxVisitorMethods},
 	{Flag: "switch", Min: 0, Def: 0, Max: 1, Shapes: []string{"visitor"}},
+	// tostring: the classes one place receives at run time
+	{Flag: "mixed", Min: 1, Def: 2, Max: 8, Shapes: []string{"tostring"}, AtMostN: true, UpTo: "8, and at most N"},
 }
 
 // Help is the text of the knob's flag: the shapes that take it, the languages that have those shapes, its range and default, and its
@@ -281,7 +284,7 @@ func (o Options) validateKnobs() error {
 			return fmt.Errorf("-%s %d: only %s takes it", f, v, k.takers())
 		case v < k.minFor(o.form()) || v > k.maxFor(o.form()):
 			return fmt.Errorf("-%s %d: must be from %d to %d", f, v, k.minFor(o.form()), k.maxFor(o.form()))
-		case k.DefN != nil && v > o.N:
+		case (k.DefN != nil || k.AtMostN) && v > o.N:
 			return fmt.Errorf("-%s %d: must be from %d to -n %d", f, v, k.minFor(o.form()), o.N)
 		}
 	}

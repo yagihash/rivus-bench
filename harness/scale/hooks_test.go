@@ -195,7 +195,7 @@ func TestHooksRefusals(t *testing.T) {
 		{"per-func 0", func(o *Options) { o.Knobs = KnobSet{"per-func": 0} }, "-per-func 0: must be from 1 to 20000"},
 		{"nest 65", func(o *Options) { o.Knobs = KnobSet{"nest": 65} }, "-nest 65: must be from 0 to 64"},
 		{"pkgs", func(o *Options) { o.Pkgs = 2 }, "only chain and dispatch"},
-		{"places on chain", func(o *Options) { o.Shape = "chain"; o.Knobs = KnobSet{"places": 2} }, "only hooks takes it"},
+		{"places on chain", func(o *Options) { o.Shape = "chain"; o.Knobs = KnobSet{"places": 2} }, "only hooks or tostring takes it"},
 	} {
 		o := ok
 		c.mod(&o)
