@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path"
@@ -76,7 +77,8 @@ type Program struct {
 	Marker map[string]programs.Marker
 }
 
-// Load reads programs/<lang>/<name> and the reach.json of its template.
+// Load reads programs/<lang>/<name> and the reach.json of its template, which is checked against itself (checkDeclared) and, for another
+// language than Go, against that of the Go template where there is one (checkLayout).
 func Load(root string, l Lang, name string) (*Program, error) {
 	p := &Program{Name: name, Srcs: map[string][]byte{}, Marker: map[string]programs.Marker{}}
 	dir := filepath.Join(root, l.Dir(), name)
@@ -84,8 +86,23 @@ func Load(root string, l Lang, name string) (*Program, error) {
 	if err == nil {
 		err = json.Unmarshal(b, &p.Meta)
 	}
+	reachFile := func(lang string) string {
+		return filepath.Join(root, "templates", lang, "programs", name, "reach.json")
+	}
 	if err == nil {
-		p.Reach, err = programs.LoadReach(filepath.Join(root, "templates", l.Name, "programs", name, "reach.json"))
+		p.Reach, err = programs.LoadReach(reachFile(l.Name))
+	}
+	if err == nil {
+		err = checkDeclared(p.Reach)
+	}
+	if err == nil && l.Name != "go" {
+		var goReach *programs.Reach
+		switch goReach, err = programs.LoadReach(reachFile("go")); {
+		case errors.Is(err, fs.ErrNotExist): // a program that Go does not have
+			err = nil
+		case err == nil:
+			err = checkLayout(p.Reach, goReach)
+		}
 	}
 	if err != nil {
 		return nil, fmt.Errorf("program %s: %w", name, err)
