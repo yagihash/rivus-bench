@@ -848,9 +848,9 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: 'programs-rust: Rust programs checks'
+      - name: 'programs-rust: Rust programs checks (shard 2 of 2)'
         if: ${{ !cancelled() && (needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request') }}
-        run: ./scripts/ci/rust.sh programs
+        run: ./scripts/ci/rust.sh programs 2 2
 
       - name: 'axes-xmod-rust: Rust axes checks'
         if: ${{ !cancelled() && (needs.changes.outputs.axes-xmod-rust == 'true' || github.event_name != 'pull_request') }}
@@ -862,7 +862,7 @@ jobs:
 
   rust-5:
     needs: changes
-    if: needs.changes.outputs.combos-async-rust == 'true' || needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.combos-async-rust == 'true' || needs.changes.outputs.small-rust == 'true' || needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -902,6 +902,10 @@ jobs:
       - name: 'small-rust: Rust stdlib checks'
         if: ${{ !cancelled() && (needs.changes.outputs.small-rust == 'true' || github.event_name != 'pull_request') }}
         run: ./scripts/ci/rust.sh stdlib
+
+      - name: 'programs-rust: Rust programs checks (shard 1 of 2)'
+        if: ${{ !cancelled() && (needs.changes.outputs.programs-rust == 'true' || github.event_name != 'pull_request') }}
+        run: ./scripts/ci/rust.sh programs 1 2
 
   # The release pull request of tagpr (main plus CHANGELOG.md) does not run main's checks a second time: this job requires that they passed
   # on main (scripts/ci/release-main-ci.sh). The path filter still runs the checks for what else it changes. It also checks the version that

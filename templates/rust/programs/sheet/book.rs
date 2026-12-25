@@ -69,7 +69,7 @@ impl Book {
                 slot.node = node;
             }
             None => {
-                self.slots.insert(at, Slot { input: input.to_string(), node, value: Value::Empty });
+                self.slots.insert(at, Slot { input: {{layer "bin"}}input.to_string(), node, value: Value::Empty });
             }
         }
     }

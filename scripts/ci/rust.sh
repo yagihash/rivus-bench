@@ -28,7 +28,7 @@ if [ "${1:-}" = xmod ]; then
   exit 0
 fi
 if [ "${1:-}" = programs ]; then # the `programs-rust` step (G15, G19: the programs and their truth)
-  # `programs <shard> <shards>` (see programs_shard); CI runs it whole. No argument runs all.
+  # `programs <shard> <shards>` (see programs_shard); CI runs it in 2 shards. No argument runs all.
   programs_mode rust "${2:-1}" "${3:-1}"
   exit 0
 fi
