@@ -1,5 +1,23 @@
 # Changelog
 
+## [v0.69.0](https://github.com/yagihash/rivus-bench/compare/v0.68.0...v0.69.0) - 2026-12-25
+
+### Features
+- feat: add the exchange holdout program in Rust (part 1 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1108
+- feat: add the visitor scale shape for Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1115
+- feat: add the visitor scale shape for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1116
+### Bug Fixes
+- fix(programs): exchange's lookup marks follow one rule by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1112
+- fix(programs): exchange (Rust) lists only what its source uses by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1117
+### Dependencies
+- chore(deps): update dart-lang/setup-dart action to v1.9.0 by @renovate[bot] in https://github.com/yagihash/rivus-bench/pull/1079
+### Other changes
+- feat: add the exchange holdout program in Rust (part 2 of 2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1110
+- feat: add the visitor scale shape for Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1111
+- ci: move the small Rust checks from rust-5 to rust-4 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1113
+- chore: docsearch and memfs are no longer holdouts in Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1114
+- docs: describe the visitor scale shape in SPEC section 9 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1118
+
 ## [v0.68.0](https://github.com/yagihash/rivus-bench/compare/v0.67.0...v0.68.0) - 2026-12-25
 
 ### Features
