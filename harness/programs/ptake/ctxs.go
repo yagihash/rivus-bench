@@ -1,6 +1,7 @@
 package ptake
 
 import (
+	"errors"
 	"fmt"
 	"path"
 	"regexp"
@@ -65,7 +66,8 @@ var position = regexp.MustCompile(`^([^ :]+):\d+:\d+`)
 
 // otherFileCtxs is the rule of docs/SPEC.md §8 for a hop into another file than its site: the contexts of which the row names one,
 // none for a hop that stays in its file. In Go a directory is a package, so the other file is of the same package (file) or of
-// another one (pkg). The files of Dart and Rust do not follow the Go layout, so there either of the two will do.
+// another one (pkg). The files of Dart and Rust do not follow the Go layout, so there either of the two will do for a hop; which of
+// the two a row names is compared with the Go program (checkLayout).
 func (h hop) otherFileCtxs(lang string) []string {
 	site, callee := position.FindStringSubmatch(h.Site), position.FindStringSubmatch(h.Callee)
 	switch {
@@ -118,4 +120,51 @@ func checkCtxs(lang, id string, declared []string, e programs.Entry, hops []hop,
 		return bad(strings.Join(wrong, "; "))
 	}
 	return nil
+}
+
+// checkDeclared checks that every context that uses.ctxs declares is named by a reached entry: a program does not claim a context that
+// none of its rows has.
+func checkDeclared(r *programs.Reach) error {
+	var unused []string
+	for _, c := range r.Uses.Ctxs {
+		if !slices.ContainsFunc(r.Reach, func(e programs.Entry) bool { return e.Reached && slices.Contains(e.Ctxs, c) }) {
+			unused = append(unused, c)
+		}
+	}
+	if len(unused) > 0 {
+		return fmt.Errorf("uses.ctxs declares %q, which no reached entry names", unused)
+	}
+	return nil
+}
+
+// layoutCtxs are the contexts that SPEC §8 defines by the Go layout of a program, in every language.
+var layoutCtxs = []string{"file", "pkg"}
+
+// checkLayout checks the reach.json r of a program in another language than Go against goReach, that of the program in Go: the entries
+// of one scenario, source and sink that both reach name the same of layoutCtxs. An entry that only one of the two has or reaches is not
+// compared.
+func checkLayout(r, goReach *programs.Reach) error {
+	layout := func(e programs.Entry) (out []string) {
+		for _, c := range layoutCtxs {
+			if slices.Contains(e.Ctxs, c) {
+				out = append(out, c)
+			}
+		}
+		return out
+	}
+	key := func(e programs.Entry) string { return e.Scenario + "--" + e.From + "--" + e.To }
+	inGo := map[string][]string{}
+	for _, e := range goReach.Reach {
+		if e.Reached {
+			inGo[key(e)] = layout(e)
+		}
+	}
+	var errs []error
+	for _, e := range r.Reach {
+		want, ok := inGo[key(e)]
+		if got := layout(e); ok && e.Reached && !slices.Equal(got, want) {
+			errs = append(errs, fmt.Errorf("%s: ctxs names %q of %q, but the Go program names %q (SPEC §8: the Go layout)", key(e), got, layoutCtxs, want))
+		}
+	}
+	return errors.Join(errs...)
 }
