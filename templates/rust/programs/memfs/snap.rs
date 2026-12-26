@@ -38,6 +38,6 @@ impl Snap {
 pub fn take(n: &NodeRef) -> Snap {
     {{probe}}
     let body = n.{{layer "snb"}}read();
-    let meta = n.{{layer "snm"}}meta().borrow().copy();
+    let meta = n.meta().borrow().copy();
     Snap { body, file: File { inode: Inode { meta } } }
 }

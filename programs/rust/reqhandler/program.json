@@ -255,13 +255,6 @@
       "col": 9
     },
     {
-      "kind": "layer",
-      "id": "hook-upd",
-      "file": "svc/repo.rs",
-      "line": 40,
-      "col": 9
-    },
-    {
       "kind": "probe",
       "file": "svc/service.rs",
       "line": 23,
@@ -272,13 +265,6 @@
       "file": "svc/service.rs",
       "line": 36,
       "col": 9
-    },
-    {
-      "kind": "layer",
-      "id": "upd",
-      "file": "svc/service.rs",
-      "line": 39,
-      "col": 35
     },
     {
       "kind": "layer",

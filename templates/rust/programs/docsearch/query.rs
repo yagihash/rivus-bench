@@ -48,7 +48,7 @@ pub struct Filter {
 impl Node for Term {
     fn matches(&self, ix: &Index) -> Vec<Posting> {
         {{probe}}
-        ix.{{layer "qpost"}}postings(&self.text)
+        ix.postings(&self.text)
     }
 
     fn terms(&self) -> Vec<String> {
@@ -115,7 +115,7 @@ impl Node for Any {
         {{probe}}
         let mut all = Vec::new();
         for n in &self.nodes {
-            all.extend(n.{{layer "qany"}}matches(ix));
+            all.extend(n.matches(ix));
         }
         // sort_by is stable. The positions of a posting are moved out of all, which owns its clones of them, so nothing else sees them
         // change when the positions of two postings of a document are added up.
@@ -147,7 +147,7 @@ impl Node for Filter {
     fn matches(&self, ix: &Index) -> Vec<Posting> {
         {{probe}}
         let mut out = Vec::new();
-        for p in self.inner.{{layer "qfin"}}matches(ix) {
+        for p in self.inner.matches(ix) {
             if ix.doc(p.doc).author != self.skip {
                 out.push(p);
             }
@@ -347,7 +347,7 @@ pub fn search(ix: &Index, c: &mut Cache, lg: &Rc<RefCell<dyn Log>>, opt: Options
     let tagged = rank::label({{layer "qmn2"}}&m.tenant);
     let plain = rank::label("rank");
     let mut hits = Vec::new();
-    let posts: Vec<Posting> = root.{{layer "smatch"}}matches(ix);
+    let posts: Vec<Posting> = root.matches(ix);
     for post in &posts {
         let d = ix.{{layer "sdoc"}}doc(post.doc);
         let mut h = Hit { doc: post.doc, score: post.pos.len() as i64, ..Hit::default() };

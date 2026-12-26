@@ -10,10 +10,10 @@ import (
 func setup(e *effects) *reg.Registry {
 	r := &reg.Registry{}
 	r.Register("file", func(c reg.Cfg) reg.Plugin {
-		return reg.Bind(plug.NewFile(e, c))
+		return {{layer "ffac"}}reg.Bind(plug.NewFile(e, c))
 	})
 	r.Register("net", func(c reg.Cfg) reg.Plugin {
-		return reg.Bind(plug.NewNet(e, c))
+		return {{layer "nfac"}}reg.Bind(plug.NewNet(e, c))
 	})
 	r.Register("db", func(c reg.Cfg) reg.Plugin {
 		return reg.Bind(&plug.DB{Out: e})

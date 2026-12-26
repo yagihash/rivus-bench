@@ -73,7 +73,7 @@ List<Req> feed(Conn c) {
       case 1:
         {{layer "fnm"}}r.name = f.text;
       case 2:
-        {{layer "fot"}}r.other = f.text;
+        r.other = f.text;
       case 3:
         {{layer "fbd"}}r.body = f.text;
       case 4:
@@ -81,7 +81,7 @@ List<Req> feed(Conn c) {
       case 5:
         {{layer "fgr"}}r.group = f.text;
       case 6:
-        {{layer "fmo"}}r.mode = f.text;
+        r.mode = f.text;
       case 7:
         {{layer "ftg"}}r.target = f.text;
       case 8:
@@ -103,7 +103,7 @@ List<Req> feed(Conn c) {
       case 16:
         {{layer "ffl"}}r.flags = f.n;
       case 17:
-        {{layer "fof"}}r.off = f.n;
+        r.off = f.n;
       case 18:
         {{layer "fmp"}}r.mpoint = f.text;
       case 19:

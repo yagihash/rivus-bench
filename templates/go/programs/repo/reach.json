@@ -1,14 +1,14 @@
 {
   "scenarios": ["repo-users", "repo-orders", "repo-miss", "repo-ledger", "repo-desk"],
   "uses": {"kinds": ["FuncLit", "DeferStmt", "CompositeLit", "SelectorExpr", "IndexExpr", "RangeStmt", "IfStmt", "ReturnStmt", "InterfaceType", "CallExpr"]},
-  "layers": {"body": "closure-call", "enc": "dispatch", "put": "dispatch", "rows": "dispatch", "dec": "dispatch", "pred": "closure-call", "upd": "closure-call", "load": "closure-call", "cache": "arg-param",
-    "gk": "generic-bind", "tset": "field-store", "tload": "field-load", "tadd": "elem-store", "tover": "field-store", "tget": "elem-load", "cset": "elem-store", "cget": "elem-load",
+  "layers": {"enc": "dispatch", "put": "dispatch", "rows": "dispatch", "dec": "dispatch", "upd": "closure-call", "load": "closure-call", "cache": "arg-param",
+    "gk": "generic-bind", "tset": "field-store", "tload": "field-load", "tadd": "elem-store", "tover": "field-store", "tget": "elem-load",
     "ladd": "dispatch", "lput": "elem-store", "lcopy": "elem-load", "lent": "dispatch", "lget": "field-load", "lgett": "field-load",
     "dset": "field-store", "dget": "field-load"},
   "implicit_calls": ["defer"],
   "reach": [
     {"scenario": "repo-users", "from": "s-name", "to": "k-row", "reached": true, "via": ["enc=UserCodec.Enc", "put"]},
-    {"scenario": "repo-users", "from": "s-name", "to": "k-pub", "reached": true, "via": ["enc=UserCodec.Enc", "tadd", "tover", "tget"]},
+    {"scenario": "repo-users", "from": "s-name", "to": "k-pub", "reached": true, "via": ["enc=UserCodec.Enc", "put", "tadd", "rows", "dec", "upd", "enc=UserCodec.Enc", "tover", "tget"]},
     {"scenario": "repo-users", "from": "s-email", "to": "k-row", "reached": true, "via": ["enc=UserCodec.Enc", "put"]},
     {"scenario": "repo-users", "from": "s-tenant", "to": "k-audit", "reached": true, "via": ["tset", "tload"]},
     {"scenario": "repo-orders", "from": "s-item", "to": "k-row", "reached": true, "via": ["enc=OrderCodec.Enc", "put"]},

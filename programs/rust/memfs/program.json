@@ -392,13 +392,6 @@
     },
     {
       "kind": "layer",
-      "id": "fot",
-      "file": "feed.rs",
-      "line": 83,
-      "col": 18
-    },
-    {
-      "kind": "layer",
       "id": "fbd",
       "file": "feed.rs",
       "line": 84,
@@ -416,13 +409,6 @@
       "id": "fgr",
       "file": "feed.rs",
       "line": 86,
-      "col": 18
-    },
-    {
-      "kind": "layer",
-      "id": "fmo",
-      "file": "feed.rs",
-      "line": 87,
       "col": 18
     },
     {
@@ -479,13 +465,6 @@
       "id": "ffl",
       "file": "feed.rs",
       "line": 97,
-      "col": 19
-    },
-    {
-      "kind": "layer",
-      "id": "fof",
-      "file": "feed.rs",
-      "line": 98,
       "col": 19
     },
     {
@@ -579,13 +558,6 @@
       "file": "handle.rs",
       "line": 66,
       "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "hnm",
-      "file": "handle.rs",
-      "line": 67,
-      "col": 18
     },
     {
       "kind": "probe",
@@ -1961,13 +1933,6 @@
       "id": "snb",
       "file": "snap.rs",
       "line": 40,
-      "col": 18
-    },
-    {
-      "kind": "layer",
-      "id": "snm",
-      "file": "snap.rs",
-      "line": 41,
       "col": 18
     },
     {

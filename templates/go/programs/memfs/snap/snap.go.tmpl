@@ -25,7 +25,7 @@ type Snap struct {
 
 // Take makes a snapshot of a node.
 func Take(n node.Node) *Snap {
-	return &Snap{body: {{layer "snb"}}n.Read(), file: &File{inode: &Inode{meta: *{{layer "snm"}}n.Meta()}}}
+	return &Snap{body: {{layer "snb"}}n.Read(), file: &File{inode: &Inode{meta: *n.Meta()}}}
 }
 
 // Set replaces the attributes of the snapshot by a shallow write of a value.

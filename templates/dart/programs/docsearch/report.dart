@@ -62,7 +62,7 @@ void render(Index ix, Out out, Options opt, Query q, Page pg) {
   next = pg.hits.length.toString();
   salt = pg.total;
   filter = '*';
-  final head = {{layer "rpwh"}}words('Search Results');
+  final head = words('Search Results');
   final rows = <String>[];
   final List<Hit> hits = pg.hits;
   for (var i = 0; i < hits.length; i++) {
@@ -70,7 +70,7 @@ void render(Index ix, Out out, Options opt, Query q, Page pg) {
     final label = plain{{layer "rpplain"}}(h);
     final score = by{{layer "rpby"}}(h);
     rows.add((i + 1).toString() + '. ' + label + ' ' + score.toString() + ' by ' + {{layer "rpau"}}h.author + ': ' + {{layer "rpsn"}}h.snip + ' (' + {{layer "rppf"}}h.file + ' ' + {{layer "rppl"}}h.lang + ')');
-    final d = ix.{{layer "rpdoc"}}doc(h.doc);
+    final d = ix.doc(h.doc);
     final weight = heavy{{layer "rpheavy"}}(h);
     out.{{layer "rpexp"}}export(d.id.toString() + ' ' + {{layer "rpti"}}h.title + ' ' + {{layer "rpfile"}}h.file + ' ' + {{layer "rplang"}}h.lang + ' #' + d.tags[0] + ' ' + weight.toString());
   }

@@ -727,13 +727,6 @@
       "col": 17
     },
     {
-      "kind": "layer",
-      "id": "pst",
-      "file": "index.rs",
-      "line": 77,
-      "col": 9
-    },
-    {
       "kind": "probe",
       "file": "index.rs",
       "line": 82,
@@ -925,13 +918,6 @@
       "col": 9
     },
     {
-      "kind": "layer",
-      "id": "pget",
-      "file": "index.rs",
-      "line": 207,
-      "col": 31
-    },
-    {
       "kind": "probe",
       "file": "index.rs",
       "line": 212,
@@ -1039,13 +1025,6 @@
     },
     {
       "kind": "layer",
-      "id": "adda",
-      "file": "main.rs",
-      "line": 28,
-      "col": 17
-    },
-    {
-      "kind": "layer",
       "id": "fu",
       "file": "main.rs",
       "line": 29,
@@ -1131,13 +1110,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "sr2",
-      "file": "main.rs",
-      "line": 83,
-      "col": 5
-    },
-    {
       "kind": "probe",
       "file": "main.rs",
       "line": 91,
@@ -1215,13 +1187,6 @@
       "col": 9
     },
     {
-      "kind": "layer",
-      "id": "qpost",
-      "file": "query.rs",
-      "line": 51,
-      "col": 12
-    },
-    {
       "kind": "probe",
       "file": "query.rs",
       "line": 55,
@@ -1258,13 +1223,6 @@
       "col": 9
     },
     {
-      "kind": "layer",
-      "id": "qany",
-      "file": "query.rs",
-      "line": 118,
-      "col": 26
-    },
-    {
       "kind": "probe",
       "file": "query.rs",
       "line": 123,
@@ -1281,13 +1239,6 @@
       "file": "query.rs",
       "line": 148,
       "col": 9
-    },
-    {
-      "kind": "layer",
-      "id": "qfin",
-      "file": "query.rs",
-      "line": 150,
-      "col": 29
     },
     {
       "kind": "probe",
@@ -1598,13 +1549,6 @@
     },
     {
       "kind": "layer",
-      "id": "smatch",
-      "file": "query.rs",
-      "line": 350,
-      "col": 36
-    },
-    {
-      "kind": "layer",
       "id": "sdoc",
       "file": "query.rs",
       "line": 352,
@@ -1812,13 +1756,6 @@
       "col": 9
     },
     {
-      "kind": "layer",
-      "id": "rtop",
-      "file": "rank.rs",
-      "line": 62,
-      "col": 17
-    },
-    {
       "kind": "probe",
       "file": "rank.rs",
       "line": 73,
@@ -1830,13 +1767,6 @@
       "file": "rank.rs",
       "line": 74,
       "col": 27
-    },
-    {
-      "kind": "layer",
-      "id": "rsn",
-      "file": "rank.rs",
-      "line": 77,
-      "col": 12
     },
     {
       "kind": "probe",
@@ -1964,13 +1894,6 @@
     },
     {
       "kind": "layer",
-      "id": "rpwh",
-      "file": "report.rs",
-      "line": 87,
-      "col": 16
-    },
-    {
-      "kind": "layer",
       "id": "rpplain",
       "file": "report.rs",
       "line": 91,
@@ -2010,13 +1933,6 @@
       "file": "report.rs",
       "line": 93,
       "col": 105
-    },
-    {
-      "kind": "layer",
-      "id": "rpdoc",
-      "file": "report.rs",
-      "line": 94,
-      "col": 20
     },
     {
       "kind": "layer",

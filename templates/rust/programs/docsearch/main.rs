@@ -25,7 +25,7 @@ pub fn ds_ingest() {
 pub fn ds_update() {
     {{probe}}
     let mut ix = Index::open(Box::new(Effects::new()), Options::default());
-    let id = ix.{{layer "adda"}}add(note());
+    let id = ix.add(note());
     for d in {{layer "fu"}}feed(wire(&[revision()])) {
         ix.{{layer "upd"}}update(id, d);
     }
@@ -80,7 +80,7 @@ pub fn ds_repeat() {
     let mut cold = Cache::log_to(&lg2);
     let q = session(Query { text: "guides manual \"search engine\"".into(), size: 5, ..Query::default() });
     {{layer "sr1"}}query::search(&ix, &mut warm, &lg, query::Options::default(), &q, &[]);
-    {{layer "sr2"}}query::search(&ix, &mut warm, &lg, query::Options::default(), &q, &[]);
+    query::search(&ix, &mut warm, &lg, query::Options::default(), &q, &[]);
     let second = Query { text: "search engine".into(), size: 5, tenant: "acme".into(), user: "guest".into(), ..Query::default() };
     query::search(&ix, &mut cold, &lg2, query::Options::default(), &second, &[]);
 }

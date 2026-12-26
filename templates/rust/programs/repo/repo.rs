@@ -107,7 +107,7 @@ impl<K: Key, V> Repo<K, V> {
         let mut found = Vec::new();
         for r in self.st.rows() {
             let v = self.codec.dec(&r.data);
-            if pred{{layer "pred"}}(&v) {
+            if pred(&v) {
                 found.push(v);
             }
         }
@@ -117,7 +117,7 @@ impl<K: Key, V> Repo<K, V> {
     pub fn update(&mut self, k: &K, f: &Rewrite<V>) {
         {{probe}}
         if let Some(v) = self.get(k) {
-            let nv = f{{layer "upd"}}(v);
+            let nv = {{layer "upd"}}f(v);
             self.create(k, &nv);
         }
     }
@@ -167,12 +167,12 @@ impl<V: Clone> Cached<V> {
         let ck = format!("{}/{}", bucket(scope), key);
         self.out.borrow_mut().cache_key(&ck);
         if self.ckey == ck {
-            return {{layer "cget"}}self.val.clone();
+            return self.val.clone();
         }
         let v = {{layer "load"}}(self.load)(key);
         if let Some(x) = &v {
             self.ckey = ck;
-            {{layer "cset"}}self.val = Some(x.clone());
+            self.val = Some(x.clone());
         }
         v
     }

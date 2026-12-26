@@ -77,7 +77,7 @@ class Handle {
 /// Opens a node.
 Handle open(Node n, Options opts) {
   {{probe}}
-  return Handle(OpenFile(Inode(n.{{layer "hnm"}}meta(), n)), opts);
+  return Handle(OpenFile(Inode(n.meta(), n)), opts);
 }
 
 /// The descriptors of a process: two slots, each of which holds a handle or null.

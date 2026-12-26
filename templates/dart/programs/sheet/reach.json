@@ -83,7 +83,6 @@
     "hset": "arg-param",
     "hback": "arg-param",
     "hput": "arg-param",
-    "dfail": "arg-param",
     "iload": "arg-param",
     "sitem": "arg-param",
     "sprice": "arg-param",

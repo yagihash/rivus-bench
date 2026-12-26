@@ -125,20 +125,6 @@
     },
     {
       "kind": "layer",
-      "id": "hook-upd",
-      "file": "svc/repo.go",
-      "line": 41,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "upd",
-      "file": "svc/service.go",
-      "line": 45,
-      "col": 12
-    },
-    {
-      "kind": "layer",
       "id": "add",
       "file": "svc/service.go",
       "line": 48,

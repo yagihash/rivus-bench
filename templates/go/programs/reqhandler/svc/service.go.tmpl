@@ -42,7 +42,7 @@ func (s *saver) Handle(r req.Request) Result {
 	it := r.Item
 	it.Note = s.fs.ReadAll("notes")
 	if row, found := s.repo.Find(r.ID); found {
-		total := {{layer "upd"}}s.repo.Update(row, it)
+		total := s.repo.Update(row, it)
 		return Result{Status: 200, Body: "updated " + strconv.Itoa(total), Push: "upd:" + it.Name}
 	}
 	{{layer "add"}}s.repo.Add(r.ID, it)

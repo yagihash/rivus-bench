@@ -164,7 +164,7 @@ pub fn catalog() {
     let u = unpack(attach());
     d.{{layer "ca"}}write("A1", &f.score_a.to_string());
     d.{{layer "cb"}}write("A2", &f.score_b.to_string());
-    d.{{layer "cc"}}write("B1", &f.count.to_string());
+    d.write("B1", &f.count.to_string());
     d.names.{{layer "cdef"}}define(&u.alias, area("A1", "A2"));
     d.names.define("visits", area("B1", "B1"));
     d.sum("C1", &u.alias);

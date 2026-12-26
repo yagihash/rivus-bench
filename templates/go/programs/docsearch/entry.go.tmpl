@@ -27,7 +27,7 @@ func dsUpdate() {
 	ix := &index.Index{}
 	ix.Open(newEffects(), index.Options{})
 	defer ix.Flush()
-	id := {{layer "adda"}}ix.Add(note())
+	id := ix.Add(note())
 	for _, d := range {{layer "fu"}}feed(wire(revision())) {
 		{{layer "upd"}}ix.Update(id, d)
 	}
@@ -82,7 +82,7 @@ func dsRepeat() {
 	cold := &query.Cache{Out: lg2.CacheKey}
 	q := session(model.Query{Text: "guides manual \"search engine\"", Size: 5})
 	{{layer "sr1"}}query.Search(ix, warm, lg, query.Options{}, q, nil)
-	{{layer "sr2"}}query.Search(ix, warm, lg, query.Options{}, q, nil)
+	query.Search(ix, warm, lg, query.Options{}, q, nil)
 	query.Search(ix, cold, lg2, query.Options{}, model.Query{Text: "search engine", Size: 5, Tenant: "acme", User: "guest"}, nil)
 }
 

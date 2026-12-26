@@ -34,7 +34,7 @@ class Repo {
     {{probe}}
     final row = old.withQty(old.qty + it.qty);
     db.update(row);
-    saved{{layer "hook-upd"}}();
+    saved();
     return row.qty;
   }
 }
