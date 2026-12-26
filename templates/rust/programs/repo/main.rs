@@ -28,7 +28,7 @@ fn in_tx(tenant: &str, body: impl FnOnce(&mut World)) {
     {{probe}}
     let mut w = open(tenant);
     let _u = Uow::new(&w.tx);
-    body{{layer "body"}}(&mut w);
+    body(&mut w);
 }
 
 fn tenant() -> String {

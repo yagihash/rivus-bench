@@ -73,7 +73,7 @@ func feed(c *fakes.Conn) []model.Req {
 		case 1:
 			{{layer "fnm"}}r.Name = f.Text
 		case 2:
-			{{layer "fot"}}r.Other = f.Text
+			r.Other = f.Text
 		case 3:
 			{{layer "fbd"}}r.Body = f.Text
 		case 4:
@@ -81,7 +81,7 @@ func feed(c *fakes.Conn) []model.Req {
 		case 5:
 			{{layer "fgr"}}r.Group = f.Text
 		case 6:
-			{{layer "fmo"}}r.Mode = f.Text
+			r.Mode = f.Text
 		case 7:
 			{{layer "ftg"}}r.Target = f.Text
 		case 8:
@@ -103,7 +103,7 @@ func feed(c *fakes.Conn) []model.Req {
 		case 16:
 			{{layer "ffl"}}r.Flags = f.N
 		case 17:
-			{{layer "fof"}}r.Off = f.N
+			r.Off = f.N
 		case 18:
 			{{layer "fmp"}}r.MPoint = f.Text
 		case 19:

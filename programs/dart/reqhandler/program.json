@@ -186,13 +186,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "hook-upd",
-      "file": "repo.dart",
-      "line": 37,
-      "col": 10
-    },
-    {
       "kind": "probe",
       "file": "respond.dart",
       "line": 6,
@@ -248,13 +241,6 @@
       "file": "service.dart",
       "line": 48,
       "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "upd",
-      "file": "service.dart",
-      "line": 53,
-      "col": 26
     },
     {
       "kind": "layer",

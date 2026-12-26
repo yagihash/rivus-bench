@@ -230,13 +230,6 @@
       "col": 3
     },
     {
-      "kind": "layer",
-      "id": "wrap",
-      "file": "mw.dart",
-      "line": 7,
-      "col": 14
-    },
-    {
       "kind": "probe",
       "file": "mw.dart",
       "line": 17,
@@ -314,13 +307,6 @@
     },
     {
       "kind": "layer",
-      "id": "tlog",
-      "file": "mw.dart",
-      "line": 62,
-      "col": 21
-    },
-    {
-      "kind": "layer",
       "id": "size",
       "file": "mw.dart",
       "line": 64,
@@ -343,13 +329,6 @@
       "file": "mw.dart",
       "line": 80,
       "col": 7
-    },
-    {
-      "kind": "layer",
-      "id": "chk",
-      "file": "mw.dart",
-      "line": 81,
-      "col": 12
     },
     {
       "kind": "layer",

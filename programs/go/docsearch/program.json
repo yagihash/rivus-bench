@@ -218,13 +218,6 @@
     },
     {
       "kind": "layer",
-      "id": "adda",
-      "file": "entry.go",
-      "line": 30,
-      "col": 8
-    },
-    {
-      "kind": "layer",
       "id": "fu",
       "file": "entry.go",
       "line": 31,
@@ -277,13 +270,6 @@
       "id": "sr1",
       "file": "entry.go",
       "line": 84,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "sr2",
-      "file": "entry.go",
-      "line": 85,
       "col": 2
     },
     {
@@ -477,13 +463,6 @@
     },
     {
       "kind": "layer",
-      "id": "pst",
-      "file": "index/index.go",
-      "line": 72,
-      "col": 3
-    },
-    {
-      "kind": "layer",
       "id": "ixt",
       "file": "index/index.go",
       "line": 79,
@@ -586,34 +565,6 @@
       "file": "index/index.go",
       "line": 218,
       "col": 39
-    },
-    {
-      "kind": "layer",
-      "id": "pget",
-      "file": "index/index.go",
-      "line": 226,
-      "col": 21
-    },
-    {
-      "kind": "layer",
-      "id": "qpost",
-      "file": "query/node.go",
-      "line": 34,
-      "col": 9
-    },
-    {
-      "kind": "layer",
-      "id": "qany",
-      "file": "query/node.go",
-      "line": 77,
-      "col": 21
-    },
-    {
-      "kind": "layer",
-      "id": "qfin",
-      "file": "query/node.go",
-      "line": 95,
-      "col": 20
     },
     {
       "kind": "layer",
@@ -785,13 +736,6 @@
     },
     {
       "kind": "layer",
-      "id": "smatch",
-      "file": "query/query.go",
-      "line": 110,
-      "col": 30
-    },
-    {
-      "kind": "layer",
       "id": "sdoc",
       "file": "query/query.go",
       "line": 112,
@@ -946,24 +890,10 @@
     },
     {
       "kind": "layer",
-      "id": "rtop",
-      "file": "rank/rank.go",
-      "line": 55,
-      "col": 8
-    },
-    {
-      "kind": "layer",
       "id": "rtok",
       "file": "rank/rank.go",
       "line": 67,
       "col": 20
-    },
-    {
-      "kind": "layer",
-      "id": "rsn",
-      "file": "rank/rank.go",
-      "line": 70,
-      "col": 6
     },
     {
       "kind": "layer",
@@ -1037,13 +967,6 @@
     },
     {
       "kind": "layer",
-      "id": "rpwh",
-      "file": "report/report.go",
-      "line": 60,
-      "col": 10
-    },
-    {
-      "kind": "layer",
       "id": "rpplain",
       "file": "report/report.go",
       "line": 64,
@@ -1083,13 +1006,6 @@
       "file": "report/report.go",
       "line": 66,
       "col": 120
-    },
-    {
-      "kind": "layer",
-      "id": "rpdoc",
-      "file": "report/report.go",
-      "line": 67,
-      "col": 8
     },
     {
       "kind": "layer",

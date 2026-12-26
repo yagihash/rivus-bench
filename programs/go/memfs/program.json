@@ -998,13 +998,6 @@
     },
     {
       "kind": "layer",
-      "id": "fot",
-      "file": "feed.go",
-      "line": 76,
-      "col": 4
-    },
-    {
-      "kind": "layer",
       "id": "fbd",
       "file": "feed.go",
       "line": 78,
@@ -1022,13 +1015,6 @@
       "id": "fgr",
       "file": "feed.go",
       "line": 82,
-      "col": 4
-    },
-    {
-      "kind": "layer",
-      "id": "fmo",
-      "file": "feed.go",
-      "line": 84,
       "col": 4
     },
     {
@@ -1089,13 +1075,6 @@
     },
     {
       "kind": "layer",
-      "id": "fof",
-      "file": "feed.go",
-      "line": 106,
-      "col": 4
-    },
-    {
-      "kind": "layer",
       "id": "fmp",
       "file": "feed.go",
       "line": 108,
@@ -1121,13 +1100,6 @@
       "file": "feed.go",
       "line": 114,
       "col": 4
-    },
-    {
-      "kind": "layer",
-      "id": "hnm",
-      "file": "handle/handle.go",
-      "line": 45,
-      "col": 53
     },
     {
       "kind": "layer",
@@ -1219,13 +1191,6 @@
       "file": "snap/snap.go",
       "line": 28,
       "col": 21
-    },
-    {
-      "kind": "layer",
-      "id": "snm",
-      "file": "snap/snap.go",
-      "line": 28,
-      "col": 64
     },
     {
       "kind": "layer",

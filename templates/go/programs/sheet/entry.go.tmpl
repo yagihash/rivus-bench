@@ -35,8 +35,8 @@ func order() {
 	s.enter("C4", "25")
 	s.enter("D4", "=B4*C4")
 	s.enter("D5", "=SUM(D3:D4)")
-	{{layer "odraw"}}s.draw(area("A1", "D4"))
-	{{layer "osave"}}s.save(area("D3", "D5"))
+	s.draw(area("A1", "D4"))
+	s.save(area("D3", "D5"))
 }
 
 // budget compares what was spent with a limit, then raises the spending and keeps the change log.
@@ -48,10 +48,10 @@ func budget() {
 	{{layer "bspend"}}s.enter("B2", strconv.Itoa(f.Spend))
 	s.enter("B3", "=IF(B2>B1,\"over\",\"ok\")")
 	s.enter("B4", "=B1-B2")
-	{{layer "bstat3"}}s.status(at("B3"))
+	s.status(at("B3"))
 	{{layer "braise"}}s.enter("B2", strconv.Itoa(f.Raise))
-	{{layer "bstat4"}}s.status(at("B4"))
-	{{layer "bjour"}}s.journal()
+	s.status(at("B4"))
+	s.journal()
 }
 
 // mistakes types into a cell that the user names, asks for the sum of an area that the user writes, and tries two cells that read
@@ -65,7 +65,7 @@ func mistakes() {
 	s.enter("C1", "=B1*2")
 	s.enter("B1", "=C1+1")
 	s.enter("D1", "=NOPE(B1)")
-	{{layer "mdraw"}}s.draw(area("A1", "D1"))
+	s.draw(area("A1", "D1"))
 }
 
 // badge joins the two parts of a name, and writes the tag it makes to a file.
@@ -77,8 +77,8 @@ func badge() {
 	s.enter("C1", "=UPPER(B1)&\", \"&A1")
 	s.enter("D1", "=LEN(C1)")
 	s.enter("A2", "visitor")
-	{{layer "gexport"}}s.export("badge.csv", area("C1", "D1"))
-	{{layer "gstat"}}s.status(at("A2"))
+	s.export("badge.csv", area("C1", "D1"))
+	s.status(at("A2"))
 }
 
 // scores sums up three scores, then withdraws the last one.
@@ -92,8 +92,8 @@ func scores() {
 	s.enter("B2", "=MAX(A1:A2)")
 	s.enter("B3", "=AVG(A1:A3)")
 	s.enter("C1", "=COUNT(A1:A3)")
-	{{layer "hexp"}}s.export("scores.csv", area("B1", "C3"))
+	s.export("scores.csv", area("B1", "C3"))
 	s.book.Clear(at("A3"))
-	{{layer "hstat1"}}s.status(at("B1"))
-	{{layer "hstat2"}}s.status(at("C1"))
+	s.status(at("B1"))
+	s.status(at("C1"))
 }

@@ -345,17 +345,24 @@
       "col": 24
     },
     {
-      "kind": "layer",
-      "id": "dmk",
-      "file": "reg.rs",
-      "line": 43,
-      "col": 9
-    },
-    {
       "kind": "probe",
       "file": "reg.rs",
       "line": 49,
       "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "ffac",
+      "file": "reg.rs",
+      "line": 54,
+      "col": 49
+    },
+    {
+      "kind": "layer",
+      "id": "nfac",
+      "file": "reg.rs",
+      "line": 57,
+      "col": 48
     },
     {
       "kind": "probe",

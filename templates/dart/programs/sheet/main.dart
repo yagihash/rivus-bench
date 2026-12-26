@@ -37,8 +37,8 @@ void order() {
   s.enter('C4', '25');
   s.enter('D4', '=B4*C4');
   s.enter('D5', '=SUM(D3:D4)');
-  s.{{layer "odraw"}}draw(_area('A1', 'D4'));
-  s.{{layer "osave"}}save(_area('D3', 'D5'));
+  s.draw(_area('A1', 'D4'));
+  s.save(_area('D3', 'D5'));
 }
 
 /// Compares what was spent with a limit, then raises the spending and keeps the change log.
@@ -51,10 +51,10 @@ void budget() {
   s.{{layer "bspend"}}enter('B2', '${f.spend}');
   s.enter('B3', '=IF(B2>B1,"over","ok")');
   s.enter('B4', '=B1-B2');
-  s.{{layer "bstat3"}}status(_cell('B3'));
+  s.status(_cell('B3'));
   s.{{layer "braise"}}enter('B2', '${f.raise}');
-  s.{{layer "bstat4"}}status(_cell('B4'));
-  s.{{layer "bjour"}}journal();
+  s.status(_cell('B4'));
+  s.journal();
 }
 
 /// Types into a cell that the user names, asks for the sum of an area that the user writes, and tries two cells that read
@@ -69,7 +69,7 @@ void mistakes() {
   s.enter('C1', '=B1*2');
   s.enter('B1', '=C1+1');
   s.enter('D1', '=NOPE(B1)');
-  s.{{layer "mdraw"}}draw(_area('A1', 'D1'));
+  s.draw(_area('A1', 'D1'));
 }
 
 /// Joins the two parts of a name, and writes the tag it makes to a file.
@@ -82,8 +82,8 @@ void badge() {
   s.enter('C1', '=UPPER(B1)&", "&A1');
   s.enter('D1', '=LEN(C1)');
   s.enter('A2', 'visitor');
-  s.{{layer "gexport"}}export('badge.csv', _area('C1', 'D1'));
-  s.{{layer "gstat"}}status(_cell('A2'));
+  s.export('badge.csv', _area('C1', 'D1'));
+  s.status(_cell('A2'));
 }
 
 /// Sums up three scores, then withdraws the last one.
@@ -98,10 +98,10 @@ void scores() {
   s.enter('B2', '=MAX(A1:A2)');
   s.enter('B3', '=AVG(A1:A3)');
   s.enter('C1', '=COUNT(A1:A3)');
-  s.{{layer "hexp"}}export('scores.csv', _area('B1', 'C3'));
+  s.export('scores.csv', _area('B1', 'C3'));
   s.book.clear(_cell('A3'));
-  s.{{layer "hstat1"}}status(_cell('B1'));
-  s.{{layer "hstat2"}}status(_cell('C1'));
+  s.status(_cell('B1'));
+  s.status(_cell('C1'));
 }
 
 /// Changes a plan, takes some of the changes back and keeps the list of those that are left.
@@ -114,7 +114,7 @@ void revise() {
   desk.{{layer "rspend"}}write('B2', '${f.spend}');
   desk.{{layer "rraise"}}write('B2', '${f.raise}');
   desk.write('B3', '=B1-B2');
-  desk.{{layer "rlabel"}}write('A1', f.label);
+  desk.write('A1', f.label);
   desk.undo();
   desk.draw(_area('A1', 'B3'));
   desk.undo();
@@ -166,7 +166,7 @@ void catalog() {
   final u = unpack(attach());
   desk.{{layer "ca"}}write('A1', '${f.scoreA}');
   desk.{{layer "cb"}}write('A2', '${f.scoreB}');
-  desk.{{layer "cc"}}write('B1', '${f.count}');
+  desk.write('B1', '${f.count}');
   desk.names.{{layer "cdef"}}define(u.alias, _area('A1', 'A2'));
   desk.names.define('visits', _area('B1', 'B1'));
   desk.sum('C1', u.alias);

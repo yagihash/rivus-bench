@@ -59,7 +59,7 @@ pub fn top(hs: &[Hit], k: usize, sc: &Scorer) -> Vec<Hit> {
     let mut out = hs.to_vec();
     out.sort_by(|x, y| {
         {{probe}}
-        let a = {{layer "rtop"}}sc(x);
+        let a = sc(x);
         let b = sc(y);
         b.cmp(&a).then(x.doc.cmp(&y.doc))
     });
@@ -74,7 +74,7 @@ pub fn snippet(body: &str, w: &str, width: usize) -> String {
     let ws: Vec<String> = {{layer "rtok"}}tokens(body);
     let mut at = 0;
     for (i, t) in ws.iter().enumerate() {
-        if {{layer "rsn"}}analyzer_for("stem").apply(t) == w {
+        if analyzer_for("stem").apply(t) == w {
             at = i;
             break;
         }

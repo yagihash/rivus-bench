@@ -36,7 +36,7 @@ impl Service for Saver<'_> {
         {{probe}}
         let it = Item { note: self.fs.read_all("notes"), ..r.item.clone() };
         if let Some(row) = self.repo.find(r.id) {
-            let total = self.repo.{{layer "upd"}}update(row, &it, self.saved);
+            let total = self.repo.update(row, &it, self.saved);
             return Reply { status: 200, body: format!("updated {}", total), push: format!("upd:{}", it.name) };
         }
         self.repo.{{layer "add"}}add(r.id, &it, self.saved);

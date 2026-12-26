@@ -50,7 +50,7 @@ type Middleware func(next Handler) Handler
 // Chain wraps h in the middleware, the first of which is the outermost.
 func Chain(h Handler, ms ...Middleware) Handler {
 	for i := len(ms) - 1; i >= 0; i-- {
-		h = {{layer "wrap"}}ms[i](h)
+		h = ms[i](h)
 	}
 	return h
 }

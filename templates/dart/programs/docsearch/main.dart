@@ -35,7 +35,7 @@ void dsUpdate() {
   final ix = Index();
   ix.open(Effects(), Options());
   try {
-    final id = ix.{{layer "adda"}}add(note());
+    final id = ix.add(note());
     for (final d in {{layer "fu"}}feed(wire([revision()]))) {
       ix.{{layer "upd"}}update(id, d);
     }
@@ -105,7 +105,7 @@ void dsRepeat() {
     final cold = query.Cache(lg2.cacheKey);
     final q = session(Query(text: 'guides manual "search engine"', size: 5));
     query.{{layer "sr1"}}search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
-    query.{{layer "sr2"}}search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
+    query.search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
     query.search(ix, cold, lg2, query.Options(), Query(text: 'search engine', size: 5, tenant: 'acme', user: 'guest'), const <query.Pair>[]);
   } finally {
     ix.flush();

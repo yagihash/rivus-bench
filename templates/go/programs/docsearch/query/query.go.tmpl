@@ -107,7 +107,7 @@ func Search(ix *index.Index, c *Cache, lg Log, opt Options, m model.Query, table
 	tagged := rank.Label({{layer "qmn2"}}m.Tenant)
 	plain := rank.Label("rank")
 	var hits []model.Hit
-	var posts []model.Posting = {{layer "smatch"}}root.Match(ix)
+	var posts []model.Posting = root.Match(ix)
 	for _, post := range posts {
 		d := {{layer "sdoc"}}ix.Doc(post.Doc)
 		h := model.Hit{Doc: post.Doc, Score: len(post.Pos)}

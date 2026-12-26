@@ -38,6 +38,6 @@ func (p *Repo) Add(id int, it req.Item) {
 func (p *Repo) Update(old fakes.Row, it req.Item) int {
 	old.Qty += it.Qty
 	p.db.Update(old)
-	{{layer "hook-upd"}}p.saved(old)
+	p.saved(old)
 	return old.Qty
 }

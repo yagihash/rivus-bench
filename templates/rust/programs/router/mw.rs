@@ -5,7 +5,7 @@ use crate::types::{Ctx, Handler, Hold, Named, Middleware, Req, Resp, Shared};
 pub fn chain(mut h: Handler, ms: Vec<Middleware>) -> Handler {
     {{probe}}
     for m in ms.iter().rev() {
-        h = {{layer "wrap"}}m(h);
+        h = m(h);
     }
     h
 }
@@ -82,7 +82,7 @@ pub fn log_mw(out: &Shared) -> Middleware {
         let mut tail = Tail { out: out.clone(), line: String::new() };
         let resp = {{layer "logn"}}{{layer "logr"}}next(c, r)?;
         let user = c.{{layer "ulog"}}get("user");
-        let tok = c.{{layer "tlog"}}get("tok");
+        let tok = c.get("tok");
         tail.line = format!("{} {} {} {}", r.path, resp.status, user, redact(&tok));
         out.borrow_mut().metric({{layer "size"}}resp.text.len() as i64);
         Ok(resp)

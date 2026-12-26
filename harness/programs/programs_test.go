@@ -121,12 +121,33 @@ func TestDartKindsBatch(t *testing.T) {
 // The G18 edges are accepted, an unknown edge is not.
 func TestCheckEdges(t *testing.T) {
 	r := &Reach{Layers: map[string]string{"a": "chan-send", "b": "chan-recv", "c": "stream-add", "d": "stream-event", "e": "then-callback", "f": "return-result", "g": "generic-bind"}}
-	if errs := r.Check("go", nil); len(errs) > 0 {
-		t.Error(errs)
+	for _, e := range r.Check("go", nil) {
+		if strings.Contains(e, "has the edge") {
+			t.Error(e)
+		}
 	}
 	r = &Reach{Layers: map[string]string{"a": "teleport"}}
 	if got := strings.Join(r.Check("dart", nil), "\n"); !strings.Contains(got, `"teleport"`) {
 		t.Error(got)
+	}
+}
+
+// Every layers entry and every {{layer}} marker is named by a via, as a step or as the layer of an "in:" label; each other one is an error.
+func TestCheckUnusedLayers(t *testing.T) {
+	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "sink", ID: "b"}, {Kind: "layer", ID: "step"}, {Kind: "layer", ID: "label"}}
+	check := func(layers map[string]string, extra ...Marker) string {
+		r := &Reach{Scenarios: []string{"s"}, Layers: layers, Reach: []Entry{{Scenario: "s", From: "a", To: "b", Reached: true, Via: []string{"step=in:label"}}}}
+		return strings.Join(r.Check("go", append(ms[:len(ms):len(ms)], extra...)), "\n")
+	}
+	if got := check(map[string]string{"step": "dispatch"}); got != "" {
+		t.Errorf("all used: %s", got)
+	}
+	if got, want := check(map[string]string{"step": "dispatch", "entry": "dispatch"}), `layers: "entry" is used by no via`; got != want {
+		t.Errorf("unused entry: got %q, want %q", got, want)
+	}
+	got := check(map[string]string{"step": "dispatch"}, Marker{Kind: "layer", ID: "mark", File: "x.go", Line: 3})
+	if want := `{{layer "mark"}} at x.go:3 is used by no via`; got != want {
+		t.Errorf("unused marker: got %q, want %q", got, want)
 	}
 }
 

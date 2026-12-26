@@ -164,13 +164,6 @@
     },
     {
       "kind": "layer",
-      "id": "wrap",
-      "file": "mw/mw.go",
-      "line": 53,
-      "col": 7
-    },
-    {
-      "kind": "layer",
       "id": "route",
       "file": "mw/mw.go",
       "line": 78,
@@ -213,24 +206,10 @@
     },
     {
       "kind": "layer",
-      "id": "tlog",
-      "file": "mw/ware.go",
-      "line": 16,
-      "col": 11
-    },
-    {
-      "kind": "layer",
       "id": "size",
       "file": "mw/ware.go",
       "line": 18,
       "col": 15
-    },
-    {
-      "kind": "layer",
-      "id": "chk",
-      "file": "mw/ware.go",
-      "line": 28,
-      "col": 8
     },
     {
       "kind": "layer",

@@ -489,7 +489,7 @@ func (p *Program) pickCallee(seen []string, want string) (string, error) {
 		return seen[0], nil
 	}
 	var got []string
-	if lay, ok := strings.CutPrefix(want, "in:"); ok {
+	if lay, ok := programs.InLayer(want); ok {
 		m, found := p.Marker["layer "+lay]
 		if !found {
 			return "", fmt.Errorf("the label %q: no {{layer %q}} marker", want, lay)

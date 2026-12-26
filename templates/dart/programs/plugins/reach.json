@@ -24,7 +24,6 @@
     "log": "dispatch",
     "open": "arg-param",
     "mk": "closure-call",
-    "dmk": "closure-call",
     "bind": "generic-bind",
     "pstore": "field-store",
     "pload": "field-load",
@@ -62,6 +61,7 @@
       "reached": true,
       "via": [
         "open",
+        "mk=Makers.file",
         "bind",
         "pstore",
         "pload",
@@ -128,6 +128,7 @@
       "reached": true,
       "via": [
         "open",
+        "mk=Makers.net",
         "astore",
         "aload",
         "net"

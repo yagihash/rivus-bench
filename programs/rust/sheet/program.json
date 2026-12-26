@@ -380,13 +380,6 @@
       "col": 40
     },
     {
-      "kind": "layer",
-      "id": "dfail",
-      "file": "effects.rs",
-      "line": 104,
-      "col": 26
-    },
-    {
       "kind": "probe",
       "file": "effects.rs",
       "line": 109,
@@ -1334,13 +1327,6 @@
       "id": "cb",
       "file": "main.rs",
       "line": 166,
-      "col": 7
-    },
-    {
-      "kind": "layer",
-      "id": "cc",
-      "file": "main.rs",
-      "line": 167,
       "col": 7
     },
     {

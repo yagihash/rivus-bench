@@ -19,7 +19,7 @@ func reqOk() {
 		{{sink "k-aud"}}sink("k-aud", 1)
 	}
 	if false {
-		{{layer "dead"}}handle(0)
+		handle(0)
 	}
 }
 

@@ -44,6 +44,20 @@
     },
     {
       "kind": "layer",
+      "id": "ffac",
+      "file": "entry.go",
+      "line": 13,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "nfac",
+      "file": "entry.go",
+      "line": 16,
+      "col": 10
+    },
+    {
+      "kind": "layer",
       "id": "open",
       "file": "entry.go",
       "line": 29,
@@ -170,13 +184,6 @@
     },
     {
       "kind": "layer",
-      "id": "sinner",
-      "file": "plug/plug.go",
-      "line": 88,
-      "col": 2
-    },
-    {
-      "kind": "layer",
       "id": "bind",
       "file": "reg/reg.go",
       "line": 41,
@@ -188,13 +195,6 @@
       "file": "reg/reg.go",
       "line": 48,
       "col": 11
-    },
-    {
-      "kind": "layer",
-      "id": "dmk",
-      "file": "reg/reg.go",
-      "line": 51,
-      "col": 9
     }
   ],
   "uses": {

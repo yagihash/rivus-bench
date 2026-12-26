@@ -228,13 +228,6 @@
       "col": 12
     },
     {
-      "kind": "layer",
-      "id": "dfail",
-      "file": "desk.dart",
-      "line": 24,
-      "col": 7
-    },
-    {
       "kind": "probe",
       "file": "desk.dart",
       "line": 29,
@@ -943,20 +936,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "odraw",
-      "file": "main.dart",
-      "line": 40,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "osave",
-      "file": "main.dart",
-      "line": 41,
-      "col": 5
-    },
-    {
       "kind": "probe",
       "file": "main.dart",
       "line": 46,
@@ -985,30 +964,9 @@
     },
     {
       "kind": "layer",
-      "id": "bstat3",
-      "file": "main.dart",
-      "line": 54,
-      "col": 5
-    },
-    {
-      "kind": "layer",
       "id": "braise",
       "file": "main.dart",
       "line": 55,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "bstat4",
-      "file": "main.dart",
-      "line": 56,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "bjour",
-      "file": "main.dart",
-      "line": 57,
       "col": 5
     },
     {
@@ -1039,13 +997,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "mdraw",
-      "file": "main.dart",
-      "line": 72,
-      "col": 5
-    },
-    {
       "kind": "probe",
       "file": "main.dart",
       "line": 77,
@@ -1063,20 +1014,6 @@
       "id": "glast",
       "file": "main.dart",
       "line": 81,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "gexport",
-      "file": "main.dart",
-      "line": 85,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "gstat",
-      "file": "main.dart",
-      "line": 86,
       "col": 5
     },
     {
@@ -1104,27 +1041,6 @@
       "id": "hc",
       "file": "main.dart",
       "line": 96,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "hexp",
-      "file": "main.dart",
-      "line": 101,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "hstat1",
-      "file": "main.dart",
-      "line": 103,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "hstat2",
-      "file": "main.dart",
-      "line": 104,
       "col": 5
     },
     {
@@ -1159,13 +1075,6 @@
       "id": "rraise",
       "file": "main.dart",
       "line": 115,
-      "col": 8
-    },
-    {
-      "kind": "layer",
-      "id": "rlabel",
-      "file": "main.dart",
-      "line": 117,
       "col": 8
     },
     {
@@ -1254,13 +1163,6 @@
       "id": "cb",
       "file": "main.dart",
       "line": 168,
-      "col": 8
-    },
-    {
-      "kind": "layer",
-      "id": "cc",
-      "file": "main.dart",
-      "line": 169,
       "col": 8
     },
     {

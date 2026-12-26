@@ -29,7 +29,7 @@ pub fn req_ok() {
         {{sink "k-aud"}}sink_at("k-aud", 1);
     }
     if false {
-        {{layer "dead"}}handle(0);
+        handle(0);
     }
 }
 

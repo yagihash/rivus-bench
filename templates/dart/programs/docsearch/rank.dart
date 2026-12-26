@@ -53,7 +53,7 @@ List<Hit> top(List<Hit> hs, int k, int Function(Hit) sc) {
   final List<Hit> out = List<Hit>.of(hs);
   int better(Hit x, Hit y) {
     {{probe}}
-    final a = sc{{layer "rtop"}}(x);
+    final a = sc(x);
     final b = sc(y);
     return a != b ? b.compareTo(a) : x.doc.compareTo(y.doc);
   }
@@ -68,7 +68,7 @@ String snippet(String body, String w, int width) {
   final List<String> ws = {{layer "rtok"}}tokens(body);
   var at = 0;
   for (var i = 0; i < ws.length; i++) {
-    if (analyzerFor('stem').{{layer "rsn"}}apply(ws[i]) == w) {
+    if (analyzerFor('stem').apply(ws[i]) == w) {
       at = i;
       break;
     }
