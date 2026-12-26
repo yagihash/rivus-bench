@@ -44,7 +44,7 @@
     {"scenario": "ev-run", "from": "e-limit", "to": "k-count", "reached": false, "reason": "other-request"},
     {"scenario": "ev-run", "from": "e-limit", "to": "k-total", "reached": false, "reason": "other-request"},
     {"scenario": "ev-idle", "from": "e-base", "to": "k-total", "reached": false, "reason": "overwritten"},
-    {"scenario": "ev-idle", "from": "e-line", "to": "k-last", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the queue holds no kind-2 note event, so the note handler never writes the last-state label"},
+    {"scenario": "ev-idle", "from": "e-line", "to": "k-last", "reached": false, "reason": "dead-branch", "data_dependent": true},
     {"scenario": "ev-idle", "from": "e-n1", "to": "k-total", "reached": false, "reason": "other-request"},
     {"scenario": "ev-idle", "from": "e-msg", "to": "k-last", "reached": false, "reason": "other-request"},
     {"scenario": "ev-lim", "from": "e-msg", "to": "k-sum", "reached": false, "reason": "other-request"},
