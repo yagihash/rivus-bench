@@ -12,8 +12,8 @@ import (
 )
 
 // The reason, data_dependent and via (the source of the edges of hops) of a program row are written by people (docs/SPEC.md §8).
-// This file holds the check of them across languages: a Dart or Rust row agrees with the Go row of the same program and id, or
-// testdata/lang_diffs.json says why it does not.
+// This file holds the check of them, and of flow, across languages: a Dart or Rust row agrees with the Go row of the
+// same program and id, or testdata/lang_diffs.json says why it does not.
 
 // knownDiff is an entry of testdata/lang_diffs.json: rows of one program and language whose field differs from Go's, for one reason.
 type knownDiff struct {

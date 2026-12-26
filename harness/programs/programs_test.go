@@ -55,7 +55,7 @@ func TestCheck(t *testing.T) {
 	}
 }
 
-func TestKindsAndTree(t *testing.T) {
+func TestTreeMatchesTemplates(t *testing.T) {
 	root := t.TempDir()
 	cp := func(rel string) {
 		b, err := os.ReadFile(filepath.Join("testdata", rel))
