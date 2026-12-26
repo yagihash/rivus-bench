@@ -155,7 +155,7 @@ impl Index {
             return false;
         };
         let stored = {{layer "rdget"}}self.docs.get(&id).cloned().unwrap_or_default();
-        self.out.{{layer "raud"}}audit(&format!("remove {} {}", id, stored.file));
+        self.out.{{layer "raud"}}audit(&format!("remove {} {}", id, {{layer "rdfile"}}stored.file));
         self.discard(id);
         true
     }

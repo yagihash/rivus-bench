@@ -90,8 +90,8 @@ pub fn repo_ledger() {
     lg.{{layer "ladd"}}add(Entry { note: {{source "s-lnote"}}source_string_at("s-lnote"), tag: {{source "s-ltag"}}source_string_at("s-ltag") });
     let got = lg.{{layer "lent"}}entries();
     let first = {{layer "lget"}}&got[0];
-    {{sink "k-lnote"}}sink_string_at("k-lnote", first.note.clone());
-    {{sink "k-ltag"}}sink_string_at("k-ltag", first.tag.clone());
+    {{sink "k-lnote"}}sink_string_at("k-lnote", {{layer "lnote"}}first.note.clone());
+    {{sink "k-ltag"}}sink_string_at("k-ltag", {{layer "ltag"}}first.tag.clone());
 }
 
 /// repo_desk stamps the mark of the first slot of a desk's shelf and reads the mark and the rest back.

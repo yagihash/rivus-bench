@@ -98,8 +98,8 @@ void repoLedger() {
   lg.{{layer "ladd"}}add(Entry({{source "s-lnote"}}sourceString('s-lnote'), {{source "s-ltag"}}sourceString('s-ltag')));
   final got = lg.{{layer "lent"}}entries();
   final first = {{layer "lget"}}got[0];
-  {{sink "k-lnote"}}sinkString('k-lnote', first.note);
-  {{sink "k-ltag"}}sinkString('k-ltag', first.tag);
+  {{sink "k-lnote"}}sinkString('k-lnote', {{layer "lnote"}}first.note);
+  {{sink "k-ltag"}}sinkString('k-ltag', {{layer "ltag"}}first.tag);
 }
 
 /// repoDesk stamps the mark of the first slot of a desk's shelf and reads the mark and the rest back.
