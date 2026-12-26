@@ -224,9 +224,6 @@
       "to": "k-msg",
       "reached": true,
       "via": [
-        "prun",
-        "stg",
-        "body=both",
         "snd",
         "body=mark",
         "stg",
@@ -243,9 +240,6 @@
       "to": "k-row-note",
       "reached": true,
       "via": [
-        "prun",
-        "stg",
-        "body=both",
         "snd",
         "body=mark",
         "stg",
@@ -319,42 +313,48 @@
       "from": "p-hdr",
       "to": "k-msg",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "dead-branch",
+      "data_dependent": true
     },
     {
       "scenario": "batch-bad",
       "from": "p-qty",
       "to": "k-total",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "dead-branch",
+      "data_dependent": true
     },
     {
       "scenario": "batch-bad",
       "from": "p-name",
       "to": "k-names",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "dead-branch",
+      "data_dependent": true
     },
     {
       "scenario": "batch-bad",
       "from": "p-tag",
       "to": "k-msg",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "dead-branch",
+      "data_dependent": true
     },
     {
       "scenario": "batch-bad",
       "from": "p-bonus",
       "to": "k-total",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "dead-branch",
+      "data_dependent": true
     },
     {
       "scenario": "batch-bad",
       "from": "p-qty",
       "to": "k-row-qty",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "dead-branch",
+      "data_dependent": true
     },
     {
       "scenario": "batch-cell",
