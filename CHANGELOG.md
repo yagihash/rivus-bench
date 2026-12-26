@@ -1,5 +1,20 @@
 # Changelog
 
+## [v0.71.0](https://github.com/yagihash/rivus-bench/compare/v0.70.0...v0.71.0) - 2026-12-26
+
+### Bug Fixes
+- fix(programs): check other-request against the run and correct the rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1143
+- fix(programs): every layer marker is used by a row by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1145
+- fix(programs): correct the suspected hop edges by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1146
+- fix(programs): data_dependent of dead branches, paths of captures by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1149
+### Other changes
+- fix(programs): derive ctxs from the hops by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1141
+- test(programs): compare reason, data_dependent and edges with the Go rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1144
+- refactor(programs): drop also_axes, also_reason and data_reason by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1147
+- refactor(programs): drop uses.kinds by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1148
+- test(programs): cover the called and flow cases of the program checks by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1150
+- docs(programs): when data_dependent marks a row, and two stale names by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1151
+
 ## [v0.70.0](https://github.com/yagihash/rivus-bench/compare/v0.69.0...v0.70.0) - 2026-12-25
 
 ### Features
