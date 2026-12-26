@@ -435,12 +435,6 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, impli
 		if e.DataDependent {
 			row["data_dependent"] = true
 		}
-		if len(e.AlsoAxes) > 0 {
-			row["also_axes"] = e.AlsoAxes
-		}
-		if e.AlsoReason != "" {
-			row["also_reason"] = e.AlsoReason
-		}
 		return row, nil
 	}
 	hops, hopCalls := []hop{}, []implicitCall{}

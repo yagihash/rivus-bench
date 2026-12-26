@@ -312,8 +312,7 @@
       "to": "k-total",
       "reached": false,
       "reason": "dead-branch",
-      "data_dependent": true,
-      "data_reason": "the id is added to the total only when the batch holds more than five records, and it holds two"
+      "data_dependent": true
     },
     {
       "scenario": "batch-bad",

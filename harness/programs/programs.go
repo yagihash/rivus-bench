@@ -48,21 +48,10 @@ type Entry struct {
 	Implicit bool     `json:"implicit"`
 	Via      []string `json:"via,omitempty"`
 	Reason   string   `json:"reason,omitempty"`
-	// DataDependent marks a control whose branch is decided by the data the program holds at run time (docs/SPEC.md §8), and DataReason
-	// is the one-line claim why. The mark is designed, not observed: the take copies it into the flow truth as data_dependent.
-	DataDependent bool   `json:"data_dependent,omitempty"`
-	DataReason    string `json:"data_reason,omitempty"`
-	// AlsoAxes lists the axes a control needs besides its own axis (docs/SPEC.md §8); "lookup", "depth", "combo" or "alias". Designed, not observed.
-	AlsoAxes []string `json:"also_axes,omitempty"`
-	// AlsoReason is the one-line claim why a control carries depth, combo or alias, with its path; required for them, and only for them.
-	AlsoReason string `json:"also_reason,omitempty"`
+	// DataDependent marks a control whose branch is decided by the data the program holds at run time (docs/SPEC.md §8).
+	// The mark is designed, not observed: the take copies it into the flow truth as data_dependent.
+	DataDependent bool `json:"data_dependent,omitempty"`
 }
-
-// alsoAxisValues are the values also_axes may hold.
-var alsoAxisValues = []string{"lookup", "depth", "combo", "alias"}
-
-// alsoReasonAxes are the also_axes values that need an also_reason ("lookup" keeps its one-value form).
-var alsoReasonAxes = []string{"depth", "combo", "alias"}
 
 // SplitVia splits a via entry "layer" or "layer=Callee": the callee's name, for a layer whose call site has several callees.
 func SplitVia(v string) (layer, callee string) {
@@ -244,30 +233,8 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 			add("reach %s: unreached, so no via", key)
 		}
 		// Not cases of the switch above: an earlier match must not hide them.
-		if len(e.AlsoAxes) > 0 && e.Reached {
-			add("reach %s: also_axes is for a control, and this row is reached", key)
-		}
-		if !validAlsoAxes(e.AlsoAxes) {
-			add("reach %s: also_axes %v is not a set of %v", key, e.AlsoAxes, alsoAxisValues)
-		}
-		needsReason := false
-		for _, a := range e.AlsoAxes {
-			needsReason = needsReason || slices.Contains(alsoReasonAxes, a)
-		}
-		if needsReason && e.AlsoReason == "" {
-			add("reach %s: also_axes %v needs an also_reason", key, e.AlsoAxes)
-		}
-		if !needsReason && e.AlsoReason != "" {
-			add("reach %s: also_reason without depth, combo or alias in also_axes", key)
-		}
 		if e.DataDependent && e.Reached {
 			add("reach %s: data_dependent is for a control, and this row is reached", key)
-		}
-		if e.DataDependent && e.DataReason == "" {
-			add("reach %s: data_dependent needs a data_reason", key)
-		}
-		if !e.DataDependent && e.DataReason != "" {
-			add("reach %s: data_reason without data_dependent", key)
 		}
 	}
 	sort.Strings(errs)
@@ -491,16 +458,4 @@ func CheckTree(root, lang string) []string {
 	}
 	sort.Strings(errs)
 	return errs
-}
-
-// validAlsoAxes reports whether every value is allowed and none is repeated.
-func validAlsoAxes(a []string) bool {
-	seen := map[string]bool{}
-	for _, v := range a {
-		if seen[v] || !slices.Contains(alsoAxisValues, v) {
-			return false
-		}
-		seen[v] = true
-	}
-	return true
 }

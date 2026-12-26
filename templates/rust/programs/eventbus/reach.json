@@ -278,20 +278,14 @@
       "from": "s-user",
       "to": "k-last",
       "reached": false,
-      "reason": "wrong-instance",
-   "also_axes": [
-    "lookup"
-   ]
+      "reason": "wrong-instance"
     },
     {
       "scenario": "bus-run",
       "from": "s-note",
       "to": "k-metric",
       "reached": false,
-      "reason": "sanitised",
-   "also_axes": [
-    "lookup"
-   ]
+      "reason": "sanitised"
     },
     {
       "scenario": "bus-run",
@@ -299,8 +293,7 @@
       "to": "k-dead",
       "reached": false,
       "reason": "dead-branch",
-      "data_dependent": true,
-      "data_reason": "the routing table sends the order to subscribers, so it is not dead-lettered"
+      "data_dependent": true
     },
     {
       "scenario": "bus-run",
@@ -308,11 +301,7 @@
       "to": "k-audit",
       "reached": false,
       "reason": "dead-branch",
-      "data_dependent": true,
-      "data_reason": "the subscription table routes the note to the last-seen and publish subscribers, not to the auditor",
-   "also_axes": [
-    "lookup"
-   ]
+      "data_dependent": true
     },
     {
       "scenario": "bus-run",
@@ -333,10 +322,7 @@
       "from": "s-note",
       "to": "k-metric",
       "reached": false,
-      "reason": "sanitised",
-   "also_axes": [
-    "lookup"
-   ]
+      "reason": "sanitised"
     },
     {
       "scenario": "bus-cap",
@@ -378,10 +364,7 @@
       "from": "s-user",
       "to": "k-last",
       "reached": false,
-      "reason": "wrong-instance",
-   "also_axes": [
-    "lookup"
-   ]
+      "reason": "wrong-instance"
     },
     {
       "scenario": "bus-note",
