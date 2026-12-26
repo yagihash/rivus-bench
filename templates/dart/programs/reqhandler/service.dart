@@ -50,7 +50,7 @@ class Saver implements Service {
     it.note = notes;
     final row = repo.find(r.id);
     if (row != null) {
-      final total = repo.{{layer "upd"}}update(row, it);
+      final total = repo.update(row, it);
       return Result(200, 'updated $total', 'upd:${it.name}');
     }
     repo.{{layer "add"}}add(r.id, it);

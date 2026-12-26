@@ -125,7 +125,7 @@ class Index {
     {{probe}}
     final List<Posting> out = <Posting>[];
     for (final s in _shards) {
-      out.addAll({{layer "pget"}}s[term] ?? const <Posting>[]);
+      out.addAll(s[term] ?? const <Posting>[]);
     }
     int byDoc(Posting a, Posting b) {
       {{probe}}
@@ -196,7 +196,7 @@ void _fill(Dict dst, Analyzer a, int doc, String s) {
   {{probe}}
   final List<Term> terms = {{layer "ana"}}analyze(a, s);
   for (final t in terms) {
-    {{layer "pst"}}dst[t.text] = _post(dst[t.text], doc, t.pos);
+    dst[t.text] = _post(dst[t.text], doc, t.pos);
   }
 }
 

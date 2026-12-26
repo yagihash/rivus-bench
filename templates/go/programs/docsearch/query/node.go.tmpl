@@ -31,7 +31,7 @@ type Filter struct {
 }
 
 func (t Term) Match(ix *index.Index) []model.Posting {
-	return {{layer "qpost"}}ix.Postings(t.Text)
+	return ix.Postings(t.Text)
 }
 
 func (p Phrase) Match(ix *index.Index) []model.Posting {
@@ -74,7 +74,7 @@ func has(ps []model.Posting, doc, pos int) bool {
 func (a Any) Match(ix *index.Index) []model.Posting {
 	var all []model.Posting
 	for _, n := range a.Nodes {
-		all = append(all, {{layer "qany"}}n.Match(ix)...)
+		all = append(all, n.Match(ix)...)
 	}
 	sort.SliceStable(all, func(i, j int) bool {
 		return all[i].Doc < all[j].Doc
@@ -92,7 +92,7 @@ func (a Any) Match(ix *index.Index) []model.Posting {
 
 func (f Filter) Match(ix *index.Index) []model.Posting {
 	var out []model.Posting
-	for _, p := range {{layer "qfin"}}f.In.Match(ix) {
+	for _, p := range f.In.Match(ix) {
 		if ix.Doc(p.Doc).Author != f.Skip {
 			out = append(out, p)
 		}

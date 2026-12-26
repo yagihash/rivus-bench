@@ -96,13 +96,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "body",
-      "file": "main.rs",
-      "line": 31,
-      "col": 9
-    },
-    {
       "kind": "probe",
       "file": "main.rs",
       "line": 35,
@@ -412,13 +405,6 @@
       "col": 9
     },
     {
-      "kind": "layer",
-      "id": "pred",
-      "file": "repo.rs",
-      "line": 110,
-      "col": 20
-    },
-    {
       "kind": "probe",
       "file": "repo.rs",
       "line": 118,
@@ -429,7 +415,7 @@
       "id": "upd",
       "file": "repo.rs",
       "line": 120,
-      "col": 23
+      "col": 22
     },
     {
       "kind": "probe",
@@ -469,24 +455,10 @@
     },
     {
       "kind": "layer",
-      "id": "cget",
-      "file": "repo.rs",
-      "line": 170,
-      "col": 20
-    },
-    {
-      "kind": "layer",
       "id": "load",
       "file": "repo.rs",
       "line": 172,
       "col": 17
-    },
-    {
-      "kind": "layer",
-      "id": "cset",
-      "file": "repo.rs",
-      "line": 175,
-      "col": 13
     },
     {
       "kind": "probe",

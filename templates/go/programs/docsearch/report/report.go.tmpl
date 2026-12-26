@@ -57,14 +57,14 @@ func Render(ix *index.Index, out Out, opt Options, q model.Query, pg model.Page)
 	next = strconv.Itoa(len(pg.Hits))
 	salt = pg.Total
 	filter = "*"
-	head := {{layer "rpwh"}}Words("Search Results")
+	head := Words("Search Results")
 	var rows []string
 	var hits []model.Hit = pg.Hits
 	for i, h := range hits {
 		label := {{layer "rpplain"}}plain(h)
 		score := {{layer "rpby"}}by(h)
 		rows = append(rows, strconv.Itoa(i+1)+". "+label+" "+strconv.Itoa(score)+" by "+{{layer "rpau"}}h.Author+": "+{{layer "rpsn"}}h.Snip+" ("+{{layer "rppf"}}h.File+" "+{{layer "rppl"}}h.Lang+")")
-		d := {{layer "rpdoc"}}ix.Doc(h.Doc)
+		d := ix.Doc(h.Doc)
 		weight := {{layer "rpheavy"}}heavy(h)
 		{{layer "rpexp"}}out.Export(strconv.Itoa(d.ID) + " " + {{layer "rpti"}}h.Title + " " + {{layer "rpfile"}}h.File + " " + {{layer "rplang"}}h.Lang + " #" + d.Tags[0] + " " + strconv.Itoa(weight))
 	}

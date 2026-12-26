@@ -27,7 +27,7 @@ func newDesk() *desk {
 // write types into a cell so that the entry can be taken back.
 func (d *desk) write(name, input string) {
 	if err := {{layer "dwrite"}}d.past.Enter(name, input); err != nil {
-		{{layer "dfail"}}d.fail(err.Error())
+		d.fail(err.Error())
 	}
 }
 

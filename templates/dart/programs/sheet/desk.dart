@@ -21,7 +21,7 @@ class Desk extends Session {
     try {
       past.{{layer "dwrite"}}enter(name, input);
     } on Refused catch (e) {
-      {{layer "dfail"}}fail(e.message);
+      fail(e.message);
     }
   }
 

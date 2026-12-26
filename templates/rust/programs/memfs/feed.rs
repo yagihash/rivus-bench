@@ -80,11 +80,11 @@ pub fn feed(mut c: Conn) -> Vec<Req> {
     while let Some(f) = c.read() {
         match f.kind {
             1 => {{layer "fnm"}}r.name = f.text,
-            2 => {{layer "fot"}}r.other = f.text,
+            2 => r.other = f.text,
             3 => {{layer "fbd"}}r.body = f.text,
             4 => {{layer "fow"}}r.owner = f.text,
             5 => {{layer "fgr"}}r.group = f.text,
-            6 => {{layer "fmo"}}r.mode = f.text,
+            6 => r.mode = f.text,
             7 => {{layer "ftg"}}r.target = f.text,
             8 => {{layer "fhi"}}r.hint = f.text,
             9 => {{layer "fxk"}}r.xkey = f.text,
@@ -95,7 +95,7 @@ pub fn feed(mut c: Conn) -> Vec<Req> {
             14 => r.attr2 = f.text,
             15 => {{layer "fnn"}}r.newname = f.text,
             16 => {{layer "ffl"}}r.flags = f.n,
-            17 => {{layer "fof"}}r.off = f.n,
+            17 => r.off = f.n,
             18 => {{layer "fmp"}}r.mpoint = f.text,
             19 => {{layer "flb"}}r.label = f.text,
             20 => {{layer "fqu"}}r.quota = f.text,

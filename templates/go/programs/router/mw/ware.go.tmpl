@@ -13,7 +13,7 @@ func Log(out Out) Middleware {
 		return func(c *Ctx, r Req) Resp {
 			resp := {{layer "logn"}}{{layer "logr"}}next(c, r)
 			user := {{layer "ulog"}}c.Get("user")
-			tok := {{layer "tlog"}}c.Get("tok")
+			tok := c.Get("tok")
 			out.Log(r.Path + " " + strconv.Itoa(resp.Status) + " " + user + " " + Redact(tok))
 			out.Metric({{layer "size"}}len(resp.Text))
 			return resp
@@ -25,7 +25,7 @@ func Log(out Out) Middleware {
 func Auth(check func(tok string) bool, out Out) Middleware {
 	return func(next Handler) Handler {
 		return func(c *Ctx, r Req) Resp {
-			if !{{layer "chk"}}check(r.Token) {
+			if !check(r.Token) {
 				out.Err("unauthorized: " + r.Token + " from " + r.Header)
 				return Resp{Status: 401, Text: "denied"}
 			}

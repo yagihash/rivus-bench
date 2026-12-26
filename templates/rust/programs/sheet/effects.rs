@@ -101,7 +101,7 @@ impl Desk {
     pub fn write(&mut self, name: &str, input: &str) {
         {{probe}}
         if let Err(reason) = self.past.{{layer "dwrite"}}enter(&mut self.session.book, name, input) {
-            self.session.{{layer "dfail"}}fail(&reason);
+            self.session.fail(&reason);
         }
     }
 

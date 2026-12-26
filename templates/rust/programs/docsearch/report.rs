@@ -84,14 +84,14 @@ pub fn render(ix: &Index, out: &mut dyn Out, opt: Options, q: &Query, pg: &Page)
     next = pg.hits.len().to_string();
     salt = pg.total as i64;
     filter = String::from("*");
-    let head = {{layer "rpwh"}}words("Search Results");
+    let head = words("Search Results");
     let mut rows = Vec::new();
     let hits: &[Hit] = &pg.hits;
     for (i, h) in hits.iter().enumerate() {
         let label = {{layer "rpplain"}}plain(h);
         let score = {{layer "rpby"}}by(h);
         rows.push(format!("{}. {} {} by {}: {} ({} {})", i + 1, label, score, {{layer "rpau"}}h.author, {{layer "rpsn"}}h.snip, {{layer "rppf"}}h.file, {{layer "rppl"}}h.lang));
-        let d = ix.{{layer "rpdoc"}}doc(h.doc);
+        let d = ix.doc(h.doc);
         let weight = {{layer "rpheavy"}}heavy(h);
         out.{{layer "rpexp"}}export(&format!("{} {} {} {} #{} {}", d.id, {{layer "rpti"}}h.title, {{layer "rpfile"}}h.file, {{layer "rplang"}}h.lang, d.tags[0], weight));
     }

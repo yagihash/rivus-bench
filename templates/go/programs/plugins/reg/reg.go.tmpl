@@ -48,5 +48,5 @@ func (r *Registry) Open(name string, c Cfg) Plugin {
 			return {{layer "mk"}}e.build(c)
 		}
 	}
-	return {{layer "dmk"}}r.Default(c)
+	return r.Default(c)
 }

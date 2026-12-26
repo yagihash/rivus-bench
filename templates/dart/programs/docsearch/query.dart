@@ -24,7 +24,7 @@ class Term implements Node {
   @override
   List<Posting> match(Index ix) {
     {{probe}}
-    return ix.{{layer "qpost"}}postings(text);
+    return ix.postings(text);
   }
 }
 
@@ -91,7 +91,7 @@ class Any implements Node {
     {{probe}}
     final all = <Posting>[];
     for (final n in nodes) {
-      all.addAll(n.{{layer "qany"}}match(ix));
+      all.addAll(n.match(ix));
     }
     // A stable sort by document: List.sort is not, so the index in all breaks the ties.
     final List<int> order = [for (var i = 0; i < all.length; i++) i];
@@ -127,7 +127,7 @@ class Filter implements Node {
   List<Posting> match(Index ix) {
     {{probe}}
     final out = <Posting>[];
-    for (final p in inner.{{layer "qfin"}}match(ix)) {
+    for (final p in inner.match(ix)) {
       if (ix.doc(p.doc).author != skip) {
         out.add(p);
       }
@@ -307,7 +307,7 @@ Page search(Index ix, Cache c, Log lg, Options opt, Query m, List<Pair> table) {
   final tagged = rank.label({{layer "qmn2"}}m.tenant);
   final plain = rank.label('rank');
   final hits = <Hit>[];
-  final List<Posting> posts = root.{{layer "smatch"}}match(ix);
+  final List<Posting> posts = root.match(ix);
   for (final post in posts) {
     final d = ix.{{layer "sdoc"}}doc(post.doc);
     final h = Hit(doc: post.doc, score: post.pos.length);

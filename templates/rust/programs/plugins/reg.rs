@@ -40,7 +40,7 @@ impl Registry {
                 return {{layer "mk"}}(e.build)(c);
             }
         }
-        {{layer "dmk"}}(self.fallback)(c)
+        (self.fallback)(c)
     }
 }
 
@@ -51,10 +51,10 @@ pub fn setup(out: &Shared) -> Registry {
     let default: Factory = Box::new(move |_c: &Cfg| bind(FilePlug::new(o.clone(), &Cfg::new("default.log", ""))));
     let mut r = Registry::new(default);
     let o = out.clone();
-    let file: Factory = Box::new(move |c: &Cfg| bind(FilePlug::new(o.clone(), c)));
+    let file: Factory = Box::new(move |c: &Cfg| {{layer "ffac"}}bind(FilePlug::new(o.clone(), c)));
     r.register("file", file);
     let o = out.clone();
-    let net: Factory = Box::new(move |c: &Cfg| bind(NetPlug::new(o.clone(), c)));
+    let net: Factory = Box::new(move |c: &Cfg| {{layer "nfac"}}bind(NetPlug::new(o.clone(), c)));
     r.register("net", net);
     let o = out.clone();
     let db: Factory = Box::new(move |_c: &Cfg| bind(DbPlug::new(o.clone())));

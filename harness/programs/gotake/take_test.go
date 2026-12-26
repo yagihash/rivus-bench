@@ -111,7 +111,7 @@ func TestTakeFails(t *testing.T) {
 			"req-ow--r-id2--k-ow is listed as reached, but the sink's traces do not change"},
 		{"a reach the table does not list", `{"scenario": "req-ok", "from": "r-name", "to": "k-str", "reached": true},`, ``,
 			"req-ok--r-name--k-str: the run sees the source reach the sink, and reach.json does not list it as reached"},
-		{"a control that changes", `"from": "r-id", "to": "k-out", "reached": true, "via": ["svc"]`, `"from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"`,
+		{"a control that changes", `"from": "r-name", "to": "k-str", "reached": true`, `"from": "r-name", "to": "k-str", "reached": false, "reason": "sanitised"`,
 			"is listed as unreached (sanitised), but the sink's traces change"},
 		{"other-request on a source that the scenario calls", `"reached": false, "reason": "overwritten"`, `"reached": false, "reason": "other-request"`,
 			`req-ow--r-id2--k-ow is listed as unreached (other-request), but the runs of req-ow call source "r-id2"`},
@@ -122,9 +122,8 @@ func TestTakeFails(t *testing.T) {
 			"req-ok--r-id--k-out is listed with implicit=true, but the run sees the explicit"},
 		{"explicit, but only a branch", `"to": "k-aud", "reached": true, "implicit": true`, `"to": "k-aud", "reached": true`,
 			"req-ok--r-k--k-aud is listed with implicit=false, but the run sees the implicit"},
-		{"a hop that is no call the runs saw", `"via": ["svc"]`, `"via": ["dead"]`, "the arg-param hop at main.go:22:3 is not a call the runs of req-ok saw"},
 		{"a label that names a callee never observed", `"via": ["svc"]`, `"via": ["svc=Nope"]`, `the label "Nope" names 0 of the callees`},
-		{"a layer with no edge", `"layers": {"svc": "arg-param", "dead": "arg-param"}`, `"layers": {"dead": "arg-param"}`, `the layer "svc" has no edge`},
+		{"a layer with no edge", `"layers": {"svc": "arg-param"}`, `"layers": {}`, `the layer "svc" has no edge`},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			if !strings.Contains(c.from, "{") && !strings.Contains(c.from, ":") {
@@ -200,5 +199,20 @@ func TestTakeOnlySkipsUnknownProgram(t *testing.T) {
 	}
 	if m := string(files["_meta.json"]); strings.Contains(m, `"tiny":null`) {
 		t.Errorf("meta has a null program: %s", m)
+	}
+}
+
+// A hop that is no call the runs saw fails the take. The hop is in a branch that never runs, so the template gets it here: a layer that
+// no via uses does not generate.
+func TestTakeHopNeverCalled(t *testing.T) {
+	via := func(s string) string {
+		s = strings.Replace(s, `"layers": {`, `"layers": {"dead": "arg-param", `, 1)
+		return strings.Replace(s, `"via": ["svc"]`, `"via": ["svc", "dead"]`, 1)
+	}
+	dead := func(s string) string { return strings.Replace(s, "handle(0)", `{{layer "dead"}}handle(0)`, 1) }
+	_, err := Take(rootMain(t, via, dead), nil)
+	want := "the arg-param hop at main.go:22:3 is not a call the runs of req-ok saw"
+	if err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("want %q, got %v", want, err)
 	}
 }

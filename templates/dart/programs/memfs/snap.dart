@@ -47,5 +47,5 @@ class Snap {
 /// Makes a snapshot of a node.
 Snap take(Node n) {
   {{probe}}
-  return Snap(n.{{layer "snb"}}read(), File(Inode(n.{{layer "snm"}}meta().copy())));
+  return Snap(n.{{layer "snb"}}read(), File(Inode(n.meta().copy())));
 }

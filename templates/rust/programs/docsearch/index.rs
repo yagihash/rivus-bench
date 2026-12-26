@@ -74,7 +74,7 @@ fn fill(dst: &mut Dict, a: &mut dyn Analyzer, doc: usize, s: &str) {
     {{probe}}
     let terms = {{layer "ana"}}analyze(a, s);
     for t in &terms {
-        {{layer "pst"}}post(dst.entry(t.text.clone()).or_default(), doc, t.pos);
+        post(dst.entry(t.text.clone()).or_default(), doc, t.pos);
     }
 }
 
@@ -204,7 +204,7 @@ impl Index {
         {{probe}}
         let mut out = Vec::new();
         for s in &self.shards {
-            if let Some(ps) = {{layer "pget"}}s.get(term) {
+            if let Some(ps) = s.get(term) {
                 out.extend(ps.iter().cloned());
             }
         }

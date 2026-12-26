@@ -2,7 +2,7 @@
   "implicit_calls": ["fmt"],
   "scenarios": ["req-ok", "req-ow"],
   "uses": {"kinds": ["CallExpression"]},
-  "layers": {"svc": "arg-param", "dead": "arg-param"},
+  "layers": {"svc": "arg-param"},
   "reach": [
     {"scenario": "req-ok", "from": "r-id", "to": "k-out", "reached": true, "via": ["svc"]},
     {"scenario": "req-ok", "from": "r-name", "to": "k-str", "reached": true},

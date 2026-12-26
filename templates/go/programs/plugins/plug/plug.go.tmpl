@@ -85,5 +85,5 @@ type Stamp struct {
 // Send replaces the text and passes the message on.
 func (s *Stamp) Send(m reg.Msg) {
 	m.Text = s.Text
-	{{layer "sinner"}}s.Next.Send(m)
+	s.Next.Send(m)
 }

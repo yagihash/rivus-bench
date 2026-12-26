@@ -78,7 +78,7 @@ class Repo<K extends Key, V> {
     final rs = st.rows();
     for (var i = 0; i < rs.length; i++) {
       final v = codec.dec(rs[i].data);
-      if (pred{{layer "pred"}}(v)) {
+      if (pred(v)) {
         found.add(v);
       }
     }
@@ -150,12 +150,12 @@ class Cached<V> {
     final ck = '${bucket(scope)}/$key';
     out.cacheKey(ck);
     if (ckey == ck) {
-      return {{layer "cget"}}val;
+      return val;
     }
     final v = load{{layer "load"}}(key);
     if (v != null) {
       ckey = ck;
-      {{layer "cset"}}val = v;
+      val = v;
     }
     return v;
   }

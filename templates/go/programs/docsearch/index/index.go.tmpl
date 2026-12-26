@@ -69,7 +69,7 @@ func post(ps []model.Posting, doc, pos int) []model.Posting {
 func fill(dst dict, a text.Analyzer, doc int, s string) {
 	var terms []text.Term = {{layer "ana"}}text.Analyze(a, s)
 	for _, t := range terms {
-		{{layer "pst"}}dst[t.Text] = post(dst[t.Text], doc, t.Pos)
+		dst[t.Text] = post(dst[t.Text], doc, t.Pos)
 	}
 }
 
@@ -223,7 +223,7 @@ func (x *Index) Flush() {
 func (x *Index) Postings(term string) []model.Posting {
 	var out []model.Posting
 	for _, s := range x.shards {
-		out = append(out, {{layer "pget"}}s[term]...)
+		out = append(out, s[term]...)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
 		return out[i].Doc < out[j].Doc

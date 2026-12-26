@@ -4,7 +4,7 @@ import 'types.dart';
 Handler chain(Handler h, List<Middleware> ms) {
   {{probe}}
   for (var i = ms.length - 1; i >= 0; i--) {
-    h = ms[i]{{layer "wrap"}}(h);
+    h = ms[i](h);
   }
   return h;
 }
@@ -59,7 +59,7 @@ Middleware logMw(Out out) {
       {{probe}}
       final resp = next{{layer "logn"}}{{layer "logr"}}(c, r);
       final user = c.{{layer "ulog"}}get('user');
-      final tok = c.{{layer "tlog"}}get('tok');
+      final tok = c.get('tok');
       out.log('${r.path} ${resp.status} $user ${redact(tok)}');
       out.metric({{layer "size"}}resp.text.length);
       return resp;
@@ -78,7 +78,7 @@ Middleware authMw(Check check, Out out) {
     {{probe}}
     Resp run(Ctx c, Req r) {
       {{probe}}
-      if (!{{layer "chk"}}check(r.token)) {
+      if (!check(r.token)) {
         out.err('unauthorized: ${r.token} from ${r.header}');
         return Resp(401, 'denied');
       }

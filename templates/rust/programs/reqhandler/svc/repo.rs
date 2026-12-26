@@ -37,7 +37,7 @@ impl<'a> Repo<'a> {
         {{probe}}
         let row = Row { qty: old.qty + it.qty, ..old };
         self.db.update(row.clone());
-        {{layer "hook-upd"}}saved(&row);
+        saved(&row);
         row.qty
     }
 }

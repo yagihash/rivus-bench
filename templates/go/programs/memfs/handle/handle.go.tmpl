@@ -42,7 +42,7 @@ func (t *Table) First() string {
 
 // Open opens a node.
 func Open(n node.Node, opts Options) *Handle {
-	return &Handle{file: &OpenFile{inode: &Inode{meta: {{layer "hnm"}}n.Meta(), node: n}}, opts: opts}
+	return &Handle{file: &OpenFile{inode: &Inode{meta: n.Meta(), node: n}}, opts: opts}
 }
 
 // Owner returns the owner of the node.

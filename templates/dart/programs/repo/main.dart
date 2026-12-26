@@ -27,7 +27,7 @@ void inTx(String tenant, void Function(World w) body) {
   {{probe}}
   final w = open(tenant);
   try {
-    body{{layer "body"}}(w);
+    body(w);
   } finally {
     w.tx.commit();
   }

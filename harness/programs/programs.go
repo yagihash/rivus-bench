@@ -70,6 +70,38 @@ func SplitVia(v string) (layer, callee string) {
 	return
 }
 
+// InLayer is the layer that a callee written "in:<layer>" names (see SplitVia).
+func InLayer(callee string) (layer string, ok bool) {
+	return strings.CutPrefix(callee, "in:")
+}
+
+// unused are the errors for the layers entries and the {{layer}} markers that no via of the program names, either as a step or in "in:<layer>".
+// Such a one is left over, or a row's via forgot a step.
+func (r *Reach) unused(ms []Marker) []string {
+	used := map[string]bool{}
+	for _, e := range r.Reach {
+		for _, v := range e.Via {
+			layer, callee := SplitVia(v)
+			used[layer] = true
+			if l, ok := InLayer(callee); ok {
+				used[l] = true
+			}
+		}
+	}
+	var errs []string
+	for _, l := range sortedStrKeys(r.Layers) {
+		if !used[l] {
+			errs = append(errs, fmt.Sprintf("layers: %q is used by no via", l))
+		}
+	}
+	for _, m := range ms {
+		if m.Kind == "layer" && m.ID != "" && !used[m.ID] {
+			errs = append(errs, fmt.Sprintf("{{layer %q}} at %s:%d is used by no via", m.ID, m.File, m.Line))
+		}
+	}
+	return errs
+}
+
 // Uses is what a program says it contains: syntax kinds. The contexts of its rows are derived from their hops (docs/SPEC.md §8).
 type Uses struct {
 	Kinds []string `json:"kinds"`
@@ -170,6 +202,7 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 			add("layers: %q has the edge %q, which is not one of %v", l, r.Layers[l], Edges)
 		}
 	}
+	errs = append(errs, r.unused(ms)...)
 	if r.Role != "" && r.Role != RoleHoldout {
 		add("role %q is not %q", r.Role, RoleHoldout)
 	}

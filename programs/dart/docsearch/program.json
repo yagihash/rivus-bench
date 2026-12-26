@@ -862,13 +862,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "pget",
-      "file": "index.dart",
-      "line": 128,
-      "col": 18
-    },
-    {
       "kind": "probe",
       "file": "index.dart",
       "line": 131,
@@ -931,13 +924,6 @@
       "file": "index.dart",
       "line": 197,
       "col": 28
-    },
-    {
-      "kind": "layer",
-      "id": "pst",
-      "file": "index.dart",
-      "line": 199,
-      "col": 5
     },
     {
       "kind": "probe",
@@ -1023,13 +1009,6 @@
     },
     {
       "kind": "layer",
-      "id": "adda",
-      "file": "main.dart",
-      "line": 38,
-      "col": 19
-    },
-    {
-      "kind": "layer",
       "id": "fu",
       "file": "main.dart",
       "line": 39,
@@ -1112,13 +1091,6 @@
       "id": "sr1",
       "file": "main.dart",
       "line": 107,
-      "col": 11
-    },
-    {
-      "kind": "layer",
-      "id": "sr2",
-      "file": "main.dart",
-      "line": 108,
       "col": 11
     },
     {
@@ -1229,13 +1201,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "qpost",
-      "file": "query.dart",
-      "line": 27,
-      "col": 15
-    },
-    {
       "kind": "probe",
       "file": "query.dart",
       "line": 36,
@@ -1272,13 +1237,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "qany",
-      "file": "query.dart",
-      "line": 94,
-      "col": 20
-    },
-    {
       "kind": "probe",
       "file": "query.dart",
       "line": 99,
@@ -1295,13 +1253,6 @@
       "file": "query.dart",
       "line": 128,
       "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "qfin",
-      "file": "query.dart",
-      "line": 130,
-      "col": 27
     },
     {
       "kind": "probe",
@@ -1557,13 +1508,6 @@
     },
     {
       "kind": "layer",
-      "id": "smatch",
-      "file": "query.dart",
-      "line": 310,
-      "col": 36
-    },
-    {
-      "kind": "layer",
       "id": "sdoc",
       "file": "query.dart",
       "line": 312,
@@ -1771,13 +1715,6 @@
       "col": 5
     },
     {
-      "kind": "layer",
-      "id": "rtop",
-      "file": "rank.dart",
-      "line": 56,
-      "col": 17
-    },
-    {
       "kind": "probe",
       "file": "rank.dart",
       "line": 67,
@@ -1789,13 +1726,6 @@
       "file": "rank.dart",
       "line": 68,
       "col": 27
-    },
-    {
-      "kind": "layer",
-      "id": "rsn",
-      "file": "rank.dart",
-      "line": 71,
-      "col": 29
     },
     {
       "kind": "probe",
@@ -1887,13 +1817,6 @@
     },
     {
       "kind": "layer",
-      "id": "rpwh",
-      "file": "report.dart",
-      "line": 65,
-      "col": 16
-    },
-    {
-      "kind": "layer",
       "id": "rpplain",
       "file": "report.dart",
       "line": 70,
@@ -1933,13 +1856,6 @@
       "file": "report.dart",
       "line": 72,
       "col": 133
-    },
-    {
-      "kind": "layer",
-      "id": "rpdoc",
-      "file": "report.dart",
-      "line": 73,
-      "col": 18
     },
     {
       "kind": "layer",

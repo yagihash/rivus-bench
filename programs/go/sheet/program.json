@@ -131,13 +131,6 @@
     },
     {
       "kind": "layer",
-      "id": "dfail",
-      "file": "desk.go",
-      "line": 30,
-      "col": 3
-    },
-    {
-      "kind": "layer",
       "id": "dpast",
       "file": "desk.go",
       "line": 48,
@@ -334,20 +327,6 @@
     },
     {
       "kind": "layer",
-      "id": "odraw",
-      "file": "entry.go",
-      "line": 38,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "osave",
-      "file": "entry.go",
-      "line": 39,
-      "col": 2
-    },
-    {
-      "kind": "layer",
       "id": "blabel",
       "file": "entry.go",
       "line": 46,
@@ -369,30 +348,9 @@
     },
     {
       "kind": "layer",
-      "id": "bstat3",
-      "file": "entry.go",
-      "line": 51,
-      "col": 2
-    },
-    {
-      "kind": "layer",
       "id": "braise",
       "file": "entry.go",
       "line": 52,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "bstat4",
-      "file": "entry.go",
-      "line": 53,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "bjour",
-      "file": "entry.go",
-      "line": 54,
       "col": 2
     },
     {
@@ -418,13 +376,6 @@
     },
     {
       "kind": "layer",
-      "id": "mdraw",
-      "file": "entry.go",
-      "line": 68,
-      "col": 2
-    },
-    {
-      "kind": "layer",
       "id": "gfirst",
       "file": "entry.go",
       "line": 75,
@@ -435,20 +386,6 @@
       "id": "glast",
       "file": "entry.go",
       "line": 76,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "gexport",
-      "file": "entry.go",
-      "line": 80,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "gstat",
-      "file": "entry.go",
-      "line": 81,
       "col": 2
     },
     {
@@ -470,27 +407,6 @@
       "id": "hc",
       "file": "entry.go",
       "line": 90,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "hexp",
-      "file": "entry.go",
-      "line": 95,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "hstat1",
-      "file": "entry.go",
-      "line": 97,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "hstat2",
-      "file": "entry.go",
-      "line": 98,
       "col": 2
     },
     {
@@ -824,13 +740,6 @@
     },
     {
       "kind": "layer",
-      "id": "rlabel",
-      "file": "jobs.go",
-      "line": 20,
-      "col": 2
-    },
-    {
-      "kind": "layer",
       "id": "iload",
       "file": "jobs.go",
       "line": 34,
@@ -897,13 +806,6 @@
       "id": "cb",
       "file": "jobs.go",
       "line": 68,
-      "col": 2
-    },
-    {
-      "kind": "layer",
-      "id": "cc",
-      "file": "jobs.go",
-      "line": 69,
       "col": 2
     },
     {

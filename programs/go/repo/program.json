@@ -43,13 +43,6 @@
       "col": 2
     },
     {
-      "kind": "layer",
-      "id": "body",
-      "file": "entry.go",
-      "line": 29,
-      "col": 2
-    },
-    {
       "kind": "source",
       "id": "s-tenant",
       "file": "entry.go",
@@ -247,13 +240,6 @@
     },
     {
       "kind": "layer",
-      "id": "pred",
-      "file": "repo/repo.go",
-      "line": 91,
-      "col": 6
-    },
-    {
-      "kind": "layer",
       "id": "upd",
       "file": "repo/repo.go",
       "line": 100,
@@ -261,24 +247,10 @@
     },
     {
       "kind": "layer",
-      "id": "cget",
-      "file": "repo/repo.go",
-      "line": 128,
-      "col": 10
-    },
-    {
-      "kind": "layer",
       "id": "load",
       "file": "repo/repo.go",
       "line": 130,
       "col": 11
-    },
-    {
-      "kind": "layer",
-      "id": "cset",
-      "file": "repo/repo.go",
-      "line": 133,
-      "col": 3
     },
     {
       "kind": "layer",

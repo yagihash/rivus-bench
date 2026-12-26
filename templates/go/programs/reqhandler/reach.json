@@ -3,7 +3,7 @@
   "uses": {
     "kinds": ["IfStmt", "SwitchStmt", "DeferStmt", "CompositeLit", "SelectorExpr", "StarExpr", "InterfaceType", "RangeStmt", "FuncLit"]
   },
-  "layers": {"dec": "arg-param", "svc": "dispatch", "add": "arg-param", "upd": "arg-param", "hook-add": "closure-call", "hook-upd": "closure-call"},
+  "layers": {"dec": "arg-param", "svc": "dispatch", "add": "arg-param", "hook-add": "closure-call"},
   "implicit_calls": ["tostring", "defer"],
   "reach": [
     {"scenario": "req-ok", "from": "r-id", "to": "k-audit", "reached": true, "via": ["dec"]},

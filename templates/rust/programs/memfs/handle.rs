@@ -64,7 +64,7 @@ impl Handle {
 /// open opens a node.
 pub fn open(n: NodeRef, opts: Options) -> Handle {
     {{probe}}
-    let meta = n.{{layer "hnm"}}meta();
+    let meta = n.meta();
     Handle { file: OpenFile { inode: Inode { meta, node: n } }, opts }
 }
 

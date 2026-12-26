@@ -17,7 +17,6 @@
   ]
  },
  "layers": {
-  "wrap": "closure-call",
   "route": "closure-call",
   "recn": "closure-call",
   "logn": "closure-call",
@@ -28,7 +27,6 @@
   "bset": "field-store",
   "bget": "field-load",
   "ulog": "return-result",
-  "tlog": "return-result",
   "size": "field-load",
   "write": "arg-param",
   "tcap": "capture",
