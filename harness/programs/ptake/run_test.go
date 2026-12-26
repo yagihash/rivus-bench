@@ -48,6 +48,12 @@ func TestRunDriverJoin(t *testing.T) {
 			return part(s)
 		}, []string{"s2 is not in the result"}},
 		{"doubled", func(string) string { return part("s1") }, []string{"s1 is in the result twice"}},
+		{"uncalled", func(s string) string {
+			if s == "s2" {
+				return strings.Replace(part(s), `,"called":{"s2":["a"]}`, "", 1)
+			}
+			return part(s)
+		}, []string{`flows of the scenario "s2" without the sources it called`}},
 		{"unknown", func(s string) string { return part(s, "other") }, []string{`"other", which the program does not have`}},
 		{"failing", func(s string) string {
 			if s == "s2" {

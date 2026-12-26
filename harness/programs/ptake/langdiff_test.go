@@ -19,7 +19,7 @@ import (
 type knownDiff struct {
 	Program string   `json:"program"`
 	Lang    string   `json:"lang"`
-	Field   string   `json:"field"` // reason, data_dependent or edges
+	Field   string   `json:"field"` // flow, reason, data_dependent or edges
 	Why     string   `json:"why"`
 	Rows    []string `json:"rows"` // row ids: scenario--source--sink
 }
@@ -52,6 +52,9 @@ func (r truthRow) edges() []string {
 // differingFields names the fields in which a row differs from the Go row of the same id.
 func differingFields(want, got truthRow) []string {
 	var out []string
+	if want.Flow != got.Flow {
+		out = append(out, "flow")
+	}
 	if !want.Flow && !got.Flow && want.Reason != got.Reason {
 		out = append(out, "reason")
 	}
@@ -131,8 +134,8 @@ func readKnownDiffs(b []byte) ([]diff, error) {
 	var out []diff
 	seen := map[diff]bool{}
 	for _, e := range entries {
-		if !slices.Contains([]string{"reason", "data_dependent", "edges"}, e.Field) || e.Why == "" || len(e.Rows) == 0 {
-			return nil, fmt.Errorf("entry %s %s %q: want a field of reason, data_dependent or edges, a why and rows", e.Lang, e.Program, e.Field)
+		if !slices.Contains([]string{"flow", "reason", "data_dependent", "edges"}, e.Field) || e.Why == "" || len(e.Rows) == 0 {
+			return nil, fmt.Errorf("entry %s %s %q: want a field of flow, reason, data_dependent or edges, a why and rows", e.Lang, e.Program, e.Field)
 		}
 		for _, row := range e.Rows {
 			d := diff{e.Program, e.Lang, row, e.Field}
@@ -193,34 +196,42 @@ func TestCompareWithGo(t *testing.T) {
 		"programs/go/truth/p.flow.jsonl": `{"id":"s--a--x","flow":false,"reason":"overwritten"}
 {"id":"s--b--x","flow":true,"hops":[{"edge":"chan-send"}]}
 {"id":"s--c--x","flow":false,"reason":"dead-branch","data_dependent":true}
+{"id":"s--e--x","flow":true,"hops":[{"edge":"chan-send"}]}
 `,
 		"programs/dart/truth/p.flow.jsonl": `{"id":"s--a--x","flow":false,"reason":"other-request"}
 {"id":"s--b--x","flow":true,"hops":[{"edge":"stream-add"}]}
 {"id":"s--c--x","flow":false,"reason":"dead-branch"}
 {"id":"s--d--x","flow":false,"reason":"sanitised"}
+{"id":"s--e--x","flow":false,"reason":"overwritten"}
 `,
 	})
 	found, counts, err := compareWithGo(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := counts["dart"]; got != (compared{rows: 3, notInGo: 1}) {
+	if got := counts["dart"]; got != (compared{rows: 4, notInGo: 1}) {
 		t.Errorf("counts = %+v", got)
 	}
 	reason := diff{"p", "dart", "s--a--x", "reason"}
 	edges := diff{"p", "dart", "s--b--x", "edges"}
 	dd := diff{"p", "dart", "s--c--x", "data_dependent"}
-	if got := unexplained(found, []diff{reason, edges, dd}); len(got) != 0 {
+	flow := diff{"p", "dart", "s--e--x", "flow"}
+	if got := unexplained(found, []diff{reason, edges, dd, flow}); len(got) != 0 {
 		t.Errorf("all listed: %q", got)
 	}
-	got := unexplained(found, []diff{reason, dd})
+	got := unexplained(found, []diff{reason, dd, flow})
 	want := []string{"dart p s--b--x: edges differs from Go and is not in testdata/lang_diffs.json"}
 	if !slices.Equal(got, want) {
 		t.Errorf("unlisted difference: %q, want %q", got, want)
 	}
-	got = unexplained(found, []diff{reason, edges, dd, {"p", "dart", "s--d--x", "reason"}})
+	got = unexplained(found, []diff{reason, edges, dd, flow, {"p", "dart", "s--d--x", "reason"}})
 	want = []string{"dart p s--d--x: reason is in testdata/lang_diffs.json but does not differ from Go"}
 	if !slices.Equal(got, want) {
 		t.Errorf("stale entry: %q, want %q", got, want)
+	}
+	got = unexplained(found, []diff{reason, edges, dd})
+	want = []string{"dart p s--e--x: flow differs from Go and is not in testdata/lang_diffs.json"}
+	if !slices.Equal(got, want) {
+		t.Errorf("unlisted flow: %q, want %q", got, want)
 	}
 }
