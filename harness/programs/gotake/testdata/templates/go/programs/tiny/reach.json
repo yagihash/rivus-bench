@@ -1,6 +1,5 @@
 {
   "scenarios": ["req-ok", "req-ow"],
-  "uses": {"kinds": ["FuncDecl", "CallExpr", "IfStmt"]},
   "layers": {"svc": "arg-param"},
   "reach": [
     {"scenario": "req-ok", "from": "r-id", "to": "k-out", "reached": true, "via": ["svc"]},

@@ -1,7 +1,6 @@
 {
   "implicit_calls": ["tostring"],
   "scenarios": ["req-ok", "req-ow"],
-  "uses": {"kinds": ["ClassDeclaration", "FunctionDeclaration", "IfStatement"]},
   "layers": {"svc": "arg-param", "clo": "closure-call"},
   "reach": [
     {"scenario": "req-ok", "from": "r-id", "to": "k-out", "reached": true, "via": ["svc", "clo"]},

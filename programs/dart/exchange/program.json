@@ -2138,21 +2138,5 @@
       "line": 30,
       "col": 5
     }
-  ],
-  "uses": {
-    "kinds": [
-      "FunctionExpression",
-      "ListLiteral",
-      "SetOrMapLiteral",
-      "PropertyAccess",
-      "IndexExpression",
-      "ForStatement",
-      "IfStatement",
-      "ReturnStatement",
-      "SwitchStatement",
-      "ClassDeclaration",
-      "MethodInvocation"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

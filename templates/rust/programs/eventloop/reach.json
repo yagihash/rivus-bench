@@ -1,6 +1,5 @@
 {
   "scenarios": ["ev-click", "ev-other", "ev-idle"],
-  "uses": {"kinds": ["ClosureExpression", "TraitObjectType", "Implementation", "IteratorLoopExpression", "MatchExpression", "IfExpression", "StructBase", "Enumeration"]},
   "layers": {"fire": "arg-param", "next": "closure-call"},
   "implicit_calls": ["fmt", "drop", "auto-deref", "op-deref", "for-into-iter", "for-next", "std-callback"],
   "reach": [

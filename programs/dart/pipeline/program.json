@@ -470,22 +470,5 @@
       "line": 34,
       "col": 5
     }
-  ],
-  "uses": {
-    "kinds": [
-      "TypeParameterList",
-      "GenericFunctionType",
-      "FunctionDeclarationStatement",
-      "ForEachPartsWithDeclaration",
-      "ListLiteral",
-      "MethodInvocation",
-      "IfElement",
-      "ConditionalExpression",
-      "StringInterpolation",
-      "RecordLiteral",
-      "ForPartsWithDeclarations",
-      "ClassDeclaration"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

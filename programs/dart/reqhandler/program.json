@@ -291,22 +291,5 @@
       "line": 16,
       "col": 3
     }
-  ],
-  "uses": {
-    "kinds": [
-      "IfStatement",
-      "SwitchExpression",
-      "TryStatement",
-      "ConditionalExpression",
-      "StringInterpolation",
-      "MethodDeclaration",
-      "ObjectPattern",
-      "WhenClause",
-      "EnumDeclaration",
-      "ForStatement",
-      "FunctionExpression",
-      "RecordLiteral"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

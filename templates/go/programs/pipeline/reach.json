@@ -1,8 +1,5 @@
 {
   "scenarios": ["batch-ok", "batch-seed", "batch-cell"],
-  "uses": {
-    "kinds": ["TypeSpec", "IndexListExpr", "FuncLit", "RangeStmt", "Ellipsis", "SwitchStmt", "SliceExpr", "DeferStmt", "IfStmt"]
-  },
   "layers": {"ingest": "arg-param", "chain": "arg-param", "run": "arg-param", "step": "closure-call", "fan": "arg-param", "take": "dispatch", "lbl": "arg-param", "pfx": "arg-param", "zip": "arg-param", "report": "return-result",
     "cmark": "arg-param", "ctake": "elem-load", "cwrite": "field-store", "cread": "field-load"},
   "implicit_calls": ["tostring", "defer"],

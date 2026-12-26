@@ -1,6 +1,5 @@
 {
   "scenarios": ["req-ok", "req-upd", "req-bad"],
-  "uses": {"kinds": ["IfExpression", "MatchExpression", "TryPropagationExpression", "StructBase", "TraitObjectType", "ClosureExpression", "Implementation", "Enumeration"]},
   "layers": {"dec": "arg-param", "svc": "dispatch", "add": "arg-param", "hook-add": "closure-call"},
   "implicit_calls": ["fmt", "drop", "try-from"],
   "reach": [

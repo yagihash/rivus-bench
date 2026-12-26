@@ -370,17 +370,5 @@
       "line": 19,
       "col": 9
     }
-  ],
-  "uses": {
-    "kinds": [
-      "ClosureExpression",
-      "TraitObjectType",
-      "Implementation",
-      "IteratorLoopExpression",
-      "IfExpression",
-      "StructExpression",
-      "CallExpression"
-    ]
-  },
-  "uses_kinds": "declared"
+  ]
 }

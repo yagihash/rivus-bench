@@ -1,8 +1,5 @@
 {
   "scenarios": ["plug-file", "plug-two", "plug-default"],
-  "uses": {
-    "kinds": ["InterfaceType", "FuncLit", "CompositeLit", "SelectorExpr", "RangeStmt", "IfStmt", "ReturnStmt", "StarExpr"]
-  },
   "layers": {"send": "dispatch", "inner": "dispatch", "file": "dispatch", "net": "dispatch", "db": "dispatch", "log": "dispatch", "open": "arg-param", "mk": "closure-call", "bind": "generic-bind",
     "pstore": "field-store", "pload": "field-load", "astore": "field-store", "aload": "field-load", "tstore": "field-store", "tload": "field-load"},
   "reach": [

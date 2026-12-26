@@ -24,7 +24,6 @@ type ProgRow struct {
 	Unreached map[string]int `json:"unreached"` // by reason class
 	CallsRows int            `json:"calls_rows"`
 	Ctxs      []string       `json:"ctxs"`
-	Kinds     []string       `json:"kinds"`
 }
 
 // ProgLang is the "programs" entry of one language in coverage.json; a language with no programs/<lang> tree has none.
@@ -68,7 +67,7 @@ func buildPrograms(root, lang string) (*ProgLang, error) {
 		}
 		if rc != nil {
 			r.Sources, r.Sinks = uniq(rc.Reach, func(e programs.Entry) string { return e.From }), uniq(rc.Reach, func(e programs.Entry) string { return e.To })
-			r.Ctxs, r.Kinds = []string{}, sorted(rc.Uses.Kinds)
+			r.Ctxs = []string{}
 		}
 		base := filepath.Join(root, "programs", lang)
 		flow := filepath.Join(base, "truth", n+".flow.jsonl")
@@ -213,13 +212,13 @@ func programsSection(sum Summary) string {
 		if b.Len() == 0 {
 			b.WriteString("\n## Programs (G15)\n\nEach program of templates/<lang>/programs in each language. A cell is `template` (program and truth are committed), `n/a: <reason>`, `not_built: <reason>` (no template in that language) or `todo: <reason>`.\n")
 		}
-		fmt.Fprintf(&b, "\n### %s\n\n| Program | State | Sources | Sinks | Reached | Unreached | Calls rows | Contexts | Kinds |\n|---|---|---|---|---|---|---|---|---|\n", l.Title)
+		fmt.Fprintf(&b, "\n### %s\n\n| Program | State | Sources | Sinks | Reached | Unreached | Calls rows | Contexts |\n|---|---|---|---|---|---|---|---|\n", l.Title)
 		for _, r := range pl.Rows {
 			st := r.State
 			if r.Reason != "" {
 				st += ": " + r.Reason
 			}
-			fmt.Fprintf(&b, "| `%s` | %s | %s | %s | %d | %s | %d | %s | %s |\n", r.ID, cell(st), cell(ticks(r.Sources)), cell(ticks(r.Sinks)), r.Reached, cell(orDash(r.unreachedLine())), r.CallsRows, cell(ticks(r.Ctxs)), cell(ticks(r.Kinds)))
+			fmt.Fprintf(&b, "| `%s` | %s | %s | %s | %d | %s | %d | %s |\n", r.ID, cell(st), cell(ticks(r.Sources)), cell(ticks(r.Sinks)), r.Reached, cell(orDash(r.unreachedLine())), r.CallsRows, cell(ticks(r.Ctxs)))
 		}
 	}
 	return b.String()

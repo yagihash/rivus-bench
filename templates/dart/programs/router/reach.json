@@ -5,20 +5,6 @@
   "rt-limit",
   "rt-table"
  ],
- "uses": {
-  "kinds": [
-   "FunctionExpression",
-   "TryStatement",
-   "ForStatement",
-   "IfStatement",
-   "ListLiteral",
-   "StringInterpolation",
-   "MethodDeclaration",
-   "ClassDeclaration",
-   "GenericTypeAlias",
-   "RecordLiteral"
-  ]
- },
  "layers": {
   "route": "closure-call",
   "recn": "closure-call",

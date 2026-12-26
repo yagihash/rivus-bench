@@ -580,16 +580,5 @@
       "line": 92,
       "col": 9
     }
-  ],
-  "uses": {
-    "kinds": [
-      "ClosureExpression",
-      "Implementation",
-      "IteratorLoopExpression",
-      "IfExpression",
-      "StructExpression",
-      "CallExpression"
-    ]
-  },
-  "uses_kinds": "declared"
+  ]
 }

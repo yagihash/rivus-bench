@@ -402,22 +402,5 @@
       "line": 85,
       "col": 3
     }
-  ],
-  "uses": {
-    "kinds": [
-      "ForStatement",
-      "SwitchStatement",
-      "SwitchExpression",
-      "WhileStatement",
-      "IndexExpression",
-      "CascadeExpression",
-      "ConditionalExpression",
-      "EnumDeclaration",
-      "ListLiteral",
-      "StringInterpolation",
-      "MethodDeclaration",
-      "RecordLiteral"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

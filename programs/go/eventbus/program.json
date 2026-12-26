@@ -204,21 +204,5 @@
       "line": 38,
       "col": 9
     }
-  ],
-  "uses": {
-    "kinds": [
-      "GoStmt",
-      "SendStmt",
-      "ChanType",
-      "FuncLit",
-      "RangeStmt",
-      "InterfaceType",
-      "CompositeLit",
-      "SelectorExpr",
-      "IfStmt",
-      "ReturnStmt",
-      "UnaryExpr"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

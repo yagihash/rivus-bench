@@ -342,18 +342,5 @@
       "line": 54,
       "col": 9
     }
-  ],
-  "uses": {
-    "kinds": [
-      "ClosureExpression",
-      "TraitObjectType",
-      "Implementation",
-      "IteratorLoopExpression",
-      "MatchExpression",
-      "IfExpression",
-      "StructBase",
-      "Enumeration"
-    ]
-  },
-  "uses_kinds": "declared"
+  ]
 }

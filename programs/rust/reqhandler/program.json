@@ -285,18 +285,5 @@
       "line": 60,
       "col": 5
     }
-  ],
-  "uses": {
-    "kinds": [
-      "IfExpression",
-      "MatchExpression",
-      "TryPropagationExpression",
-      "StructBase",
-      "TraitObjectType",
-      "ClosureExpression",
-      "Implementation",
-      "Enumeration"
-    ]
-  },
-  "uses_kinds": "declared"
+  ]
 }

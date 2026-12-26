@@ -112,7 +112,7 @@ func TestTake(t *testing.T) {
 		}
 	}
 	// 2 scenarios x 5 sources x 5 sinks, 5 of them listed
-	if m := string(files["_meta.json"]); !strings.Contains(m, `"pairs":50`) || !strings.Contains(m, `"unrelated":45`) || !strings.Contains(m, `"toolchain":"1.`) || !strings.Contains(m, `"programs_uses":"uses.kinds is the declared list`) {
+	if m := string(files["_meta.json"]); !strings.Contains(m, `"pairs":50`) || !strings.Contains(m, `"unrelated":45`) || !strings.Contains(m, `"toolchain":"1.`) {
 		t.Errorf("meta: %s", m)
 	}
 	if only, err := Take(r, []string{"nope*"}); err != nil || only["truth/tiny.flow.jsonl"] != nil {

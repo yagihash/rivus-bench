@@ -2187,18 +2187,5 @@
       "line": 179,
       "col": 10
     }
-  ],
-  "uses": {
-    "kinds": [
-      "FunctionExpression",
-      "ListLiteral",
-      "IfStatement",
-      "ForStatement",
-      "MethodDeclaration",
-      "ClassDeclaration",
-      "ReturnStatement",
-      "SwitchStatement"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

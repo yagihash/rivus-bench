@@ -12,14 +12,10 @@
 // the declaration above, so that the program on disk holds no probe and no line moves. A fake of the shared fakes (not expanded by the
 // generator) has the literal line `{{probe}}`. A closure written with an expression body (`|x| e`) has no probe line: the take finds it
 // (wrap.ScanRust) and wraps its expression in a block with the probe on the copy.
-//
-// The limit of the Rust programs: the harness has no Rust parser of the source, so the names in `uses.kinds` of reach.json are checked
-// against grammar/rust/kinds.txt, but not whether the program text has them. _meta.json says so (programs_uses).
 package rusttake
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -47,22 +43,9 @@ const buildMain = "fixture.rs"
 const imports = "#[allow(unused_imports)] use crate::rt::{d, p, t}; #[allow(unused_imports)] use crate::progrt::{sink_at, sink_string_at, source_at, source_string_at}; "
 
 // Lang is the Rust driver of the take.
-var Lang = ptake.Lang{Name: "rust", Ext: ".rs", Obs: obs, Resolve: resolve, Meta: meta, Func: funcName}
+var Lang = ptake.Lang{Name: "rust", Ext: ".rs", Obs: obs, Resolve: resolve, Meta: truth.RustLang.Meta, Func: funcName}
 
 func funcName(s string) string { return strings.ReplaceAll(s, "-", "_") }
-
-func meta(root string) ([]byte, error) {
-	b, err := truth.RustLang.Meta(root)
-	if err != nil {
-		return nil, err
-	}
-	var m map[string]any
-	if err := json.Unmarshal(b, &m); err != nil {
-		return nil, err
-	}
-	m["programs_uses"] = "uses.kinds is the declared list: its names are checked against grammar/rust/kinds.txt, but the harness has no Rust source parser, so whether the program has them is not checked"
-	return truth.Canon(m)
-}
 
 const cargo = `[package]
 name = %q

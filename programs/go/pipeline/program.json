@@ -248,19 +248,5 @@
       "line": 34,
       "col": 7
     }
-  ],
-  "uses": {
-    "kinds": [
-      "TypeSpec",
-      "IndexListExpr",
-      "FuncLit",
-      "RangeStmt",
-      "Ellipsis",
-      "SwitchStmt",
-      "SliceExpr",
-      "DeferStmt",
-      "IfStmt"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

@@ -4,18 +4,6 @@
     "bus-cap",
     "bus-note"
   ],
-  "uses": {
-    "kinds": [
-      "ClosureExpression",
-      "TraitObjectType",
-      "Implementation",
-      "IteratorLoopExpression",
-      "PredicateLoopExpression",
-      "IfExpression",
-      "StructExpression",
-      "CallExpression"
-    ]
-  },
   "layers": {
     "send": "chan-send",
     "recv": "chan-recv",

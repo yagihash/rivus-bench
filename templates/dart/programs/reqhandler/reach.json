@@ -1,8 +1,5 @@
 {
   "scenarios": ["req-ok", "req-upd", "req-bad"],
-  "uses": {
-    "kinds": ["IfStatement", "SwitchExpression", "TryStatement", "ConditionalExpression", "StringInterpolation", "MethodDeclaration", "ObjectPattern", "WhenClause", "EnumDeclaration", "ForStatement", "FunctionExpression", "RecordLiteral"]
-  },
   "layers": {"dec": "arg-param", "svc": "dispatch", "add": "arg-param", "hook-add": "closure-call"},
   "implicit_calls": ["tostring", "getter", "lazy-init"],
   "reach": [
