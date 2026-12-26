@@ -408,18 +408,5 @@
       "line": 72,
       "col": 5
     }
-  ],
-  "uses": {
-    "kinds": [
-      "Implementation",
-      "TraitObjectType",
-      "ClosureExpression",
-      "IteratorLoopExpression",
-      "MatchExpression",
-      "StructBase",
-      "IfExpression",
-      "GenericParams"
-    ]
-  },
-  "uses_kinds": "declared"
+  ]
 }

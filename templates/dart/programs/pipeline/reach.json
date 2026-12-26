@@ -4,22 +4,6 @@
     "batch-bad",
     "batch-cell"
   ],
-  "uses": {
-    "kinds": [
-      "TypeParameterList",
-      "GenericFunctionType",
-      "FunctionDeclarationStatement",
-      "ForEachPartsWithDeclaration",
-      "ListLiteral",
-      "MethodInvocation",
-      "IfElement",
-      "ConditionalExpression",
-      "StringInterpolation",
-      "RecordLiteral",
-      "ForPartsWithDeclarations",
-      "ClassDeclaration"
-    ]
-  },
   "layers": {
     "ing": "arg-param",
     "stg": "closure-call",

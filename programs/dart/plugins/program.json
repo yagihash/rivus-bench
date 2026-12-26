@@ -392,17 +392,5 @@
       "line": 19,
       "col": 5
     }
-  ],
-  "uses": {
-    "kinds": [
-      "ClassDeclaration",
-      "MethodDeclaration",
-      "FunctionExpression",
-      "GenericTypeAlias",
-      "ForStatement",
-      "IfStatement",
-      "StringInterpolation"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

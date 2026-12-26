@@ -5,17 +5,6 @@
   "rt-limit",
   "rt-table"
  ],
- "uses": {
-  "kinds": [
-   "ClosureExpression",
-   "Implementation",
-   "IteratorLoopExpression",
-   "IfExpression",
-   "MatchExpression",
-   "StructExpression",
-   "CallExpression"
-  ]
- },
  "layers": {
   "route": "closure-call",
   "recn": "closure-call",

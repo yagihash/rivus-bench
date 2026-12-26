@@ -413,18 +413,5 @@
       "line": 67,
       "col": 20
     }
-  ],
-  "uses": {
-    "kinds": [
-      "PredicateLoopExpression",
-      "MatchExpression",
-      "IndexExpression",
-      "IfExpression",
-      "LetChain",
-      "TryPropagationExpression",
-      "Implementation",
-      "Enumeration"
-    ]
-  },
-  "uses_kinds": "declared"
+  ]
 }

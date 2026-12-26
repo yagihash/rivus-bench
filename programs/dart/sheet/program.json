@@ -1552,19 +1552,5 @@
       "line": 56,
       "col": 3
     }
-  ],
-  "uses": {
-    "kinds": [
-      "ListLiteral",
-      "IfStatement",
-      "ForStatement",
-      "MethodDeclaration",
-      "ClassDeclaration",
-      "ReturnStatement",
-      "SwitchStatement",
-      "SwitchExpression",
-      "TryStatement"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

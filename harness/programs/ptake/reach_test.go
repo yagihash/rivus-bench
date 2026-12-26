@@ -95,7 +95,7 @@ func writeFiles(t *testing.T, files map[string]string) string {
 
 // Load takes the ctxs of the reached rows of the Go program; a program that Go has and has not taken is an error.
 func TestLoadGoRows(t *testing.T) {
-	const reach = `{"scenarios":["s"],"uses":{},"reach":[]}`
+	const reach = `{"scenarios":["s"],"reach":[]}`
 	files := map[string]string{
 		"programs/dart/p/program.json": "{}", "templates/dart/programs/p/reach.json": reach,
 	}

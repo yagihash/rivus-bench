@@ -1,8 +1,5 @@
 {
   "scenarios": ["req-ok", "req-upd", "req-bad"],
-  "uses": {
-    "kinds": ["IfStmt", "SwitchStmt", "DeferStmt", "CompositeLit", "SelectorExpr", "StarExpr", "InterfaceType", "RangeStmt", "FuncLit"]
-  },
   "layers": {"dec": "arg-param", "svc": "dispatch", "add": "arg-param", "hook-add": "closure-call"},
   "implicit_calls": ["tostring", "defer"],
   "reach": [

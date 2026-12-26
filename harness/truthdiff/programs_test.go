@@ -166,21 +166,6 @@ func mergedPR(t *testing.T, base, change map[string]string, msg string) Context 
 	return Context{Old: tree(t, nil), New: tree(t, nil), OldRef: "old", NewRef: "HEAD", Git: ExecGitLog{Dir: dir}}
 }
 
-// A change of only a program's uses.ctxs touches its program.json and no truth file: its coverage row finds that pull request.
-func TestProgCoverageFindsThePRThatChangedOnlyUses(t *testing.T) {
-	p := "programs/go/shop/program.json"
-	ctx := mergedPR(t, map[string]string{p: `{"uses":{"ctxs":[]}}`}, map[string]string{p: `{"uses":{"ctxs":["pkg"]}}`},
-		"fix(programs): declare the context\n\nTruth-Reason: new-variant")
-	cs := []Change{{Kind: "coverage", Class: Fields, Lang: "go", Fixture: "prog-shop", Key: "go-prog-shop",
-		Old: map[string]any{"ctxs": ""}, New: map[string]any{"ctxs": "pkg"}}}
-	if err := Classify(cs, ctx); err != nil {
-		t.Fatal(err)
-	}
-	if cs[0].PR != 7 || cs[0].Reason != NewVariant {
-		t.Errorf("pr %d reason %q", cs[0].PR, cs[0].Reason)
-	}
-}
-
 // An n/a, todo or not_built row changes no truth file: it finds the pull request that changed what gives it that state.
 func TestProgCoverageFindsThePRThatChangedOnlyTheState(t *testing.T) {
 	const (
@@ -188,6 +173,8 @@ func TestProgCoverageFindsThePRThatChangedOnlyTheState(t *testing.T) {
 		own   = "templates/dart/programs/shop/entry.dart.tmpl"
 		reach = "templates/dart/programs/shop/reach.json"
 		other = "templates/go/programs/shop/reach.json"
+
+		program = "programs/dart/shop/program.json"
 	)
 	for _, tc := range []struct {
 		name         string
@@ -198,6 +185,7 @@ func TestProgCoverageFindsThePRThatChangedOnlyTheState(t *testing.T) {
 		{"n/a: an entry of na.json", Verdict, "todo", "n/a", map[string]string{na: `{}`}, map[string]string{na: `{"shop":"n/a: why"}`}},
 		{"todo: the template has no reach.json", Verdict, "not_built", "todo", map[string]string{other: "{}"}, map[string]string{own: "x"}},
 		{"todo: the program is not generated", Fields, "todo", "todo", map[string]string{own: "x"}, map[string]string{reach: "{}"}},
+		{"todo: program.json is gone", Verdict, "template", "todo", map[string]string{own: "x", program: "{}"}, map[string]string{program: ""}},
 		{"not_built: the language's template is gone", Verdict, "todo", "not_built", map[string]string{own: "x", other: "{}"}, map[string]string{own: ""}},
 		{"not_built: another language adds the program", Added, "", "not_built", nil, map[string]string{other: "{}"}},
 		{"not_built: the last template of the program is gone", Removed, "not_built", "", map[string]string{other: "{}"}, map[string]string{other: ""}},

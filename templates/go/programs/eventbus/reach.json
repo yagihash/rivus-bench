@@ -4,21 +4,6 @@
     "bus-cap",
     "bus-note"
   ],
-  "uses": {
-    "kinds": [
-      "GoStmt",
-      "SendStmt",
-      "ChanType",
-      "FuncLit",
-      "RangeStmt",
-      "InterfaceType",
-      "CompositeLit",
-      "SelectorExpr",
-      "IfStmt",
-      "ReturnStmt",
-      "UnaryExpr"
-    ]
-  },
   "layers": {
     "send": "chan-send",
     "recv": "chan-recv",

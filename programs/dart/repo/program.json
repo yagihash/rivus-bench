@@ -616,20 +616,5 @@
       "line": 136,
       "col": 5
     }
-  ],
-  "uses": {
-    "kinds": [
-      "FunctionExpression",
-      "TryStatement",
-      "ListLiteral",
-      "IfStatement",
-      "ForStatement",
-      "MethodDeclaration",
-      "ClassDeclaration",
-      "StringInterpolation",
-      "ReturnStatement",
-      "GenericTypeAlias"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

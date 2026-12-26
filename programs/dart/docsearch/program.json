@@ -2082,20 +2082,5 @@
       "line": 127,
       "col": 17
     }
-  ],
-  "uses": {
-    "kinds": [
-      "FunctionExpression",
-      "TryStatement",
-      "ListLiteral",
-      "IfStatement",
-      "ForStatement",
-      "MethodDeclaration",
-      "ClassDeclaration",
-      "StringInterpolation",
-      "ReturnStatement",
-      "SwitchStatement"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

@@ -9,20 +9,6 @@
   "book-take",
   "book-close"
  ],
- "uses": {
-  "kinds": [
-   "FuncLit",
-   "CompositeLit",
-   "SelectorExpr",
-   "IndexExpr",
-   "RangeStmt",
-   "IfStmt",
-   "ReturnStmt",
-   "SwitchStmt",
-   "InterfaceType",
-   "CallExpr"
-  ]
- },
  "distinct_pairs": true,
  "layers": {
   "tb": "return-result",

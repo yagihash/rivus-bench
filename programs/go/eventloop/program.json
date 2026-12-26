@@ -149,21 +149,5 @@
       "line": 52,
       "col": 4
     }
-  ],
-  "uses": {
-    "kinds": [
-      "FuncLit",
-      "DeferStmt",
-      "LabeledStmt",
-      "CompositeLit",
-      "InterfaceType",
-      "RangeStmt",
-      "SwitchStmt",
-      "SelectorExpr",
-      "IndexExpr",
-      "StarExpr",
-      "BranchStmt"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

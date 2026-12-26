@@ -196,18 +196,5 @@
       "line": 48,
       "col": 11
     }
-  ],
-  "uses": {
-    "kinds": [
-      "InterfaceType",
-      "FuncLit",
-      "CompositeLit",
-      "SelectorExpr",
-      "RangeStmt",
-      "IfStmt",
-      "ReturnStmt",
-      "StarExpr"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

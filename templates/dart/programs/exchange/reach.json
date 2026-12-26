@@ -9,21 +9,6 @@
   "book-take",
   "book-close"
  ],
- "uses": {
-  "kinds": [
-   "FunctionExpression",
-   "ListLiteral",
-   "SetOrMapLiteral",
-   "PropertyAccess",
-   "IndexExpression",
-   "ForStatement",
-   "IfStatement",
-   "ReturnStatement",
-   "SwitchStatement",
-   "ClassDeclaration",
-   "MethodInvocation"
-  ]
- },
  "distinct_pairs": true,
  "layers": {
   "tb": "return-result",

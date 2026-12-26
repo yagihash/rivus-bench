@@ -1,6 +1,5 @@
 {
   "scenarios": ["order", "budget", "mistakes", "badge", "scores", "revise", "intake", "statement", "catalog"],
-  "uses": {"kinds": ["TraitObjectType", "Implementation", "IteratorLoopExpression", "MatchExpression", "IfExpression", "StructExpression", "CallExpression"]},
   "distinct_pairs": true,
   "role": "holdout",
   "layers": {

@@ -4,17 +4,6 @@
     "plug-two",
     "plug-default"
   ],
-  "uses": {
-    "kinds": [
-      "ClassDeclaration",
-      "MethodDeclaration",
-      "FunctionExpression",
-      "GenericTypeAlias",
-      "ForStatement",
-      "IfStatement",
-      "StringInterpolation"
-    ]
-  },
   "layers": {
     "send": "dispatch",
     "inner": "dispatch",

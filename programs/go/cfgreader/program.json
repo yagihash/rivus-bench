@@ -247,20 +247,5 @@
       "line": 23,
       "col": 11
     }
-  ],
-  "uses": {
-    "kinds": [
-      "ForStmt",
-      "SwitchStmt",
-      "SliceExpr",
-      "IndexExpr",
-      "BranchStmt",
-      "ReturnStmt",
-      "KeyValueExpr",
-      "CompositeLit",
-      "SelectorExpr",
-      "StarExpr"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

@@ -10,20 +10,6 @@
   "ds-suggest",
   "ds-slow"
  ],
- "uses": {
-  "kinds": [
-   "FunctionExpression",
-   "TryStatement",
-   "ListLiteral",
-   "IfStatement",
-   "ForStatement",
-   "MethodDeclaration",
-   "ClassDeclaration",
-   "StringInterpolation",
-   "ReturnStatement",
-   "SwitchStatement"
-  ]
- },
  "distinct_pairs": true,
  "layers": {
   "fd": "return-result",

@@ -51,7 +51,7 @@ func TestRuns(t *testing.T) {
 	}
 }
 
-// The committed programs that declared an async context, when reach.json still did (uses.ctxs), are still taken 3 times.
+// The committed async programs (eventbus) are taken 3 times.
 func TestRunsCommitted(t *testing.T) {
 	for _, lang := range []string{"go", "dart", "rust"} {
 		r, err := programs.LoadReach("../../../templates/" + lang + "/programs/eventbus/reach.json")

@@ -1,8 +1,5 @@
 {
   "scenarios": ["cfg-ok", "cfg-merge", "cfg-bad", "cfg-items"],
-  "uses": {
-    "kinds": ["ForStatement", "SwitchStatement", "SwitchExpression", "WhileStatement", "IndexExpression", "CascadeExpression", "ConditionalExpression", "EnumDeclaration", "ListLiteral", "StringInterpolation", "MethodDeclaration", "RecordLiteral"]
-  },
   "layers": {"lex": "arg-param", "parse": "arg-param", "mrg": "arg-param", "ren": "arg-param", "dflt": "arg-param", "emit": "arg-param",
     "iput": "elem-store", "icopy": "elem-store", "icopyt": "elem-store", "imerge": "arg-param", "ifa": "arg-param", "ifb": "arg-param", "ifind": "elem-load", "iemit": "arg-param"},
   "implicit_calls": ["tostring", "getter", "lazy-init"],

@@ -1,7 +1,6 @@
 {
   "scenarios": ["ev-click", "ev-other", "ev-idle"],
   "notes": ["ev-click e-tick -> k-label: the tick's own value is checked against 4242, which the pass values never equal."],
-  "uses": {"kinds": ["ClosureExpression", "TraitObjectType", "Implementation", "IteratorLoopExpression", "MatchExpression", "IfExpression", "StructBase", "Enumeration"]},
   "layers": {"fire": "arg-param", "next": "closure-call"},
   "implicit_calls": ["fmt", "drop", "auto-deref", "op-deref", "for-into-iter", "for-next", "std-callback"],
   "reach": [

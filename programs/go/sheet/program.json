@@ -1004,23 +1004,5 @@
       "line": 49,
       "col": 29
     }
-  ],
-  "uses": {
-    "kinds": [
-      "CompositeLit",
-      "SelectorExpr",
-      "IndexExpr",
-      "RangeStmt",
-      "IfStmt",
-      "ForStmt",
-      "ReturnStmt",
-      "SwitchStmt",
-      "TypeSwitchStmt",
-      "InterfaceType",
-      "CallExpr",
-      "FuncLit",
-      "MapType"
-    ]
-  },
-  "uses_kinds": "source"
+  ]
 }

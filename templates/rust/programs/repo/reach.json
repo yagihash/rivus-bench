@@ -6,16 +6,6 @@
   "repo-ledger",
   "repo-desk"
  ],
- "uses": {
-  "kinds": [
-   "ClosureExpression",
-   "Implementation",
-   "IteratorLoopExpression",
-   "IfExpression",
-   "StructExpression",
-   "CallExpression"
-  ]
- },
  "layers": {
   "enc": "dispatch",
   "put": "dispatch",

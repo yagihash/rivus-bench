@@ -1,6 +1,5 @@
 {
   "scenarios": ["order", "budget", "mistakes", "badge", "scores", "revise", "intake", "statement", "catalog"],
-  "uses": {"kinds": ["ListLiteral", "IfStatement", "ForStatement", "MethodDeclaration", "ClassDeclaration", "ReturnStatement", "SwitchStatement", "SwitchExpression", "TryStatement"]},
   "distinct_pairs": true,
   "role": "holdout",
   "implicit_calls": ["std-callback", "getter"],

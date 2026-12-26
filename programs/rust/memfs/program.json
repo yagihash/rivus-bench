@@ -2125,19 +2125,5 @@
       "line": 190,
       "col": 9
     }
-  ],
-  "uses": {
-    "kinds": [
-      "ClosureExpression",
-      "TraitObjectType",
-      "Implementation",
-      "IteratorLoopExpression",
-      "MatchExpression",
-      "IfExpression",
-      "StructExpression",
-      "CallExpression",
-      "MacroRulesDefinition"
-    ]
-  },
-  "uses_kinds": "declared"
+  ]
 }

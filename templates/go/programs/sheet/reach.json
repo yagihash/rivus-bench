@@ -1,6 +1,5 @@
 {
   "scenarios": ["order", "budget", "mistakes", "badge", "scores", "revise", "intake", "statement", "catalog"],
-  "uses": {"kinds": ["CompositeLit", "SelectorExpr", "IndexExpr", "RangeStmt", "IfStmt", "ForStmt", "ReturnStmt", "SwitchStmt", "TypeSwitchStmt", "InterfaceType", "CallExpr", "FuncLit", "MapType"]},
   "distinct_pairs": true,
   "role": "holdout",
   "implicit_calls": ["std-callback"],

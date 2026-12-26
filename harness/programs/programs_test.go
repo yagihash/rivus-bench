@@ -6,8 +6,6 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/yagihash/rivus-bench/harness/testtool"
 )
 
 func TestExpand(t *testing.T) {
@@ -34,7 +32,7 @@ func TestGenerateTiny(t *testing.T) {
 	if strings.Contains(string(files["programs/go/tiny/main.go"]), "{{") {
 		t.Error("a marker is left")
 	}
-	if !strings.Contains(string(files["programs/go/tiny/program.json"]), `"uses_kinds": "source"`) {
+	if !strings.Contains(string(files["programs/go/tiny/program.json"]), `"program": "tiny"`) {
 		t.Error("program.json")
 	}
 	if _, errs, _ := Generate("testdata", "rust"); errs != nil {
@@ -84,13 +82,6 @@ func TestKindsAndTree(t *testing.T) {
 	if errs := CheckTree(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "no template makes it") {
 		t.Fatalf("%v", errs)
 	}
-	// a kind that the text lacks
-	r := filepath.Join(root, "templates/go/programs/tiny/reach.json")
-	b, _ := os.ReadFile(r)
-	os.WriteFile(r, []byte(strings.Replace(string(b), "CallExpr", "SwitchStmt", 1)), 0o644)
-	if errs := CheckTree(root, "go"); !strings.Contains(strings.Join(errs, "\n"), "SwitchStmt is not in the program text") {
-		t.Fatalf("%v", errs)
-	}
 	// a template removed: the program directory goes
 	os.RemoveAll(filepath.Join(root, "templates/go/programs"))
 	files, _, _ = Generate(root, "go")
@@ -99,22 +90,6 @@ func TestKindsAndTree(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "programs/go/tiny")); !os.IsNotExist(err) {
 		t.Error("stale program kept")
-	}
-}
-
-// TestDartKindsBatch: one lister process serves several programs, and each program is still checked on its own text.
-func TestDartKindsBatch(t *testing.T) {
-	testtool.Need(t, "dart")
-	jobs := []*kindsJob{
-		{"a", []string{"ForStatement", "WhileStatement"}, map[string][]byte{"a.dart": []byte("void f() { for (;;) {} }\n")}},
-		{"b", []string{"WhileStatement"}, map[string][]byte{"b.dart": []byte("void g() { while (true) {} }\n")}},
-	}
-	got, err := checkDartKinds("../..", jobs)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(got) != 1 || len(got["a"]) != 1 || !strings.Contains(got["a"][0], "WhileStatement is not in the program text") {
-		t.Fatalf("%v", got)
 	}
 }
 
@@ -228,38 +203,5 @@ func TestGenerateRejects(t *testing.T) {
 				t.Fatalf("got %v, want %q", err, tc.want)
 			}
 		})
-	}
-}
-
-func TestCheckKindsEmpty(t *testing.T) {
-	for _, lang := range []string{"go", "rust"} {
-		errs, _ := checkKinds("", lang, "p", &Meta{}, nil)
-		if len(errs) != 1 || !strings.Contains(errs[0], "uses.kinds: empty") {
-			t.Fatal(lang, errs)
-		}
-	}
-}
-
-func TestRustKindNames(t *testing.T) {
-	root := t.TempDir()
-	for f, text := range map[string]string{
-		"grammar/rust/kinds.txt":               "expressions/if-expr.IfExpression\n",
-		"templates/rust/programs/p/reach.json": `{"uses": {"kinds": ["IfExpression", "IfLetExpression"]}}`,
-	} {
-		p := filepath.Join(root, f)
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	_, errs, err := Generate(root, "rust")
-	if err != nil {
-		t.Fatal(err)
-	}
-	all := strings.Join(errs, "\n")
-	if !strings.Contains(all, "programs/rust/p: uses.kinds: IfLetExpression is not a kind") || strings.Contains(all, "IfExpression is not") {
-		t.Fatal(all)
 	}
 }

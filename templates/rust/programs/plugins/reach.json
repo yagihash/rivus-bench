@@ -4,17 +4,6 @@
     "plug-two",
     "plug-default"
   ],
-  "uses": {
-    "kinds": [
-      "ClosureExpression",
-      "TraitObjectType",
-      "Implementation",
-      "IteratorLoopExpression",
-      "IfExpression",
-      "StructExpression",
-      "CallExpression"
-    ]
-  },
   "layers": {
     "send": "dispatch",
     "inner": "dispatch",

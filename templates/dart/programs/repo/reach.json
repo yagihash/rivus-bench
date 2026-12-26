@@ -6,20 +6,6 @@
   "repo-ledger",
   "repo-desk"
  ],
- "uses": {
-  "kinds": [
-   "FunctionExpression",
-   "TryStatement",
-   "ListLiteral",
-   "IfStatement",
-   "ForStatement",
-   "MethodDeclaration",
-   "ClassDeclaration",
-   "StringInterpolation",
-   "ReturnStatement",
-   "GenericTypeAlias"
-  ]
- },
  "layers": {
   "enc": "dispatch",
   "put": "dispatch",

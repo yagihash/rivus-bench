@@ -1,6 +1,5 @@
 {
   "scenarios": ["rt-ok", "rt-deny", "rt-limit", "rt-table"],
-  "uses": {"kinds": ["FuncLit", "DeferStmt", "CompositeLit", "SelectorExpr", "IndexExpr", "RangeStmt", "IfStmt", "ReturnStmt", "CallExpr"]},
   "layers": {"route": "closure-call", "recn": "closure-call", "logn": "closure-call", "logr": "return-result", "authn": "closure-call", "limn": "closure-call", "limr": "return-result", "bset": "field-store", "bget": "field-load", "ulog": "return-result", "size": "field-load", "write": "arg-param",
     "tcap": "capture", "tput": "elem-store", "tget": "elem-load", "tsel": "closure-call", "tnext": "closure-call", "tout": "field-store", "tread": "field-load"},
   "implicit_calls": ["defer", "tostring"],

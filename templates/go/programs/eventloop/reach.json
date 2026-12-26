@@ -5,21 +5,6 @@
     "ev-lim"
   ],
   "notes": ["ev-run e-n2 -> k-count and k-prev are unrelated pairs (no row), yet they depend on e-n2 through the Limit branch at 2000: the pair check does not try a value on both sides of the limit, so it sees no change."],
-  "uses": {
-    "kinds": [
-      "FuncLit",
-      "DeferStmt",
-      "LabeledStmt",
-      "CompositeLit",
-      "InterfaceType",
-      "RangeStmt",
-      "SwitchStmt",
-      "SelectorExpr",
-      "IndexExpr",
-      "StarExpr",
-      "BranchStmt"
-    ]
-  },
   "layers": {
     "pull": "return-result",
     "route": "closure-call",

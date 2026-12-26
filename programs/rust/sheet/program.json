@@ -1679,17 +1679,5 @@
       "line": 62,
       "col": 5
     }
-  ],
-  "uses": {
-    "kinds": [
-      "TraitObjectType",
-      "Implementation",
-      "IteratorLoopExpression",
-      "MatchExpression",
-      "IfExpression",
-      "StructExpression",
-      "CallExpression"
-    ]
-  },
-  "uses_kinds": "declared"
+  ]
 }
