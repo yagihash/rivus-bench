@@ -47,7 +47,7 @@
   "aud": "dispatch",
   "er": "dispatch",
   "raud": "dispatch",
-  "rdget": "elem-load",
+  "rdget": "field-load",
   "alo": "elem-store",
   "afo": "elem-store",
   "ast": "elem-store",

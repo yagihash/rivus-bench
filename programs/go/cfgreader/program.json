@@ -88,13 +88,6 @@
     },
     {
       "kind": "layer",
-      "id": "read",
-      "file": "entry.go",
-      "line": 18,
-      "col": 10
-    },
-    {
-      "kind": "layer",
       "id": "lex",
       "file": "entry.go",
       "line": 19,

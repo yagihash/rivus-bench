@@ -15,7 +15,7 @@ func defaults() xform.Config {
 
 // load reads one file, lexes and parses it, and applies its entries to cfg.
 func load(fs *fakes.FS, path string, cfg *xform.Config) error {
-	text := {{layer "read"}}fs.ReadAll(path)
+	text := fs.ReadAll(path)
 	toks := {{layer "lex"}}conf.Lex(text)
 	es, err := {{layer "parse"}}conf.Parse(toks)
 	if err != nil {

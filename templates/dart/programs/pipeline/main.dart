@@ -42,13 +42,13 @@ void run(Conn c, DB db, FS fs, Conn net) {
   final stages = makeStages(fs.readAll('tags'), d());
   final out = <Rec>[];
   for (final r in b.recs) {
-    out.add(stages.run(r));
+    out.add(stages.{{layer "prun"}}run(r));
   }
   final tally = Tally(db.scan()[0].key);
   final rxs = <Receiver>[StoreRx(db), tally];
-  fanout(rxs, out);
-  final bump = Pipe<int>([bumpStage()]).run(b.bonus);
-  push(net, tally.finish(bump));
+  {{layer "spread"}}fanout(rxs, out);
+  final bump = Pipe<int>([bumpStage()]).{{layer "brun"}}run(b.bonus);
+  {{layer "push"}}push(net, tally.{{layer "fin"}}finish(bump));
 }
 
 /// batchOk is a well-formed batch; batchBad has its header after the records, so ingest refuses it.
