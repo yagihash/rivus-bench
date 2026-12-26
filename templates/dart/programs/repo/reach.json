@@ -226,10 +226,7 @@
    "from": "s-email",
    "to": "k-pub",
    "reached": false,
-   "reason": "overwritten",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "overwritten"
   },
   {
    "scenario": "repo-users",
@@ -307,8 +304,7 @@
    "to": "k-row",
    "reached": false,
    "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "the key is absent from the store, so there is no row to write or publish"
+   "data_dependent": true
   },
   {
    "scenario": "repo-miss",
@@ -316,8 +312,7 @@
    "to": "k-pub",
    "reached": false,
    "reason": "dead-branch",
-   "data_dependent": true,
-   "data_reason": "the key is absent from the store, so there is no row to write or publish"
+   "data_dependent": true
   },
   {
    "scenario": "repo-miss",

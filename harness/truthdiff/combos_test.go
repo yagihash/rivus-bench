@@ -503,11 +503,6 @@ func TestValueDependentIsAFieldChange(t *testing.T) {
 	if err != nil || len(cs) != 1 || cs[0].Class != Fields || cs[0].Kind != "prog-flow" {
 		t.Errorf("programs, data_dependent: %v %+v", err, cs)
 	}
-	palso := strings.Replace(pctrl, `"flow":false`, `"flow":false,"also_axes":["lookup"]`, 1)
-	cs, err = Diff(progTree(t, pctrl, progCall), progTree(t, palso, progCall), progKinds)
-	if err != nil || len(cs) != 1 || cs[0].Class != Fields || cs[0].Kind != "prog-flow" {
-		t.Errorf("programs, also_axes: %v %+v", err, cs)
-	}
 }
 
 func TestAsyncFallbackNamesCellTables(t *testing.T) {

@@ -320,40 +320,28 @@
    "from": "s-body",
    "to": "k-docs",
    "reached": false,
-   "reason": "other-field",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-field"
   },
   {
    "scenario": "ds-ingest",
    "from": "s-tags",
    "to": "k-docs",
    "reached": false,
-   "reason": "other-field",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-field"
   },
   {
    "scenario": "ds-ingest",
    "from": "s-author",
    "to": "k-terms",
    "reached": false,
-   "reason": "other-receiver",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-receiver"
   },
   {
    "scenario": "ds-ingest",
    "from": "s-title",
    "to": "k-names",
    "reached": false,
-   "reason": "other-receiver",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-receiver"
   },
   {
    "scenario": "ds-ingest",
@@ -702,20 +690,14 @@
    "from": "s-body",
    "to": "k-qhits",
    "reached": false,
-   "reason": "other-field",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-field"
   },
   {
    "scenario": "ds-search",
    "from": "s-title",
    "to": "k-qsnip",
    "reached": false,
-   "reason": "other-field",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-field"
   },
   {
    "scenario": "ds-search",
@@ -1151,10 +1133,7 @@
    "from": "s-author",
    "to": "k-rexport",
    "reached": false,
-   "reason": "other-field",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-field"
   },
   {
    "scenario": "ds-report",
@@ -1168,10 +1147,7 @@
    "from": "s-title",
    "to": "k-raudit",
    "reached": false,
-   "reason": "other-element",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-element"
   },
   {
    "scenario": "ds-report",
@@ -1185,20 +1161,14 @@
    "from": "s-tags",
    "to": "k-rsuggest",
    "reached": false,
-   "reason": "other-receiver",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-receiver"
   },
   {
    "scenario": "ds-suggest",
    "from": "s-author",
    "to": "k-rsuggest",
    "reached": false,
-   "reason": "other-receiver",
-   "also_axes": [
-    "lookup"
-   ]
+   "reason": "other-receiver"
   },
   {
    "scenario": "ds-suggest",

@@ -20,8 +20,8 @@
     {"scenario": "rt-limit", "from": "s-n", "to": "k-met", "reached": true, "implicit": true, "via": ["logr", "size"]},
     {"scenario": "rt-limit", "from": "s-n", "to": "k-resp", "reached": true, "via": ["logr", "write"]},
     {"scenario": "rt-table", "from": "s-hot", "to": "k-tab", "reached": true, "via": ["tcap", "tput", "tget", "tsel", "tnext", "tout", "tread"]},
-    {"scenario": "rt-ok", "from": "s-tok", "to": "k-log", "reached": false, "reason": "sanitised", "also_axes": ["lookup"]},
-    {"scenario": "rt-ok", "from": "s-tok", "to": "k-resp", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
+    {"scenario": "rt-ok", "from": "s-tok", "to": "k-log", "reached": false, "reason": "sanitised"},
+    {"scenario": "rt-ok", "from": "s-tok", "to": "k-resp", "reached": false, "reason": "other-field"},
     {"scenario": "rt-ok", "from": "s-tok", "to": "k-err", "reached": false, "reason": "dead-branch"},
     {"scenario": "rt-ok", "from": "s-hdr", "to": "k-err", "reached": false, "reason": "dead-branch"},
     {"scenario": "rt-ok", "from": "s-n", "to": "k-resp", "reached": false, "reason": "other-request"},
@@ -30,11 +30,11 @@
     {"scenario": "rt-deny", "from": "s-body", "to": "k-err", "reached": false, "reason": "dead-branch"},
     {"scenario": "rt-deny", "from": "s-hdr", "to": "k-log", "reached": false, "reason": "dead-branch"},
     {"scenario": "rt-deny", "from": "s-hdr", "to": "k-resp", "reached": false, "reason": "dead-branch"},
-    {"scenario": "rt-deny", "from": "s-tok", "to": "k-log", "reached": false, "reason": "sanitised", "also_axes": ["lookup"]},
+    {"scenario": "rt-deny", "from": "s-tok", "to": "k-log", "reached": false, "reason": "sanitised"},
     {"scenario": "rt-deny", "from": "s-id", "to": "k-met", "reached": false, "reason": "other-request"},
-    {"scenario": "rt-limit", "from": "s-hdr", "to": "k-log", "reached": false, "reason": "overwritten", "also_axes": ["lookup"]},
-    {"scenario": "rt-limit", "from": "s-hdr", "to": "k-resp", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
-    {"scenario": "rt-limit", "from": "s-body", "to": "k-resp", "reached": false, "reason": "other-field", "also_axes": ["lookup"]},
+    {"scenario": "rt-limit", "from": "s-hdr", "to": "k-log", "reached": false, "reason": "overwritten"},
+    {"scenario": "rt-limit", "from": "s-hdr", "to": "k-resp", "reached": false, "reason": "other-field"},
+    {"scenario": "rt-limit", "from": "s-body", "to": "k-resp", "reached": false, "reason": "other-field"},
     {"scenario": "rt-table", "from": "s-cold", "to": "k-tab", "reached": false, "reason": "dead-branch"}
   ]
 }
