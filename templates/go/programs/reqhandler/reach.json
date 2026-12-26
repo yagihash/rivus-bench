@@ -19,7 +19,7 @@
     {"scenario": "req-ok", "from": "r-name", "to": "k-push", "reached": true, "via": ["dec", "svc=saver.Handle"]},
     {"scenario": "req-ok", "from": "r-qty", "to": "k-qty", "reached": true, "via": ["dec", "svc=saver.Handle", "add", "hook-add"]},
     {"scenario": "req-upd", "from": "r-key", "to": "k-audit", "reached": true, "via": ["dec"]},
-    {"scenario": "req-upd", "from": "r-key", "to": "k-body", "reached": true, "via": ["dec", "svc=saver.Handle"]},
+    {"scenario": "req-upd", "from": "r-key", "to": "k-body", "reached": true, "via": ["dec", "svc=cache.Handle"]},
     {"scenario": "req-ok", "from": "r-line", "to": "k-body", "reached": false, "reason": "sanitised"},
     {"scenario": "req-ok", "from": "r-id", "to": "k-status", "reached": false, "reason": "dead-branch", "data_dependent": true},
     {"scenario": "req-ok", "from": "r-qty", "to": "k-status", "reached": false, "reason": "dead-branch", "data_dependent": true},

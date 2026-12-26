@@ -13,7 +13,7 @@ class Stage<T> {
   /// Runs the closure. A stage is called as `s(v)`, which calls this.
   T call(T v) {
     {{probe}}
-    return fn(v);
+    return fn{{layer "body"}}(v);
   }
 
   /// A stage made of this one and [b]: the result of this one goes to [b].
@@ -22,7 +22,7 @@ class Stage<T> {
     final first = this;
     T both(T v) {
       {{probe}}
-      return b(first(v));
+      return b{{layer "snd"}}(first{{layer "fst"}}(v));
     }
 
     return Stage<T>('$name+${b.name}', both);

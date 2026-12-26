@@ -2,8 +2,8 @@
   "scenarios": ["repo-users", "repo-orders", "repo-miss", "repo-ledger", "repo-desk"],
   "uses": {"kinds": ["FuncLit", "DeferStmt", "CompositeLit", "SelectorExpr", "IndexExpr", "RangeStmt", "IfStmt", "ReturnStmt", "InterfaceType", "CallExpr"]},
   "layers": {"enc": "dispatch", "put": "dispatch", "rows": "dispatch", "dec": "dispatch", "upd": "closure-call", "load": "closure-call", "cache": "arg-param",
-    "gk": "generic-bind", "tset": "field-store", "tload": "field-load", "tadd": "elem-store", "tover": "elem-store", "tget": "elem-load",
-    "ladd": "dispatch", "lput": "elem-store", "lcopy": "elem-load", "lent": "dispatch", "lget": "elem-load", "lgett": "elem-load",
+    "gk": "generic-bind", "tset": "field-store", "tload": "field-load", "tadd": "elem-store", "tover": "field-store", "tget": "elem-load",
+    "ladd": "dispatch", "lput": "elem-store", "lcopy": "elem-load", "lent": "dispatch", "lget": "field-load", "lgett": "field-load",
     "dset": "field-store", "dget": "field-load"},
   "implicit_calls": ["defer"],
   "reach": [

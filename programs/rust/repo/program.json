@@ -241,11 +241,25 @@
       "col": 5
     },
     {
+      "kind": "layer",
+      "id": "lnote",
+      "file": "main.rs",
+      "line": 93,
+      "col": 31
+    },
+    {
       "kind": "sink",
       "id": "k-ltag",
       "file": "main.rs",
       "line": 94,
       "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "ltag",
+      "file": "main.rs",
+      "line": 94,
+      "col": 30
     },
     {
       "kind": "probe",

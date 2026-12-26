@@ -27,7 +27,15 @@
     "cmark": "arg-param",
     "ctake": "elem-load",
     "cwrite": "field-store",
-    "cread": "field-load"
+    "cread": "field-load",
+    "prun": "arg-param",
+    "body": "closure-call",
+    "fst": "closure-call",
+    "snd": "closure-call",
+    "spread": "arg-param",
+    "brun": "arg-param",
+    "fin": "return-result",
+    "push": "arg-param"
   },
   "implicit_calls": [
     "call",
@@ -42,7 +50,11 @@
       "reached": true,
       "via": [
         "ing",
-        "stg"
+        "brun",
+        "stg",
+        "body=bump",
+        "fin",
+        "push"
       ]
     },
     {
@@ -52,8 +64,19 @@
       "reached": true,
       "via": [
         "ing",
+        "prun",
         "stg",
-        "fan=Tally.take"
+        "body=both",
+        "fst",
+        "body=trim",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
+        "fan=Tally.take",
+        "fin",
+        "push"
       ]
     },
     {
@@ -63,7 +86,16 @@
       "reached": true,
       "via": [
         "ing",
+        "prun",
         "stg",
+        "body=both",
+        "fst",
+        "body=trim",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
         "fan=StoreRx.take"
       ]
     },
@@ -74,8 +106,19 @@
       "reached": true,
       "via": [
         "ing",
+        "prun",
         "stg",
-        "fan=Tally.take"
+        "body=both",
+        "fst",
+        "body=trim",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
+        "fan=Tally.take",
+        "fin",
+        "push"
       ]
     },
     {
@@ -83,7 +126,10 @@
       "from": "p-key",
       "to": "k-seq",
       "reached": true,
-      "via": []
+      "via": [
+        "fin",
+        "push"
+      ]
     },
     {
       "scenario": "batch-ok",
@@ -92,8 +138,19 @@
       "reached": true,
       "via": [
         "ing",
+        "prun",
         "stg",
-        "fan=Tally.take"
+        "body=both",
+        "fst",
+        "body=trim",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
+        "fan=Tally.take",
+        "fin",
+        "push"
       ]
     },
     {
@@ -104,8 +161,19 @@
       "implicit": true,
       "via": [
         "ing",
+        "prun",
         "stg",
-        "fan=Tally.take"
+        "body=both",
+        "fst",
+        "body=trim",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
+        "fan=Tally.take",
+        "fin",
+        "push"
       ]
     },
     {
@@ -115,7 +183,16 @@
       "reached": true,
       "via": [
         "ing",
+        "prun",
         "stg",
+        "body=both",
+        "fst",
+        "body=trim",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
         "fan=StoreRx.take"
       ]
     },
@@ -126,8 +203,19 @@
       "reached": true,
       "via": [
         "ing",
+        "prun",
         "stg",
-        "fan=Tally.take"
+        "body=both",
+        "fst",
+        "body=trim",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
+        "fan=Tally.take",
+        "fin",
+        "push"
       ]
     },
     {
@@ -136,8 +224,17 @@
       "to": "k-msg",
       "reached": true,
       "via": [
+        "prun",
         "stg",
-        "fan=Tally.take"
+        "body=both",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
+        "fan=Tally.take",
+        "fin",
+        "push"
       ]
     },
     {
@@ -146,7 +243,14 @@
       "to": "k-row-note",
       "reached": true,
       "via": [
+        "prun",
         "stg",
+        "body=both",
+        "snd",
+        "body=mark",
+        "stg",
+        "body=scale",
+        "spread",
         "fan=StoreRx.take"
       ]
     },
@@ -155,7 +259,10 @@
       "from": "p-key",
       "to": "k-seq",
       "reached": true,
-      "via": []
+      "via": [
+        "fin",
+        "push"
+      ]
     },
     {
       "scenario": "batch-ok",

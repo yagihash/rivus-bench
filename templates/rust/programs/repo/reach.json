@@ -35,6 +35,8 @@
   "lcopy": "elem-load",
   "lent": "dispatch",
   "lget": "elem-load",
+  "lnote": "field-load",
+  "ltag": "field-load",
   "dset": "field-store",
   "dget": "field-load"
  },
@@ -327,7 +329,8 @@
     "lput",
     "lcopy",
     "lent",
-    "lget"
+    "lget",
+    "lnote"
    ]
   },
   {
@@ -340,7 +343,8 @@
     "lput",
     "lcopy",
     "lent",
-    "lget"
+    "lget",
+    "ltag"
    ]
   },
   {
