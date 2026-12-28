@@ -334,7 +334,7 @@ func takeCalls(l truth.Lang, id string, kinds []string, src []byte, back *wrap.M
 			return nil, fmt.Errorf("%s: %w", fn, err)
 		}
 		for _, c := range log[fn] {
-			if c.File == "" && !c.Init { // the driver's call of the function
+			if c.File == "" && !c.Init { // the driver's call of the function (for Go, truth.CheckDriverCalls has made sure of it)
 				continue
 			}
 			// A variant that lists no kind has explicit calls only. One that lists kinds hands the call, with what makes it implicit, to the

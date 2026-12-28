@@ -203,10 +203,13 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 
 // resolve resolves the calls the runs of a scenario saw.
 func resolve(p *ptake.Program, s string, calls []rt.Call) ([]truth.Resolved, error) {
+	if err := truth.CheckDriverCalls(ptake.FuncName(s), calls); err != nil {
+		return nil, fmt.Errorf("%s: %w", s, err)
+	}
 	var edges []truth.Edge
 	have := map[truth.Edge]bool{}
 	for _, c := range calls {
-		if c.File == "" && !c.Init { // the driver's call of the scenario
+		if c.File == "" && !c.Init { // the driver's call of the scenario (checked above)
 			continue
 		}
 		if _, ok := p.Srcs[c.File]; !ok && c.File != "" {
