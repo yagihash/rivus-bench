@@ -21,11 +21,11 @@ func maxFldInt(es []itmInt) int {rt.P("fixture.go:17:6 maxFldInt")
 }
 
 func flow_int() {rt.P("fixture.go:23:6 flow_int")
-	sink(maxFldInt([]itmInt{{a: source(), k: 2}, {a: 20, k: 1}}))
+	sink(maxFldInt([]itmInt{{a: 20, k: 1}, {a: source(), k: 2}}))
 }
 
 func ctrl_int() {rt.P("fixture.go:27:6 ctrl_int")
-	sink(maxFldInt([]itmInt{{a: 20, k: 2}, {a: source(), k: 1}}))
+	sink(maxFldInt([]itmInt{{a: source(), k: 1}, {a: 20, k: 2}}))
 }
 
 type itmString struct {
@@ -40,11 +40,11 @@ func maxFldString(es []itmString) string {rt.P("fixture.go:36:6 maxFldString")
 }
 
 func flow_string() {rt.P("fixture.go:42:6 flow_string")
-	sinkString(maxFldString([]itmString{{a: sourceString(), k: 2}, {a: "c20", k: 1}}))
+	sinkString(maxFldString([]itmString{{a: "c20", k: 1}, {a: sourceString(), k: 2}}))
 }
 
 func ctrl_string() {rt.P("fixture.go:46:6 ctrl_string")
-	sinkString(maxFldString([]itmString{{a: "c20", k: 2}, {a: sourceString(), k: 1}}))
+	sinkString(maxFldString([]itmString{{a: sourceString(), k: 1}, {a: "c20", k: 2}}))
 }
 
 var flowVariants = map[string]func(){
