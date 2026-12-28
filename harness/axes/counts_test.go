@@ -34,8 +34,8 @@ func TestDocumentedCounts(t *testing.T) {
 		table += fmt.Sprintf("| %s | %s |\n", name, strings.Join(cells, " | "))
 	}
 	var cells, fixtures, na [3]int
-	shared, sharedVariants, dartVariants, goVariants := 0, 0, 0, 0
-	var dartOnly, goOnly []string
+	shared, sharedVariants, dartVariants, goVariants, goDartVariants := 0, 0, 0, 0, 0
+	var dartOnly, goOnly, goDart []string
 	for _, p := range Plan {
 		var n [3]int
 		for i, lang := range langs {
@@ -52,6 +52,8 @@ func TestDocumentedCounts(t *testing.T) {
 			dartOnly, dartVariants = append(dartOnly, "`"+p.Axis+"`"), dartVariants+len(p.Variants)
 		case n[0] > 0 && n[1] == 0 && n[2] == 0:
 			goOnly, goVariants = append(goOnly, "`"+p.Axis+"`"), goVariants+len(p.Variants)
+		case n[0] > 0 && n[1] > 0 && n[2] == 0:
+			goDart, goDartVariants = append(goDart, "`"+p.Axis+"`"), goDartVariants+len(p.Variants)
 		default:
 			t.Fatalf("%s: the README's sentence has no words for an axis of these languages", p.Axis)
 		}
@@ -77,9 +79,16 @@ func TestDocumentedCounts(t *testing.T) {
 	if !strings.Contains(read("docs/SPEC.md"), "\n\n"+table+"\n") {
 		t.Errorf("docs/SPEC.md §11 does not have the table of the counts:\n%s", table)
 	}
-	last := len(dartOnly) - 1
-	want := fmt.Sprintf("%d axes and %d variants per language, Dart's %s and %s axes of %d more and Go's %s and %s axes of %d more", shared, sharedVariants,
-		strings.Join(dartOnly[:last], ", "), dartOnly[last], dartVariants, strings.Join(goOnly[:len(goOnly)-1], ", "), goOnly[len(goOnly)-1], goVariants)
+	// "`a` axis", "`a` and `b` axes", "`a`, `b` and `c` axes".
+	axesNamed := func(names []string) string {
+		last := len(names) - 1
+		if last == 0 {
+			return names[0] + " axis"
+		}
+		return strings.Join(names[:last], ", ") + " and " + names[last] + " axes"
+	}
+	want := fmt.Sprintf("%d axes and %d variants per language, Go and Dart's %s of %d more, Dart's %s of %d more and Go's %s of %d more", shared, sharedVariants,
+		axesNamed(goDart), goDartVariants, axesNamed(dartOnly), dartVariants, axesNamed(goOnly), goVariants)
 	if !strings.Contains(read("README.md"), want) {
 		t.Errorf("README.md does not say %q", want)
 	}

@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:14:13 func-lit","fixture":"callback--fold","implicit":true,"kind":"std-callback","site":"fixture.dart:14:5"}
+{"callee":"fixture.dart:25:13 func-lit","fixture":"callback--fold","implicit":true,"kind":"std-callback","site":"fixture.dart:25:5"}
+{"callee":"fixture.dart:34:3 ObjString","derived":"static","fixture":"callback--fold","implicit":false,"site":"fixture.dart:39:14"}
+{"callee":"fixture.dart:34:3 ObjString","derived":"static","fixture":"callback--fold","implicit":false,"site":"fixture.dart:40:14"}
+{"callee":"fixture.dart:34:3 ObjString","derived":"static","fixture":"callback--fold","implicit":false,"site":"fixture.dart:50:14"}
+{"callee":"fixture.dart:34:3 ObjString","derived":"static","fixture":"callback--fold","implicit":false,"site":"fixture.dart:51:14"}
+{"callee":"fixture.dart:41:13 func-lit","fixture":"callback--fold","implicit":true,"kind":"std-callback","site":"fixture.dart:41:5"}
+{"callee":"fixture.dart:52:13 func-lit","fixture":"callback--fold","implicit":true,"kind":"std-callback","site":"fixture.dart:52:5"}
+{"callee":"fixture.dart:7:3 ObjInt","derived":"static","fixture":"callback--fold","implicit":false,"site":"fixture.dart:12:14"}
+{"callee":"fixture.dart:7:3 ObjInt","derived":"static","fixture":"callback--fold","implicit":false,"site":"fixture.dart:13:14"}
+{"callee":"fixture.dart:7:3 ObjInt","derived":"static","fixture":"callback--fold","implicit":false,"site":"fixture.dart:23:14"}
+{"callee":"fixture.dart:7:3 ObjInt","derived":"static","fixture":"callback--fold","implicit":false,"site":"fixture.dart:24:14"}

@@ -1,0 +1,4 @@
+{"callee":"fixture.go:15:21 func-lit","fixture":"callback--mapval","implicit":true,"kind":"std-callback","site":"fixture.go:15:2"}
+{"callee":"fixture.go:23:21 func-lit","fixture":"callback--mapval","implicit":true,"kind":"std-callback","site":"fixture.go:23:2"}
+{"callee":"fixture.go:33:21 func-lit","fixture":"callback--mapval","implicit":true,"kind":"std-callback","site":"fixture.go:33:2"}
+{"callee":"fixture.go:41:21 func-lit","fixture":"callback--mapval","implicit":true,"kind":"std-callback","site":"fixture.go:41:2"}
