@@ -529,8 +529,8 @@ func validateVariant(lang, axis string, v Variant) []string {
 // pub dependency (truth.DartPubCache), which calls it and hands back its result. The dependency runs it at once (direct), with an argument
 // of its own (arg), after an await (async), through a second function of its own (relay: the captured value is read and the control returns
 // a constant), behind an interface (iface) or later, from an object that keeps it (field). It can also put the function in a closure of its
-// own before another function calls it, once (wrap) or twice (wrap-twice). Go and Rust have the shape too and have no table yet, so they
-// have no cells.
+// own before another function calls it, once (wrap) or twice (wrap-twice). Go has no table: its closures given to a dependency are in the
+// dep axis. Rust has the shape too and has no table yet. Neither has cells.
 func hostdepVariants() []string {
 	return []string{"direct", "arg", "async", "relay", "iface", "field", "wrap", "wrap-twice"}
 }
@@ -577,8 +577,8 @@ func callbackVariants() []string {
 // closure (local-fn), a finally block (finally), a future's completion callback (when-complete) and a destructor that reads a field set after
 // the value was built (drop). The assignment comes before the read in every run. The control assigns the source to a second variable, object
 // or field, which the function does not read. Go has no timer cell and Dart has no timer and no when-complete cell: the callback of
-// time.AfterFunc, of Dart's Timer and of Future.whenComplete runs with no frame of the fixture below it, so the take records no call of it,
-// and that is no reason of the language for n/a. Rust's timer and Go's and Rust's when-complete are n/a, since their standard libraries have
+// time.AfterFunc, of Dart's Timer and of Future.whenComplete runs with no frame of the fixture below it, so the call has no site and the
+// take fails on it, and that is no reason of the language for n/a. Rust's timer and Go's and Rust's when-complete are n/a, since their standard libraries have
 // none. The deferred forms are in the defer axis.
 func lateVariants() []string {
 	return []string{"task", "method-task", "timer", "once", "cleanup", "local-fn", "finally", "when-complete", "drop"}
@@ -603,14 +603,15 @@ func bystanderVariants() []string {
 // calls it. do: the closure's result goes through a field inside the dependency and comes back, and the control sinks the result of a
 // second call, whose closure returns a constant. run: the closure returns a value that it captured, and the control returns another
 // captured value, a constant. <way>-own is <way> with the same code of the dependency written in the fixture's decls: the lines are the same
-// but for the names, so the pair of variants asks whether the place of the code changes a result. Dart has these shapes in the hostdep
-// axis, and Rust has no table yet, so they have no cells.
+// but for the names, so the pair of variants asks whether the place of the code changes a result. Dart's hostdep axis has the shape of run
+// (direct), but none of its variants keeps the closure's result in a field, so do has no Dart twin. Rust has no table yet. Dart and Rust
+// have no cells.
 func depVariants() []string {
 	return []string{"do", "run", "do-own", "run-own"}
 }
 
-// requestVariants are the ways the host of an HTTP request is set after the request, or its URL, is made and before it is sent, Go only:
-// on the request that is then given to a client (rewrite), in the URL of a request written as a literal (literal) and in the Director of a
+// requestVariants are the ways the host of an HTTP request is set before it is sent, Go only: after the request is made, on the request
+// that is then given to a client (rewrite); in the url.URL literal that a request is then made with (literal); and in the Director of a
 // reverse proxy (director). The sink is the host that the RoundTripper of the fixture saw, so nothing goes to the network. The control puts
 // the source in the query, which does not decide where the request goes.
 func requestVariants() []string {
