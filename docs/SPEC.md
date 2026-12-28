@@ -784,7 +784,7 @@ Each G28 axis is one mechanism per fixture: a fixture passes through exactly one
   - `rd-N`: a shallow write and a deep read path, e.g. `f.files[i].Content.ID[j]`, N = 3 to 5.
 - **`combo`** (20 variants): two mechanisms on purpose. `elem-field-key`, `-val`, `-mapkey` and `-mapval` (the key side against the value side of a tuple or a map entry); `elem-field-cap-field` (an element that holds a closure that captures a value with a field); `inst-field` (the same field of two values); `alias-elem-*` (a write through a reference held by an element: `index`, `for`, `pop`, `into-iter`, `iter-mut`, `box`); `alias-key-*` (the same by a map entry: `direct`, `ref`, `values`, `iter`); `elem-alias-*` (the reverse: an element is written, then read through another reference to the same element: `ref` takes the reference first and writes by index, `late` takes it after the write, `two` writes through one reference and reads through another, `call` gets the reference from a function; the control reads the other field, or the reference to another element; Go and Rust use a pointer or reference, Dart's objects are references, and where Rust cannot write while a reference is held, `ref` and `two` hold the elements as `Rc<RefCell<..>>`). In Go the `mapkey` and `mapval` variants write `_, _ = k, v` after the range clause: the compiler rejects an unused variable, so the line is there for the language, not to hide a use from a tool.
 - **`lookup`** (9 variants): a selection by a key comparison, each through one mechanism: `scan`, `find`, `map`, `miss` (the not-found side), `fifo` (append, then read at `pos++`), `pred-find`, `pred-filter`, `pred-named` (a std function that takes a predicate, over a table of constant key and value pairs: `slices.IndexFunc`, `firstWhere` / `where(..).toList()`, `Iterator::find` / `filter(..).collect()`; the closure captures the source and only compares it with the key (`!=`, so it always finds the first element); the flow holds the source in a table value, the control holds constants; `pred-named` calls a named function from the closure; Go's `pred-filter` is `n/a`: its std has no filter over a slice) and `constkey` (a set and a get with a constant key over `slots[i].v`).
-- **`alias`** (31 variants): two names for one storage location, each through one mechanism: a reference to a local `local`, one passed into a call `call`, one kept in a container `held`, a reference to a field `field`. In the `set-*` the second name is made inside a called function. In all of them but `set-narrowed` (below, after the `held-*`), a method of `B` keeps the object `o`, the caller writes through `b` and reads `o` (Rust: the objects are `Rc<RefCell<..>>`; only `set-setter` is `n/a` there and in Go):
+- **`alias`** (37 variants): two names for one storage location, each through one mechanism: a reference to a local `local`, one passed into a call `call`, one kept in a container `held`, a reference to a field `field`. In the `set-*` the second name is made inside a called function. In all of them but `set-narrowed` (below, after the `held-*`), a method of `B` keeps the object `o`, the caller writes through `b` and reads `o` (Rust: the objects are `Rc<RefCell<..>>`; only `set-setter` is `n/a` there and in Go):
   - `set-field`: the method sets a field; the control gives it another object.
   - `set-method`: as `set-field`, and the write is a method of `B` too; the control as above.
   - `set-nested`: the method sets a nested field; the control as above.
@@ -793,13 +793,21 @@ Each G28 axis is one mechanism per fixture: a fixture passes through exactly one
   - `set-check`: as `set-field`, with the sink in `check(o)`, a function called after the write (`sink_in: decls`).
   - `set-setter`: as `set-method`, and the method that keeps the object is a setter, `b.current = o` (Dart, `implicit_calls`: `setter`); the control as above.
 
-  In the six `ret-*` a called function returns an object that the caller already has, as it is, and the caller writes through the result and reads the object by its first name (Rust: the function returns its `&mut` argument, or `&mut` of the field; only `ret-getter` is `n/a` there and in Go):
+  In the six `ret-arg` to `ret-getter` a called function returns an object that the caller already has, as it is, and the caller writes through the result and reads the object by its first name (Rust: the function returns its `&mut` argument, or `&mut` of the field; only `ret-getter` is `n/a` there and in Go):
   - `ret-arg`: a function returns its argument; the control's function returns a copy.
   - `ret-other`: as `ret-arg`; the control's function returns a new object made from the value of the argument.
   - `ret-get`: a method of `B` returns its field; the control's method returns a copy of it.
   - `ret-chain`: a function returns what a second function returns, its argument; in the control the inner function returns a copy.
   - `ret-check`: as `ret-arg`, with the sink in `check(o)` (`sink_in: decls`).
   - `ret-getter`: as `ret-get`, with a getter, `b.current` (Dart, `implicit_calls`: `getter`); the control's getter `b.snapshot` returns a copy.
+
+  In the six other `ret-*` a method returns a reference to its receiver, or to a part of it, and the caller writes through what it got (Rust: `&mut`; none is `n/a`). Each takes both types:
+  - `ret-self-drop`: `w` stores its argument in the field `a` and returns its receiver; it is called in a chain, `o.w(K).w(source)`, the result is dropped and `o.a` is read. The control swaps the two arguments, `o.w(source).w(K)`. Go writes `(o.w(K)).w(source)`: the two calls of an unparenthesized chain start at one position, and one site cannot name both.
+  - `ret-self-assign`: as `ret-self-drop`, and the result of the chain is assigned back to `o` (Rust binds it to `r` and reads through `r`).
+  - `ret-self-once`: one call, `o.w(source)`, its result dropped; the control calls `w` on a second object. It is for comparison with `ret-self-drop`: the value is stored by the method, not through the result.
+  - `ret-ensure`: `ensure(k)` returns the entry of a map, making it first if it is not there; `ensure("a").a` is written where `"b"` is already in the map, and the entry `"a"` is read out of the map. The control writes through `ensure("b")`. Both call `ensure("a")` once more before the read, so that the control has the entry too (in the flow it finds the entry and changes nothing).
+  - `ret-last`: a method returns the last element of a list, which is written and read by its index; the control writes through `first()`.
+  - `ret-second`: a method returns references to two fields (Go: two results; Dart: a record; Rust: a tuple); the caller writes through the second and reads the second field; the control writes through the first.
 
   In the nine `new-*` a called function makes one object and lets it out in two places; the caller writes through one and reads the other, and the control reads the object that another call (or, for `new-loop`, another round) made (Dart: plain fields and methods; Rust: the objects are `Rc<RefCell<..>>`; none is `n/a`):
   - `new-store-ret`: the function keeps the new object in a holder and returns it.
@@ -973,7 +981,7 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `depth` | 31 | 31 | 31 |
 | `combo` | 20 | 20 | 20 |
 | `lookup` | 9 | 9 | 9 |
-| `alias` | 31 | 31 | 31 |
+| `alias` | 37 | 37 | 37 |
 | `dyn` | 12 | 12 | 12 |
 | `shared` | 9 | 9 | 9 |
 | `hostdep` | — | 8 | — |
@@ -986,8 +994,8 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `callback` | 6 | 6 | — |
 | `late` | 8 | 7 | 9 |
 | `bystander` | 10 | 10 | 10 |
-| cells | 297 | 272 | 248 |
-| fixtures | 261 | 254 | 231 |
+| cells | 303 | 278 | 254 |
+| fixtures | 267 | 260 | 237 |
 | `n/a` cells | 36 | 18 | 17 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

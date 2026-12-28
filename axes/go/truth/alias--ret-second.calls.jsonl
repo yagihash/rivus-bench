@@ -1,0 +1,4 @@
+{"callee":"fixture.go:11:18 twoInt.pair","fixture":"alias--ret-second","implicit":false,"site":"fixture.go:17:10"}
+{"callee":"fixture.go:11:18 twoInt.pair","fixture":"alias--ret-second","implicit":false,"site":"fixture.go:24:10"}
+{"callee":"fixture.go:33:21 twoString.pair","fixture":"alias--ret-second","implicit":false,"site":"fixture.go:39:10"}
+{"callee":"fixture.go:33:21 twoString.pair","fixture":"alias--ret-second","implicit":false,"site":"fixture.go:46:10"}

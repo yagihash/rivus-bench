@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:14:8 first","fixture":"alias--ret-last","implicit":false,"site":"fixture.rs:35:7"}
+{"callee":"fixture.rs:19:8 last","fixture":"alias--ret-last","implicit":false,"site":"fixture.rs:28:7"}
+{"callee":"fixture.rs:48:8 first","fixture":"alias--ret-last","implicit":false,"site":"fixture.rs:69:7"}
+{"callee":"fixture.rs:53:8 last","fixture":"alias--ret-last","implicit":false,"site":"fixture.rs:62:7"}

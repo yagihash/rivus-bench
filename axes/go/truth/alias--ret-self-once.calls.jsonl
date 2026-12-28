@@ -1,0 +1,4 @@
+{"callee":"fixture.go:32:21 objString.w","fixture":"alias--ret-self-once","implicit":false,"site":"fixture.go:41:2"}
+{"callee":"fixture.go:32:21 objString.w","fixture":"alias--ret-self-once","implicit":false,"site":"fixture.go:49:2"}
+{"callee":"fixture.go:9:18 objInt.w","fixture":"alias--ret-self-once","implicit":false,"site":"fixture.go:18:2"}
+{"callee":"fixture.go:9:18 objInt.w","fixture":"alias--ret-self-once","implicit":false,"site":"fixture.go:26:2"}

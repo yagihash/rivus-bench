@@ -975,6 +975,188 @@
         "mark_{L}(&mut a, {SRC});",
         "{SINK}(a.rest.clone());"
       ]
+    },
+    {
+      "name": "ret-self-drop",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "impl Obj{N} {",
+        "    fn w(&mut self, v: {T}) -> &mut Obj{N} {",
+        "        @@PROBE w|w@@",
+        "        self.a = v;",
+        "        self",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "o.w({K}).w({SRC});",
+        "{SINK}(o.a.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "o.w({SRC}).w({K});",
+        "{SINK}(o.a.clone());"
+      ]
+    },
+    {
+      "name": "ret-self-assign",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "impl Obj{N} {",
+        "    fn w(&mut self, v: {T}) -> &mut Obj{N} {",
+        "        @@PROBE w|w@@",
+        "        self.a = v;",
+        "        self",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let r = o.w({K}).w({SRC});",
+        "{SINK}(r.a.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let r = o.w({SRC}).w({K});",
+        "{SINK}(r.a.clone());"
+      ]
+    },
+    {
+      "name": "ret-self-once",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "impl Obj{N} {",
+        "    fn w(&mut self, v: {T}) -> &mut Obj{N} {",
+        "        @@PROBE w|w@@",
+        "        self.a = v;",
+        "        self",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { a: {K} };",
+        "let mut p = Obj{N} { a: {K2} };",
+        "let _ = &mut p;",
+        "o.w({SRC});",
+        "{SINK}(o.a.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { a: {K} };",
+        "let mut p = Obj{N} { a: {K2} };",
+        "let _ = &mut p;",
+        "p.w({SRC});",
+        "{SINK}(o.a.clone());"
+      ]
+    },
+    {
+      "name": "ret-ensure",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "struct Table{N} {",
+        "    m: std::collections::BTreeMap<&'static str, Obj{N}>,",
+        "}",
+        "",
+        "impl Table{N} {",
+        "    fn ensure(&mut self, k: &'static str) -> &mut Obj{N} {",
+        "        @@PROBE ensure|ensure@@",
+        "        if !self.m.contains_key(k) {",
+        "            self.m.insert(k, Obj{N} { a: {K} });",
+        "        }",
+        "        self.m.get_mut(k).unwrap()",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut t = Table{N} { m: std::collections::BTreeMap::from([(\"b\", Obj{N} { a: {K2} })]) };",
+        "t.ensure(\"a\").a = {SRC};",
+        "t.ensure(\"a\");",
+        "{SINK}(t.m[\"a\"].a.clone());"
+      ],
+      "ctrl": [
+        "let mut t = Table{N} { m: std::collections::BTreeMap::from([(\"b\", Obj{N} { a: {K2} })]) };",
+        "t.ensure(\"b\").a = {SRC};",
+        "t.ensure(\"a\");",
+        "{SINK}(t.m[\"a\"].a.clone());"
+      ]
+    },
+    {
+      "name": "ret-last",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "struct Items{N} {",
+        "    xs: Vec<Obj{N}>,",
+        "}",
+        "",
+        "impl Items{N} {",
+        "    fn first(&mut self) -> &mut Obj{N} {",
+        "        @@PROBE first|first@@",
+        "        self.xs.first_mut().unwrap()",
+        "    }",
+        "",
+        "    fn last(&mut self) -> &mut Obj{N} {",
+        "        @@PROBE last|last@@",
+        "        self.xs.last_mut().unwrap()",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut t = Items{N} { xs: vec![Obj{N} { a: {K} }, Obj{N} { a: {K2} }] };",
+        "t.last().a = {SRC};",
+        "{SINK}(t.xs[1].a.clone());"
+      ],
+      "ctrl": [
+        "let mut t = Items{N} { xs: vec![Obj{N} { a: {K} }, Obj{N} { a: {K2} }] };",
+        "t.first().a = {SRC};",
+        "{SINK}(t.xs[1].a.clone());"
+      ]
+    },
+    {
+      "name": "ret-second",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "struct Two{N} {",
+        "    first: Obj{N},",
+        "    second: Obj{N},",
+        "}",
+        "",
+        "impl Two{N} {",
+        "    fn pair(&mut self) -> (&mut Obj{N}, &mut Obj{N}) {",
+        "        @@PROBE pair|pair@@",
+        "        (&mut self.first, &mut self.second)",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut t = Two{N} { first: Obj{N} { a: {K} }, second: Obj{N} { a: {K2} } };",
+        "let (_, p) = t.pair();",
+        "p.a = {SRC};",
+        "{SINK}(t.second.a.clone());"
+      ],
+      "ctrl": [
+        "let mut t = Two{N} { first: Obj{N} { a: {K} }, second: Obj{N} { a: {K2} } };",
+        "let (p, _) = t.pair();",
+        "p.a = {SRC};",
+        "{SINK}(t.second.a.clone());"
+      ]
     }
   ]
 }
