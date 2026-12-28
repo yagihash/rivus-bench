@@ -104,8 +104,8 @@
     {
       "name": "pair-ret",
       "decls": ["fn mk_{L}() -> (impl Fn({T}), impl Fn() -> {T}) {", "    @@PROBE mk_{L}|mk_{L}@@", "    let v = std::rc::Rc::new(std::cell::RefCell::new(<{T}>::default()));", "    let w = v.clone();", "    let set = move |x: {T}| {", "        @@PROBE closure||@@", "        *w.borrow_mut() = x;", "    };", "    let get = move || {", "        @@PROBE closure||@@", "        v.borrow().clone()", "    };", "    (set, get)", "}"],
-      "flow": ["let a = mk_{L}();", "let b = mk_{L}();", "let set = a.0;", "let get = a.1;", "let set2 = b.0;", "let get2 = b.1;", "set({SRC});", "set2({K});", "{SINK}(get());"],
-      "ctrl": ["let a = mk_{L}();", "let b = mk_{L}();", "let set = a.0;", "let get = a.1;", "let set2 = b.0;", "let get2 = b.1;", "set({SRC});", "set2({K});", "{SINK}(get2());"]
+      "flow": ["let (set, get) = mk_{L}();", "let (set2, get2) = mk_{L}();", "set({SRC});", "set2({K});", "{SINK}(get());"],
+      "ctrl": ["let (set, get) = mk_{L}();", "let (set2, get2) = mk_{L}();", "set({SRC});", "set2({K});", "{SINK}(get2());"]
     },
     {
       "name": "pair-struct",

@@ -641,6 +641,21 @@ let w = |p: fn(i32) -> i32, q| {
 	if _, err := ResolveRust([]byte(mk), nil, []Edge{{Line: 5, Col: 1, Callee: "fixture.rs:1:29 closure"}}); err == nil {
 		t.Error("a name with no let was read as a value")
 	}
+	// a tuple-pattern `let` binds each of its names the same way
+	pair := "let (set, mut get) = mk();\nlet (_, f): (i32, F) = mk();\nset(1);\nget();\nf();\nother();\n"
+	for _, e := range []Edge{{Line: 3, Col: 1}, {Line: 4, Col: 1}, {Line: 5, Col: 1}} {
+		l := e.Line
+		e.Callee = "fixture.rs:1:29 closure"
+		if res, err := ResolveRust([]byte(pair), nil, []Edge{e}); err != nil || res[0].Implicit {
+			t.Errorf("tuple let, line %d: %v %v", l, res, err)
+		}
+	}
+	if _, err := ResolveRust([]byte(pair), nil, []Edge{{Line: 3, Col: 1, Callee: "fixture.rs:9:4 plain"}}); err == nil {
+		t.Error("a tuple let was read as a value for a function item")
+	}
+	if _, err := ResolveRust([]byte(pair), nil, []Edge{{Line: 6, Col: 1, Callee: "fixture.rs:1:29 closure"}}); err == nil {
+		t.Error("a name outside the tuple pattern was read as a value")
+	}
 	// a closure called where it is written
 	iife := "let y = (|x| {\n    p(1);\n})(2);\n"
 	if res, err := ResolveRust([]byte(iife), nil, []Edge{{Line: 1, Col: 9, Callee: "fixture.rs:1:10 closure"}}); err != nil || res[0].Implicit {
