@@ -93,6 +93,11 @@ func indexVariants() []string {
 	for _, w := range []string{"for-fld-lit", "for-fld-vec", "first-fld", "get-fld", "next-fld", "for-elem", "first-elem", "get-elem", "next-elem"} {
 		out = append(out, "param-"+w)
 	}
+	// param-<way>-fld: a field of an element of a parameter, the element taken in one more way: the one with the largest key (max), the
+	// last one removed (pop), by a generic function of the program (generic), the first value of a map (mapval) or a pattern (pattern).
+	for _, w := range []string{"max", "pop", "generic", "mapval", "pattern"} {
+		out = append(out, "param-"+w+"-fld")
+	}
 	// take-<way>: the struct elements of a local container, one taken out in the way the name says (const index, variable index, last,
 	// a loop that stops at the first, after skipping one); the control takes another element.
 	for _, w := range []string{"const", "var", "last", "for", "skip"} {

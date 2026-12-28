@@ -1,0 +1,6 @@
+{"callee":"fixture.go:17:6 maxFldInt","fixture":"index--param-max-fld","implicit":false,"site":"fixture.go:24:7"}
+{"callee":"fixture.go:17:6 maxFldInt","fixture":"index--param-max-fld","implicit":false,"site":"fixture.go:28:7"}
+{"callee":"fixture.go:18:28 func-lit","fixture":"index--param-max-fld","implicit":true,"kind":"std-callback","site":"fixture.go:18:9"}
+{"callee":"fixture.go:36:6 maxFldString","fixture":"index--param-max-fld","implicit":false,"site":"fixture.go:43:13"}
+{"callee":"fixture.go:36:6 maxFldString","fixture":"index--param-max-fld","implicit":false,"site":"fixture.go:47:13"}
+{"callee":"fixture.go:37:28 func-lit","fixture":"index--param-max-fld","implicit":true,"kind":"std-callback","site":"fixture.go:37:9"}

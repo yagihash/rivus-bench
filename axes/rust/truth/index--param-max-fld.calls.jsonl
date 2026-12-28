@@ -1,0 +1,6 @@
+{"callee":"fixture.rs:10:4 max_fld_int","fixture":"index--param-max-fld","implicit":false,"site":"fixture.rs:23:10"}
+{"callee":"fixture.rs:10:4 max_fld_int","fixture":"index--param-max-fld","implicit":false,"site":"fixture.rs:28:10"}
+{"callee":"fixture.rs:12:43 closure","fixture":"index--param-max-fld","implicit":true,"kind":"std-callback","site":"fixture.rs:12:32"}
+{"callee":"fixture.rs:36:4 max_fld_string","fixture":"index--param-max-fld","implicit":false,"site":"fixture.rs:49:17"}
+{"callee":"fixture.rs:36:4 max_fld_string","fixture":"index--param-max-fld","implicit":false,"site":"fixture.rs:54:17"}
+{"callee":"fixture.rs:38:43 closure","fixture":"index--param-max-fld","implicit":true,"kind":"std-callback","site":"fixture.rs:38:32"}

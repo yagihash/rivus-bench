@@ -11,7 +11,7 @@ package truth
 // does not tell the type, so a template that calls the other one gets the wrong entry, and has to use the listed type.
 var rustStdEntries = map[string]string{
 	"collect": "Iterator::collect", "count": "Iterator::count", "fold": "Iterator::fold", "for_each": "Iterator::for_each", "sum": "Iterator::sum",
-	"sort_by": "slice::sort_by", "catch_unwind": "std::panic::catch_unwind", "map": "Option::map", "unwrap_or_else": "Option::unwrap_or_else",
+	"sort_by": "slice::sort_by", "max_by_key": "Iterator::max_by_key", "catch_unwind": "std::panic::catch_unwind", "map": "Option::map", "unwrap_or_else": "Option::unwrap_or_else",
 	"find": "Iterator::find", "any": "Iterator::any", "position": "Iterator::position", "retain": "Vec::retain", "and_modify": "Entry::and_modify",
 	"with": "LocalKey::with", "get_or_insert_with": "Option::get_or_insert_with",
 }
