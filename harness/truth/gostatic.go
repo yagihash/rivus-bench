@@ -197,9 +197,10 @@ func inFunc(f *ast.File, pos token.Pos) bool {
 
 // isReflectValue reports whether e is a reflect.Value as the source makes it: a call of
 // reflect.ValueOf, or of `.MethodByName`, `.Method` or `.Elem` on a reflect.Value, or a local that every assignment
-// in its function sets from such a call. This is the one form of a method call on a std value
-// that has a name here (D2: reflect's Call and CallSlice run the fixture function they are
-// given, so the call reaches std and std calls back); any other value still fails the take.
+// in its function sets from such a call. A method call on such a value has a name here (D2:
+// reflect's Call and CallSlice run the fixture function they are given, so the call reaches std and
+// std calls back), as has one on a local whose declaration writes its std type (writtenType); a
+// method of any other value fails the take.
 func isReflectValue(f *ast.File, e ast.Expr) bool {
 	scope := ast.Node(f) // the function around e: a local of another function with the same name is not the one;
 	// the whole FuncDecl is the scope, so a local of a closure in it counts too: that fails toward stricter

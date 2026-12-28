@@ -52,6 +52,7 @@ var Plan = []PlanAxis{
 	{Axis: "late", Variants: lateVariants(), Langs: []string{"go", "dart", "rust"}, Only: map[string][]string{"timer": {"rust"}, "when-complete": {"go", "rust"}}},
 	{Axis: "bystander", Variants: bystanderVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
+	{Axis: "request", Variants: requestVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -599,4 +600,12 @@ func bystanderVariants() []string {
 // axis, and Rust has no table yet, so they have no cells.
 func depVariants() []string {
 	return []string{"do", "run", "do-own", "run-own"}
+}
+
+// requestVariants are the ways the host of an HTTP request is set after the request, or its URL, is made and before it is sent, Go only:
+// on the request that is then given to a client (rewrite), in the URL of a request written as a literal (literal) and in the Director of a
+// reverse proxy (director). The sink is the host that the RoundTripper of the fixture saw, so nothing goes to the network. The control puts
+// the source in the query, which does not decide where the request goes.
+func requestVariants() []string {
+	return []string{"rewrite", "literal", "director"}
 }

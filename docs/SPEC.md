@@ -112,7 +112,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 - `var-init`: a call in the initializer of a package-level `var`; `stmt` is the value spec.
 - `init-func`: a `func init()`; `site` is its declaration. `import-init`: the `init` of a package the fixture imports; `site` is the import.
 - `tostring`: `String()` (or `Error()`) called from std (`fmt`); `via: std`.
-- `std-callback`: a fixture function that std calls (`sort`, `slices`, `maps`, `errors`, `strings`); `via: std`, `via_entry` the std function. Also the function given to `sync.OnceFunc`, run by a call of the local that holds the result (`f := sync.OnceFunc(..)`, never assigned again, by an assignment or a `range`, and never addressed with `&`); `site` is that call, `via_entry` `sync.OnceFunc`. Also a function that a method of a std value calls, where the value is a local whose declaration writes its type (`var m sync.Map`, `m := sync.Map{}`, `&sync.Map{}`, `new(sync.Map)`, with or without fields set) and that is never assigned again or addressed with `&`; `via_entry` is `<pkg>.<Type>.<Method>` (`sync.Map.Range`). A method of any other value has no name, and the take fails.
+- `std-callback`: a fixture function that std calls (`sort`, `slices`, `maps`, `errors`, `strings`, `net/http`); `via: std`, `via_entry` the std function. Also the function given to `sync.OnceFunc`, run by a call of the local that holds the result (`f := sync.OnceFunc(..)`, never assigned again, by an assignment or a `range`, and never addressed with `&`); `site` is that call, `via_entry` `sync.OnceFunc`. Also a function that a method of a std value calls, where the value is a local whose declaration writes its type (`var m sync.Map`, `m := sync.Map{}`, `&sync.Map{}`, `new(sync.Map)`, with or without fields set) and that is never assigned again or addressed with `&`; `via_entry` is `<pkg>.<Type>.<Method>` (`sync.Map.Range`). That includes a method that calls into the fixture through a value given to the std value: the `RoundTrip` of the transport of a client (`http.Client.Do`), and the `Director` and the `RoundTrip` of a reverse proxy (`httputil.ReverseProxy.ServeHTTP`). A method of any other value has no name, and the take fails; the one exception is `Call` and `CallSlice` of a `reflect.Value` (§8, Go's contexts).
 - `dep-callback`: a function of the fixture that a function of a dependency calls: a module of the module cache, as the vendored ones of §11; `site` is the fixture's call that entered the dependency. The frame right above the callee decides: when std stands between the dependency and the callee, it is not this kind. The row has no `via`.
 
 **Dart** (no `stmt` unless said).
@@ -737,7 +737,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer` and `dep`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer`, `dep` and `request`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -982,6 +982,14 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 
 `do-own` and `run-own` are `do` and `run` with the same code written in the fixture's decls (the names carry the type: `GroupInt`, `RunString`); the flow lines differ from the twin's in those names only, and so do the control lines. In `do` and `run` the call of the closure is one `dep-callback` edge (§3). In the `-own` variants that code is the fixture's, so its calls are explicit rows, and the `defer` of its `run` method is a `defer` edge. Go only here: Dart has these shapes in `hostdep`, and Rust has no table yet, so they have no cells for it, and it is not `n/a`.
 
+**`request` (Go).** The host of an HTTP request is set after the request, or its URL, is made, and the request is sent: does the host that is set reach the place where the request goes? The axis has strings only (`"type": "string"`). The `RoundTripper` of the fixture (`rec`) keeps `req.URL.Host` and answers itself, so nothing goes to the network, and **the sink gets that host**. `s` comes from the source and `k` is a constant. Each variant lists `std-callback` (the calls of `RoundTrip` and of the `Director`). The control sets a field that does not decide where the request goes, `RawQuery`:
+
+| Variant | Flow | Control |
+|---|---|---|
+| `rewrite` | a request of `http.NewRequest`; `req.URL.Host = s`; `client.Do(req)` | `req.URL.RawQuery = s` |
+| `literal` | `u := &url.URL{Host: s, RawQuery: k}`; `client.Do(&http.Request{Method: "GET", URL: u})` | `{Host: k, RawQuery: s}` |
+| `director` | the `Director` of an `httputil.ReverseProxy` sets `req.URL.Host = s`; `ServeHTTP` | `req.URL.RawQuery = s` |
+
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis, or has no table for it yet, as `callback` in Rust). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
 | | Go | Dart | Rust |
@@ -1011,8 +1019,9 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `late` | 8 | 7 | 9 |
 | `bystander` | 10 | 10 | 10 |
 | `dep` | 4 | — | — |
-| cells | 312 | 278 | 254 |
-| fixtures | 276 | 260 | 237 |
+| `request` | 3 | — | — |
+| cells | 315 | 278 | 254 |
+| fixtures | 279 | 260 | 237 |
 | `n/a` cells | 36 | 18 | 17 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
