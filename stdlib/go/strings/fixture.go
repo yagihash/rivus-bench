@@ -355,6 +355,48 @@ func ctrl_1_create_temp_contents() {rt.P("fixture.go:335:6 ctrl_1_create_temp_co
 	sinkString(n[:j])
 }
 
+func flow_replacer_new() {rt.P("fixture.go:358:6 flow_replacer_new")
+	s := sourceString()
+	rp := strings.NewReplacer("b", s)
+	r := rp.Replace("abc")
+	sinkString(r)
+}
+
+func ctrl_1_replacer_new() {rt.P("fixture.go:365:6 ctrl_1_replacer_new")
+	s := "c10"
+	rp := strings.NewReplacer("b", s)
+	r := rp.Replace("abc")
+	sinkString(r)
+}
+
+func flow_replacer_s() {rt.P("fixture.go:372:6 flow_replacer_s")
+	s := sourceString()
+	rp := strings.NewReplacer("r", "R")
+	r := rp.Replace(s)
+	sinkString(r)
+}
+
+func ctrl_1_replacer_s() {rt.P("fixture.go:379:6 ctrl_1_replacer_s")
+	s := "c10"
+	rp := strings.NewReplacer("r", "R")
+	r := rp.Replace(s)
+	sinkString(r)
+}
+
+func flow_replacer_absent() {rt.P("fixture.go:386:6 flow_replacer_absent")
+	s := sourceString()
+	rp := strings.NewReplacer("z", s)
+	r := rp.Replace("abc")
+	sinkString(r)
+}
+
+func ctrl_1_replacer_absent() {rt.P("fixture.go:393:6 ctrl_1_replacer_absent")
+	s := "c10"
+	rp := strings.NewReplacer("z", s)
+	r := rp.Replace("abc")
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_to_upper": flow_to_upper,
 	"ctrl_1_to_upper": ctrl_1_to_upper,
@@ -396,4 +438,10 @@ var flowVariants = map[string]func(){
 	"ctrl_1_create_temp_dir": ctrl_1_create_temp_dir,
 	"flow_create_temp_contents": flow_create_temp_contents,
 	"ctrl_1_create_temp_contents": ctrl_1_create_temp_contents,
+	"flow_replacer_new": flow_replacer_new,
+	"ctrl_1_replacer_new": ctrl_1_replacer_new,
+	"flow_replacer_s": flow_replacer_s,
+	"ctrl_1_replacer_s": ctrl_1_replacer_s,
+	"flow_replacer_absent": flow_replacer_absent,
+	"ctrl_1_replacer_absent": ctrl_1_replacer_absent,
 }

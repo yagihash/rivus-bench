@@ -4,31 +4,32 @@ import (
 	"errors"
 	"fmt"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"net/http"
 	"strconv"
 )
 
-func fixture() {rt.P("fixture.go:10:6 fixture")
+func fixture() {rt.P("fixture.go:11:6 fixture")
 	rt.T(1)
 	rt.T(9)
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flow_new_error() {rt.P("fixture.go:17:6 flow_new_error")
+func flow_new_error() {rt.P("fixture.go:18:6 flow_new_error")
 	s := sourceString()
 	e := errors.New(s)
 	r := e.Error()
 	sinkString(r)
 }
 
-func ctrl_1_new_error() {rt.P("fixture.go:24:6 ctrl_1_new_error")
+func ctrl_1_new_error() {rt.P("fixture.go:25:6 ctrl_1_new_error")
 	s := "c10"
 	e := errors.New(s)
 	r := e.Error()
 	sinkString(r)
 }
 
-func flow_new_prefix() {rt.P("fixture.go:31:6 flow_new_prefix")
+func flow_new_prefix() {rt.P("fixture.go:32:6 flow_new_prefix")
 	s := sourceString()
 	n := len(s)
 	p := s[:n/2]
@@ -37,7 +38,7 @@ func flow_new_prefix() {rt.P("fixture.go:31:6 flow_new_prefix")
 	sinkString(r)
 }
 
-func ctrl_1_new_prefix() {rt.P("fixture.go:40:6 ctrl_1_new_prefix")
+func ctrl_1_new_prefix() {rt.P("fixture.go:41:6 ctrl_1_new_prefix")
 	s := "c10"
 	n := len(s)
 	p := s[:n/2]
@@ -46,7 +47,7 @@ func ctrl_1_new_prefix() {rt.P("fixture.go:40:6 ctrl_1_new_prefix")
 	sinkString(r)
 }
 
-func flow_new_len() {rt.P("fixture.go:49:6 flow_new_len")
+func flow_new_len() {rt.P("fixture.go:50:6 flow_new_len")
 	s := sourceString()
 	e := errors.New(s)
 	m := e.Error()
@@ -54,7 +55,7 @@ func flow_new_len() {rt.P("fixture.go:49:6 flow_new_len")
 	sink(n)
 }
 
-func ctrl_1_new_len() {rt.P("fixture.go:57:6 ctrl_1_new_len")
+func ctrl_1_new_len() {rt.P("fixture.go:58:6 ctrl_1_new_len")
 	s := "c10"
 	e := errors.New(s)
 	m := e.Error()
@@ -62,7 +63,7 @@ func ctrl_1_new_len() {rt.P("fixture.go:57:6 ctrl_1_new_len")
 	sink(n)
 }
 
-func flow_new_const_len() {rt.P("fixture.go:65:6 flow_new_const_len")
+func flow_new_const_len() {rt.P("fixture.go:66:6 flow_new_const_len")
 	s := sourceString()
 	_ = s
 	e := errors.New("k")
@@ -71,7 +72,7 @@ func flow_new_const_len() {rt.P("fixture.go:65:6 flow_new_const_len")
 	sink(n)
 }
 
-func ctrl_1_new_const_len() {rt.P("fixture.go:74:6 ctrl_1_new_const_len")
+func ctrl_1_new_const_len() {rt.P("fixture.go:75:6 ctrl_1_new_const_len")
 	s := "c10"
 	_ = s
 	e := errors.New("k")
@@ -80,7 +81,7 @@ func ctrl_1_new_const_len() {rt.P("fixture.go:74:6 ctrl_1_new_const_len")
 	sink(n)
 }
 
-func flow_errorf_wrap() {rt.P("fixture.go:83:6 flow_errorf_wrap")
+func flow_errorf_wrap() {rt.P("fixture.go:84:6 flow_errorf_wrap")
 	s := sourceString()
 	inner := errors.New(s)
 	e := fmt.Errorf("op: %w", inner)
@@ -88,7 +89,7 @@ func flow_errorf_wrap() {rt.P("fixture.go:83:6 flow_errorf_wrap")
 	sinkString(r)
 }
 
-func ctrl_1_errorf_wrap() {rt.P("fixture.go:91:6 ctrl_1_errorf_wrap")
+func ctrl_1_errorf_wrap() {rt.P("fixture.go:92:6 ctrl_1_errorf_wrap")
 	s := "c10"
 	inner := errors.New(s)
 	e := fmt.Errorf("op: %w", inner)
@@ -96,7 +97,7 @@ func ctrl_1_errorf_wrap() {rt.P("fixture.go:91:6 ctrl_1_errorf_wrap")
 	sinkString(r)
 }
 
-func flow_errorf_len() {rt.P("fixture.go:99:6 flow_errorf_len")
+func flow_errorf_len() {rt.P("fixture.go:100:6 flow_errorf_len")
 	s := sourceString()
 	inner := errors.New(s)
 	e := fmt.Errorf("op: %w", inner)
@@ -105,7 +106,7 @@ func flow_errorf_len() {rt.P("fixture.go:99:6 flow_errorf_len")
 	sink(n)
 }
 
-func ctrl_1_errorf_len() {rt.P("fixture.go:108:6 ctrl_1_errorf_len")
+func ctrl_1_errorf_len() {rt.P("fixture.go:109:6 ctrl_1_errorf_len")
 	s := "c10"
 	inner := errors.New(s)
 	e := fmt.Errorf("op: %w", inner)
@@ -114,7 +115,7 @@ func ctrl_1_errorf_len() {rt.P("fixture.go:108:6 ctrl_1_errorf_len")
 	sink(n)
 }
 
-func flow_unwrap_wrapped() {rt.P("fixture.go:117:6 flow_unwrap_wrapped")
+func flow_unwrap_wrapped() {rt.P("fixture.go:118:6 flow_unwrap_wrapped")
 	s := sourceString()
 	inner := errors.New(s)
 	e := fmt.Errorf("op: %w", inner)
@@ -123,7 +124,7 @@ func flow_unwrap_wrapped() {rt.P("fixture.go:117:6 flow_unwrap_wrapped")
 	sinkString(r)
 }
 
-func ctrl_1_unwrap_wrapped() {rt.P("fixture.go:126:6 ctrl_1_unwrap_wrapped")
+func ctrl_1_unwrap_wrapped() {rt.P("fixture.go:127:6 ctrl_1_unwrap_wrapped")
 	s := "c10"
 	inner := errors.New(s)
 	e := fmt.Errorf("op: %w", inner)
@@ -132,7 +133,7 @@ func ctrl_1_unwrap_wrapped() {rt.P("fixture.go:126:6 ctrl_1_unwrap_wrapped")
 	sinkString(r)
 }
 
-func flow_unwrap_plain() {rt.P("fixture.go:135:6 flow_unwrap_plain")
+func flow_unwrap_plain() {rt.P("fixture.go:136:6 flow_unwrap_plain")
 	s := sourceString()
 	e := errors.New(s)
 	u := errors.Unwrap(e)
@@ -143,7 +144,7 @@ func flow_unwrap_plain() {rt.P("fixture.go:135:6 flow_unwrap_plain")
 	sink(n)
 }
 
-func ctrl_1_unwrap_plain() {rt.P("fixture.go:146:6 ctrl_1_unwrap_plain")
+func ctrl_1_unwrap_plain() {rt.P("fixture.go:147:6 ctrl_1_unwrap_plain")
 	s := "c10"
 	e := errors.New(s)
 	u := errors.Unwrap(e)
@@ -154,7 +155,7 @@ func ctrl_1_unwrap_plain() {rt.P("fixture.go:146:6 ctrl_1_unwrap_plain")
 	sink(n)
 }
 
-func flow_join_first() {rt.P("fixture.go:157:6 flow_join_first")
+func flow_join_first() {rt.P("fixture.go:158:6 flow_join_first")
 	s := sourceString()
 	a := errors.New(s)
 	b := errors.New("k")
@@ -163,7 +164,7 @@ func flow_join_first() {rt.P("fixture.go:157:6 flow_join_first")
 	sinkString(r)
 }
 
-func ctrl_1_join_first() {rt.P("fixture.go:166:6 ctrl_1_join_first")
+func ctrl_1_join_first() {rt.P("fixture.go:167:6 ctrl_1_join_first")
 	s := "c10"
 	a := errors.New(s)
 	b := errors.New("k")
@@ -172,7 +173,7 @@ func ctrl_1_join_first() {rt.P("fixture.go:166:6 ctrl_1_join_first")
 	sinkString(r)
 }
 
-func flow_join_second() {rt.P("fixture.go:175:6 flow_join_second")
+func flow_join_second() {rt.P("fixture.go:176:6 flow_join_second")
 	s := sourceString()
 	a := errors.New("k")
 	b := errors.New(s)
@@ -181,7 +182,7 @@ func flow_join_second() {rt.P("fixture.go:175:6 flow_join_second")
 	sinkString(r)
 }
 
-func ctrl_1_join_second() {rt.P("fixture.go:184:6 ctrl_1_join_second")
+func ctrl_1_join_second() {rt.P("fixture.go:185:6 ctrl_1_join_second")
 	s := "c10"
 	a := errors.New("k")
 	b := errors.New(s)
@@ -190,7 +191,7 @@ func ctrl_1_join_second() {rt.P("fixture.go:184:6 ctrl_1_join_second")
 	sinkString(r)
 }
 
-func flow_is_sentinel() {rt.P("fixture.go:193:6 flow_is_sentinel")
+func flow_is_sentinel() {rt.P("fixture.go:194:6 flow_is_sentinel")
 	s := sourceString()
 	target := errors.New(s)
 	e := fmt.Errorf("op: %w", target)
@@ -202,7 +203,7 @@ func flow_is_sentinel() {rt.P("fixture.go:193:6 flow_is_sentinel")
 	sink(n)
 }
 
-func ctrl_1_is_sentinel() {rt.P("fixture.go:205:6 ctrl_1_is_sentinel")
+func ctrl_1_is_sentinel() {rt.P("fixture.go:206:6 ctrl_1_is_sentinel")
 	s := "c10"
 	target := errors.New(s)
 	e := fmt.Errorf("op: %w", target)
@@ -214,7 +215,7 @@ func ctrl_1_is_sentinel() {rt.P("fixture.go:205:6 ctrl_1_is_sentinel")
 	sink(n)
 }
 
-func flow_is_other() {rt.P("fixture.go:217:6 flow_is_other")
+func flow_is_other() {rt.P("fixture.go:218:6 flow_is_other")
 	s := sourceString()
 	e := errors.New(s)
 	t := errors.New("k")
@@ -226,7 +227,7 @@ func flow_is_other() {rt.P("fixture.go:217:6 flow_is_other")
 	sink(n)
 }
 
-func ctrl_1_is_other() {rt.P("fixture.go:229:6 ctrl_1_is_other")
+func ctrl_1_is_other() {rt.P("fixture.go:230:6 ctrl_1_is_other")
 	s := "c10"
 	e := errors.New(s)
 	t := errors.New("k")
@@ -238,7 +239,7 @@ func ctrl_1_is_other() {rt.P("fixture.go:229:6 ctrl_1_is_other")
 	sink(n)
 }
 
-func flow_as_type() {rt.P("fixture.go:241:6 flow_as_type")
+func flow_as_type() {rt.P("fixture.go:242:6 flow_as_type")
 	s := sourceString()
 	_, err := strconv.Atoi(s)
 	var ne *strconv.NumError
@@ -250,7 +251,7 @@ func flow_as_type() {rt.P("fixture.go:241:6 flow_as_type")
 	sink(n)
 }
 
-func ctrl_1_as_type() {rt.P("fixture.go:253:6 ctrl_1_as_type")
+func ctrl_1_as_type() {rt.P("fixture.go:254:6 ctrl_1_as_type")
 	s := "c10"
 	_, err := strconv.Atoi(s)
 	var ne *strconv.NumError
@@ -262,21 +263,21 @@ func ctrl_1_as_type() {rt.P("fixture.go:253:6 ctrl_1_as_type")
 	sink(n)
 }
 
-func flow_parseint_err() {rt.P("fixture.go:265:6 flow_parseint_err")
+func flow_parseint_err() {rt.P("fixture.go:266:6 flow_parseint_err")
 	s := sourceString()
 	_, err := strconv.ParseInt(s, 10, 64)
 	r := err.Error()
 	sinkString(r)
 }
 
-func ctrl_1_parseint_err() {rt.P("fixture.go:272:6 ctrl_1_parseint_err")
+func ctrl_1_parseint_err() {rt.P("fixture.go:273:6 ctrl_1_parseint_err")
 	s := "c10"
 	_, err := strconv.ParseInt(s, 10, 64)
 	r := err.Error()
 	sinkString(r)
 }
 
-func flow_parseint_cause() {rt.P("fixture.go:279:6 flow_parseint_cause")
+func flow_parseint_cause() {rt.P("fixture.go:280:6 flow_parseint_cause")
 	s := sourceString()
 	_, err := strconv.ParseInt(s, 10, 64)
 	u := errors.Unwrap(err)
@@ -284,9 +285,85 @@ func flow_parseint_cause() {rt.P("fixture.go:279:6 flow_parseint_cause")
 	sinkString(r)
 }
 
-func ctrl_1_parseint_cause() {rt.P("fixture.go:287:6 ctrl_1_parseint_cause")
+func ctrl_1_parseint_cause() {rt.P("fixture.go:288:6 ctrl_1_parseint_cause")
 	s := "c10"
 	_, err := strconv.ParseInt(s, 10, 64)
+	u := errors.Unwrap(err)
+	r := u.Error()
+	sinkString(r)
+}
+
+func flow_client_get_url() {rt.P("fixture.go:296:6 flow_client_get_url")
+	s := sourceString()
+	_, err := (&http.Client{}).Get("x://h/" + s)
+	r := err.Error()
+	sinkString(r)
+}
+
+func ctrl_1_client_get_url() {rt.P("fixture.go:303:6 ctrl_1_client_get_url")
+	s := "c10"
+	_, err := (&http.Client{}).Get("x://h/" + s)
+	r := err.Error()
+	sinkString(r)
+}
+
+func flow_client_get_cause() {rt.P("fixture.go:310:6 flow_client_get_cause")
+	s := sourceString()
+	_, err := (&http.Client{}).Get("x://h/" + s)
+	u := errors.Unwrap(err)
+	r := u.Error()
+	sinkString(r)
+}
+
+func ctrl_1_client_get_cause() {rt.P("fixture.go:318:6 ctrl_1_client_get_cause")
+	s := "c10"
+	_, err := (&http.Client{}).Get("x://h/" + s)
+	u := errors.Unwrap(err)
+	r := u.Error()
+	sinkString(r)
+}
+
+func flow_client_do_url() {rt.P("fixture.go:326:6 flow_client_do_url")
+	s := sourceString()
+	req, err := http.NewRequest(http.MethodGet, "x://h/"+s, nil)
+	if err != nil {
+		panic(err)
+	}
+	_, err = (&http.Client{}).Do(req)
+	r := err.Error()
+	sinkString(r)
+}
+
+func ctrl_1_client_do_url() {rt.P("fixture.go:337:6 ctrl_1_client_do_url")
+	s := "c10"
+	req, err := http.NewRequest(http.MethodGet, "x://h/"+s, nil)
+	if err != nil {
+		panic(err)
+	}
+	_, err = (&http.Client{}).Do(req)
+	r := err.Error()
+	sinkString(r)
+}
+
+func flow_client_do_cause() {rt.P("fixture.go:348:6 flow_client_do_cause")
+	s := sourceString()
+	req, err := http.NewRequest(http.MethodGet, "x://h/"+s, nil)
+	if err != nil {
+		panic(err)
+	}
+	_, err = (&http.Client{}).Do(req)
+	u := errors.Unwrap(err)
+	r := u.Error()
+	sinkString(r)
+}
+
+func ctrl_1_client_do_cause() {rt.P("fixture.go:360:6 ctrl_1_client_do_cause")
+	s := "c10"
+	req, err := http.NewRequest(http.MethodGet, "x://h/"+s, nil)
+	if err != nil {
+		panic(err)
+	}
+	_, err = (&http.Client{}).Do(req)
 	u := errors.Unwrap(err)
 	r := u.Error()
 	sinkString(r)
@@ -323,4 +400,12 @@ var flowVariants = map[string]func(){
 	"ctrl_1_parseint_err": ctrl_1_parseint_err,
 	"flow_parseint_cause": flow_parseint_cause,
 	"ctrl_1_parseint_cause": ctrl_1_parseint_cause,
+	"flow_client_get_url": flow_client_get_url,
+	"ctrl_1_client_get_url": ctrl_1_client_get_url,
+	"flow_client_get_cause": flow_client_get_cause,
+	"ctrl_1_client_get_cause": ctrl_1_client_get_cause,
+	"flow_client_do_url": flow_client_do_url,
+	"ctrl_1_client_do_url": ctrl_1_client_do_url,
+	"flow_client_do_cause": flow_client_do_cause,
+	"ctrl_1_client_do_cause": ctrl_1_client_do_cause,
 }
