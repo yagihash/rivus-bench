@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:16 JobInt.run","fixture":"late--method-task","implicit":false,"site":"fixture.dart:22:18"}
+{"callee":"fixture.dart:10:16 JobInt.run","fixture":"late--method-task","implicit":false,"site":"fixture.dart:33:18"}
+{"callee":"fixture.dart:41:3 JobString","derived":"static","fixture":"late--method-task","implicit":false,"site":"fixture.dart:52:13"}
+{"callee":"fixture.dart:41:3 JobString","derived":"static","fixture":"late--method-task","implicit":false,"site":"fixture.dart:53:13"}
+{"callee":"fixture.dart:41:3 JobString","derived":"static","fixture":"late--method-task","implicit":false,"site":"fixture.dart:63:13"}
+{"callee":"fixture.dart:41:3 JobString","derived":"static","fixture":"late--method-task","implicit":false,"site":"fixture.dart:64:13"}
+{"callee":"fixture.dart:43:16 JobString.run","fixture":"late--method-task","implicit":false,"site":"fixture.dart:55:18"}
+{"callee":"fixture.dart:43:16 JobString.run","fixture":"late--method-task","implicit":false,"site":"fixture.dart:66:18"}
+{"callee":"fixture.dart:8:3 JobInt","derived":"static","fixture":"late--method-task","implicit":false,"site":"fixture.dart:19:13"}
+{"callee":"fixture.dart:8:3 JobInt","derived":"static","fixture":"late--method-task","implicit":false,"site":"fixture.dart:20:13"}
+{"callee":"fixture.dart:8:3 JobInt","derived":"static","fixture":"late--method-task","implicit":false,"site":"fixture.dart:30:13"}
+{"callee":"fixture.dart:8:3 JobInt","derived":"static","fixture":"late--method-task","implicit":false,"site":"fixture.dart:31:13"}

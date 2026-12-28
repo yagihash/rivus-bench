@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:11:37 closure","fixture":"late--task","implicit":true,"kind":"thread-spawn","site":"fixture.rs:11:13"}
+{"callee":"fixture.rs:27:37 closure","fixture":"late--task","implicit":true,"kind":"thread-spawn","site":"fixture.rs:27:13"}
+{"callee":"fixture.rs:43:37 closure","fixture":"late--task","implicit":true,"kind":"thread-spawn","site":"fixture.rs:43:13"}
+{"callee":"fixture.rs:59:37 closure","fixture":"late--task","implicit":true,"kind":"thread-spawn","site":"fixture.rs:59:13"}

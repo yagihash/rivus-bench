@@ -1,0 +1,12 @@
+{
+  "axis": "late",
+  "variants": [
+    {"name": "task", "imports": ["dart:async"], "flow": ["var s = {K};", "var y = {K};", "final gate = Completer<void>();", "final done = () async {", "  @@PROBE func-lit|()@@", "  await gate.future;", "  {SINK}(s);", "}();", "s = {SRC};", "gate.complete();", "await done;"], "ctrl": ["var s = {K};", "var y = {K};", "final gate = Completer<void>();", "final done = () async {", "  @@PROBE func-lit|()@@", "  await gate.future;", "  {SINK}(s);", "}();", "y = {SRC};", "gate.complete();", "await done;"]},
+    {"name": "method-task", "sink_in": "decls", "imports": ["dart:async"], "decls": ["class Job{N} {", "  {T} a;", "  Job{N}(this.a);", "", "  Future<void> run(Future<void> gate) async {", "    @@PROBE Job{N}.run|run@@", "    await gate;", "    {SINK}(a);", "  }", "}"], "flow": ["final o = Job{N}({K});", "final q = Job{N}({K});", "final gate = Completer<void>();", "final done = o.run(gate.future);", "o.a = {SRC};", "gate.complete();", "await done;"], "ctrl": ["final o = Job{N}({K});", "final q = Job{N}({K});", "final gate = Completer<void>();", "final done = o.run(gate.future);", "q.a = {SRC};", "gate.complete();", "await done;"]},
+    {"name": "once", "n_a": "n/a: no wrapper in the standard library runs a function once"},
+    {"name": "cleanup", "decls": ["class Box{N} {", "  {T} a;", "  Box{N}(this.a);", "}"], "flow": ["final o = Box{N}({K});", "final q = Box{N}({K});", "final register = (Box{N} b) {", "  @@PROBE func-lit|(Box{N} b)@@", "  return () {", "    @@PROBE func-lit|()@@", "    {SINK}(b.a);", "  };", "};", "final cleanup = register(o);", "o.a = {SRC};", "cleanup();"], "ctrl": ["final o = Box{N}({K});", "final q = Box{N}({K});", "final register = (Box{N} b) {", "  @@PROBE func-lit|(Box{N} b)@@", "  return () {", "    @@PROBE func-lit|()@@", "    {SINK}(b.a);", "  };", "};", "final cleanup = register(o);", "q.a = {SRC};", "cleanup();"]},
+    {"name": "local-fn", "flow": ["var s = {K};", "var y = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  {SINK}(s);", "};", "s = {SRC};", "f();"], "ctrl": ["var s = {K};", "var y = {K};", "final f = () {", "  @@PROBE func-lit|()@@", "  {SINK}(s);", "};", "y = {SRC};", "f();"]},
+    {"name": "finally", "flow": ["var s = {K};", "var y = {K};", "try {", "  s = {SRC};", "} finally {", "  {SINK}(s);", "}"], "ctrl": ["var s = {K};", "var y = {K};", "try {", "  y = {SRC};", "} finally {", "  {SINK}(s);", "}"]},
+    {"name": "drop", "n_a": "n/a: no destructor"}
+  ]
+}

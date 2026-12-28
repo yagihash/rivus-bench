@@ -5,6 +5,9 @@
     {"name": "method-task", "implicit_calls": ["go"], "sink_in": "decls", "decls": ["type job{N} struct{ a {T} }", "func (j *job{N}) run(gate, done chan struct{}) {", "\t<-gate", "\t{SINK}(j.a)", "\tclose(done)", "}"], "flow": ["o, p := &job{N}{a: {K}}, &job{N}{a: {K}}", "_ = p", "gate, done := make(chan struct{}), make(chan struct{})", "go o.run(gate, done)", "o.a = {SRC}", "close(gate)", "<-done"], "ctrl": ["o, p := &job{N}{a: {K}}, &job{N}{a: {K}}", "_ = p", "gate, done := make(chan struct{}), make(chan struct{})", "go o.run(gate, done)", "p.a = {SRC}", "close(gate)", "<-done"]},
     {"name": "once", "implicit_calls": ["std-callback"], "imports": ["sync"], "flow": ["s, t := {K}, {K}", "_ = t", "f := sync.OnceFunc(func() {", "\t{SINK}(s)", "})", "s = {SRC}", "f()"], "ctrl": ["s, t := {K}, {K}", "_ = t", "f := sync.OnceFunc(func() {", "\t{SINK}(s)", "})", "t = {SRC}", "f()"]},
     {"name": "cleanup", "decls": ["type box{N} struct{ a {T} }"], "flow": ["o, p := &box{N}{a: {K}}, &box{N}{a: {K}}", "_ = p", "register := func(b *box{N}) func() {", "\treturn func() {", "\t\t{SINK}(b.a)", "\t}", "}", "cleanup := register(o)", "o.a = {SRC}", "cleanup()"], "ctrl": ["o, p := &box{N}{a: {K}}, &box{N}{a: {K}}", "_ = p", "register := func(b *box{N}) func() {", "\treturn func() {", "\t\t{SINK}(b.a)", "\t}", "}", "cleanup := register(o)", "p.a = {SRC}", "cleanup()"]},
-    {"name": "local-fn", "flow": ["s, t := {K}, {K}", "_ = t", "f := func() {", "\t{SINK}(s)", "}", "s = {SRC}", "f()"], "ctrl": ["s, t := {K}, {K}", "_ = t", "f := func() {", "\t{SINK}(s)", "}", "t = {SRC}", "f()"]}
+    {"name": "local-fn", "flow": ["s, t := {K}, {K}", "_ = t", "f := func() {", "\t{SINK}(s)", "}", "s = {SRC}", "f()"], "ctrl": ["s, t := {K}, {K}", "_ = t", "f := func() {", "\t{SINK}(s)", "}", "t = {SRC}", "f()"]},
+    {"name": "finally", "n_a": "n/a: no finally; defer is an axis of its own"},
+    {"name": "when-complete", "n_a": "n/a: no future with combinators"},
+    {"name": "drop", "n_a": "n/a: no destructor"}
   ]
 }

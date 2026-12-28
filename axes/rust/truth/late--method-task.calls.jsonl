@@ -1,0 +1,8 @@
+{"callee":"fixture.rs:10:8 run","fixture":"late--method-task","implicit":false,"site":"fixture.rs:25:16"}
+{"callee":"fixture.rs:10:8 run","fixture":"late--method-task","implicit":false,"site":"fixture.rs:40:16"}
+{"callee":"fixture.rs:23:37 closure","fixture":"late--method-task","implicit":true,"kind":"thread-spawn","site":"fixture.rs:23:13"}
+{"callee":"fixture.rs:38:37 closure","fixture":"late--method-task","implicit":true,"kind":"thread-spawn","site":"fixture.rs:38:13"}
+{"callee":"fixture.rs:52:8 run","fixture":"late--method-task","implicit":false,"site":"fixture.rs:67:16"}
+{"callee":"fixture.rs:52:8 run","fixture":"late--method-task","implicit":false,"site":"fixture.rs:82:16"}
+{"callee":"fixture.rs:65:37 closure","fixture":"late--method-task","implicit":true,"kind":"thread-spawn","site":"fixture.rs:65:13"}
+{"callee":"fixture.rs:80:37 closure","fixture":"late--method-task","implicit":true,"kind":"thread-spawn","site":"fixture.rs:80:13"}
