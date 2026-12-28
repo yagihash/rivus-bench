@@ -46,6 +46,9 @@ var constructs = map[string]func(ast.Node) bool{
 	"tostring": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok }, // the std call that formats
 	// a method or function of the fixture that a std function calls back (errors.Is calling Is and Unwrap, sort.Slice calling its comparator)
 	"std-callback": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },
+	// a function of the fixture that a dependency calls; the site is the call of the fixture that entered the dependency, and the
+	// runtime says who called (via "dep"). Only this kind claims such a call, and it claims no other.
+	"dep-callback": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },
 	"range-func":   func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
 	"go":           func(n ast.Node) bool { _, ok := n.(*ast.GoStmt); return ok },    // the go statement that starts the goroutine
 	// the runtime runs deferred calls where the function exits: a return statement, the
@@ -322,6 +325,9 @@ func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool)
 				if (k == "defer") != (e.Stmt != 0) || initKinds[k] != e.Init {
 					continue // only a deferred call is the "defer" kind, and every one has its statement; only the package initialization makes the init kinds
 				}
+				if (k == "dep-callback") != (e.Via == "dep") {
+					continue
+				}
 				for _, n := range onLine {
 					if constructs[k](n) {
 						cand, ks = append(cand, n), append(ks, k)
@@ -346,7 +352,9 @@ func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool)
 			}
 			madeBy[k] = c
 		}
-		if e.Via != "" { // from the source, never from the stack frames (§2.3)
+		if e.Via == "dep" {
+			r.Via = "" // the kind says it: the row has no via (docs/SPEC.md §3)
+		} else if e.Via != "" { // from the source, never from the stack frames (§2.3)
 			if r.ViaEntry, err = goViaEntry(f, cand[0]); err != nil {
 				return nil, fmt.Errorf("%s: %w", at, err)
 			}
