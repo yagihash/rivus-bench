@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.72.0](https://github.com/yagihash/rivus-bench/compare/v0.71.0...v0.72.0) - 2026-12-28
+
+### Other changes
+- feat(axes): defer axis, a deferred function that reads a later value (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1152
+- feat(axes): defer--direct, a deferred sink call (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1154
+
 ## [v0.71.0](https://github.com/yagihash/rivus-bench/compare/v0.70.0...v0.71.0) - 2026-12-26
 
 ### Bug Fixes
