@@ -60,6 +60,9 @@ func goViaEntry(f *ast.File, n ast.Node) (string, error) {
 	if !ok {
 		return "", fmt.Errorf("the std function is not called here (write the range expression as a call such as slices.Values(s))")
 	}
+	if isOnceFunc(f, c.Fun) {
+		return "sync.OnceFunc", nil
+	}
 	sel, ok := c.Fun.(*ast.SelectorExpr)
 	if !ok {
 		return "", fmt.Errorf("the std function is not written as pkg.Func")
@@ -72,6 +75,42 @@ func goViaEntry(f *ast.File, n ast.Node) (string, error) {
 		return "", fmt.Errorf("the std function is not written as pkg.Func with pkg an import (a method of a value has no static name here: call a function of a package)")
 	}
 	return id.Name + "." + sel.Sel.Name, nil
+}
+
+// isOnceFunc reports whether e is a local declared as `f := sync.OnceFunc(..)` and never assigned again: a call of it
+// is the call that reaches std, which runs the function sync.OnceFunc was given.
+func isOnceFunc(f *ast.File, e ast.Expr) bool {
+	id, ok := e.(*ast.Ident)
+	if !ok || id.Obj == nil || !importNames(f)["sync"] {
+		return false
+	}
+	decl, ok := id.Obj.Decl.(*ast.AssignStmt)
+	if !ok || len(decl.Lhs) != 1 || len(decl.Rhs) != 1 {
+		return false
+	}
+	c, ok := decl.Rhs[0].(*ast.CallExpr)
+	if !ok {
+		return false
+	}
+	sel, ok := c.Fun.(*ast.SelectorExpr)
+	if !ok || sel.Sel.Name != "OnceFunc" {
+		return false
+	}
+	if pkg, ok := sel.X.(*ast.Ident); !ok || pkg.Name != "sync" || pkg.Obj != nil {
+		return false
+	}
+	once := true
+	ast.Inspect(f, func(n ast.Node) bool {
+		if s, ok := n.(*ast.AssignStmt); ok && s != decl {
+			for _, l := range s.Lhs {
+				if other, ok := l.(*ast.Ident); ok && other.Obj == id.Obj {
+					once = false
+				}
+			}
+		}
+		return true
+	})
+	return once
 }
 
 // isReflectValue reports whether e is a reflect.Value as the source makes it: a call of

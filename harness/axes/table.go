@@ -49,6 +49,7 @@ var Plan = []PlanAxis{
 	{Axis: "writer", Variants: writerVariants(), Langs: []string{"go"}},
 	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
 	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}},
+	{Axis: "late", Variants: lateVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -529,4 +530,14 @@ func deferVariants() []string {
 // table yet, so it has no cells. Go's (*sync.Map).Range is not a variant: the take names no std method of a value.
 func callbackVariants() []string {
 	return []string{"slice-pred", "sort", "fold", "mapval", "mapkey"}
+}
+
+// lateVariants are the ways a function is registered or started before the variable that it reads is assigned, and runs after that: a
+// goroutine that waits on a gate (task), a method started the same way (method-task), a sync.OnceFunc (once), a cleanup that a function
+// returns and that is called later (cleanup) and a local closure (local-fn). The gate makes the assignment come before the read in every
+// run. The control assigns the source to a second variable or object, which the function does not read. Dart and Rust have no table yet, so
+// they have no cells. A time.AfterFunc callback is not a variant: its goroutine has no frame of the fixture and no go statement, so the
+// take records no call of it. The deferred forms are in the defer axis.
+func lateVariants() []string {
+	return []string{"task", "method-task", "once", "cleanup", "local-fn"}
 }
