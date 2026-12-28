@@ -1,0 +1,2 @@
+{"axis":"writer","fixture":"writer--csv","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--csv--string","sink":"fixture.go:29:2","source":"fixture.go:26:7","type":"string","variant":"csv"}
+{"axis":"writer","fixture":"writer--csv","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--csv--string","sink":"fixture.go:19:2","source":"fixture.go:16:7","type":"string","variant":"csv"}

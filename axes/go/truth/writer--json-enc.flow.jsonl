@@ -1,0 +1,2 @@
+{"axis":"writer","fixture":"writer--json-enc","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--json-enc--string","sink":"fixture.go:27:2","source":"fixture.go:25:7","type":"string","variant":"json-enc"}
+{"axis":"writer","fixture":"writer--json-enc","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--json-enc--string","sink":"fixture.go:18:2","source":"fixture.go:16:7","type":"string","variant":"json-enc"}
