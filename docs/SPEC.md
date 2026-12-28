@@ -893,6 +893,7 @@ In the two `branch-*` variants the condition is one that a tool cannot decide (`
 | `before` | `x` holds `s` before READ(`x`); `y = k` after it | `x = k` after it |
 | `early-return` | READ(`x`); `x = s`; one path returns before `x = k` | no path returns |
 | `panic` | as `overwrite`, then a panic that an outer deferred function recovers | `x = k` before the panic |
+| `recover` | a deferred function sinks what `recover()` returns, the value of the pair function's own `panic(s)` | `panic(k)` |
 | `loop` | as `overwrite`, in a loop body: each `defer` reads its iteration's variable | `x = k` in the body |
 | `named-result` | a deferred function sets the named result from the variable, assigned `s` after the `defer`; the caller sinks the result | it sets the result from its argument |
 | `field` | READ(`o.a`); `o.a = s` | `o.b = s` |
@@ -957,11 +958,11 @@ The goroutines of Go's `task` and `method-task` list `go`, `once` lists `std-cal
 | `stream` | — | 4 | — |
 | `options` | 14 | — | — |
 | `writer` | 13 | — | — |
-| `defer` | 16 | — | — |
+| `defer` | 17 | — | — |
 | `callback` | 5 | 5 | — |
 | `late` | 8 | 7 | 9 |
-| cells | 279 | 255 | 232 |
-| fixtures | 251 | 238 | 221 |
+| cells | 280 | 255 | 232 |
+| fixtures | 252 | 238 | 221 |
 | `n/a` cells | 28 | 17 | 11 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
