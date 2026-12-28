@@ -1,5 +1,35 @@
 # Changelog
 
+## [v0.73.0](https://github.com/yagihash/rivus-bench/compare/v0.72.0...v0.73.0) - 2026-12-28
+
+### Features
+- feat(axes): index, a field of a parameter's element in five more ways by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1157
+- feat(axes): callback axis, a std callback that reads its element by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1158
+- feat(axes): late axis for Dart and Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1160
+- feat(axes): defer--recover, the value of a panic read by the deferred function (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1161
+- feat(axes): index, a value put into a map and taken out by its key by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1162
+- feat(stdlib): sync.Map, http.Header, HashSet, VecDeque and BinaryHeap rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1164
+- feat(axes): callback--syncmap, and a name for a std value's method (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1165
+- feat(axes): alias, a write through a returned pointer (Go, Dart, Rust) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1169
+- feat(harness): Go calls that a dependency makes, and a second vendored module by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1172
+- feat(axes): dep axis, a function that a dependency calls (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1173
+- feat(axes): writer, a writer that wraps another one (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1174
+- feat(axes): field, a generic box behind an interface and embedded by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1176
+- feat(stdlib): errors of http.Client and strings.Replacer (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1177
+- feat(axes): chan axis, a reply that comes back over a channel (Go, Rust) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1178
+### Bug Fixes
+- fix(axes): index--param-max-fld takes the second element by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1163
+- fix(harness): the Go take fails on a call that std makes on its own goroutine by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1170
+- fix(harness): the Dart take fails on a callback std runs from the loop by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1171
+### Other changes
+- docs(axes): correct four sentences on the defer axis by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1155
+- feat(axes): late axis, function registered before assignment (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1159
+- fix(axes): index--param-max-fld has the largest key in the middle by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1166
+- feat(axes): bystander axis, an unrelated type that implements a std interface by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1167
+- fix(axes): bystander--text reads the text back as a program would by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1168
+- feat(axes): request axis, a request changed before it is sent (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1175
+- feat(axes): closure, two closures over one variable (Go, Dart, Rust) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1179
+
 ## [v0.72.0](https://github.com/yagihash/rivus-bench/compare/v0.71.0...v0.72.0) - 2026-12-28
 
 ### Other changes
