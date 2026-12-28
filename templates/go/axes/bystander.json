@@ -9,7 +9,7 @@
     {"name": "stream-alone", "n_a": "n/a: Go's std has no stream type that a type can implement or extend"},
     {"name": "list", "n_a": "n/a: Go has no base class for a list to extend"},
     {"name": "list-alone", "n_a": "n/a: Go has no base class for a list to extend"},
-    {"name": "dyn-recv", "n_a": "n/a: Go has no dynamic receiver: a method is selected on the static type of its receiver"},
-    {"name": "dyn-recv-alone", "n_a": "n/a: Go has no dynamic receiver: a method is selected on the static type of its receiver"}
+    {"name": "dyn-recv", "n_a": "n/a: Go has no dynamic receiver: a member cannot be read from a receiver whose static type does not declare it"},
+    {"name": "dyn-recv-alone", "n_a": "n/a: Go has no dynamic receiver: a member cannot be read from a receiver whose static type does not declare it"}
   ]
 }

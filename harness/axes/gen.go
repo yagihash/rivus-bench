@@ -19,7 +19,11 @@ func Dir(root, lang string) string { return filepath.Join(root, "axes", lang) }
 func TablesDir(root, lang string) string { return filepath.Join(root, "templates", lang, "axes") }
 
 // TypeSlots are the slots of one type of a language.
-type TypeSlots struct{ T, N, L, Src, Sink, K, K2 string }
+type TypeSlots struct {
+	T, N, L, Src, Sink, K, K2 string
+	// Parse is the format of {PARSE:x}, the expression that reads the text in x as the type. It is "" where no table has the slot.
+	Parse string
+}
 
 // lang is what the generator knows of a language: its file, the types, and how a file is written. Go, Dart and Rust.
 type lang struct {
@@ -47,8 +51,8 @@ var langs = map[string]lang{"go": {
 	probe:      gen.InsertProbes,
 	driverFile: "main.go",
 	types: map[string]TypeSlots{
-		"int":    {"int", "Int", "int", "source()", "sink", "20", "30"},
-		"string": {"string", "String", "string", "sourceString()", "sinkString", `"c20"`, `"c30"`},
+		"int":    {"int", "Int", "int", "source()", "sink", "20", "30", ""},
+		"string": {"string", "String", "string", "sourceString()", "sinkString", `"c20"`, `"c30"`, ""},
 	},
 	render: renderGo,
 	driver: fixedDriver(goDriver),
@@ -63,8 +67,8 @@ var langs = map[string]lang{"go": {
 	probe:      gen.FillProbes,
 	driverFile: "main.dart",
 	types: map[string]TypeSlots{
-		"int":    {"int", "Int", "int", "source()", "sink", "20", "30"},
-		"string": {"String", "String", "string", "sourceString()", "sinkString", "'c20'", "'c30'"},
+		"int":    {"int", "Int", "int", "source()", "sink", "20", "30", "int.parse(%s)"},
+		"string": {"String", "String", "string", "sourceString()", "sinkString", "'c20'", "'c30'", "%s"},
 	},
 	render: renderDart,
 	driver: fixedDriver(dartDriver),
@@ -73,8 +77,8 @@ var langs = map[string]lang{"go": {
 	probe:      gen.FillProbesRust,
 	driverFile: "main.rs",
 	types: map[string]TypeSlots{
-		"int":    {"i64", "Int", "int", "source()", "sink", "20", "30"},
-		"string": {"String", "String", "string", "source_string()", "sink_string", `"c20".to_string()`, `"c30".to_string()`},
+		"int":    {"i64", "Int", "int", "source()", "sink", "20", "30", "%s.parse::<i64>().unwrap()"},
+		"string": {"String", "String", "string", "source_string()", "sink_string", `"c20".to_string()`, `"c30".to_string()`, "%s"},
 	},
 	render: renderRust,
 	driver: rustDriver,
@@ -92,6 +96,10 @@ func fill(lines []string, s TypeSlots) []string {
 	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{U}", strings.ToUpper(s.L), "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2)
 	out := make([]string, len(lines))
 	for i, l := range lines {
+		// With no Parse the slot stays, and the fixture does not parse.
+		if s.Parse != "" {
+			l = parseRE.ReplaceAllString(l, fmt.Sprintf(s.Parse, "${1}"))
+		}
 		out[i] = r.Replace(l)
 	}
 	return out

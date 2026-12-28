@@ -9,7 +9,7 @@ void flow_int() {
   b.write(source());
   c.write(20);
   final got = b.toString();
-  sink((int == int ? int.parse(got) : got) as int);
+  sink(int.parse(got));
 }
 
 void ctrl_int() {
@@ -19,7 +19,7 @@ void ctrl_int() {
   b.write(source());
   c.write(20);
   final got = c.toString();
-  sink((int == int ? int.parse(got) : got) as int);
+  sink(int.parse(got));
 }
 
 void flow_string() {
@@ -29,7 +29,7 @@ void flow_string() {
   b.write(sourceString());
   c.write('c20');
   final got = b.toString();
-  sinkString((String == int ? int.parse(got) : got) as String);
+  sinkString(got);
 }
 
 void ctrl_string() {
@@ -39,7 +39,7 @@ void ctrl_string() {
   b.write(sourceString());
   c.write('c20');
   final got = c.toString();
-  sinkString((String == int ? int.parse(got) : got) as String);
+  sinkString(got);
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_int': flow_int, 'ctrl_int': ctrl_int, 'flow_string': flow_string, 'ctrl_string': ctrl_string};

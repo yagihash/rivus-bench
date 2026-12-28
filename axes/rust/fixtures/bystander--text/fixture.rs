@@ -47,7 +47,7 @@ pub(crate) fn flow_string() {
     let mut c = String::new();
     write!(b, "{}", source_string()).unwrap();
     write!(c, "{}", "c20".to_string()).unwrap();
-    sink_string(b.parse::<String>().unwrap());
+    sink_string(b);
 }
 
 pub(crate) fn ctrl_string() {
@@ -57,5 +57,5 @@ pub(crate) fn ctrl_string() {
     let mut c = String::new();
     write!(b, "{}", source_string()).unwrap();
     write!(c, "{}", "c20".to_string()).unwrap();
-    sink_string(c.parse::<String>().unwrap());
+    sink_string(c);
 }
