@@ -104,3 +104,36 @@ func TestResolveReflectCall(t *testing.T) {
 		t.Error("want an error: std-callback is not listed")
 	}
 }
+
+// A call of a local that is only ever the result of sync.OnceFunc reaches std, with the entry sync.OnceFunc; any other call of a local fails.
+func TestGoViaEntryOnceFunc(t *testing.T) {
+	cases := []struct{ body, want string }{
+		{"g := sync.OnceFunc(h)\n\tg()", "sync.OnceFunc"},
+		{"g := sync.OnceFunc(h)\n\tg = h\n\tg()", "!"},
+		{"g := h\n\tg()", "!"},
+		{"g := sync.OnceFunc(h)\n\tfunc(g func()) {\n\t\tg()\n\t}(g)", "!"},
+	}
+	for _, c := range cases {
+		src := "package main\n\nimport \"sync\"\n\nfunc f(h func()) {\n\t" + c.body + "\n}\n"
+		f, err := parser.ParseFile(token.NewFileSet(), "fixture.go", src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var call *ast.CallExpr
+		ast.Inspect(f, func(n ast.Node) bool {
+			if x, ok := n.(*ast.CallExpr); ok {
+				if id, ok := x.Fun.(*ast.Ident); ok && id.Name == "g" {
+					call = x
+				}
+			}
+			return true
+		})
+		got, err := goViaEntry(f, call)
+		if err != nil {
+			got = "!"
+		}
+		if got != c.want {
+			t.Errorf("%q: got %q, %v, want %q", c.body, got, err, c.want)
+		}
+	}
+}

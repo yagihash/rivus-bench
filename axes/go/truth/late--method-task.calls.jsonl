@@ -1,0 +1,4 @@
+{"callee":"fixture.go:35:21 jobString.run","fixture":"late--method-task","implicit":true,"kind":"go","site":"fixture.go:45:2"}
+{"callee":"fixture.go:35:21 jobString.run","fixture":"late--method-task","implicit":true,"kind":"go","site":"fixture.go:55:2"}
+{"callee":"fixture.go:8:18 jobInt.run","fixture":"late--method-task","implicit":true,"kind":"go","site":"fixture.go:18:2"}
+{"callee":"fixture.go:8:18 jobInt.run","fixture":"late--method-task","implicit":true,"kind":"go","site":"fixture.go:28:2"}
