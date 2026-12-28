@@ -736,7 +736,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options` and `writer`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer` and `defer`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -872,6 +872,28 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 
 In the two `branch-*` variants the condition is one that a tool cannot decide (`rt.D()`, the take runs both ways), and the control does not flip it. The two are apart so that a miss tells whether the join of two types or of two objects of one type is lost.
 
+**`defer` (Go).** A deferred function runs at the function's exit, so it reads what a variable holds then, not what it held at the `defer` statement: does the value set, or changed, after the `defer` reach the sink? The axis has both types. `s` comes from the source, `k` is a constant, and READ(x) is `defer func() { sink(x) }()`. The control differs in one line:
+
+| Variant | Flow | Control |
+|---|---|---|
+| `late` | a deferred function gets `s` as an argument and sinks the variable, which is assigned the source after the `defer` | it sinks the argument, evaluated at the `defer` statement |
+| `named-err` | a deferred function sinks what it reads out of the named result `err`; `return` sets an error that holds `s` | the error holds `k` |
+| `overwrite` | READ(`x`); `x = s`; `y = k` | the second line is `x = k` |
+| `before` | `x` holds `s` before READ(`x`); `y = k` after it | `x = k` after it |
+| `early-return` | READ(`x`); `x = s`; one path returns before `x = k` | no path returns |
+| `panic` | as `overwrite`, then a panic that an outer deferred function recovers | `x = k` before the panic |
+| `loop` | as `overwrite`, in a loop body: each `defer` reads its iteration's variable | `x = k` in the body |
+| `named-result` | a deferred function sets the named result from the variable, assigned `s` after the `defer`; the caller sinks the result | it sets the result from its argument |
+| `field` | READ(`o.a`); `o.a = s` | `o.b = s` |
+| `ptr-store` | READ(`*p`); `*p = s` | `*q = s`, another variable |
+| `ptr-rebind` | `p` points to `k`'s variable; READ(`*p`); `p = &x`, which holds `s` | `p = &y`, unchanged |
+| `map-store` | READ(`m["a"]`); `m["a"] = s` | `m["b"] = s` |
+| `map-rebind` | READ(`m["a"]`); `m` is assigned the map that holds `s` | the map that holds `k` |
+| `func-var` | `f` holds the function that sinks `x`; `defer f()`; `x = s` | `y = s`, another variable |
+| `order` | three deferred functions, run last written first: the first to run sets the variable from `s`, then the reader sinks it, then another sets it | the first to run sets it from `k` |
+
+A deferred call is in the calls truth with `stmt`, the position of its `defer` statement (§2.2).
+
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
 | | Go | Dart | Rust |
@@ -896,8 +918,9 @@ In the two `branch-*` variants the condition is one that a tool cannot decide (`
 | `stream` | — | 4 | — |
 | `options` | 14 | — | — |
 | `writer` | 13 | — | — |
-| cells | 245 | 238 | 218 |
-| fixtures | 222 | 223 | 210 |
+| `defer` | 15 | — | — |
+| cells | 260 | 238 | 218 |
+| fixtures | 237 | 223 | 210 |
 | `n/a` cells | 23 | 15 | 8 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

@@ -1,0 +1,4 @@
+{"callee":"fixture.go:10:8 func-lit","fixture":"defer--overwrite","implicit":true,"kind":"defer","site":"fixture.go:15:1","stmt":"fixture.go:10:2"}
+{"callee":"fixture.go:20:8 func-lit","fixture":"defer--overwrite","implicit":true,"kind":"defer","site":"fixture.go:25:1","stmt":"fixture.go:20:2"}
+{"callee":"fixture.go:30:8 func-lit","fixture":"defer--overwrite","implicit":true,"kind":"defer","site":"fixture.go:35:1","stmt":"fixture.go:30:2"}
+{"callee":"fixture.go:40:8 func-lit","fixture":"defer--overwrite","implicit":true,"kind":"defer","site":"fixture.go:45:1","stmt":"fixture.go:40:2"}

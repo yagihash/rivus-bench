@@ -1,0 +1,4 @@
+{"callee":"fixture.go:11:8 func-lit","fixture":"defer--ptr-rebind","implicit":true,"kind":"defer","site":"fixture.go:15:1","stmt":"fixture.go:11:2"}
+{"callee":"fixture.go:21:8 func-lit","fixture":"defer--ptr-rebind","implicit":true,"kind":"defer","site":"fixture.go:25:1","stmt":"fixture.go:21:2"}
+{"callee":"fixture.go:31:8 func-lit","fixture":"defer--ptr-rebind","implicit":true,"kind":"defer","site":"fixture.go:35:1","stmt":"fixture.go:31:2"}
+{"callee":"fixture.go:41:8 func-lit","fixture":"defer--ptr-rebind","implicit":true,"kind":"defer","site":"fixture.go:45:1","stmt":"fixture.go:41:2"}

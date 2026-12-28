@@ -47,6 +47,7 @@ var Plan = []PlanAxis{
 	{Axis: "stream", Variants: streamVariants(), Langs: []string{"dart"}},
 	{Axis: "options", Variants: optionsVariants(), Langs: []string{"go"}},
 	{Axis: "writer", Variants: writerVariants(), Langs: []string{"go"}},
+	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -504,4 +505,12 @@ func throwdepVariants() []string {
 // and of one type, so that a miss tells which join is lost.
 func writerVariants() []string {
 	return []string{"local", "branch-type", "branch-buf", "closure", "arg", "arg-file", "arg-2", "arg-other", "field", "multi", "shared", "recorder", "recorder-arg"}
+}
+
+// deferVariants are the ways a deferred function reads a value that is set, or changed, after the defer statement, Go only: the variable
+// itself (late, overwrite, early-return, panic, loop, func-var), a source that is in the variable before the statement (before),
+// the named results (named-err, named-result), what a variable leads to (field, ptr-store, ptr-rebind, map-store, map-rebind) and the order
+// in which the deferred functions run (order).
+func deferVariants() []string {
+	return []string{"late", "named-err", "overwrite", "before", "early-return", "panic", "loop", "named-result", "field", "ptr-store", "ptr-rebind", "map-store", "map-rebind", "func-var", "order"}
 }
