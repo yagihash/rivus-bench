@@ -101,7 +101,9 @@
 // the driver runs, and then the frame right below it is the runtime's (runSeq and prog.dart call that function themselves). Any
 // other one was run by std from the event loop (the callback of Timer or of Future.whenComplete): it has no site, the harness
 // would skip it like the driver's call and the calls truth would lose it, so the run fails (checkLate). Every Dart take runs its
-// functions through p(), so this one rule holds all of them.
+// functions through p(), so this one rule holds all of them. The one exception is a call whose site the take reads from the
+// fixture (docs/SPEC.md §3, `derived: "site"`: the listener of a default StreamController): the take names it with
+// "--from-loop a,b".
 //
 // Callee ids and the ends of activations. The committed fixture has only the entry probe `p('<id>');` as the
 // first statement of a body; a function written with `=>` is left as the template wrote it, with its probe
@@ -160,6 +162,7 @@ class _Run {
 int _runIds = 0;
 final Set<String> _late = {};
 final Set<String> _fromLoop = {}; // the functions that std ran from the event loop (see [p])
+Set<String> _claimed = {}; // those whose site an existing rule gives: "--from-loop"
 String _fixtureFile = 'fixture.dart';
 // The other files of a combo fixture (a part file, a library in a subdirectory), as paths below the fixture's directory:
 // a frame in one of them is a fixture frame, and a call site there carries that path as its file.
@@ -298,7 +301,9 @@ int p(String callee) {
   final all = _parseAll(trace);
   // all[1] is the callee: what is below it says who called. Checked before the run's end, so that a timer that fires late is named too.
   final below = all.skip(2);
-  if (below.isNotEmpty && !below.first.file.startsWith(_rtPrefix) && !below.any((f) => f.inFixture)) _fromLoop.add(callee);
+  if (below.isNotEmpty && !below.first.file.startsWith(_rtPrefix) && !below.any((f) => f.inFixture) && !_claimed.contains(callee)) {
+    _fromLoop.add(callee);
+  }
   final run = _current('p($callee)');
   if (run == null) return -1;
   final fr = _parse(trace);
@@ -463,6 +468,8 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
   _fixtureFile = fixtureFile;
   _extraFiles = extraFiles;
   _packageRoots = packageRoots;
+  final li = args.indexOf('--from-loop');
+  if (li >= 0) _claimed = args[li + 1].split(',').toSet();
   try {
     final fi = args.indexOf('--flows');
     if (fi >= 0) {

@@ -466,10 +466,25 @@ var DartLang = Lang{
 	Meta:    dartMeta,
 	Flows:   dartFlows,
 	// for the combos set (combos.go)
-	FlowCalls:    dartFlowCalls,
-	ResolveFiles: ResolveDartFiles,
-	Extras:       dartExtras,
-	BuildExtra:   dartBuildExtra,
+	FlowCalls:     dartFlowCalls,
+	AllowFromLoop: dartAllowFromLoop,
+	ResolveFiles:  ResolveDartFiles,
+	Extras:        dartExtras,
+	BuildExtra:    dartBuildExtra,
+}
+
+// dartAllowFromLoop is l with runs that let std call the named functions from the event loop: any other such call fails the
+// run (harness/rt/dart/lib/rt.dart).
+func dartAllowFromLoop(l Lang, callees []string) Lang {
+	arg := []string{"--from-loop", strings.Join(callees, ",")}
+	l.Flows = func(dill string, sources []int, only string) (FlowObs, FlowStrObs, error) {
+		obs, strs, _, err := dartFlowsCalls(dill, sources, only, false, arg...)
+		return obs, strs, err
+	}
+	l.FlowCalls = func(dill string, sources []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+		return dartFlowsCalls(dill, sources, "", true, arg...)
+	}
+	return l
 }
 
 // dartFlows runs the variants of a fixture with each source value (§4); the driver does the
@@ -484,7 +499,7 @@ func dartFlowCalls(dill string, sources []int) (FlowObs, FlowStrObs, map[string]
 	return dartFlowsCalls(dill, sources, "", true)
 }
 
-func dartFlowsCalls(dill string, sources []int, only string, calls bool) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+func dartFlowsCalls(dill string, sources []int, only string, calls bool, extra ...string) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
@@ -500,7 +515,7 @@ func dartFlowsCalls(dill string, sources []int, only string, calls bool) (FlowOb
 	if calls {
 		args = append(args, "--flow-calls")
 	}
-	cmd := exec.CommandContext(ctx, "dart", args...)
+	cmd := exec.CommandContext(ctx, "dart", append(args, extra...)...)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
 		return nil, nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))

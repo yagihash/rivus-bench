@@ -524,6 +524,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	if err != nil {
 		return fail("%v", err)
 	}
+	if cs := loopListeners(rec.Variants, l.File); l.AllowFromLoop != nil && len(cs) > 0 {
+		l = l.AllowFromLoop(l, cs)
+	}
 	obs, strs, log, err := l.FlowCalls(art, FlowSources)
 	if err == nil && twoDir(set) { // G18, G22: the async forms are deterministic by design; the take proves it
 		err = checkRepeat(l.FlowCalls, art, obs, strs, log)
@@ -819,6 +822,19 @@ func listenerSite(c rt.Call, v ComboVariant, main string) (Edge, bool) {
 		e.File = m[1]
 	}
 	return e, true
+}
+
+// loopListeners are the callees that listenerSite gives a site to when std runs them from the event loop.
+func loopListeners(vs []ComboVariant, main string) []string {
+	out := map[string]bool{}
+	for _, v := range vs {
+		for _, h := range v.Hops {
+			if _, ok := listenerSite(rt.Call{Callee: h.Callee}, v, main); ok {
+				out[h.Callee] = true
+			}
+		}
+	}
+	return sortedKeys(out)
 }
 
 // goStartHops are the hops of a Go async context that name the function a `go` statement starts: the argument of `go f(x)`, and the

@@ -160,6 +160,9 @@ type Lang struct {
 	Flows func(artifact string, sources []int, only string) (FlowObs, FlowStrObs, error)
 	// FlowCalls, if not nil, is Flows for all variants that also returns the calls the probes saw in each variant's runs (the combos set).
 	FlowCalls func(artifact string, sources []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error)
+	// AllowFromLoop, if not nil, is for a language whose runtime fails a call that std makes from an event loop: it returns the
+	// Lang whose Flows and FlowCalls let the named functions be called so (the combos set, whose take reads their site).
+	AllowFromLoop func(l Lang, callees []string) Lang
 	// ResolveFiles is Resolve for a combo fixture of several files: srcs are the sources by path, main is l.File. Without it a fixture
 	// has one file.
 	ResolveFiles func(srcs map[string][]byte, main string, kinds []string, edges []Edge) ([]Resolved, error)

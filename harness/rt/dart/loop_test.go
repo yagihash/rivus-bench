@@ -36,4 +36,11 @@ func TestCallFromEventLoop(t *testing.T) {
 			}
 		}
 	}
+	// "--from-loop" lets the functions it names, and no other, be run from the event loop
+	for names, fails := range map[string]bool{"loop_fixture.dart:5:5 work": false, "loop_fixture.dart:1:1 other": true} {
+		cmd := exec.Command("dart", "run", "testdata/loop_fixture.dart", "listen", "--seq", "", "--from-loop", names)
+		if out, err := cmd.CombinedOutput(); (err != nil) != fails {
+			t.Errorf("--from-loop %q: %v: %s", names, err, out)
+		}
+	}
 }
