@@ -124,6 +124,34 @@ func TestGoDeferOSFileClose(t *testing.T) {
 	}
 }
 
+// A deferred sink or sinkString gets no marker only when it is the driver's: the file binds no such name.
+func TestGoDeferSink(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, call string
+		marker           bool
+	}{
+		{"sink", "func f() {\n\tdefer sink(s)\n}\n", "sink(s)", false},
+		{"sinkString", "func f() {\n\tdefer sinkString(s)\n}\n", "sinkString(s)", false},
+		{"declared function", "func sink(int) {}\n\nfunc f() {\n\tdefer sink(s)\n}\n", "sink(s)", true},
+		{"variable", "func f() {\n\tsink := g\n\tdefer sink(s)\n}\n", "sink(s)", true},
+		{"package var", "var sink func(int)\n\nfunc f() {\n\tdefer sink(s)\n}\n", "sink(s)", true},
+		{"parameter", "func f(sink func(int)) {\n\tdefer sink(s)\n}\n", "sink(s)", true},
+		{"range variable", "func f() {\n\tfor _, sink := range gs {\n\t\tdefer sink(s)\n\t}\n}\n", "sink(s)", true},
+		{"dot import", "import . \"strings\"\n\nfunc f() {\n\tdefer sink(s)\n}\n", "sink(s)", true},
+		{"method", "func f() {\n\tdefer t.sink(s)\n}\n", "t.sink(s)", true},
+		{"another function", "func f() {\n\tdefer g(s)\n}\n", "g(s)", true},
+	} {
+		out, _, err := Go([]byte("package fixture\n\n" + tc.body))
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		got := string(out)
+		if marker := strings.Contains(got, "defer "+tc.call+"; defer rt.S("); marker != tc.marker {
+			t.Errorf("%s: marker = %v, want %v:\n%s", tc.name, marker, tc.marker, got)
+		}
+	}
+}
+
 // Each call of a shared line gets a line of its own around its parenthesis; the calls of rt, of defer and of go, and a
 // line with one call or too many, stay as they are.
 func TestGoSharedLine(t *testing.T) {

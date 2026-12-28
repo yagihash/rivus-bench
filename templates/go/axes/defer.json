@@ -2,6 +2,7 @@
   "axis": "defer",
   "variants": [
     {"name": "late", "implicit_calls": ["defer"], "flow": ["s := {K}", "defer func(v {T}) {", "\t{SINK}(s)", "}(s)", "s = {SRC}"], "ctrl": ["s := {K}", "defer func(v {T}) {", "\t{SINK}(v)", "}(s)", "s = {SRC}"]},
+    {"name": "direct", "flow": ["a := {SRC}", "x, y := a, {K}", "s := x", "defer {SINK}(s)", "s = y"], "ctrl": ["a := {SRC}", "x, y := {K}, a", "s := x", "defer {SINK}(s)", "s = y"]},
     {"name": "named-err", "imports": ["errors", "fmt"], "implicit_calls": ["defer"], "decls": ["func dec{N}(err error) {T} {", "\tvar out {T}", "\tfmt.Sscanf(err.Error(), \"bad: %v\", &out)", "\treturn out", "}"], "flow": ["run := func() (err error) {", "\ta, b := {SRC}, {K}", "\t_, _ = a, b", "\tdefer func() {", "\t\t{SINK}(dec{N}(err))", "\t}()", "\treturn errors.New(\"bad: \" + fmt.Sprint(a))", "}", "_ = run()"], "ctrl": ["run := func() (err error) {", "\ta, b := {SRC}, {K}", "\t_, _ = a, b", "\tdefer func() {", "\t\t{SINK}(dec{N}(err))", "\t}()", "\treturn errors.New(\"bad: \" + fmt.Sprint(b))", "}", "_ = run()"]},
     {"name": "overwrite", "implicit_calls": ["defer"], "flow": ["s, t := {K}, {K}", "_ = t", "defer func() {", "\t{SINK}(s)", "}()", "s = {SRC}", "t = {K2}"], "ctrl": ["s, t := {K}, {K}", "_ = t", "defer func() {", "\t{SINK}(s)", "}()", "s = {SRC}", "s = {K2}"]},
     {"name": "before", "implicit_calls": ["defer"], "flow": ["s, t := {SRC}, {K}", "_ = t", "defer func() {", "\t{SINK}(s)", "}()", "t = {K2}"], "ctrl": ["s, t := {SRC}, {K}", "_ = t", "defer func() {", "\t{SINK}(s)", "}()", "s = {K2}"]},
