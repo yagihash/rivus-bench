@@ -20,12 +20,12 @@ fn max_fld_int(es: &[ItmInt]) -> i64 {
 
 pub(crate) fn flow_int() {
     let _a = p("fixture.rs:21:15 flow_int");
-    sink(max_fld_int(&[ItmInt { a: 20, k: 1 }, ItmInt { a: source(), k: 2 }]));
+    sink(max_fld_int(&[ItmInt { a: 20, k: 1 }, ItmInt { a: source(), k: 3 }, ItmInt { a: 20, k: 2 }]));
 }
 
 pub(crate) fn ctrl_int() {
     let _a = p("fixture.rs:26:15 ctrl_int");
-    sink(max_fld_int(&[ItmInt { a: source(), k: 1 }, ItmInt { a: 20, k: 2 }]));
+    sink(max_fld_int(&[ItmInt { a: source(), k: 1 }, ItmInt { a: 20, k: 3 }, ItmInt { a: 20, k: 2 }]));
 }
 
 struct ItmString {
@@ -46,10 +46,10 @@ fn max_fld_string(es: &[ItmString]) -> String {
 
 pub(crate) fn flow_string() {
     let _a = p("fixture.rs:47:15 flow_string");
-    sink_string(max_fld_string(&[ItmString { a: "c20".to_string(), k: 1 }, ItmString { a: source_string(), k: 2 }]));
+    sink_string(max_fld_string(&[ItmString { a: "c20".to_string(), k: 1 }, ItmString { a: source_string(), k: 3 }, ItmString { a: "c20".to_string(), k: 2 }]));
 }
 
 pub(crate) fn ctrl_string() {
     let _a = p("fixture.rs:52:15 ctrl_string");
-    sink_string(max_fld_string(&[ItmString { a: source_string(), k: 1 }, ItmString { a: "c20".to_string(), k: 2 }]));
+    sink_string(max_fld_string(&[ItmString { a: source_string(), k: 1 }, ItmString { a: "c20".to_string(), k: 3 }, ItmString { a: "c20".to_string(), k: 2 }]));
 }

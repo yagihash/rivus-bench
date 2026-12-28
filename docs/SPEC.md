@@ -744,7 +744,7 @@ Five more variants, `param-<way>-fld`, take the element of a parameter in anothe
 
 | Variant | How the element is taken (Go, Dart, Rust) | Flow | Control |
 |---|---|---|---|
-| `param-max-fld` | the one with the largest key `k`: `slices.MaxFunc`, `reduce`, `iter().max_by_key`; the comparator or key function is a `std-callback` call that the variant lists | the source is in `a` of the element with the larger `k` | in `a` of the other |
+| `param-max-fld` | the one with the largest key `k`: `slices.MaxFunc`, `reduce`, `iter().max_by_key`; the comparator or key function is a `std-callback` call that the variant lists | the source is in `a` of the element with the largest `k` | in `a` of another |
 | `param-pop-fld` | the last one, removed: read `xs[len(xs)-1]` and reslice, `removeLast`, `pop` | the source is in the last element | in the first |
 | `param-generic-fld` | a generic function of the program returns the first element, and the caller reads the field | the source is in the first element | in the second |
 | `param-mapval-fld` | the first value of the first of two one-entry maps: `range`, `values.first`, `values().next()` | the source is in `a` of that value | in `b` |
