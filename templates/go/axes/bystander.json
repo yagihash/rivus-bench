@@ -1,0 +1,15 @@
+{
+  "axis": "bystander",
+  "variants": [
+    {"name": "iter", "n_a": "n/a: Go has no interface for iteration that a type can implement: range takes a slice, a map, a channel or a function"},
+    {"name": "iter-alone", "n_a": "n/a: Go has no interface for iteration that a type can implement: range takes a slice, a map, a channel or a function"},
+    {"name": "text", "imports": ["bytes", "fmt", "io"], "decls": ["type idle{N} struct{}", "", "func (idle{N}) Read(p []byte) (int, error) {", "\treturn 0, nil", "}", "", "func (idle{N}) Error() string {", "\treturn \"\"", "}"], "flow": ["var b, c bytes.Buffer", "fmt.Fprint(&b, {SRC})", "fmt.Fprint(&c, {K})", "data, _ := io.ReadAll(&b)", "var v {T}", "fmt.Sscan(string(data), &v)", "{SINK}(v)"], "ctrl": ["var b, c bytes.Buffer", "fmt.Fprint(&b, {SRC})", "fmt.Fprint(&c, {K})", "data, _ := io.ReadAll(&c)", "var v {T}", "fmt.Sscan(string(data), &v)", "{SINK}(v)"]},
+    {"name": "text-alone", "imports": ["bytes", "fmt", "io"], "flow": ["var b, c bytes.Buffer", "fmt.Fprint(&b, {SRC})", "fmt.Fprint(&c, {K})", "data, _ := io.ReadAll(&b)", "var v {T}", "fmt.Sscan(string(data), &v)", "{SINK}(v)"], "ctrl": ["var b, c bytes.Buffer", "fmt.Fprint(&b, {SRC})", "fmt.Fprint(&c, {K})", "data, _ := io.ReadAll(&c)", "var v {T}", "fmt.Sscan(string(data), &v)", "{SINK}(v)"]},
+    {"name": "stream", "n_a": "n/a: Go's std has no stream type that a type can implement or extend"},
+    {"name": "stream-alone", "n_a": "n/a: Go's std has no stream type that a type can implement or extend"},
+    {"name": "list", "n_a": "n/a: Go has no base class for a list to extend"},
+    {"name": "list-alone", "n_a": "n/a: Go has no base class for a list to extend"},
+    {"name": "dyn-recv", "n_a": "n/a: Go has no dynamic receiver: a method is selected on the static type of its receiver"},
+    {"name": "dyn-recv-alone", "n_a": "n/a: Go has no dynamic receiver: a method is selected on the static type of its receiver"}
+  ]
+}

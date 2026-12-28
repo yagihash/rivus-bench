@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:27:8 pickString","fixture":"bystander--dyn-recv","implicit":false,"site":"fixture.dart:41:14"}
+{"callee":"fixture.dart:27:8 pickString","fixture":"bystander--dyn-recv","implicit":false,"site":"fixture.dart:46:14"}
+{"callee":"fixture.dart:5:5 pickInt","fixture":"bystander--dyn-recv","implicit":false,"site":"fixture.dart:19:8"}
+{"callee":"fixture.dart:5:5 pickInt","fixture":"bystander--dyn-recv","implicit":false,"site":"fixture.dart:24:8"}
