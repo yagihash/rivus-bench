@@ -100,6 +100,18 @@
       "decls": ["class Obj{N} {", "  {T} s;", "  {T} w;", "", "  Obj{N}(this.s, this.w);", "}", "", "void run{N}(Obj{N} o, {T} a) {", "  @@PROBE run{N}|run{N}@@", "  final fs = <void Function({T})>[(x) {", "    @@PROBE func-lit|(x)@@", "    o.s = x;", "  }];", "  fs[0](a);", "}"],
       "flow": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "run{N}(o, {SRC});", "run{N}(q, {K});", "{SINK}(o.s);"],
       "ctrl": ["final o = Obj{N}({K}, {K2});", "final q = Obj{N}({K}, {K2});", "run{N}(o, {SRC});", "run{N}(q, {K});", "{SINK}(q.s);"]
+    },
+    {
+      "name": "pair-ret",
+      "decls": ["(void Function({T}), {T} Function()) mk{N}() {", "  @@PROBE mk{N}|mk{N}@@", "  late {T} v;", "  final set = ({T} x) {", "    @@PROBE func-lit|({T} x)@@", "    v = x;", "  };", "  final get = () {", "    @@PROBE func-lit|()@@", "    return v;", "  };", "  return (set, get);", "}"],
+      "flow": ["final (set, get) = mk{N}();", "final (set2, get2) = mk{N}();", "set({SRC});", "set2({K});", "{SINK}(get());"],
+      "ctrl": ["final (set, get) = mk{N}();", "final (set2, get2) = mk{N}();", "set({SRC});", "set2({K});", "{SINK}(get2());"]
+    },
+    {
+      "name": "pair-struct",
+      "decls": ["class Pair{N} {", "  final void Function({T}) set;", "  final {T} Function() get;", "", "  Pair{N}(this.set, this.get);", "}", "", "Pair{N} mk{N}() {", "  @@PROBE mk{N}|mk{N}@@", "  late {T} v;", "  final set = ({T} x) {", "    @@PROBE func-lit|({T} x)@@", "    v = x;", "  };", "  final get = () {", "    @@PROBE func-lit|()@@", "    return v;", "  };", "  return Pair{N}(set, get);", "}"],
+      "flow": ["final a = mk{N}();", "final b = mk{N}();", "a.set({SRC});", "b.set({K});", "{SINK}(a.get());"],
+      "ctrl": ["final a = mk{N}();", "final b = mk{N}();", "a.set({SRC});", "b.set({K});", "{SINK}(b.get());"]
     }
   ]
 }

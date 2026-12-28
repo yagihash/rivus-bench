@@ -100,6 +100,18 @@
       "decls": ["type obj{N} struct{ s, w {T} }", "", "func run{N}(o *obj{N}, a {T}) {", "\tfs := []func({T}){func(x {T}) {", "\t\to.s = x", "\t}}", "\tfs[0](a)", "}"],
       "flow": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "run{N}(o, {SRC})", "run{N}(q, {K})", "{SINK}(o.s)"],
       "ctrl": ["o := &obj{N}{s: {K}, w: {K2}}", "q := &obj{N}{s: {K}, w: {K2}}", "run{N}(o, {SRC})", "run{N}(q, {K})", "{SINK}(q.s)"]
+    },
+    {
+      "name": "pair-ret",
+      "decls": ["func mk{N}() (func({T}), func() {T}) {", "\tvar v {T}", "\tset := func(x {T}) {", "\t\tv = x", "\t}", "\tget := func() {T} {", "\t\treturn v", "\t}", "\treturn set, get", "}"],
+      "flow": ["set, get := mk{N}()", "set2, get2 := mk{N}()", "_, _ = get, get2", "set({SRC})", "set2({K})", "{SINK}(get())"],
+      "ctrl": ["set, get := mk{N}()", "set2, get2 := mk{N}()", "_, _ = get, get2", "set({SRC})", "set2({K})", "{SINK}(get2())"]
+    },
+    {
+      "name": "pair-struct",
+      "decls": ["type pair{N} struct {", "\tset func({T})", "\tget func() {T}", "}", "", "func mk{N}() pair{N} {", "\tvar v {T}", "\tset := func(x {T}) {", "\t\tv = x", "\t}", "\tget := func() {T} {", "\t\treturn v", "\t}", "\treturn pair{N}{set: set, get: get}", "}"],
+      "flow": ["a := mk{N}()", "b := mk{N}()", "_, _ = a, b", "a.set({SRC})", "b.set({K})", "{SINK}(a.get())"],
+      "ctrl": ["a := mk{N}()", "b := mk{N}()", "_, _ = a, b", "a.set({SRC})", "b.set({K})", "{SINK}(b.get())"]
     }
   ]
 }
