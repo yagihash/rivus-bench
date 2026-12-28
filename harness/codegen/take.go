@@ -321,7 +321,7 @@ func takeCalls(l truth.Lang, f Fixture, sf srcFiles, log map[string][]rt.Call) (
 	for _, fn := range sortedKeys(log) {
 		byFile := map[string][]rt.Call{}
 		for _, c := range log[fn] {
-			if c.File == "" && !c.Init { // the driver's call of the function
+			if c.File == "" && !c.Init { // the driver's call of the function (for Go, truth.CheckDriverCalls has made sure of it)
 				continue
 			}
 			if c.File == l.File {

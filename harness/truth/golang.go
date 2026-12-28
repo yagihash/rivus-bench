@@ -135,6 +135,11 @@ func goFlowCalls(bin string, sources []int) (FlowObs, FlowStrObs, map[string][]r
 	if err := json.Unmarshal(b, &log); err != nil {
 		return nil, nil, nil, fmt.Errorf("flow check call log: %w", err)
 	}
+	for _, fn := range sortedKeys(log) { // the log is by variant, and the driver runs the function of that name
+		if err := CheckDriverCalls(fn, log[fn]); err != nil {
+			return nil, nil, nil, fmt.Errorf("%s: %w", fn, err)
+		}
+	}
 	return obs, strs, log, nil
 }
 
@@ -229,7 +234,38 @@ func goBuildIn(dir0, root, id, tmp string, wrapped []byte) (string, error) {
 	return bin, nil
 }
 
+// CheckDriverCalls is the rule for a Go call that has no file (no frame of the fixture and no `go` statement above it): it is the
+// driver's call only when its callee is fn, the function that the driver was running. Any other one was run by std on a goroutine of its
+// own (time.AfterFunc): it has no site, so the takes, which skip the driver's call, would lose it, and the take must fail. A call of the
+// package initialization (Init) has no driver above it and is left to the resolver. Every Go take checks its calls here before it skips any:
+// goRun (the base set), goFlowCalls (axes, codegen, combos, stdlib) and the programs take. A call of fn itself that std makes cannot be told
+// from the driver's.
+func CheckDriverCalls(fn string, calls []rt.Call) error {
+	for _, c := range calls {
+		if _, name, _ := strings.Cut(c.Callee, " "); c.File == "" && !c.Init && name != fn {
+			return fmt.Errorf("the call of %s has no frame of the fixture and is not the driver's call of %s: std ran it on a goroutine of its own, so it has no site", c.Callee, fn)
+		}
+	}
+	return nil
+}
+
+// goEntry is the function of a base fixture that its driver runs (harness/gen/driver.tmpl).
+const goEntry = "fixture"
+
 func goRun(bin, _ string, fresh bool) ([]rt.Run, error) {
+	runs, err := goDrive(bin, fresh)
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range runs {
+		if err := CheckDriverCalls(goEntry, r.Calls); err != nil {
+			return nil, err
+		}
+	}
+	return runs, nil
+}
+
+func goDrive(bin string, fresh bool) ([]rt.Run, error) {
 	if !fresh {
 		return drive(bin)
 	}
