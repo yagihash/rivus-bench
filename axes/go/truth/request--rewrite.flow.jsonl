@@ -1,0 +1,2 @@
+{"axis":"request","fixture":"request--rewrite","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"request--rewrite--string","sink":"fixture.go:41:2","source":"fixture.go:39:21","type":"string","variant":"rewrite"}
+{"axis":"request","fixture":"request--rewrite","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"request--rewrite--string","sink":"fixture.go:29:2","source":"fixture.go:27:17","type":"string","variant":"rewrite"}

@@ -1,0 +1,2 @@
+{"callee":"fixture.go:15:15 rec.RoundTrip","fixture":"request--rewrite","implicit":true,"kind":"std-callback","site":"fixture.go:28:2"}
+{"callee":"fixture.go:15:15 rec.RoundTrip","fixture":"request--rewrite","implicit":true,"kind":"std-callback","site":"fixture.go:40:2"}
