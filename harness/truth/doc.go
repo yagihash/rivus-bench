@@ -106,8 +106,10 @@
 // edges. `via_entry` is never a runtime-internal name, and it is never read from the frames of a run, so a
 // toolchain bump cannot change it: Go takes it statically from the call site (gostatic.go: the function the
 // std call at the site names, as written, `pkg.Func` with pkg an import of the fixture, where the site is the
-// call or the range statement whose iterator is a call; a site of another form makes the take fail and the
-// template must call a package function; the name is also refused when it is `runtime.`, `internal/` or a
+// call or the range statement whose iterator is a call; a call of a local that holds the result of
+// sync.OnceFunc is `sync.OnceFunc`, a reflect.Value's Call is `reflect.Value.Call`, and a method of a local whose
+// declaration writes a type of an imported package is `pkg.Type.Method` (`sync.Map.Range`); a site of another
+// form makes the take fail; the name is also refused when it is `runtime.`, `internal/` or a
 // `(*T)` method). Dart takes it statically too (dartstatic.go: the static type of the receiver and the method
 // name as the fixture writes them, from a list literal, a typed local, a `var` with an understood
 // initializer, a fixture function with a declared return type, or `.map` / `.toList` on those; where that text

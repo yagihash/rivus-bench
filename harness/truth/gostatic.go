@@ -3,8 +3,10 @@ package truth
 import (
 	"fmt"
 	"go/ast"
+	"go/token"
 	"path"
 	"regexp"
+	"slices"
 	"strconv"
 )
 
@@ -14,7 +16,11 @@ import (
 // the std implementation calls, and a toolchain bump would change the truth). The site of
 // the edge is the call that reaches std (`fmt.Sprint(t)`) or the range statement whose
 // iterator is a call of std (`for v := range slices.Values(s)`); the entry is the function
-// of that call, which has to be named `pkg.Func` with `pkg` an import of the file.
+// of that call, which has to be named `pkg.Func` with `pkg` an import of the file. Three forms of
+// a call of a value have a name too, each only where the source itself shows what the value is:
+// a local that holds the result of sync.OnceFunc (`sync.OnceFunc`), a reflect.Value
+// (`reflect.Value.Call`), and a method of a local whose declaration writes a type of an imported
+// package (`var m sync.Map`; `m.Range(f)` is `sync.Map.Range`).
 
 var versionSuffixRe = regexp.MustCompile(`^v\d+$`)
 
@@ -71,8 +77,13 @@ func goViaEntry(f *ast.File, n ast.Node) (string, error) {
 		return "reflect.Value." + sel.Sel.Name, nil
 	}
 	id, ok := sel.X.(*ast.Ident)
-	if !ok || !importNames(f)[id.Name] {
-		return "", fmt.Errorf("the std function is not written as pkg.Func with pkg an import (a method of a value has no static name here: call a function of a package)")
+	if ok {
+		if typ, ok := writtenType(f, id); ok {
+			return typ + "." + sel.Sel.Name, nil
+		}
+	}
+	if !ok || id.Obj != nil || !importNames(f)[id.Name] { // an Obj is a declaration of the file, not an import
+		return "", fmt.Errorf("the std function is not written as pkg.Func with pkg an import (a method of a value has a name only for a local declared with its type, `var m sync.Map`, and never assigned again or addressed)")
 	}
 	return id.Name + "." + sel.Sel.Name, nil
 }
@@ -99,18 +110,89 @@ func isOnceFunc(f *ast.File, e ast.Expr) bool {
 	if pkg, ok := sel.X.(*ast.Ident); !ok || pkg.Name != "sync" || pkg.Obj != nil {
 		return false
 	}
-	once := true
+	return keepsValue(f, id.Obj, decl)
+}
+
+// keepsValue reports whether the local obj keeps the value that its declaration decl gives it, as far as the source shows:
+// no other assignment statement or range statement assigns it, and its address is not taken with `&`.
+func keepsValue(f *ast.File, obj *ast.Object, decl any) bool {
+	is := func(e ast.Expr) bool {
+		id, ok := ast.Unparen(e).(*ast.Ident)
+		return ok && id.Obj == obj
+	}
+	kept := true
 	ast.Inspect(f, func(n ast.Node) bool {
-		if s, ok := n.(*ast.AssignStmt); ok && s != decl {
-			for _, l := range s.Lhs {
-				if other, ok := l.(*ast.Ident); ok && other.Obj == id.Obj {
-					once = false
-				}
+		switch s := n.(type) {
+		case *ast.AssignStmt:
+			if s != decl && slices.ContainsFunc(s.Lhs, is) {
+				kept = false
+			}
+		case *ast.RangeStmt:
+			if s.Tok == token.ASSIGN && (is(s.Key) || is(s.Value)) {
+				kept = false
+			}
+		case *ast.UnaryExpr:
+			if s.Op == token.AND && is(s.X) {
+				kept = false
 			}
 		}
 		return true
 	})
-	return once
+	return kept
+}
+
+// writtenType is "pkg.Type" when e is a local whose declaration writes that type of an imported package (`var x pkg.Type`,
+// `x := pkg.Type{..}`, `x := &pkg.Type{..}`, `x := new(pkg.Type)`) and that keeps the value (keepsValue). A parameter, a
+// field, a package variable and a local set from any other expression have none: nothing here is inferred.
+func writtenType(f *ast.File, e *ast.Ident) (string, bool) {
+	if e.Obj == nil || !inFunc(f, e.Obj.Pos()) {
+		return "", false
+	}
+	var typ ast.Expr
+	switch d := e.Obj.Decl.(type) {
+	case *ast.ValueSpec:
+		if len(d.Values) == 0 {
+			typ = d.Type
+		}
+	case *ast.AssignStmt:
+		if d.Tok != token.DEFINE || len(d.Lhs) != 1 || len(d.Rhs) != 1 {
+			return "", false
+		}
+		switch x := d.Rhs[0].(type) {
+		case *ast.CompositeLit:
+			typ = x.Type
+		case *ast.UnaryExpr:
+			if c, ok := x.X.(*ast.CompositeLit); ok && x.Op == token.AND {
+				typ = c.Type
+			}
+		case *ast.CallExpr:
+			if fn, ok := x.Fun.(*ast.Ident); ok && fn.Name == "new" && fn.Obj == nil && len(x.Args) == 1 {
+				typ = x.Args[0]
+			}
+		}
+	}
+	sel, ok := typ.(*ast.SelectorExpr)
+	if !ok {
+		return "", false
+	}
+	pkg, ok := sel.X.(*ast.Ident)
+	if !ok || pkg.Obj != nil || !importNames(f)[pkg.Name] || !keepsValue(f, e.Obj, e.Obj.Decl) {
+		return "", false
+	}
+	return pkg.Name + "." + sel.Sel.Name, true
+}
+
+// inFunc reports whether pos is inside a function declaration or a function literal of the file.
+func inFunc(f *ast.File, pos token.Pos) bool {
+	in := false
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch n.(type) {
+		case *ast.FuncDecl, *ast.FuncLit:
+			in = in || (n.Pos() <= pos && pos < n.End())
+		}
+		return !in
+	})
+	return in
 }
 
 // isReflectValue reports whether e is a reflect.Value as the source makes it: a call of

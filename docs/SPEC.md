@@ -112,7 +112,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 - `var-init`: a call in the initializer of a package-level `var`; `stmt` is the value spec.
 - `init-func`: a `func init()`; `site` is its declaration. `import-init`: the `init` of a package the fixture imports; `site` is the import.
 - `tostring`: `String()` (or `Error()`) called from std (`fmt`); `via: std`.
-- `std-callback`: a fixture function that std calls (`sort`, `slices`, `maps`, `errors`, `strings`); `via: std`, `via_entry` the std function. Also the function given to `sync.OnceFunc`, run by a call of the local that holds the result (`f := sync.OnceFunc(..)`, never assigned again); `site` is that call, `via_entry` `sync.OnceFunc`.
+- `std-callback`: a fixture function that std calls (`sort`, `slices`, `maps`, `errors`, `strings`); `via: std`, `via_entry` the std function. Also the function given to `sync.OnceFunc`, run by a call of the local that holds the result (`f := sync.OnceFunc(..)`, never assigned again, by an assignment or a `range`, and never addressed with `&`); `site` is that call, `via_entry` `sync.OnceFunc`. Also a function that a method of a std value calls, where the value is a local whose declaration writes its type (`var m sync.Map`, `m := sync.Map{}`, `&sync.Map{}`, `new(sync.Map)`, with or without fields set) and that is never assigned again or addressed with `&`; `via_entry` is `<pkg>.<Type>.<Method>` (`sync.Map.Range`). A method of any other value has no name, and the take fails.
 
 **Dart** (no `stmt` unless said).
 
@@ -926,8 +926,9 @@ A deferred call is in the calls truth with `stmt`, the position of its `defer` s
 | `fold` | — (`n/a`), `Iterable.fold` | the closure reads a field of the elements of `l` | it is given `m` |
 | `mapval` | `maps.DeleteFunc`, `Map.forEach` | a field of the value holds `s`, and the closure reads it | the key holds `s` |
 | `mapkey` | `maps.DeleteFunc`, `Map.forEach` | the key is `s`, and the closure reads the key | a field of the value holds `s` |
+| `syncmap` | `(*sync.Map).Range`, — (`n/a`) | a field of the stored value holds `s`, and the closure reads it | the key holds `s` |
 
-Go's `fold` is `n/a`: its std has no fold over a slice. Go's concurrent map, `(*sync.Map).Range`, is not a variant: the take names no std method of a value.
+Go's `fold` is `n/a`: its std has no fold over a slice. Dart's `syncmap` is `n/a`: it has no concurrent map type like `sync.Map`.
 
 **`late`.** A function is registered or started, a variable that it reads is assigned after that, and then it runs: does the value reach the sink? The axis has both types. `s` comes from the source, `k` is a constant. Where the function runs on another goroutine or thread, or behind a future, it waits on a gate that is opened after the assignment, so the order is the same in every run, and the pair function waits until the sink has been called. The control differs in one line: it assigns `s` to a second variable, object or field, which the function does not read.
 
@@ -970,11 +971,11 @@ The goroutines of Go's `task` and `method-task` list `go`, `once` lists `std-cal
 | `options` | 14 | — | — |
 | `writer` | 13 | — | — |
 | `defer` | 17 | — | — |
-| `callback` | 5 | 5 | — |
+| `callback` | 6 | 6 | — |
 | `late` | 8 | 7 | 9 |
-| cells | 286 | 261 | 238 |
-| fixtures | 258 | 244 | 227 |
-| `n/a` cells | 28 | 17 | 11 |
+| cells | 287 | 262 | 238 |
+| fixtures | 259 | 244 | 227 |
+| `n/a` cells | 28 | 18 | 11 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
 - **A pair.** A fixture has, for each of the types `int` and `string`, two functions: `flow_<type>` and `ctrl_<type>`. An axis may have one of the two types only, when its shape is natural with it: its table says `"type": "string"` (or `"int"`), each of its fixtures has that one pair, and `_meta.json` names it (`axis_types`: `{"<axis>": ["string"]}`; the key is absent when every axis has both). Each has its own `source()` and its own `sink()`; no helper holds either. The control is the flow with exactly one thing changed, so that the sink no longer depends on the source. The take runs both with the four source values (§4): the sink of the flow changes with the source, and the sink of the control is called and does not change, or the take fails.

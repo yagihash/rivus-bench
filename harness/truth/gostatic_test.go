@@ -137,3 +137,60 @@ func TestGoViaEntryOnceFunc(t *testing.T) {
 		}
 	}
 }
+
+// A method of a local whose declaration writes a type of an imported package has the entry pkg.Type.Method; any other value has none.
+func TestGoViaEntryTypedLocal(t *testing.T) {
+	cases := []struct{ body, want string }{
+		{"var m sync.Map\n\tm.Range(nil)", "sync.Map.Range"},
+		{"m := sync.Map{}\n\tm.Range(nil)", "sync.Map.Range"},
+		{"m := &sync.Map{}\n\tm.Range(nil)", "sync.Map.Range"},
+		{"m := new(sync.Map)\n\tm.Range(nil)", "sync.Map.Range"},
+		{"m := &http.Client{Transport: t}\n\tm.Get(\"\")", "http.Client.Get"},
+		{"var m sync.Map\n\tfunc() {\n\t\tm.Range(nil)\n\t}()", "sync.Map.Range"},
+		{"var m sync.Map\n\tm.Range(nil)\n\tm = sync.Map{}", "!"},
+		{"m := new(sync.Map)\n\tfor _, m = range ms {\n\t}\n\tm.Range(nil)", "!"},
+		{"var m sync.Map\n\tuse(&m)\n\tm.Range(nil)", "!"},
+		{"var m sync.Map\n\tuse(&(m))\n\tm.Range(nil)", "!"},
+		{"m := newMap()\n\tm.Range(nil)", "!"},
+		{"var m = newMap()\n\tm.Range(nil)", "!"},
+		{"var m *sync.Map\n\tm.Range(nil)", "!"},
+		{"var m local\n\tm.Range(nil)", "!"},
+		{"m := s.m\n\tm.Range(nil)", "!"},
+		{"s.m.Range(nil)", "!"},
+		{"p.Range(nil)", "!"},
+		{"pkgVar.Range(nil)", "!"},
+		{"sync := newMap()\n\tsync.Range(nil)", "!"},
+		{"g := sync.OnceFunc(h)\n\tfor _, g = range fs {\n\t}\n\tg()", "!"},
+		{"g := sync.OnceFunc(h)\n\tuse(&g)\n\tg()", "!"},
+	}
+	for _, c := range cases {
+		src := "package main\n\nimport (\n\t\"net/http\"\n\t\"sync\"\n)\n\nvar pkgVar sync.Map\n\nfunc f(p *sync.Map) {\n\t" + c.body + "\n}\n"
+		f, err := parser.ParseFile(token.NewFileSet(), "fixture.go", src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var call *ast.CallExpr
+		ast.Inspect(f, func(n ast.Node) bool {
+			if x, ok := n.(*ast.CallExpr); ok {
+				switch fn := x.Fun.(type) {
+				case *ast.Ident:
+					if fn.Name == "g" {
+						call = x
+					}
+				case *ast.SelectorExpr:
+					if fn.Sel.Name == "Range" || fn.Sel.Name == "Get" {
+						call = x
+					}
+				}
+			}
+			return true
+		})
+		got, err := goViaEntry(f, call)
+		if err != nil {
+			got = "!"
+		}
+		if got != c.want {
+			t.Errorf("%q: got %q, %v, want %q", c.body, got, err, c.want)
+		}
+	}
+}
