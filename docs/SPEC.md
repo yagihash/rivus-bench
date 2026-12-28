@@ -877,6 +877,7 @@ In the two `branch-*` variants the condition is one that a tool cannot decide (`
 | Variant | Flow | Control |
 |---|---|---|
 | `late` | a deferred function gets `s` as an argument and sinks the variable, which is assigned the source after the `defer` | it sinks the argument, evaluated at the `defer` statement |
+| `direct` | the sink call itself is deferred, `defer sink(s)`, with `s` holding the source at the `defer`; `s = k` after it | `s` holds `k` at the `defer`, and is assigned the source after it |
 | `named-err` | a deferred function sinks what it reads out of the named result `err`; `return` sets an error that holds `s` | the error holds `k` |
 | `overwrite` | READ(`x`); `x = s`; `y = k` | the second line is `x = k` |
 | `before` | `x` holds `s` before READ(`x`); `y = k` after it | `x = k` after it |
@@ -918,9 +919,9 @@ A deferred call is in the calls truth with `stmt`, the position of its `defer` s
 | `stream` | — | 4 | — |
 | `options` | 14 | — | — |
 | `writer` | 13 | — | — |
-| `defer` | 15 | — | — |
-| cells | 260 | 238 | 218 |
-| fixtures | 237 | 223 | 210 |
+| `defer` | 16 | — | — |
+| cells | 261 | 238 | 218 |
+| fixtures | 238 | 223 | 210 |
 | `n/a` cells | 23 | 15 | 8 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
