@@ -2997,3 +2997,173 @@ pub fn ctrl_1_iter_position_const() {
     let n = o.unwrap_or(0) as i64;
     sink(n);
 }
+
+pub fn flow_hashset_insert_elem() {
+    let _a = p("fixture.rs:3001:8 flow_hashset_insert_elem");
+    let s = source_string();
+    let mut hs = std::collections::HashSet::new();
+    hs.insert(s);
+    let mut r = String::new();
+    for e in &hs {
+        r = e.clone();
+    }
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashset_insert_elem() {
+    let _a = p("fixture.rs:3013:8 ctrl_1_hashset_insert_elem");
+    let s = "c10".to_string();
+    let mut hs = std::collections::HashSet::new();
+    hs.insert(s);
+    let mut r = String::new();
+    for e in &hs {
+        r = e.clone();
+    }
+    sink_string(r);
+}
+
+pub fn flow_hashset_get_elem() {
+    let _a = p("fixture.rs:3025:8 flow_hashset_get_elem");
+    let s = source_string();
+    let mut hs = std::collections::HashSet::new();
+    let k = s.clone();
+    hs.insert(s);
+    let o = hs.get(&k);
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashset_get_elem() {
+    let _a = p("fixture.rs:3037:8 ctrl_1_hashset_get_elem");
+    let s = "c10".to_string();
+    let mut hs = std::collections::HashSet::new();
+    let k = s.clone();
+    hs.insert(s);
+    let o = hs.get(&k);
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn flow_hashset_get_other() {
+    let _a = p("fixture.rs:3049:8 flow_hashset_get_other");
+    let s = source_string();
+    let mut hs = std::collections::HashSet::new();
+    hs.insert(s);
+    let v = "v".to_string();
+    hs.insert(v);
+    let o = hs.get("v");
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashset_get_other() {
+    let _a = p("fixture.rs:3062:8 ctrl_1_hashset_get_other");
+    let s = "c10".to_string();
+    let mut hs = std::collections::HashSet::new();
+    hs.insert(s);
+    let v = "v".to_string();
+    hs.insert(v);
+    let o = hs.get("v");
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn flow_vecdeque_push_back_elem() {
+    let _a = p("fixture.rs:3075:8 flow_vecdeque_push_back_elem");
+    let s = source_string();
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(s);
+    let k = "k".to_string();
+    q.push_back(k);
+    let o = q.pop_front();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vecdeque_push_back_elem() {
+    let _a = p("fixture.rs:3087:8 ctrl_1_vecdeque_push_back_elem");
+    let s = "c10".to_string();
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(s);
+    let k = "k".to_string();
+    q.push_back(k);
+    let o = q.pop_front();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn flow_vecdeque_push_back_other() {
+    let _a = p("fixture.rs:3099:8 flow_vecdeque_push_back_other");
+    let s = source_string();
+    let mut q = std::collections::VecDeque::new();
+    let k = "k".to_string();
+    q.push_back(k);
+    q.push_back(s);
+    let o = q.pop_front();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vecdeque_push_back_other() {
+    let _a = p("fixture.rs:3111:8 ctrl_1_vecdeque_push_back_other");
+    let s = "c10".to_string();
+    let mut q = std::collections::VecDeque::new();
+    let k = "k".to_string();
+    q.push_back(k);
+    q.push_back(s);
+    let o = q.pop_front();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn flow_binaryheap_push_elem() {
+    let _a = p("fixture.rs:3123:8 flow_binaryheap_push_elem");
+    let s = source_string();
+    let mut h = std::collections::BinaryHeap::new();
+    let a = "a".to_string();
+    h.push(a);
+    h.push(s);
+    let o = h.pop();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn ctrl_1_binaryheap_push_elem() {
+    let _a = p("fixture.rs:3135:8 ctrl_1_binaryheap_push_elem");
+    let s = "c10".to_string();
+    let mut h = std::collections::BinaryHeap::new();
+    let a = "a".to_string();
+    h.push(a);
+    h.push(s);
+    let o = h.pop();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn flow_binaryheap_push_other() {
+    let _a = p("fixture.rs:3147:8 flow_binaryheap_push_other");
+    let s = source_string();
+    let mut h = std::collections::BinaryHeap::new();
+    h.push(s);
+    let z = "z".to_string();
+    h.push(z);
+    let o = h.pop();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn ctrl_1_binaryheap_push_other() {
+    let _a = p("fixture.rs:3159:8 ctrl_1_binaryheap_push_other");
+    let s = "c10".to_string();
+    let mut h = std::collections::BinaryHeap::new();
+    h.push(s);
+    let z = "z".to_string();
+    h.push(z);
+    let o = h.pop();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
