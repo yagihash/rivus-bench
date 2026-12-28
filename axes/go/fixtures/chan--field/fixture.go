@@ -6,56 +6,54 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
 type chansInt struct{ a, b chan int }
 
-func workInt(v int, out chan int, done chan struct{}) {rt.P("fixture.go:9:6 workInt")
+func workInt(v int, out chan int) {rt.P("fixture.go:9:6 workInt")
 	out <- v
-	done <- struct{}{}
 }
 
-func flow_int() {rt.P("fixture.go:14:6 flow_int")
-	p := &chansInt{a: make(chan int, 1), b: make(chan int, 1)}
-	done := make(chan struct{})
-	go workInt(source(), p.a, done)
-	<-done
-	go workInt(20, p.b, done)
-	<-done
-	sink(<-p.a)
+func flow_int() {rt.P("fixture.go:13:6 flow_int")
+	p := &chansInt{a: make(chan int), b: make(chan int)}
+	go workInt(source(), p.a)
+	x := <-p.a
+	go workInt(20, p.b)
+	y := <-p.b
+	_, _ = x, y
+	sink(x)
 }
 
-func ctrl_int() {rt.P("fixture.go:24:6 ctrl_int")
-	p := &chansInt{a: make(chan int, 1), b: make(chan int, 1)}
-	done := make(chan struct{})
-	go workInt(source(), p.a, done)
-	<-done
-	go workInt(20, p.b, done)
-	<-done
-	sink(<-p.b)
+func ctrl_int() {rt.P("fixture.go:23:6 ctrl_int")
+	p := &chansInt{a: make(chan int), b: make(chan int)}
+	go workInt(source(), p.a)
+	x := <-p.a
+	go workInt(20, p.b)
+	y := <-p.b
+	_, _ = x, y
+	sink(y)
 }
 
 type chansString struct{ a, b chan string }
 
-func workString(v string, out chan string, done chan struct{}) {rt.P("fixture.go:36:6 workString")
+func workString(v string, out chan string) {rt.P("fixture.go:35:6 workString")
 	out <- v
-	done <- struct{}{}
 }
 
-func flow_string() {rt.P("fixture.go:41:6 flow_string")
-	p := &chansString{a: make(chan string, 1), b: make(chan string, 1)}
-	done := make(chan struct{})
-	go workString(sourceString(), p.a, done)
-	<-done
-	go workString("c20", p.b, done)
-	<-done
-	sinkString(<-p.a)
+func flow_string() {rt.P("fixture.go:39:6 flow_string")
+	p := &chansString{a: make(chan string), b: make(chan string)}
+	go workString(sourceString(), p.a)
+	x := <-p.a
+	go workString("c20", p.b)
+	y := <-p.b
+	_, _ = x, y
+	sinkString(x)
 }
 
-func ctrl_string() {rt.P("fixture.go:51:6 ctrl_string")
-	p := &chansString{a: make(chan string, 1), b: make(chan string, 1)}
-	done := make(chan struct{})
-	go workString(sourceString(), p.a, done)
-	<-done
-	go workString("c20", p.b, done)
-	<-done
-	sinkString(<-p.b)
+func ctrl_string() {rt.P("fixture.go:49:6 ctrl_string")
+	p := &chansString{a: make(chan string), b: make(chan string)}
+	go workString(sourceString(), p.a)
+	x := <-p.a
+	go workString("c20", p.b)
+	y := <-p.b
+	_, _ = x, y
+	sinkString(y)
 }
 
 var flowVariants = map[string]func(){

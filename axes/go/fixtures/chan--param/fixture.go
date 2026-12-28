@@ -4,54 +4,52 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
 // chan--param: for each type a flow function and its control, which differs from it in one line.
 
-func workInt(v int, out chan int, done chan struct{}) {rt.P("fixture.go:7:6 workInt")
+func workInt(v int, out chan int) {rt.P("fixture.go:7:6 workInt")
 	out <- v
-	done <- struct{}{}
 }
 
-func flow_int() {rt.P("fixture.go:12:6 flow_int")
-	a, b := make(chan int, 1), make(chan int, 1)
-	done := make(chan struct{})
-	go workInt(source(), a, done)
-	<-done
-	go workInt(20, b, done)
-	<-done
-	sink(<-a)
+func flow_int() {rt.P("fixture.go:11:6 flow_int")
+	a, b := make(chan int), make(chan int)
+	go workInt(source(), a)
+	x := <-a
+	go workInt(20, b)
+	y := <-b
+	_, _ = x, y
+	sink(x)
 }
 
-func ctrl_int() {rt.P("fixture.go:22:6 ctrl_int")
-	a, b := make(chan int, 1), make(chan int, 1)
-	done := make(chan struct{})
-	go workInt(source(), a, done)
-	<-done
-	go workInt(20, b, done)
-	<-done
-	sink(<-b)
+func ctrl_int() {rt.P("fixture.go:21:6 ctrl_int")
+	a, b := make(chan int), make(chan int)
+	go workInt(source(), a)
+	x := <-a
+	go workInt(20, b)
+	y := <-b
+	_, _ = x, y
+	sink(y)
 }
 
-func workString(v string, out chan string, done chan struct{}) {rt.P("fixture.go:32:6 workString")
+func workString(v string, out chan string) {rt.P("fixture.go:31:6 workString")
 	out <- v
-	done <- struct{}{}
 }
 
-func flow_string() {rt.P("fixture.go:37:6 flow_string")
-	a, b := make(chan string, 1), make(chan string, 1)
-	done := make(chan struct{})
-	go workString(sourceString(), a, done)
-	<-done
-	go workString("c20", b, done)
-	<-done
-	sinkString(<-a)
+func flow_string() {rt.P("fixture.go:35:6 flow_string")
+	a, b := make(chan string), make(chan string)
+	go workString(sourceString(), a)
+	x := <-a
+	go workString("c20", b)
+	y := <-b
+	_, _ = x, y
+	sinkString(x)
 }
 
-func ctrl_string() {rt.P("fixture.go:47:6 ctrl_string")
-	a, b := make(chan string, 1), make(chan string, 1)
-	done := make(chan struct{})
-	go workString(sourceString(), a, done)
-	<-done
-	go workString("c20", b, done)
-	<-done
-	sinkString(<-b)
+func ctrl_string() {rt.P("fixture.go:45:6 ctrl_string")
+	a, b := make(chan string), make(chan string)
+	go workString(sourceString(), a)
+	x := <-a
+	go workString("c20", b)
+	y := <-b
+	_, _ = x, y
+	sinkString(y)
 }
 
 var flowVariants = map[string]func(){
