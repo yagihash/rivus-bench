@@ -71,7 +71,7 @@ Other fields: `fixture`, `func`, `scope` and `runs` always; `order` (`forced`) o
 {"callee":"fixture.go:30:6 T.String","fixture":"basiclit--stringer","implicit":true,"kind":"tostring","site":"fixture.go:41:2","via":"std","via_entry":"fmt.Println"}
 ```
 
-Only edges whose **callee is a function defined in the fixture** are rows. A call into the standard library is not a row of its own, and neither is a call that stays inside a dependency (`hostdep`, `throwdep` and `options`, §11): the only row is the edge into the function of the fixture.
+Only edges whose **callee is a function defined in the fixture** are rows. A call into the standard library is not a row of its own, and neither is a call that stays inside a dependency (`hostdep`, `throwdep`, `options` and `dep`, §11): the only row is the edge into the function of the fixture.
 
 - `callee` is `<pos> <name>`; the position makes each id unique.
   - Go: `<name>` is `g` or `T.String` for a declaration, `func-lit` for a function literal (`<pos>` is the `func` keyword), `range-body` for the body of a range-over-func loop (`<pos>` is the `for` keyword; the edge to it has the `yield(...)` call as its site).
@@ -737,7 +737,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer` and `defer`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer` and `dep`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -875,9 +875,9 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 
 `into-const` and `into-other` (the `func` form) give `New` a second option after `WithString`, `IntoString(&out)`, which writes the stored value through the pointer when `New` applies it, and sink `out`. `into-const`: the control passes `WithString` a constant. `into-other`: the control gives `IntoString` another variable. The idiom is Go's (Dart has named parameters, Rust builders), so they have no cells for it, and it is not `n/a`. No row is a call into the dependency (§3), and the variants have no `implicit_calls`.
 
-- **The dependency.** It is the module `example.invalid/rbhostdep` v1.0.0, written for this repository, one package for each form (`funcopt`, `methodopt`, `erropt`, `wrapopt`). It is committed in a Go module cache under `harness/rt/go-modcache/`, outside `axes/go`, so that a tool reads it as a dependency and not as the program's own code. `axes/go/_meta.json` has `mod_cache`: `{"dir": "harness/rt/go-modcache", "modules": [{"axes": ["options"], "module": "example.invalid/rbhostdep", "version": "v1.0.0"}]}`, the cache directory relative to the repository root and, for each dependency in it that an axis imports, the axes whose fixtures need it.
-- **A second dependency.** The cache also has the module `example.invalid/rbcalldep` v1.0.0, written for this repository: `flight.Group.Do(key, fn)`, which keeps what `fn` returns in a call record behind a pointer and returns it from there, and `lane.RunInt(fn)` and `lane.RunString(fn)`, which call `fn` and return its result. No axis imports it yet, so `mod_cache` does not list it.
-- **The fixtures are modules.** Each `axes/go/fixtures/options--*` has its own `go.mod` and `go.sum`, with the root module (the runtime) by `replace`. The root module does not require the dependency. So `go build ./...` and `go vet ./...` of the root do not cover these fixtures (CI's `axes-programs-go` steps vet each and build it in the take).
+- **The dependency.** It is the module `example.invalid/rbhostdep` v1.0.0, written for this repository, one package for each form (`funcopt`, `methodopt`, `erropt`, `wrapopt`). It is committed in a Go module cache under `harness/rt/go-modcache/`, outside `axes/go`, so that a tool reads it as a dependency and not as the program's own code. `axes/go/_meta.json` has `mod_cache`: `{"dir": "harness/rt/go-modcache", "modules": [{"axes": ["options"], "module": "example.invalid/rbhostdep", "version": "v1.0.0"}, {"axes": ["dep"], "module": "example.invalid/rbcalldep", "version": "v1.0.0"}]}`, the cache directory relative to the repository root and, for each dependency in it that an axis imports, the axes whose fixtures need it.
+- **A second dependency.** The cache also has the module `example.invalid/rbcalldep` v1.0.0, written for this repository: `flight.Group.Do(key, fn)`, which keeps what `fn` returns in a call record behind a pointer and returns it from there, and `lane.RunInt(fn)` and `lane.RunString(fn)`, which call `fn` and return its result. The `dep` axis imports it.
+- **The fixtures are modules.** Each `axes/go/fixtures/options--*` and `dep--*` has its own `go.mod` and `go.sum`, with the root module (the runtime) by `replace`. The root module does not require the dependency. So `go build ./...` and `go vet ./...` of the root do not cover these fixtures (CI's `axes-programs-go` steps vet each and build it in the take).
 - **What a user sets.** `GOMODCACHE`, to the absolute path of the cache, and nothing else; no network is needed. From the repository root: `GOMODCACHE="$PWD/harness/rt/go-modcache" go -C axes/go/fixtures/options--func-const list -deps .`. An analysis of those fixtures needs the variable when it runs. The cache has no zip file, so `go mod download` does not work in these modules; nothing needs it.
 - **A change of the dependency.** No go command writes it: edit the sources in the cache, then put the new hash into `.ziphash` (a test of `harness/axes` prints it) and run `harness gen-axes -lang go`, which writes the `go.sum` files from it.
 
@@ -968,6 +968,15 @@ The goroutines of Go's `task` and `method-task` list `go`, `once` lists `std-cal
 
 Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with the same reason: there is nothing to compare.
 
+**`dep` (Go).** A closure of the program is given to a function of a dependency (`example.invalid/rbcalldep`, above), which calls it: does the place of that code, in a dependency or in the program, change a result? The axis has both types. `s` comes from the source and `k` is a constant:
+
+| Variant | The code of the dependency | Flow | Control |
+|---|---|---|---|
+| `do` | `flight.Group.Do(key, fn)`: what the closure returns is kept in a field of a call record behind a pointer and returned from there | `Do` is called twice on one group, with closures that return `s` and `k`; the first result is type-asserted and sunk | the second result |
+| `run` | `lane.RunInt(fn)`, `lane.RunString(fn)`: calls `fn` and returns its result | the closure returns a captured variable that holds `s`; the sink gets the result | it returns another captured variable, which holds `k` |
+
+`do-own` and `run-own` are `do` and `run` with the same code written in the fixture's decls (the names carry the type: `GroupInt`, `RunString`); the flow lines differ from the twin's in those names only, and so do the control lines. In `do` and `run` the call of the closure is one `dep-callback` edge (§3). In the `-own` variants that code is the fixture's, so its calls are explicit rows, and the `defer` of its `run` method is a `defer` edge. Go only here: Dart has these shapes in `hostdep`, and Rust has no table yet, so they have no cells for it, and it is not `n/a`.
+
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis, or has no table for it yet, as `callback` in Rust). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
 | | Go | Dart | Rust |
@@ -996,8 +1005,9 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `callback` | 6 | 6 | — |
 | `late` | 8 | 7 | 9 |
 | `bystander` | 10 | 10 | 10 |
-| cells | 303 | 278 | 254 |
-| fixtures | 267 | 260 | 237 |
+| `dep` | 4 | — | — |
+| cells | 307 | 278 | 254 |
+| fixtures | 271 | 260 | 237 |
 | `n/a` cells | 36 | 18 | 17 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

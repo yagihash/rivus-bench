@@ -51,6 +51,7 @@ var Plan = []PlanAxis{
 	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}},
 	{Axis: "late", Variants: lateVariants(), Langs: []string{"go", "dart", "rust"}, Only: map[string][]string{"timer": {"rust"}, "when-complete": {"go", "rust"}}},
 	{Axis: "bystander", Variants: bystanderVariants(), Langs: []string{"go", "dart", "rust"}},
+	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -587,4 +588,14 @@ func bystanderVariants() []string {
 		out = append(out, s, s+"-alone")
 	}
 	return out
+}
+
+// depVariants are the variants of the dep axis, Go only: a closure of the program is given to a function of a dependency (gomod.go), which
+// calls it. do: the closure's result goes through a field inside the dependency and comes back, and the control sinks the result of a
+// second call, whose closure returns a constant. run: the closure returns a value that it captured, and the control returns another
+// captured value, a constant. <way>-own is <way> with the same code of the dependency written in the fixture's decls: the lines are the same
+// but for the names, so the pair of variants asks whether the place of the code changes a result. Dart has these shapes in the hostdep
+// axis, and Rust has no table yet, so they have no cells.
+func depVariants() []string {
+	return []string{"do", "run", "do-own", "run-own"}
 }
