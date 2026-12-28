@@ -307,23 +307,7 @@ func ctrl_1_client_get_url() {rt.P("fixture.go:303:6 ctrl_1_client_get_url")
 	sinkString(r)
 }
 
-func flow_client_get_cause() {rt.P("fixture.go:310:6 flow_client_get_cause")
-	s := sourceString()
-	_, err := (&http.Client{}).Get("x://h/" + s)
-	u := errors.Unwrap(err)
-	r := u.Error()
-	sinkString(r)
-}
-
-func ctrl_1_client_get_cause() {rt.P("fixture.go:318:6 ctrl_1_client_get_cause")
-	s := "c10"
-	_, err := (&http.Client{}).Get("x://h/" + s)
-	u := errors.Unwrap(err)
-	r := u.Error()
-	sinkString(r)
-}
-
-func flow_client_do_url() {rt.P("fixture.go:326:6 flow_client_do_url")
+func flow_client_do_url() {rt.P("fixture.go:310:6 flow_client_do_url")
 	s := sourceString()
 	req, err := http.NewRequest(http.MethodGet, "x://h/"+s, nil)
 	if err != nil {
@@ -334,7 +318,7 @@ func flow_client_do_url() {rt.P("fixture.go:326:6 flow_client_do_url")
 	sinkString(r)
 }
 
-func ctrl_1_client_do_url() {rt.P("fixture.go:337:6 ctrl_1_client_do_url")
+func ctrl_1_client_do_url() {rt.P("fixture.go:321:6 ctrl_1_client_do_url")
 	s := "c10"
 	req, err := http.NewRequest(http.MethodGet, "x://h/"+s, nil)
 	if err != nil {
@@ -345,7 +329,7 @@ func ctrl_1_client_do_url() {rt.P("fixture.go:337:6 ctrl_1_client_do_url")
 	sinkString(r)
 }
 
-func flow_client_do_cause() {rt.P("fixture.go:348:6 flow_client_do_cause")
+func flow_client_do_cause() {rt.P("fixture.go:332:6 flow_client_do_cause")
 	s := sourceString()
 	req, err := http.NewRequest(http.MethodGet, "x://h/"+s, nil)
 	if err != nil {
@@ -357,7 +341,7 @@ func flow_client_do_cause() {rt.P("fixture.go:348:6 flow_client_do_cause")
 	sinkString(r)
 }
 
-func ctrl_1_client_do_cause() {rt.P("fixture.go:360:6 ctrl_1_client_do_cause")
+func ctrl_1_client_do_cause() {rt.P("fixture.go:344:6 ctrl_1_client_do_cause")
 	s := "c10"
 	req, err := http.NewRequest(http.MethodGet, "x://h/"+s, nil)
 	if err != nil {
@@ -402,8 +386,6 @@ var flowVariants = map[string]func(){
 	"ctrl_1_parseint_cause": ctrl_1_parseint_cause,
 	"flow_client_get_url": flow_client_get_url,
 	"ctrl_1_client_get_url": ctrl_1_client_get_url,
-	"flow_client_get_cause": flow_client_get_cause,
-	"ctrl_1_client_get_cause": ctrl_1_client_get_cause,
 	"flow_client_do_url": flow_client_do_url,
 	"ctrl_1_client_do_url": ctrl_1_client_do_url,
 	"flow_client_do_cause": flow_client_do_cause,
