@@ -749,6 +749,10 @@ func TestListenerSite(t *testing.T) {
 	if e, ok := listenerSite(rt.Call{Callee: listener}, ComboVariant{Hops: v.Hops[1:]}, "fixture.dart"); ok {
 		t.Errorf("a variant with no stream-add hop: rewritten to %+v", e)
 	}
+	// the runtime is told to let std run these callees, and no other
+	if got := loopListeners([]ComboVariant{v, {Func: "g"}}, "fixture.dart"); !slices.Equal(got, []string{listener}) {
+		t.Errorf("loopListeners = %v", got)
+	}
 	b, err := os.ReadFile("testdata/listen/fixture.dart")
 	if err != nil {
 		t.Fatal(err)
