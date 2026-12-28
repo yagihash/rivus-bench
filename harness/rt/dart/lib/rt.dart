@@ -97,6 +97,12 @@
 //     the control flow is in the cfg truth.
 //   - Async resumption: not an edge (the entry call only, above).
 //
+// A call with no site. A function of the fixture that is entered with no fixture frame below it is the call of the function that
+// the driver runs, and then the frame right below it is the runtime's (runSeq and prog.dart call that function themselves). Any
+// other one was run by std from the event loop (the callback of Timer or of Future.whenComplete): it has no site, the harness
+// would skip it like the driver's call and the calls truth would lose it, so the run fails (checkLate). Every Dart take runs its
+// functions through p(), so this one rule holds all of them.
+//
 // Callee ids and the ends of activations. The committed fixture has only the entry probe `p('<id>');` as the
 // first statement of a body; a function written with `=>` is left as the template wrote it, with its probe
 // recorded in a comment at the end of its line, `// @p <from>-<to> <id>` (the byte range of the expression in
@@ -122,6 +128,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+/// The URI prefix of the frames of this runtime package.
+const _rtPrefix = 'package:rivus_bench_rt/';
 
 /// The URI prefix of the frames of the hosted dependency (harness/rt/dart-pubcache).
 const _depPrefix = 'package:rb_hostdep/';
@@ -150,6 +159,7 @@ class _Run {
 
 int _runIds = 0;
 final Set<String> _late = {};
+final Set<String> _fromLoop = {}; // the functions that std ran from the event loop (see [p])
 String _fixtureFile = 'fixture.dart';
 // The other files of a combo fixture (a part file, a library in a subdirectory), as paths below the fixture's directory:
 // a frame in one of them is a fixture frame, and a call site there carries that path as its file.
@@ -278,17 +288,21 @@ String normalize(String name) {
 /// in the fixture file it is the site. Otherwise the site is the first fixture
 /// frame above it, with via "std", or "dep" (the hosted dependency called the callee). The frames below it are VM internals: the
 /// harness takes via_entry from the source, never from them (§2.3). With no fixture frame at all (the driver
-/// calls the entry) the call is recorded with file "" and line/col 0.
+/// calls the entry) the call is recorded with file "" and line/col 0. Such a call that is not the driver's own (std
+/// ran the callee from the event loop) makes [checkLate] fail.
 /// It opens an activation and returns its number, which the function passes to [pe] when
 /// it exits (the generator wraps the body in try/catch/finally, §2.4); it is -1 when the
 /// run has ended.
 int p(String callee) {
+  final trace = StackTrace.current.toString();
+  final all = _parseAll(trace);
+  // all[1] is the callee: what is below it says who called. Checked before the run's end, so that a timer that fires late is named too.
+  final below = all.skip(2);
+  if (below.isNotEmpty && !below.first.file.startsWith(_rtPrefix) && !below.any((f) => f.inFixture)) _fromLoop.add(callee);
   final run = _current('p($callee)');
   if (run == null) return -1;
-  final trace = StackTrace.current.toString();
   final fr = _parse(trace);
   final c = <String, Object>{'callee': callee, 'file': '', 'line': 0, 'col': 0};
-  final all = _parseAll(trace);
   if (all.length > 3 && all[2].inFixture && all[2].line > 0 && all[3].inFixture && all[3].line == 0) {
     // The callee runs in a lazy initializer (`late`, top-level or static): the frames are the callee, the initializer
     // (at its expression: its line is the stmt), the accessor (no position) and the
@@ -392,10 +406,14 @@ Future<Map<String, Object>> runSeq(List<bool> prefix, FutureOr<void> Function() 
   return {'acts': run.acts, 'answered': answered, 'calls': run.calls, 'end': end, 'lines': run.lines, 'marks': run.marks, 'sinks': run.sinks, if (run.stringSinks.isNotEmpty) 'stringSinks': run.stringSinks};
 }
 
-/// Fails if something was recorded after its run ended. It lets the event loop
+/// Fails if std ran a function of the fixture from the event loop, or if something was recorded after its run ended. It lets the event loop
 /// turn once first, so that zero-delay timers of the last run have fired.
 Future<void> checkLate() async {
   await Future<void>.delayed(Duration.zero);
+  if (_fromLoop.isNotEmpty) {
+    throw StateError('rt: no fixture frame below ${_fromLoop.join(', ')}, and the driver did not call it: '
+        'std ran it from the event loop, so the call has no site');
+  }
   if (_late.isNotEmpty) {
     throw StateError('rt: records arrived after their run ended (a future, timer or stream outlived '
         'the fixture; await it): ${_late.take(5).join('; ')}');
