@@ -221,6 +221,19 @@ func TestTakeCallsImplicit(t *testing.T) {
 	if _, err := takeCalls(l, "x", []string{"std-callback"}, nil, nil, log); err == nil || !strings.Contains(err.Error(), "no listed kind claims") {
 		t.Errorf("a call that no listed kind claims: %v", err)
 	}
+	claim = true
+	// A deferred call's line has the position of its defer statement in stmt; the other kinds have none.
+	d := truth.Lang{File: "fixture.go", Resolve: func(_ []byte, _ []string, edges []truth.Edge) ([]truth.Resolved, error) {
+		return []truth.Resolved{{Edge: edges[0], Implicit: true, Kind: "defer", StmtCol: 2}}, nil
+	}}
+	deferredLog := map[string][]rt.Call{"flow_int": {{File: "fixture.go", Line: 9, Col: 1, Callee: "fixture.go:6:8 func", Stmt: 6}}}
+	b, err = takeCalls(d, "x", []string{"defer"}, nil, nil, deferredLog)
+	if err != nil || !strings.Contains(string(b), `"kind":"defer","site":"fixture.go:9:1","stmt":"fixture.go:6:2"`) {
+		t.Errorf("a deferred call: %v %s", err, b)
+	}
+	if b, err = takeCalls(l, "x", []string{"std-callback"}, nil, nil, map[string][]rt.Call{"flow_int": {{File: "fixture.dart", Line: 5, Col: 3, Callee: "fixture.dart:9:6 f", Via: "std", Stmt: 4}}}); err != nil || strings.Contains(string(b), `"stmt"`) {
+		t.Errorf("another kind has no stmt: %v %s", err, b)
+	}
 	// An explicit call needs no kind.
 	log = map[string][]rt.Call{"flow_int": {{File: "fixture.dart", Line: 6, Col: 3, Callee: "fixture.dart:12:6 g"}}}
 	claim = true

@@ -360,6 +360,9 @@ func takeCalls(l truth.Lang, id string, kinds []string, src []byte, back *wrap.M
 		if r.Implicit { // Resolve has checked that a listed kind claims it
 			m["kind"] = r.Kind
 		}
+		if r.Kind == "defer" { // the statement that deferred the call (docs/SPEC.md §2.2)
+			m["stmt"] = fmt.Sprintf("%s:%d:%d", l.File, r.Stmt, r.StmtCol)
+		}
 		b, err := truth.Canon(m)
 		if err != nil {
 			return nil, err
