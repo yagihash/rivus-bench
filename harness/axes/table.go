@@ -126,6 +126,13 @@ func indexVariants() []string {
 	for _, w := range []string{"swap", "reverse", "insert", "remove"} {
 		out = append(out, "move-"+w)
 	}
+	// put-<way>: a value put into an empty map under a constant key and taken out again. local and param differ only in where the value comes
+	// from (made in the function, or a parameter of it); entry reads by "get, or put this", remove by the call that removes it, values by a
+	// loop over the values, and out has a function that puts into the map it gets. The control reads the other key (param: swaps the
+	// arguments), or the other map (values, out).
+	for _, w := range []string{"local", "param", "entry", "remove", "values", "out"} {
+		out = append(out, "put-"+w)
+	}
 	return out
 }
 
