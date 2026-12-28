@@ -352,7 +352,7 @@ func (t Table) PairTypes() []string {
 //
 // The lines are the body of the functions flow_<type> and ctrl_<type>; Decls are the declarations the body uses (a type, a helper
 // function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {L} its lower-case name (int, string), {U} its upper-case name (INT, STRING, for a Rust static), {SRC} and {SINK} the source and the sink
-// of the type, {K} and {K2} two constants of the type. Each body has exactly one {SRC} and one {SINK} (a variant with SinkIn: the {SINK} is in Decls, see decls.go, and the bodies have none), and Ctrl differs from Flow in
+// of the type, {K} and {K2} two constants of the type, {PARSE:x} the text in the variable x read as the type (an int parses it, a string is x itself; Dart and Rust only). Each body has exactly one {SRC} and one {SINK} (a variant with SinkIn: the {SINK} is in Decls, see decls.go, and the bodies have none), and Ctrl differs from Flow in
 // exactly one line. ImplicitCalls lists the implicit-call kinds (docs/SPEC.md §3) that the variant's calls may have; the other variants have
 // none, and the take fails on an implicit call that no listed kind claims. Rust's async variants list async-poll: the executor's poll of an
 // async fn is an implicit call.
@@ -408,6 +408,8 @@ func Load(dir string) (map[string]Table, error) {
 var (
 	nameRE = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
 	slotRE = regexp.MustCompile(`\{[A-Z0-9]+\}`)
+	// parseRE is the one slot with an argument, a variable.
+	parseRE = regexp.MustCompile(`\{PARSE:([a-z][A-Za-z0-9]*)\}`)
 )
 
 // slots are the slots of a body; a line with another one is wrong.
