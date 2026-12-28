@@ -60,7 +60,7 @@ var langs = map[string]lang{"go": {
 		if !goOwnModule(f.Axis) {
 			return nil, nil
 		}
-		return goModuleFiles(root)
+		return goModuleFiles(root, f.Axis)
 	},
 }, "dart": {
 	file:       "fixture.dart",

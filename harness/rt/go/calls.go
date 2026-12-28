@@ -22,7 +22,7 @@ type Call struct {
 	Line     int
 	Col      int    // only the Dart driver reports a column; 0 here
 	Callee   string // "<file>:<line>:<col> Name", as given to P
-	Via      string // "std" when the immediate caller is not the fixture, else ""
+	Via      string // "std" when the immediate caller is not the fixture ("dep" when it is a function of a dependency), else ""
 	Ctor     string // Dart: the constructor ("Sub", "Sub.named") that calls an implicit super(); it has no position in the stack
 	Init     bool   // made by the package initialization, before the first run: a `func init()` (File "") or a call in a package-level var initializer
 	ViaEntry string // Rust: the std function a thread wrapper stands for (std::thread::spawn); the take checks it against the source
@@ -81,7 +81,9 @@ func fixtureName(file string) string {
 //   - The immediate caller is in the fixture file: the site is that frame's line.
 //   - Otherwise it walks up to the first fixture frame, which is the site, and
 //     records Via "std" (the std function the fixture called, via_entry, is taken
-//     from the source by the harness, never from the frames). Frames of package runtime between the
+//     from the source by the harness, never from the frames). If the frame right above the callee is a
+//     function of a dependency (a module of the module cache), it called the callee itself: Via is "dep".
+//     Frames of package runtime between the
 //     callee and the fixture frame (runtime.deferreturn, runtime.gopanic, ...)
 //     are the runtime driving the call, not a std function the fixture called:
 //     if there is nothing else in between, the call is direct (no Via) and the
@@ -278,6 +280,14 @@ func bareIterator(fn string) bool {
 	}
 }
 
+// inModCache reports whether the file is of a module of the module cache, whose directory is "<path>@<version>/" (with and without
+// -trimpath). A toolchain that the go command downloaded is such a module too, and its std is not a dependency.
+func inModCache(file string) bool {
+	return modCacheRe.MatchString(file) && !strings.Contains(file, "golang.org/toolchain@")
+}
+
+var modCacheRe = regexp.MustCompile(`@v\d+\.\d+\.\d+[^/]*/`)
+
 // LineStep splits a line that the runtime reports for a fixture: the copy that the take runs gives the calls of a
 // shared line the lines k*LineStep + the committed line (wrap.CallLines).
 const LineStep = 1 << 16
@@ -309,6 +319,7 @@ func enter(callee string) (int, string) {
 	first := true    // the frame right above the callee
 	driven := false  // the runtime made the call (defer/panic handling): never via
 	between := false // a non-runtime, non-fixture frame lies between callee and fixture
+	byDep := false   // the frame right above the callee is a function of a dependency
 	exiting := false // a panic or runtime.Goexit lies between: the fixture frame is being left
 	for {
 		f, more := frames.Next()
@@ -321,11 +332,15 @@ func enter(callee string) (int, string) {
 			}
 			if between && !driven {
 				c.Via = "std"
+				if byDep {
+					c.Via = "dep"
+				}
 			}
 			break
 		}
 		if first {
 			driven = strings.HasPrefix(f.Function, "runtime.")
+			byDep = inModCache(f.File)
 			first = false
 		}
 		if !strings.HasPrefix(f.Function, "runtime.") {

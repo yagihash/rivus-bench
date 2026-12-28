@@ -100,7 +100,9 @@
 // caller when that frame is outside the fixture (`fmt` calling String(), `sort` calling Less, `errors`
 // calling Is/Unwrap, `slices.SortFunc` calling a closure; Dart List.sort comparators, Iterable.map,
 // Future.then callbacks run from dart:core and dart:async; Rust likewise). It walks up the stack to the first
-// frame whose file is the fixture file and uses that as the `site`, and the record gets `via: "std"`. The
+// frame whose file is the fixture file and uses that as the `site`, and the record gets `via: "std"`. (A Go callee that a
+// function of a dependency calls, the frame right above it being of a module of the module cache, gets via "dep" instead: only the
+// kind dep-callback claims it, and its row has no `via`.) The
 // record also carries `via_entry`: the standard-library function the fixture called to get there (`sort.Slice`,
 // `fmt.Println`, `List.sort`); this keeps the std entry point in the truth although std functions are not
 // edges. `via_entry` is never a runtime-internal name, and it is never read from the frames of a run, so a
