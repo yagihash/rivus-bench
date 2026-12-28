@@ -1,0 +1,4 @@
+{"callee":"fixture.go:23:6 firstGenString","fixture":"index--param-generic-fld","implicit":false,"site":"fixture.go:28:13"}
+{"callee":"fixture.go:23:6 firstGenString","fixture":"index--param-generic-fld","implicit":false,"site":"fixture.go:32:13"}
+{"callee":"fixture.go:9:6 firstGenInt","fixture":"index--param-generic-fld","implicit":false,"site":"fixture.go:14:7"}
+{"callee":"fixture.go:9:6 firstGenInt","fixture":"index--param-generic-fld","implicit":false,"site":"fixture.go:18:7"}

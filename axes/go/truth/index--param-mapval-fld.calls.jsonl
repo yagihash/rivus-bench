@@ -1,0 +1,4 @@
+{"callee":"fixture.go:30:6 mapValString","fixture":"index--param-mapval-fld","implicit":false,"site":"fixture.go:40:13"}
+{"callee":"fixture.go:30:6 mapValString","fixture":"index--param-mapval-fld","implicit":false,"site":"fixture.go:46:13"}
+{"callee":"fixture.go:9:6 mapValInt","fixture":"index--param-mapval-fld","implicit":false,"site":"fixture.go:19:7"}
+{"callee":"fixture.go:9:6 mapValInt","fixture":"index--param-mapval-fld","implicit":false,"site":"fixture.go:25:7"}
