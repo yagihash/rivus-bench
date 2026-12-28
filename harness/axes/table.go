@@ -539,11 +539,12 @@ func deferVariants() []string {
 
 // callbackVariants are the ways a function of std calls a closure of the program with an element of a container, which the closure sinks:
 // a predicate over a slice or list (slice-pred), the comparator of a sort (sort), a fold (fold; Go's std has none over a slice), and each
-// entry of a map, read for a field of the value (mapval) or for the key (mapkey). The control gives the same function another container,
-// or puts the source where the closure does not read: for mapval in the key, for mapkey in the value. Rust has the shape too and has no
-// table yet, so it has no cells. Go's (*sync.Map).Range is not a variant: the take names no std method of a value.
+// entry of a map, read for a field of the value (mapval) or for the key (mapkey), and each entry of Go's sync.Map, read for a field of
+// the value (syncmap; Dart has no such type). The control gives the same function another container, or puts the source where the closure
+// does not read: for mapval and syncmap in the key, for mapkey in the value. Rust has the shape too and has no table yet, so it has no
+// cells.
 func callbackVariants() []string {
-	return []string{"slice-pred", "sort", "fold", "mapval", "mapkey"}
+	return []string{"slice-pred", "sort", "fold", "mapval", "mapkey", "syncmap"}
 }
 
 // lateVariants are the ways a function is registered or started before the variable that it reads is assigned, and runs after that: a
