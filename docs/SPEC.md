@@ -770,7 +770,7 @@ The `overwrite` axis has, besides `local`, `call` and `ref`, five variants for a
 
 The `branch` axis has three `fail-<way>` variants for a result with a success and a failure value: a function returns a failure that carries the source in its message (`fail-lib`: wrapped by a library, `fmt.Errorf`, `io::Error::new`, `Exception`; `fail-new`: `errors.New`, a `Box<dyn Error>` made from a `String`, a class of our own) or a success value that does not, and the caller passes the failure up (Go `if err != nil { return }`, Rust `?`, Dart a throw that is not caught). The flow sinks the message (read back into the source's type), the control the success value. `fail-ok` is the other pair: the success value carries the source, and the control sinks the success value of a call that got a constant.
 
-The `closure` axis has, besides the closures that return a captured value, ten `write-<where>-<how>` variants for a closure that writes a field of an object outside of it, which the caller reads after the call. The value goes in as the closure's argument. `where` is `self` (a field of the method's receiver; the closure is made in a method) or `obj` (a field of an object the function got as a parameter). `how` is `direct` (called where it was made), `arg` (passed to another function, which calls it), `ret` (returned by a function, and called by its caller), `field` (stored in a holder's field and called through it) or `list` (called out of a list). A control reads another field or another object, or calls a sister function that makes the closure and does not call it (`write-self-ret`, `write-obj-direct`, `write-obj-field`). In Go and Rust the two `ret` variants bind the returned closure to a local before they call it (`f := setter(o)`, then `f(x)`), so the direct call of the result, `setter(o)(x)`, is not covered in those languages; Dart's `ret` variants call it directly. The nearest `alias` variants are `new-closure` and `new-closure-check`, where the object written through the closure is a local of the function that made the closure.
+The `closure` axis has, besides the closures that return a captured value, ten `write-<where>-<how>` variants for a closure that writes a field of an object outside of it, which the caller reads after the call. The value goes in as the closure's argument. `where` is `self` (a field of the method's receiver; the closure is made in a method) or `obj` (a field of an object the function got as a parameter). `how` is `direct` (called where it was made), `arg` (passed to another function, which calls it), `ret` (returned by a function, and called by its caller), `field` (stored in a holder's field and called through it) or `list` (called out of a list). A control reads another field or another object, or calls a sister function that makes the closure and does not call it (`write-self-ret`, `write-obj-direct`, `write-obj-field`). In Go and Rust the two `ret` variants bind the returned closure to a local before they call it (`f := setter(o)`, then `f(x)`), so the direct call of the result, `setter(o)(x)`, is not covered in those languages; Dart's `ret` variants call it directly. The nearest `alias` variants are `new-closure` and `new-closure-check`, where the object written through the closure is a local of the function that made the closure. Two more variants, `pair-ret` and `pair-struct`, have a function that returns two closures over one variable, `set`, which writes it, and `get`, which reads it: as two results (Dart: a record; Rust: a tuple) or in the fields of a struct or an object. The function is called twice, so each pair has a variable of its own (Rust: `Rc<RefCell<_>>`); the flow writes the source through the first pair and a constant through the second and reads through the first, and the control reads through the second.
 
 Each G28 axis is one mechanism per fixture: a fixture passes through exactly one imprecision mechanism unless its variant name says it combines several, so a fix of that mechanism shows in its own rows.
 
@@ -1013,7 +1013,7 @@ The order of the goroutines and the threads is forced. In Go, `of-chan` gives `a
 | `alloc` | 2 | 2 | 2 |
 | `overwrite` | 8 | 8 | 8 |
 | `branch` | 9 | 9 | 9 |
-| `closure` | 17 | 17 | 17 |
+| `closure` | 19 | 19 | 19 |
 | `depth` | 31 | 31 | 31 |
 | `combo` | 20 | 20 | 20 |
 | `lookup` | 9 | 9 | 9 |
@@ -1033,8 +1033,8 @@ The order of the goroutines and the threads is forced. In Go, `of-chan` gives `a
 | `dep` | 4 | — | — |
 | `request` | 3 | — | — |
 | `chan` | 5 | — | 5 |
-| cells | 322 | 280 | 261 |
-| fixtures | 286 | 262 | 242 |
+| cells | 324 | 282 | 263 |
+| fixtures | 288 | 264 | 244 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

@@ -204,10 +204,14 @@ func fieldVariants() []string {
 // object the function got as a parameter (obj): called where it was made (direct), by a function it is passed to (arg), by the caller of
 // the function that returns it (ret), through a holder's field (field) or out of a list (list). The controls read another field or
 // another object, or call a sister function that does not call the closure.
+//
+// The pair-* variants have a function that returns two closures over one variable of its own, set writes it and get reads it: as two
+// results (pair-ret) or in the fields of a struct or an object (pair-struct). It is called twice; the flow writes the source through the
+// first pair and reads through it, and the control reads through the second.
 func closureVariants() []string {
 	return []string{"local", "call", "chain-2", "chain-3", "chain-5", "chain-fn-3", "chain-local-3",
 		"write-self-direct", "write-self-arg", "write-self-ret", "write-self-field", "write-self-list",
-		"write-obj-direct", "write-obj-arg", "write-obj-ret", "write-obj-field", "write-obj-list"}
+		"write-obj-direct", "write-obj-arg", "write-obj-ret", "write-obj-field", "write-obj-list", "pair-ret", "pair-struct"}
 }
 
 // depthVariants are the variants of the depth axis: the field chains of depth 1 to 5, a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g

@@ -777,16 +777,18 @@ var (
 
 // rustVarIsValue tells whether an earlier line (or the text before the site) binds the variable name to a value that is called: a `let` that
 // binds it to a closure (`= move |x| ..`, `= Box::new(|x| ..)`, `= vec![|x| ..]`) or whose type has `fn(` or `Fn`, a `for` pattern that
-// binds it, or a parameter of the enclosing function. When closure is set (the observed callee is a closure), any `let` of the name counts.
+// binds it, or a parameter of the enclosing function. When closure is set (the observed callee is a closure), any `let` of the name counts,
+// also one with a flat tuple pattern on one line (`let (set, get) = mk();`).
 // The search is limited to the function that encloses the site (rustEnclosingFn); inside it the scope of a block is not tracked.
 func rustVarIsValue(before []string, name string, closure bool) bool {
 	before = rustEnclosingFn(before)
 	qn := regexp.QuoteMeta(name)
 	let := rustRe(`(?s)\blet\s+(?:mut\s+)?` + qn + `\b(.*?)=\s*(?:vec!\[|\[|Box::new\(\s*)?(?:move\s+)?(\|)?`)
 	start := rustRe(`\blet\s+(?:mut\s+)?` + qn + `\b`)
+	inTuple := rustRe(`\blet\s+\(\s*(?:(?:mut\s+)?\w+\s*,\s*)*(?:mut\s+)?` + qn + `\s*(?:,\s*(?:mut\s+)?\w+\s*)*,?\s*\)\s*[:=]`)
 	for_ := rustRe(`\bfor\b[^;{}]*\b` + qn + `\b[^;{}]*\bin\b`)
 	for i, l := range before {
-		if for_.MatchString(l) {
+		if for_.MatchString(l) || closure && inTuple.MatchString(l) {
 			return true
 		}
 		if start.MatchString(l) {

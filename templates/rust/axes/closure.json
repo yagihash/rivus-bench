@@ -100,6 +100,18 @@
       "decls": ["struct Obj{N} {", "    s: {T},", "    w: {T},", "}", "", "fn run_{L}(o: &mut Obj{N}, a: {T}) {", "    @@PROBE run_{L}|run_{L}@@", "    let mut fs: Vec<Box<dyn FnMut({T}) + '_>> = vec![Box::new(|x| {", "        @@PROBE closure||@@", "        o.s = x;", "    })];", "    fs[0](a);", "}"],
       "flow": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "run_{L}(&mut o, {SRC});", "run_{L}(&mut q, {K});", "{SINK}(o.s.clone());"],
       "ctrl": ["let mut o = Obj{N} { s: {K}, w: {K2} };", "let mut q = Obj{N} { s: {K}, w: {K2} };", "run_{L}(&mut o, {SRC});", "run_{L}(&mut q, {K});", "{SINK}(q.s.clone());"]
+    },
+    {
+      "name": "pair-ret",
+      "decls": ["fn mk_{L}() -> (impl Fn({T}), impl Fn() -> {T}) {", "    @@PROBE mk_{L}|mk_{L}@@", "    let v = std::rc::Rc::new(std::cell::RefCell::new(<{T}>::default()));", "    let w = v.clone();", "    let set = move |x: {T}| {", "        @@PROBE closure||@@", "        *w.borrow_mut() = x;", "    };", "    let get = move || {", "        @@PROBE closure||@@", "        v.borrow().clone()", "    };", "    (set, get)", "}"],
+      "flow": ["let (set, get) = mk_{L}();", "let (set2, get2) = mk_{L}();", "set({SRC});", "set2({K});", "{SINK}(get());"],
+      "ctrl": ["let (set, get) = mk_{L}();", "let (set2, get2) = mk_{L}();", "set({SRC});", "set2({K});", "{SINK}(get2());"]
+    },
+    {
+      "name": "pair-struct",
+      "decls": ["struct Pair{N} {", "    set: Box<dyn Fn({T})>,", "    get: Box<dyn Fn() -> {T}>,", "}", "", "fn mk_{L}() -> Pair{N} {", "    @@PROBE mk_{L}|mk_{L}@@", "    let v = std::rc::Rc::new(std::cell::RefCell::new(<{T}>::default()));", "    let w = v.clone();", "    let set = move |x: {T}| {", "        @@PROBE closure||@@", "        *w.borrow_mut() = x;", "    };", "    let get = move || {", "        @@PROBE closure||@@", "        v.borrow().clone()", "    };", "    Pair{N} { set: Box::new(set), get: Box::new(get) }", "}"],
+      "flow": ["let a = mk_{L}();", "let b = mk_{L}();", "(a.set)({SRC});", "(b.set)({K});", "{SINK}((a.get)());"],
+      "ctrl": ["let a = mk_{L}();", "let b = mk_{L}();", "(a.set)({SRC});", "(b.set)({K});", "{SINK}((b.get)());"]
     }
   ]
 }
