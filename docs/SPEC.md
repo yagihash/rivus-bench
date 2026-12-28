@@ -139,7 +139,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 | `thread-spawn`, `thread-scope` | the function a spawned thread runs (`thread-scope`: also the closure of `scope`) | the name of the call | same | `std` / none / `std::thread::spawn`, `std::thread::scope` |
 | `clone` | `Clone::clone` of a fixture type, called for `vec![x; n]` | the macro invocation | same | `std` / none / `std::vec` |
 | `macro-eq` | `PartialEq::eq` called by the expansion of `assert_eq!` / `assert_ne!` | the macro invocation | same | none |
-| `std-callback` | a fixture closure or function std runs (`fold`, `for_each`, `count`, `sum`, `collect`, `sort_by`, `max_by_key`, `Option::map`, `LocalKey::with`, ...) | the call that runs it | none | `std` / none / the std function |
+| `std-callback` | a fixture closure or function std runs (`fold`, `for_each`, `count`, `sum`, `collect`, `sort_by`, `max_by_key`, `Option::map`, `LocalKey::with`, `LazyCell::force`, ...) | the call that runs it | none | `std` / none / the std function |
 | `async-poll` | the body of an `async fn` or block, polled by the fixture's executor | the `poll(` call in `block_on` | none | none |
 | `await-poll` | a future written in the fixture, polled by an `.await` | the `await` keyword | none | none |
 | `op-binary`, `op-compound`, `op-unary`, `op-deref`, `op-comparison` | the `std::ops` / `std::cmp` impl of a fixture type | start of the expression | the operator | none, or `std` (`!=`, `<`, ...) |
@@ -924,7 +924,7 @@ Go's `fold` is `n/a`: its std has no fold over a slice. Go's concurrent map, `(*
 | `task` | a function waits on the gate and sinks `x`; `x = s` | `y = s` | a goroutine | an `async` closure that awaits a `Completer` | a thread that receives from a channel; `x` in `Arc<Mutex<_>>` |
 | `method-task` | a method of `o` is started, waits and sinks `o.a`; `o.a = s`. The sink is written in the method | `p.a = s` (`q.a` in Dart and Rust), another object | `go o.run(gate, done)` | an `async` method, awaited after the gate opens | a thread that runs `o.run(rx)` |
 | `timer` | a timer's callback sinks `x` | `y = s` | not a variant | not a variant | `n/a`: std has no timer that calls a function |
-| `once` | `f` runs its function once, which sinks `x`; `x = s`; `f()` | `y = s` | `sync.OnceFunc` | `n/a`: std has no wrapper that runs a function once | `n/a`: the same |
+| `once` | `f` runs its function once, which sinks `x`; `x = s`; `f()` | `y = s` | `sync.OnceFunc` | `n/a`: std has no wrapper that runs a function once | a `LazyCell`, forced by `LazyCell::force` |
 | `cleanup` | a function returns a closure that sinks `o.a`; `o.a = s`; the closure is called | `p.a = s` (`q.a`) | yes | yes | yes, the field in a `RefCell` |
 | `local-fn` | a local closure sinks `x`; `x = s`; it is called | `y = s` | yes | yes | yes, `x` in a `RefCell` |
 | `finally` | `try { x = s; } finally { sink(x); }` | `y = s` | `n/a`: no `finally`; `defer` is an axis of its own | yes | `n/a`: no `finally` |
@@ -961,8 +961,8 @@ The goroutines of Go's `task` and `method-task` list `go`, `once` lists `std-cal
 | `callback` | 5 | 5 | — |
 | `late` | 8 | 7 | 9 |
 | cells | 279 | 255 | 232 |
-| fixtures | 251 | 238 | 220 |
-| `n/a` cells | 28 | 17 | 12 |
+| fixtures | 251 | 238 | 221 |
+| `n/a` cells | 28 | 17 | 11 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
 - **A pair.** A fixture has, for each of the types `int` and `string`, two functions: `flow_<type>` and `ctrl_<type>`. An axis may have one of the two types only, when its shape is natural with it: its table says `"type": "string"` (or `"int"`), each of its fixtures has that one pair, and `_meta.json` names it (`axis_types`: `{"<axis>": ["string"]}`; the key is absent when every axis has both). Each has its own `source()` and its own `sink()`; no helper holds either. The control is the flow with exactly one thing changed, so that the sink no longer depends on the source. The take runs both with the four source values (§4): the sink of the flow changes with the source, and the sink of the control is called and does not change, or the take fails.
