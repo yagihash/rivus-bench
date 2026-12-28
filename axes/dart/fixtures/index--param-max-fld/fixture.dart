@@ -19,12 +19,12 @@ int maxFldInt(List<ItmInt> es) {
 
 void flow_int() {
   p('fixture.dart:20:6 flow_int');
-  sink(maxFldInt([ItmInt(20, 1), ItmInt(source(), 2)]));
+  sink(maxFldInt([ItmInt(20, 1), ItmInt(source(), 3), ItmInt(20, 2)]));
 }
 
 void ctrl_int() {
   p('fixture.dart:25:6 ctrl_int');
-  sink(maxFldInt([ItmInt(source(), 1), ItmInt(20, 2)]));
+  sink(maxFldInt([ItmInt(source(), 1), ItmInt(20, 3), ItmInt(20, 2)]));
 }
 
 class ItmString {
@@ -44,12 +44,12 @@ String maxFldString(List<ItmString> es) {
 
 void flow_string() {
   p('fixture.dart:45:6 flow_string');
-  sinkString(maxFldString([ItmString('c20', 1), ItmString(sourceString(), 2)]));
+  sinkString(maxFldString([ItmString('c20', 1), ItmString(sourceString(), 3), ItmString('c20', 2)]));
 }
 
 void ctrl_string() {
   p('fixture.dart:50:6 ctrl_string');
-  sinkString(maxFldString([ItmString(sourceString(), 1), ItmString('c20', 2)]));
+  sinkString(maxFldString([ItmString(sourceString(), 1), ItmString('c20', 3), ItmString('c20', 2)]));
 }
 
 final Map<String, dynamic Function()> flowVariants = {'flow_int': flow_int, 'ctrl_int': ctrl_int, 'flow_string': flow_string, 'ctrl_string': ctrl_string};
