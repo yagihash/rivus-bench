@@ -523,10 +523,11 @@ func writerVariants() []string {
 // deferVariants are the ways a deferred function reads a value that is set, or changed, after the defer statement, Go only: the variable
 // itself (late, overwrite, early-return, panic, loop, func-var), a source that is in the variable before the statement (before), the named
 // results (named-err, named-result), what a variable leads to (field, ptr-store, ptr-rebind, map-store, map-rebind) and the order in which
-// the deferred functions run (order). direct is not one of them: the sink call itself is deferred, and its argument is read at the
-// statement.
+// the deferred functions run (order). Two are not such reads: in direct the sink call itself is deferred, and its argument is read at the
+// statement; in recover the deferred function sinks what recover() returns, the value of the pair function's own panic (in panic, the
+// recovered value is not read).
 func deferVariants() []string {
-	return []string{"late", "direct", "named-err", "overwrite", "before", "early-return", "panic", "loop", "named-result", "field", "ptr-store", "ptr-rebind", "map-store", "map-rebind", "func-var", "order"}
+	return []string{"late", "direct", "named-err", "overwrite", "before", "early-return", "panic", "recover", "loop", "named-result", "field", "ptr-store", "ptr-rebind", "map-store", "map-rebind", "func-var", "order"}
 }
 
 // callbackVariants are the ways a function of std calls a closure of the program with an element of a container, which the closure sinks:
