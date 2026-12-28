@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -35,17 +34,21 @@ func TestDocumentedCounts(t *testing.T) {
 	}
 	var cells, fixtures, na [3]int
 	shared, sharedVariants, dartVariants, goVariants, goDartVariants := 0, 0, 0, 0, 0
-	var dartOnly, goOnly, goDart []string
+	var dartOnly, goOnly, goDart, uneven []string
 	for _, p := range Plan {
 		var n [3]int
 		for i, lang := range langs {
-			if p.Langs == nil || slices.Contains(p.Langs, lang) {
-				n[i] = len(p.Variants)
-				cells[i] += n[i]
+			for _, q := range PlanFor(lang) {
+				if q.Axis == p.Axis {
+					n[i] = len(q.Variants)
+					cells[i] += n[i]
+				}
 			}
 		}
 		row("`"+p.Axis+"`", n)
 		switch {
+		case n[0] > 0 && n[1] > 0 && n[2] > 0 && (n[0] != n[1] || n[1] != n[2]):
+			uneven = append(uneven, fmt.Sprintf(", and the `%s` axis of %d variants in Go, %d in Dart and %d in Rust", p.Axis, n[0], n[1], n[2]))
 		case n[0] > 0 && n[1] > 0 && n[2] > 0:
 			shared, sharedVariants = shared+1, sharedVariants+len(p.Variants)
 		case n[0] == 0 && n[1] > 0 && n[2] == 0:
@@ -88,7 +91,7 @@ func TestDocumentedCounts(t *testing.T) {
 		return strings.Join(names[:last], ", ") + " and " + names[last] + " axes"
 	}
 	want := fmt.Sprintf("%d axes and %d variants per language, Go and Dart's %s of %d more, Dart's %s of %d more and Go's %s of %d more", shared, sharedVariants,
-		axesNamed(goDart), goDartVariants, axesNamed(dartOnly), dartVariants, axesNamed(goOnly), goVariants)
+		axesNamed(goDart), goDartVariants, axesNamed(dartOnly), dartVariants, axesNamed(goOnly), goVariants) + strings.Join(uneven, "")
 	if !strings.Contains(read("README.md"), want) {
 		t.Errorf("README.md does not say %q", want)
 	}

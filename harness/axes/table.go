@@ -49,7 +49,7 @@ var Plan = []PlanAxis{
 	{Axis: "writer", Variants: writerVariants(), Langs: []string{"go"}},
 	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
 	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}},
-	{Axis: "late", Variants: lateVariants(), Langs: []string{"go"}},
+	{Axis: "late", Variants: lateVariants(), Langs: []string{"go", "dart", "rust"}, Only: map[string][]string{"timer": {"rust"}, "when-complete": {"go", "rust"}}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -72,13 +72,19 @@ type PlanAxis struct {
 	Axis     string
 	Variants []string
 	Langs    []string
+	// Only names the variants that not every language of the axis has, with the languages that have them.
+	Only map[string][]string
 }
 
-// PlanFor is the axes of Plan that lang has.
+// PlanFor is the axes of Plan that lang has, each with the variants that lang has.
 func PlanFor(lang string) []PlanAxis {
 	var out []PlanAxis
 	for _, p := range Plan {
 		if p.Langs == nil || slices.Contains(p.Langs, lang) {
+			p.Variants = slices.DeleteFunc(slices.Clone(p.Variants), func(v string) bool {
+				l, ok := p.Only[v]
+				return ok && !slices.Contains(l, lang)
+			})
 			out = append(out, p)
 		}
 	}
@@ -533,11 +539,14 @@ func callbackVariants() []string {
 }
 
 // lateVariants are the ways a function is registered or started before the variable that it reads is assigned, and runs after that: a
-// goroutine that waits on a gate (task), a method started the same way (method-task), a sync.OnceFunc (once), a cleanup that a function
-// returns and that is called later (cleanup) and a local closure (local-fn). The gate makes the assignment come before the read in every
-// run. The control assigns the source to a second variable or object, which the function does not read. Dart and Rust have no table yet, so
-// they have no cells. A time.AfterFunc callback is not a variant: its goroutine has no frame of the fixture and no go statement, so the
-// take records no call of it. The deferred forms are in the defer axis.
+// function that waits on a gate, on another goroutine or thread or behind a future (task), a method started the same way (method-task), a
+// timer (timer), a wrapper that runs a function once (once), a cleanup that a function returns and that is called later (cleanup), a local
+// closure (local-fn), a finally block (finally), a future's completion callback (when-complete) and a destructor that reads a field set after
+// the value was built (drop). The assignment comes before the read in every run. The control assigns the source to a second variable, object
+// or field, which the function does not read. Go has no timer cell and Dart has no timer and no when-complete cell: the callback of
+// time.AfterFunc, of Dart's Timer and of Future.whenComplete runs with no frame of the fixture below it, so the take records no call of it,
+// and that is no reason of the language for n/a. Rust's timer and Go's and Rust's when-complete are n/a, since their standard libraries have
+// none. The deferred forms are in the defer axis.
 func lateVariants() []string {
-	return []string{"task", "method-task", "once", "cleanup", "local-fn"}
+	return []string{"task", "method-task", "timer", "once", "cleanup", "local-fn", "finally", "when-complete", "drop"}
 }

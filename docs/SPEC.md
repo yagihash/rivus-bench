@@ -736,7 +736,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn` and `shared`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer` and `late`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared` and `late`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer` and `defer`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -917,17 +917,21 @@ A deferred call is in the calls truth with `stmt`, the position of its `defer` s
 
 Go's `fold` is `n/a`: its std has no fold over a slice. Go's concurrent map, `(*sync.Map).Range`, is not a variant: the take names no std method of a value.
 
-**`late` (Go).** A function is registered or started, a variable that it reads is assigned after that, and then it runs: does the value reach the sink? The axis has both types. `s` comes from the source, `k` is a constant. Where the function runs on another goroutine, it waits on a gate that is opened after the assignment, so the order is the same in every run, and the pair function waits until the sink has been called. The control differs in one line: it assigns `s` to a second variable or object, which the function does not read.
+**`late`.** A function is registered or started, a variable that it reads is assigned after that, and then it runs: does the value reach the sink? The axis has both types. `s` comes from the source, `k` is a constant. Where the function runs on another goroutine or thread, or behind a future, it waits on a gate that is opened after the assignment, so the order is the same in every run, and the pair function waits until the sink has been called. The control differs in one line: it assigns `s` to a second variable, object or field, which the function does not read.
 
-| Variant | Flow | Control |
-|---|---|---|
-| `task` | a goroutine waits on the gate and sinks `x`; `x = s` | `y = s` |
-| `method-task` | `go o.run(gate, done)`; the method waits and sinks `o.a`; `o.a = s`. The sink is written in the method | `p.a = s`, another object |
-| `once` | `f := sync.OnceFunc(..)` sinks `x`; `x = s`; `f()` | `y = s` |
-| `cleanup` | a function returns a closure that sinks `o.a`; `o.a = s`; the closure is called | `p.a = s` |
-| `local-fn` | a local closure sinks `x`; `x = s`; it is called | `y = s` |
+| Variant | Flow | Control | Go | Dart | Rust |
+|---|---|---|---|---|---|
+| `task` | a function waits on the gate and sinks `x`; `x = s` | `y = s` | a goroutine | an `async` closure that awaits a `Completer` | a thread that receives from a channel; `x` in `Arc<Mutex<_>>` |
+| `method-task` | a method of `o` is started, waits and sinks `o.a`; `o.a = s`. The sink is written in the method | `p.a = s` (`q.a` in Dart and Rust), another object | `go o.run(gate, done)` | an `async` method, awaited after the gate opens | a thread that runs `o.run(rx)` |
+| `timer` | a timer's callback sinks `x` | `y = s` | not a variant | not a variant | `n/a`: std has no timer that calls a function |
+| `once` | `f` runs its function once, which sinks `x`; `x = s`; `f()` | `y = s` | `sync.OnceFunc` | `n/a`: std has no wrapper that runs a function once | `n/a`: the same |
+| `cleanup` | a function returns a closure that sinks `o.a`; `o.a = s`; the closure is called | `p.a = s` (`q.a`) | yes | yes | yes, the field in a `RefCell` |
+| `local-fn` | a local closure sinks `x`; `x = s`; it is called | `y = s` | yes | yes | yes, `x` in a `RefCell` |
+| `finally` | `try { x = s; } finally { sink(x); }` | `y = s` | `n/a`: no `finally`; `defer` is an axis of its own | yes | `n/a`: no `finally` |
+| `when-complete` | a future's completion callback sinks `x` | `y = s` | `n/a`: no future with combinators | not a variant | `n/a`: no future with combinators in std |
+| `drop` | the destructor of a value copies its field into `out`; the field is set after the value is built, and `out` is sunk after the drop | a second field is set | `n/a`: no destructor | `n/a`: no destructor | `Drop` |
 
-The goroutines of `task` and `method-task` list `go`, and `once` lists `std-callback`. A `time.AfterFunc` callback is not a variant: its goroutine has no frame of the fixture and no `go` statement, so the take records no call of it. The deferred forms are in `defer`.
+The goroutines of Go's `task` and `method-task` list `go`, `once` lists `std-callback`, Rust's `task` and `method-task` list `thread-spawn`, and Rust's `drop` lists `drop`. Three cells of the table are not variants: the callback of Go's `time.AfterFunc`, of Dart's `Timer` and of Dart's `Future.whenComplete` runs with no frame of the fixture below it, so the take records no call of it. That is a limit of the take and no reason for `n/a`. The deferred forms are in `defer`.
 
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
@@ -955,10 +959,10 @@ The goroutines of `task` and `method-task` list `go`, and `once` lists `std-call
 | `writer` | 13 | — | — |
 | `defer` | 16 | — | — |
 | `callback` | 5 | 5 | — |
-| `late` | 5 | — | — |
-| cells | 276 | 248 | 223 |
-| fixtures | 251 | 233 | 215 |
-| `n/a` cells | 25 | 15 | 8 |
+| `late` | 8 | 7 | 9 |
+| cells | 279 | 255 | 232 |
+| fixtures | 251 | 238 | 220 |
+| `n/a` cells | 28 | 17 | 12 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
 - **A pair.** A fixture has, for each of the types `int` and `string`, two functions: `flow_<type>` and `ctrl_<type>`. An axis may have one of the two types only, when its shape is natural with it: its table says `"type": "string"` (or `"int"`), each of its fixtures has that one pair, and `_meta.json` names it (`axis_types`: `{"<axis>": ["string"]}`; the key is absent when every axis has both). Each has its own `source()` and its own `sink()`; no helper holds either. The control is the flow with exactly one thing changed, so that the sink no longer depends on the source. The take runs both with the four source values (§4): the sink of the flow changes with the source, and the sink of the control is called and does not change, or the take fails.
