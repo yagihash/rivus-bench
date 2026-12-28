@@ -524,8 +524,8 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	if err != nil {
 		return fail("%v", err)
 	}
-	if cs := loopListeners(rec.Variants, l.File); l.AllowFromLoop != nil && len(cs) > 0 {
-		l = l.AllowFromLoop(l, cs)
+	if cs := loopListeners(rec.Variants, l.File); l.Name == "dart" && len(cs) > 0 {
+		l = dartAllowFromLoop(l, cs)
 	}
 	obs, strs, log, err := l.FlowCalls(art, FlowSources)
 	if err == nil && twoDir(set) { // G18, G22: the async forms are deterministic by design; the take proves it

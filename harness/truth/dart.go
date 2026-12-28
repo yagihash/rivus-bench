@@ -466,11 +466,10 @@ var DartLang = Lang{
 	Meta:    dartMeta,
 	Flows:   dartFlows,
 	// for the combos set (combos.go)
-	FlowCalls:     dartFlowCalls,
-	AllowFromLoop: dartAllowFromLoop,
-	ResolveFiles:  ResolveDartFiles,
-	Extras:        dartExtras,
-	BuildExtra:    dartBuildExtra,
+	FlowCalls:    dartFlowCalls,
+	ResolveFiles: ResolveDartFiles,
+	Extras:       dartExtras,
+	BuildExtra:   dartBuildExtra,
 }
 
 // dartAllowFromLoop is l with runs that let std call the named functions from the event loop: any other such call fails the
