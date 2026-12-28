@@ -1,0 +1,4 @@
+{"callee":"fixture.go:30:6 pickString","fixture":"chan--select","implicit":false,"site":"fixture.go:43:13"}
+{"callee":"fixture.go:30:6 pickString","fixture":"chan--select","implicit":false,"site":"fixture.go:50:13"}
+{"callee":"fixture.go:7:6 pickInt","fixture":"chan--select","implicit":false,"site":"fixture.go:20:7"}
+{"callee":"fixture.go:7:6 pickInt","fixture":"chan--select","implicit":false,"site":"fixture.go:27:7"}

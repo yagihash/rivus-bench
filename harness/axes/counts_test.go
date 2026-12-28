@@ -33,8 +33,8 @@ func TestDocumentedCounts(t *testing.T) {
 		table += fmt.Sprintf("| %s | %s |\n", name, strings.Join(cells, " | "))
 	}
 	var cells, fixtures, na [3]int
-	shared, sharedVariants, dartVariants, goVariants, goDartVariants := 0, 0, 0, 0, 0
-	var dartOnly, goOnly, goDart, uneven []string
+	shared, sharedVariants, dartVariants, goVariants, goDartVariants, goRustVariants := 0, 0, 0, 0, 0, 0
+	var dartOnly, goOnly, goDart, goRust, uneven []string
 	for _, p := range Plan {
 		var n [3]int
 		for i, lang := range langs {
@@ -57,6 +57,8 @@ func TestDocumentedCounts(t *testing.T) {
 			goOnly, goVariants = append(goOnly, "`"+p.Axis+"`"), goVariants+len(p.Variants)
 		case n[0] > 0 && n[1] > 0 && n[2] == 0:
 			goDart, goDartVariants = append(goDart, "`"+p.Axis+"`"), goDartVariants+len(p.Variants)
+		case n[0] > 0 && n[1] == 0 && n[2] > 0:
+			goRust, goRustVariants = append(goRust, "`"+p.Axis+"`"), goRustVariants+len(p.Variants)
 		default:
 			t.Fatalf("%s: the README's sentence has no words for an axis of these languages", p.Axis)
 		}
@@ -90,8 +92,8 @@ func TestDocumentedCounts(t *testing.T) {
 		}
 		return strings.Join(names[:last], ", ") + " and " + names[last] + " axes"
 	}
-	want := fmt.Sprintf("%d axes and %d variants per language, Go and Dart's %s of %d more, Dart's %s of %d more and Go's %s of %d more", shared, sharedVariants,
-		axesNamed(goDart), goDartVariants, axesNamed(dartOnly), dartVariants, axesNamed(goOnly), goVariants) + strings.Join(uneven, "")
+	want := fmt.Sprintf("%d axes and %d variants per language, Go and Dart's %s of %d more, Go and Rust's %s of %d more, Dart's %s of %d more and Go's %s of %d more", shared, sharedVariants,
+		axesNamed(goDart), goDartVariants, axesNamed(goRust), goRustVariants, axesNamed(dartOnly), dartVariants, axesNamed(goOnly), goVariants) + strings.Join(uneven, "")
 	if !strings.Contains(read("README.md"), want) {
 		t.Errorf("README.md does not say %q", want)
 	}

@@ -737,7 +737,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer`, `dep` and `request`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer`, `dep` and `request`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -990,6 +990,18 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `literal` | `u := &url.URL{Host: s, RawQuery: k}`; `client.Do(&http.Request{Method: "GET", URL: u})` | `{Host: k, RawQuery: s}` |
 | `director` | the `Director` of an `httputil.ReverseProxy` sets `req.URL.Host = s`; `ServeHTTP` | `req.URL.RawQuery = s` |
 
+**`chan` (Go, Rust).** A value comes back over a channel: which channel, and which field of what was sent, does the sink read? Both types. Dart has no channel (`stream` is its axis), so it has no cells for this axis, and it is not `n/a`. Rust sends with an `mpsc::Sender`. `s` comes from the source and `k` is a constant:
+
+| Variant | The shape | Flow | Control |
+|---|---|---|---|
+| `reply` | a struct with two values and the channel for the reply is sent to a worker, which sends the first value back on that channel | the source is the first value | it is the second, which is not sent back |
+| `of-chan` | a channel `a` is sent over a channel to a worker, which sends `s` on it; another channel `b` gets `k` | `a` is read | `b` is read |
+| `param` | a function takes the value and the result channel; one call gets `s` and channel `a`, one `k` and channel `b` | `a` is read | `b` is read |
+| `field` | as `param`, with the channels in the fields of a struct | the field `a` is read | the field `b` |
+| `select` | a function selects over two channels, of which one is `nil`; `a` holds `s` and `b` holds `k` | it gets `a` and `nil` | it gets `nil` and `b` |
+
+The order of the goroutines and the threads is forced. In Go the channels `a` and `b` have room for one value, `of-chan` waits until the worker has sent, and in `param` and `field` the worker signals a `done` channel, which is received right after its `go` statement; in Rust the threads are joined. `reply`, `of-chan`, `param` and `field` list the kind of the start of the worker (`go`, `thread-spawn`). `select` has no implicit call, and in Rust it is `n/a`: std has no select over channels.
+
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis, or has no table for it yet, as `callback` in Rust). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
 | | Go | Dart | Rust |
@@ -1020,9 +1032,10 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `bystander` | 10 | 10 | 10 |
 | `dep` | 4 | — | — |
 | `request` | 3 | — | — |
-| cells | 317 | 280 | 256 |
-| fixtures | 281 | 262 | 238 |
-| `n/a` cells | 36 | 18 | 18 |
+| `chan` | 5 | — | 5 |
+| cells | 322 | 280 | 261 |
+| fixtures | 286 | 262 | 242 |
+| `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
 - **A pair.** A fixture has, for each of the types `int` and `string`, two functions: `flow_<type>` and `ctrl_<type>`. An axis may have one of the two types only, when its shape is natural with it: its table says `"type": "string"` (or `"int"`), each of its fixtures has that one pair, and `_meta.json` names it (`axis_types`: `{"<axis>": ["string"]}`; the key is absent when every axis has both). Each has its own `source()` and its own `sink()`; no helper holds either. The control is the flow with exactly one thing changed, so that the sink no longer depends on the source. The take runs both with the four source values (§4): the sink of the flow changes with the source, and the sink of the control is called and does not change, or the take fails.

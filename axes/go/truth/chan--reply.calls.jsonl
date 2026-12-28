@@ -1,0 +1,4 @@
+{"callee":"fixture.go:15:5 func-lit","fixture":"chan--reply","implicit":true,"kind":"go","site":"fixture.go:15:2"}
+{"callee":"fixture.go:26:5 func-lit","fixture":"chan--reply","implicit":true,"kind":"go","site":"fixture.go:26:2"}
+{"callee":"fixture.go:42:5 func-lit","fixture":"chan--reply","implicit":true,"kind":"go","site":"fixture.go:42:2"}
+{"callee":"fixture.go:53:5 func-lit","fixture":"chan--reply","implicit":true,"kind":"go","site":"fixture.go:53:2"}
