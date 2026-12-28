@@ -278,6 +278,13 @@ func lookupVariants() []string {
 // The statics and global containers are shared by the flow and the control, so each function overwrites every slot before it writes.
 // set-narrowed: a generic function narrows its argument of a type parameter to a concrete type and writes a field.
 //
+// ret-self-<use>: a method stores its argument in a field and returns its receiver; it is called twice in a chain (drop: the result is
+// dropped; assign: it is assigned back, in Rust bound and read through), or once (once), and the field is read. The control swaps the two
+// arguments of the chain, or for once calls the method on a second object. ret-ensure: a method returns the entry of a key of a map,
+// making it first if it is not there; the control asks for another key (both then ask for the first one again, so that the entry that is
+// read is there). ret-last: a method returns the last element of a list; the control the first. ret-second: a method returns two
+// references and the caller writes through the second; the control takes the first.
+//
 // set-setter and ret-getter are Dart only: Go and Rust have no property syntax that calls a function, so theirs are n/a.
 //
 // new-<shape>: a called function makes one object and lets it out in two places; the caller writes through one and reads the other
@@ -289,7 +296,8 @@ func aliasVariants() []string {
 		"ret-arg", "ret-other", "ret-get", "ret-chain", "ret-check", "ret-getter",
 		"new-store-ret", "new-two-args", "new-two-res", "new-loop", "new-closure", "new-self", "new-store-ret-check",
 		"new-closure-check", "new-self-check",
-		"held-generic", "held-static", "held-global-list", "held-global-map", "set-narrowed"}
+		"held-generic", "held-static", "held-global-list", "held-global-map", "set-narrowed",
+		"ret-self-drop", "ret-self-assign", "ret-self-once", "ret-ensure", "ret-last", "ret-second"}
 }
 
 // dynVariants are the variants of the dyn axis (DYN-a): a method called on an interface value that went through a std container, whose
@@ -407,7 +415,8 @@ func Load(dir string) (map[string]Table, error) {
 
 var (
 	nameRE = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
-	slotRE = regexp.MustCompile(`\{[A-Z0-9]+\}`)
+	// slotRE matches a slot, with or without an argument (none has a space, so a composite literal such as {ID: 1} is not one).
+	slotRE = regexp.MustCompile(`\{[A-Z0-9]+(:[^{}\s]*)?\}`)
 	// parseRE is the one slot with an argument, a variable.
 	parseRE = regexp.MustCompile(`\{PARSE:([a-z][A-Za-z0-9]*)\}`)
 )
@@ -438,7 +447,7 @@ func Validate(lang string, tables map[string]Table) []string {
 			errs = append(errs, fmt.Sprintf("%s: the variants are %v, the plan's are %v", p.Axis, names, p.Variants))
 		}
 		for _, v := range t.Variants {
-			errs = append(errs, validateVariant(p.Axis, v)...)
+			errs = append(errs, validateVariant(lang, p.Axis, v)...)
 		}
 	}
 	for a := range tables {
@@ -450,7 +459,7 @@ func Validate(lang string, tables map[string]Table) []string {
 	return errs
 }
 
-func validateVariant(axis string, v Variant) []string {
+func validateVariant(lang, axis string, v Variant) []string {
 	id := ID(axis, v.Name)
 	var errs []string
 	bad := func(format string, a ...any) { errs = append(errs, id+": "+fmt.Sprintf(format, a...)) }
@@ -463,9 +472,11 @@ func validateVariant(axis string, v Variant) []string {
 		}
 		return errs
 	}
+	parses := langs[lang].types["int"].Parse != ""
 	for _, l := range append(append(append([]string{}, v.Decls...), v.Flow...), v.Ctrl...) {
 		for _, s := range slotRE.FindAllString(l, -1) {
-			if !slots[s] {
+			// {PARSE:x} is a slot only where the language can fill it.
+			if !slots[s] && !(parses && parseRE.FindString(s) == s) {
 				bad("the slot %s in %q is unknown", s, l)
 			}
 		}

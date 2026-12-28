@@ -1058,6 +1058,189 @@
         "mark{N}(a, {SRC});",
         "{SINK}(a.rest);"
       ]
+    },
+    {
+      "name": "ret-self-drop",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} a;",
+        "",
+        "  Obj{N}(this.a);",
+        "",
+        "  Obj{N} w({T} v) {",
+        "    @@PROBE Obj{N}.w|w@@",
+        "    a = v;",
+        "    return this;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K2});",
+        "o.w({K}).w({SRC});",
+        "{SINK}(o.a);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K2});",
+        "o.w({SRC}).w({K});",
+        "{SINK}(o.a);"
+      ]
+    },
+    {
+      "name": "ret-self-assign",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} a;",
+        "",
+        "  Obj{N}(this.a);",
+        "",
+        "  Obj{N} w({T} v) {",
+        "    @@PROBE Obj{N}.w|w@@",
+        "    a = v;",
+        "    return this;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "var o = Obj{N}({K2});",
+        "o = o.w({K}).w({SRC});",
+        "{SINK}(o.a);"
+      ],
+      "ctrl": [
+        "var o = Obj{N}({K2});",
+        "o = o.w({SRC}).w({K});",
+        "{SINK}(o.a);"
+      ]
+    },
+    {
+      "name": "ret-self-once",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} a;",
+        "",
+        "  Obj{N}(this.a);",
+        "",
+        "  Obj{N} w({T} v) {",
+        "    @@PROBE Obj{N}.w|w@@",
+        "    a = v;",
+        "    return this;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final o = Obj{N}({K});",
+        "final q = Obj{N}({K2});",
+        "o.w({SRC});",
+        "{SINK}(o.a);"
+      ],
+      "ctrl": [
+        "final o = Obj{N}({K});",
+        "final q = Obj{N}({K2});",
+        "q.w({SRC});",
+        "{SINK}(o.a);"
+      ]
+    },
+    {
+      "name": "ret-ensure",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} a;",
+        "",
+        "  Obj{N}(this.a);",
+        "}",
+        "",
+        "class Table{N} {",
+        "  final Map<String, Obj{N}> m;",
+        "",
+        "  Table{N}(this.m);",
+        "",
+        "  Obj{N} ensure(String k) {",
+        "    @@PROBE Table{N}.ensure|ensure@@",
+        "    return m[k] ??= Obj{N}({K});",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final h = Table{N}({'b': Obj{N}({K2})});",
+        "h.ensure('a').a = {SRC};",
+        "h.ensure('a');",
+        "{SINK}(h.m['a']!.a);"
+      ],
+      "ctrl": [
+        "final h = Table{N}({'b': Obj{N}({K2})});",
+        "h.ensure('b').a = {SRC};",
+        "h.ensure('a');",
+        "{SINK}(h.m['a']!.a);"
+      ]
+    },
+    {
+      "name": "ret-last",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} a;",
+        "",
+        "  Obj{N}(this.a);",
+        "}",
+        "",
+        "class Items{N} {",
+        "  final List<Obj{N}> xs;",
+        "",
+        "  Items{N}(this.xs);",
+        "",
+        "  Obj{N} first() {",
+        "    @@PROBE Items{N}.first|first@@",
+        "    return xs.first;",
+        "  }",
+        "",
+        "  Obj{N} last() {",
+        "    @@PROBE Items{N}.last|last@@",
+        "    return xs.last;",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final h = Items{N}([Obj{N}({K}), Obj{N}({K2})]);",
+        "h.last().a = {SRC};",
+        "{SINK}(h.xs[1].a);"
+      ],
+      "ctrl": [
+        "final h = Items{N}([Obj{N}({K}), Obj{N}({K2})]);",
+        "h.first().a = {SRC};",
+        "{SINK}(h.xs[1].a);"
+      ]
+    },
+    {
+      "name": "ret-second",
+      "decls": [
+        "class Obj{N} {",
+        "  {T} a;",
+        "",
+        "  Obj{N}(this.a);",
+        "}",
+        "",
+        "class Two{N} {",
+        "  final Obj{N} first;",
+        "  final Obj{N} second;",
+        "",
+        "  Two{N}(this.first, this.second);",
+        "",
+        "  (Obj{N}, Obj{N}) pair() {",
+        "    @@PROBE Two{N}.pair|pair@@",
+        "    return (first, second);",
+        "  }",
+        "}"
+      ],
+      "flow": [
+        "final h = Two{N}(Obj{N}({K}), Obj{N}({K2}));",
+        "final (_, q) = h.pair();",
+        "q.a = {SRC};",
+        "{SINK}(h.second.a);"
+      ],
+      "ctrl": [
+        "final h = Two{N}(Obj{N}({K}), Obj{N}({K2}));",
+        "final (q, _) = h.pair();",
+        "q.a = {SRC};",
+        "{SINK}(h.second.a);"
+      ]
     }
   ]
 }

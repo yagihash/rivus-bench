@@ -817,6 +817,152 @@
         "mark{N}(a, {SRC})",
         "{SINK}(a.rest)"
       ]
+    },
+    {
+      "name": "ret-self-drop",
+      "decls": [
+        "type obj{N} struct{ a {T} }",
+        "",
+        "func (o *obj{N}) w(v {T}) *obj{N} {",
+        "\to.a = v",
+        "\treturn o",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{a: {K2}}",
+        "(o.w({K})).w({SRC})",
+        "{SINK}(o.a)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{a: {K2}}",
+        "(o.w({SRC})).w({K})",
+        "{SINK}(o.a)"
+      ]
+    },
+    {
+      "name": "ret-self-assign",
+      "decls": [
+        "type obj{N} struct{ a {T} }",
+        "",
+        "func (o *obj{N}) w(v {T}) *obj{N} {",
+        "\to.a = v",
+        "\treturn o",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{a: {K2}}",
+        "o = (o.w({K})).w({SRC})",
+        "{SINK}(o.a)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{a: {K2}}",
+        "o = (o.w({SRC})).w({K})",
+        "{SINK}(o.a)"
+      ]
+    },
+    {
+      "name": "ret-self-once",
+      "decls": [
+        "type obj{N} struct{ a {T} }",
+        "",
+        "func (o *obj{N}) w(v {T}) *obj{N} {",
+        "\to.a = v",
+        "\treturn o",
+        "}"
+      ],
+      "flow": [
+        "o := &obj{N}{a: {K}}",
+        "p := &obj{N}{a: {K2}}",
+        "_ = p",
+        "o.w({SRC})",
+        "{SINK}(o.a)"
+      ],
+      "ctrl": [
+        "o := &obj{N}{a: {K}}",
+        "p := &obj{N}{a: {K2}}",
+        "_ = p",
+        "p.w({SRC})",
+        "{SINK}(o.a)"
+      ]
+    },
+    {
+      "name": "ret-ensure",
+      "decls": [
+        "type obj{N} struct{ a {T} }",
+        "",
+        "type table{N} struct{ m map[string]*obj{N} }",
+        "",
+        "func (t *table{N}) ensure(k string) *obj{N} {",
+        "\te, ok := t.m[k]",
+        "\tif !ok {",
+        "\t\te = &obj{N}{a: {K}}",
+        "\t\tt.m[k] = e",
+        "\t}",
+        "\treturn e",
+        "}"
+      ],
+      "flow": [
+        "t := &table{N}{m: map[string]*obj{N}{\"b\": {a: {K2}}}}",
+        "t.ensure(\"a\").a = {SRC}",
+        "t.ensure(\"a\")",
+        "{SINK}(t.m[\"a\"].a)"
+      ],
+      "ctrl": [
+        "t := &table{N}{m: map[string]*obj{N}{\"b\": {a: {K2}}}}",
+        "t.ensure(\"b\").a = {SRC}",
+        "t.ensure(\"a\")",
+        "{SINK}(t.m[\"a\"].a)"
+      ]
+    },
+    {
+      "name": "ret-last",
+      "decls": [
+        "type obj{N} struct{ a {T} }",
+        "",
+        "type list{N} struct{ xs []*obj{N} }",
+        "",
+        "func (t *list{N}) first() *obj{N} {",
+        "\treturn t.xs[0]",
+        "}",
+        "",
+        "func (t *list{N}) last() *obj{N} {",
+        "\treturn t.xs[len(t.xs)-1]",
+        "}"
+      ],
+      "flow": [
+        "t := &list{N}{xs: []*obj{N}{{a: {K}}, {a: {K2}}}}",
+        "t.last().a = {SRC}",
+        "{SINK}(t.xs[1].a)"
+      ],
+      "ctrl": [
+        "t := &list{N}{xs: []*obj{N}{{a: {K}}, {a: {K2}}}}",
+        "t.first().a = {SRC}",
+        "{SINK}(t.xs[1].a)"
+      ]
+    },
+    {
+      "name": "ret-second",
+      "decls": [
+        "type obj{N} struct{ a {T} }",
+        "",
+        "type two{N} struct{ first, second *obj{N} }",
+        "",
+        "func (t *two{N}) pair() (*obj{N}, *obj{N}) {",
+        "\treturn t.first, t.second",
+        "}"
+      ],
+      "flow": [
+        "t := &two{N}{first: &obj{N}{a: {K}}, second: &obj{N}{a: {K2}}}",
+        "_, p := t.pair()",
+        "p.a = {SRC}",
+        "{SINK}(t.second.a)"
+      ],
+      "ctrl": [
+        "t := &two{N}{first: &obj{N}{a: {K}}, second: &obj{N}{a: {K2}}}",
+        "p, _ := t.pair()",
+        "p.a = {SRC}",
+        "{SINK}(t.second.a)"
+      ]
     }
   ]
 }

@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:15:8 pair","fixture":"alias--ret-second","implicit":false,"site":"fixture.rs:24:20"}
+{"callee":"fixture.rs:15:8 pair","fixture":"alias--ret-second","implicit":false,"site":"fixture.rs:32:20"}
+{"callee":"fixture.rs:47:8 pair","fixture":"alias--ret-second","implicit":false,"site":"fixture.rs:56:20"}
+{"callee":"fixture.rs:47:8 pair","fixture":"alias--ret-second","implicit":false,"site":"fixture.rs:64:20"}

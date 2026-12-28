@@ -72,6 +72,26 @@ func TestValidate(t *testing.T) {
 	}
 }
 
+func TestValidateSlotWithArgument(t *testing.T) {
+	for _, c := range []struct {
+		lang, slot string
+		ok         bool
+	}{
+		{"dart", "{PARSE:s}", true},
+		{"rust", "{PARSE:s}", true},
+		{"go", "{PARSE:s}", false},
+		{"dart", "{PARSE:S}", false},
+		{"rust", "{PARSR:s}", false},
+		{"dart", "{PARSE}", false},
+	} {
+		v := Variant{Name: "local", Flow: []string{"a := {SRC}", "{SINK}(" + c.slot + ")"}, Ctrl: []string{"a := {SRC}{K}", "{SINK}(" + c.slot + ")"}}
+		errs := validateVariant(c.lang, "ctx", v)
+		if rejected := strings.Contains(strings.Join(errs, "\n"), "the slot "+c.slot); rejected == c.ok {
+			t.Errorf("%s %s: %v", c.lang, c.slot, errs)
+		}
+	}
+}
+
 func TestGenerateGo(t *testing.T) {
 	root := t.TempDir()
 	writeTable(t, root, "go", "ctx", ctxTable)

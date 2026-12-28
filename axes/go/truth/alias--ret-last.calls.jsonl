@@ -1,0 +1,4 @@
+{"callee":"fixture.go:11:19 listInt.first","fixture":"alias--ret-last","implicit":false,"site":"fixture.go:27:2"}
+{"callee":"fixture.go:15:19 listInt.last","fixture":"alias--ret-last","implicit":false,"site":"fixture.go:21:2"}
+{"callee":"fixture.go:35:22 listString.first","fixture":"alias--ret-last","implicit":false,"site":"fixture.go:51:2"}
+{"callee":"fixture.go:39:22 listString.last","fixture":"alias--ret-last","implicit":false,"site":"fixture.go:45:2"}

@@ -1,0 +1,16 @@
+{"callee":"fixture.dart:14:3 ItemsInt","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:29:13"}
+{"callee":"fixture.dart:14:3 ItemsInt","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:36:13"}
+{"callee":"fixture.dart:16:10 ItemsInt.first","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:37:5"}
+{"callee":"fixture.dart:21:10 ItemsInt.last","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:30:5"}
+{"callee":"fixture.dart:44:3 ObjString","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:65:26"}
+{"callee":"fixture.dart:44:3 ObjString","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:65:44"}
+{"callee":"fixture.dart:44:3 ObjString","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:72:26"}
+{"callee":"fixture.dart:44:3 ObjString","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:72:44"}
+{"callee":"fixture.dart:50:3 ItemsString","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:65:13"}
+{"callee":"fixture.dart:50:3 ItemsString","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:72:13"}
+{"callee":"fixture.dart:52:13 ItemsString.first","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:73:5"}
+{"callee":"fixture.dart:57:13 ItemsString.last","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:66:5"}
+{"callee":"fixture.dart:8:3 ObjInt","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:29:23"}
+{"callee":"fixture.dart:8:3 ObjInt","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:29:35"}
+{"callee":"fixture.dart:8:3 ObjInt","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:36:23"}
+{"callee":"fixture.dart:8:3 ObjInt","derived":"static","fixture":"alias--ret-last","implicit":false,"site":"fixture.dart:36:35"}

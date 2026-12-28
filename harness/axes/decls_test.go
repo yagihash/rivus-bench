@@ -90,11 +90,11 @@ func TestDeclSinkDartRust(t *testing.T) {
 
 func TestValidateSinkIn(t *testing.T) {
 	v := Variant{Name: "x", SinkIn: SinkInDecls, Decls: []string{"func (hA) Handle(v {T}) { {SINK}(v) }"}, Flow: []string{"hA{}.Handle({SRC})"}, Ctrl: []string{"hA{}.Handle({K})"}}
-	if errs := validateVariant("dyn", v); len(errs) != 1 || !strings.Contains(errs[0], "has 0 of {SRC}") {
+	if errs := validateVariant("go", "dyn", v); len(errs) != 1 || !strings.Contains(errs[0], "has 0 of {SRC}") {
 		t.Errorf("a control with no source call: %v", errs)
 	}
 	v.Ctrl = []string{"hB{}.Handle({SRC})"}
-	if errs := validateVariant("dyn", v); len(errs) != 0 {
+	if errs := validateVariant("go", "dyn", v); len(errs) != 0 {
 		t.Errorf("a clean variant: %v", errs)
 	}
 	for name, mod := range map[string]func(*Variant){
@@ -104,12 +104,12 @@ func TestValidateSinkIn(t *testing.T) {
 	} {
 		w := v
 		mod(&w)
-		if errs := validateVariant("dyn", w); len(errs) == 0 {
+		if errs := validateVariant("go", "dyn", w); len(errs) == 0 {
 			t.Errorf("%s passes", name)
 		}
 	}
 	// Without sink_in a body still has exactly one sink.
-	if errs := validateVariant("dyn", Variant{Name: "x", Flow: []string{"f({SRC})"}, Ctrl: []string{"f({K}) // {SRC}"}}); len(errs) == 0 {
+	if errs := validateVariant("go", "dyn", Variant{Name: "x", Flow: []string{"f({SRC})"}, Ctrl: []string{"f({K}) // {SRC}"}}); len(errs) == 0 {
 		t.Error("a variant with no sink and no sink_in passes")
 	}
 }
