@@ -1,0 +1,4 @@
+{"axis":"chan","fixture":"chan--reply","flow":false,"func":"ctrl_int","id":"int--ctrl","implicit":false,"pair":"chan--reply--int","sink":"fixture.rs:35:5","source":"fixture.rs:34:31","type":"int","variant":"reply"}
+{"axis":"chan","fixture":"chan--reply","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"chan--reply--string","sink":"fixture.rs:69:5","source":"fixture.rs:68:49","type":"string","variant":"reply"}
+{"axis":"chan","fixture":"chan--reply","flow":true,"func":"flow_int","id":"int--flow","implicit":false,"pair":"chan--reply--int","sink":"fixture.rs:21:5","source":"fixture.rs:20:24","type":"int","variant":"reply"}
+{"axis":"chan","fixture":"chan--reply","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"chan--reply--string","sink":"fixture.rs:55:5","source":"fixture.rs:54:27","type":"string","variant":"reply"}

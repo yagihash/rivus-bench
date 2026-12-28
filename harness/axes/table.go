@@ -53,6 +53,7 @@ var Plan = []PlanAxis{
 	{Axis: "bystander", Variants: bystanderVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
 	{Axis: "request", Variants: requestVariants(), Langs: []string{"go"}},
+	{Axis: "chan", Variants: chanVariants(), Langs: []string{"go", "rust"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -610,4 +611,13 @@ func depVariants() []string {
 // the source in the query, which does not decide where the request goes.
 func requestVariants() []string {
 	return []string{"rewrite", "literal", "director"}
+}
+
+// chanVariants are the ways a value comes back over a channel, Go and Rust (Dart has no channel; stream is its axis): the channel for the
+// reply is a field of the struct that is sent (reply), a channel is sent over a channel (of-chan), the result channel is an argument of
+// the function that another goroutine or thread runs (param) or a field of a struct (field), and a function takes the value by a select
+// over two channels, of which one is nil (select; Rust's std has no select). Rust sends with an mpsc::Sender. The control puts the source
+// in the field that is not sent back (reply), reads the other channel, or gives the select the other channel.
+func chanVariants() []string {
+	return []string{"reply", "of-chan", "param", "field", "select"}
 }
