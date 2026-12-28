@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:13:11 func-lit","fixture":"callback--sort","implicit":true,"kind":"std-callback","site":"fixture.dart:13:6"}
+{"callee":"fixture.dart:23:11 func-lit","fixture":"callback--sort","implicit":true,"kind":"std-callback","site":"fixture.dart:23:6"}
+{"callee":"fixture.dart:32:3 ObjString","derived":"static","fixture":"callback--sort","implicit":false,"site":"fixture.dart:37:15"}
+{"callee":"fixture.dart:32:3 ObjString","derived":"static","fixture":"callback--sort","implicit":false,"site":"fixture.dart:37:42"}
+{"callee":"fixture.dart:32:3 ObjString","derived":"static","fixture":"callback--sort","implicit":false,"site":"fixture.dart:47:15"}
+{"callee":"fixture.dart:32:3 ObjString","derived":"static","fixture":"callback--sort","implicit":false,"site":"fixture.dart:47:33"}
+{"callee":"fixture.dart:38:11 func-lit","fixture":"callback--sort","implicit":true,"kind":"std-callback","site":"fixture.dart:38:6"}
+{"callee":"fixture.dart:48:11 func-lit","fixture":"callback--sort","implicit":true,"kind":"std-callback","site":"fixture.dart:48:6"}
+{"callee":"fixture.dart:7:3 ObjInt","derived":"static","fixture":"callback--sort","implicit":false,"site":"fixture.dart:12:15"}
+{"callee":"fixture.dart:7:3 ObjInt","derived":"static","fixture":"callback--sort","implicit":false,"site":"fixture.dart:12:33"}
+{"callee":"fixture.dart:7:3 ObjInt","derived":"static","fixture":"callback--sort","implicit":false,"site":"fixture.dart:22:15"}
+{"callee":"fixture.dart:7:3 ObjInt","derived":"static","fixture":"callback--sort","implicit":false,"site":"fixture.dart:22:27"}

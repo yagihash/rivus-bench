@@ -48,6 +48,7 @@ var Plan = []PlanAxis{
 	{Axis: "options", Variants: optionsVariants(), Langs: []string{"go"}},
 	{Axis: "writer", Variants: writerVariants(), Langs: []string{"go"}},
 	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
+	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -519,4 +520,13 @@ func writerVariants() []string {
 // statement.
 func deferVariants() []string {
 	return []string{"late", "direct", "named-err", "overwrite", "before", "early-return", "panic", "loop", "named-result", "field", "ptr-store", "ptr-rebind", "map-store", "map-rebind", "func-var", "order"}
+}
+
+// callbackVariants are the ways a function of std calls a closure of the program with an element of a container, which the closure sinks:
+// a predicate over a slice or list (slice-pred), the comparator of a sort (sort), a fold (fold; Go's std has none over a slice), and each
+// entry of a map, read for a field of the value (mapval) or for the key (mapkey). The control gives the same function another container,
+// or puts the source where the closure does not read: for mapval in the key, for mapkey in the value. Rust has the shape too and has no
+// table yet, so it has no cells. Go's (*sync.Map).Range is not a variant: the take names no std method of a value.
+func callbackVariants() []string {
+	return []string{"slice-pred", "sort", "fold", "mapval", "mapkey"}
 }
