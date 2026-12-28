@@ -883,7 +883,7 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 
 **`sink_in: decls`.** A variant of the axes (§11) may say `"sink_in": "decls"` when the shape's sink sits in a method that the flow function reaches, as in `dyn` (a method of an implementation called through an interface value), and the pair would otherwise have to be bent to hold the sink call itself. The rules of the exception are under "The one exception" below; a variant that can keep its sink call in the pair function does not use it.
 
-**`writer` (Go).** A value is written to a destination held as an `io.Writer`, and read back from the object behind the interface: does what is written through the interface reach that object? The axis has strings only (`"type": "string"`). The write is `io.WriteString`, `s` comes from outside and `k` is a constant. The destination is a `bytes.Buffer`, except in the two `recorder` variants, where it is an `httptest.ResponseRecorder` passed as an `http.ResponseWriter`. **The sink is the read-back** (`b.String()`, `rec.Body.String()` passed to the sink), not the `Write`. `emit(w io.Writer, s string)` is the program's own helper that writes `s` to `w`. The control differs in one line:
+**`writer` (Go).** A value is written to a destination held as an `io.Writer`, and read back from the object behind the interface: does what is written through the interface reach that object? The axis has strings only (`"type": "string"`). The write is `io.WriteString` (the last five variants write as their rows say), `s` comes from outside and `k` is a constant. The destination is a `bytes.Buffer`, except in the two `recorder` variants, where it is an `httptest.ResponseRecorder` passed as an `http.ResponseWriter`. **The sink is the read-back** (`b.String()`, `rec.Body.String()` passed to the sink), not the `Write`. `emit(w io.Writer, s string)` is the program's own helper that writes `s` to `w`. The control differs in one line:
 
 | Variant | Flow | Control |
 |---|---|---|
@@ -900,6 +900,11 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 | `shared` | `x, y := s, k`; `emit(&b, x)`; `emit(os.Stderr, y)` | `x, y := k, s` |
 | `recorder` | `var rw http.ResponseWriter = rec`; `var w io.Writer = rw`; write | `w = os.Stderr` |
 | `recorder-arg` | `emit(rw, s)` | `emit(os.Stderr, s)` |
+| `bufio` | `w := bufio.NewWriter(&b)`, write `s`, `w.Flush()` | `bufio.NewWriter(&c)`, `c` a second buffer |
+| `json-enc` | `w := json.NewEncoder(&b)`, `w.Encode(s)` | `json.NewEncoder(&c)` |
+| `gzip` | `w := gzip.NewWriter(&b)`, write `s`, `w.Close()`; a `gzip.Reader` reads `b` back, and the sink gets the text | `gzip.NewWriter(&c)` |
+| `csv` | `w := csv.NewWriter(&b)`, `w.Write([]string{s})`, `w.Flush()` | `csv.NewWriter(&c)` |
+| `write-to` | `src := bytes.NewBufferString(s)`, `src.WriteTo(&b)` | `src.WriteTo(&c)` |
 
 In the two `branch-*` variants the condition is one that a tool cannot decide (`rt.D()`, the take runs both ways), and the control does not flip it. The two are apart so that a miss tells whether the join of two types or of two objects of one type is lost.
 
@@ -1000,14 +1005,14 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `throwdep` | — | 3 | — |
 | `stream` | — | 4 | — |
 | `options` | 14 | — | — |
-| `writer` | 13 | — | — |
+| `writer` | 18 | — | — |
 | `defer` | 17 | — | — |
 | `callback` | 6 | 6 | — |
 | `late` | 8 | 7 | 9 |
 | `bystander` | 10 | 10 | 10 |
 | `dep` | 4 | — | — |
-| cells | 307 | 278 | 254 |
-| fixtures | 271 | 260 | 237 |
+| cells | 312 | 278 | 254 |
+| fixtures | 276 | 260 | 237 |
 | `n/a` cells | 36 | 18 | 17 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

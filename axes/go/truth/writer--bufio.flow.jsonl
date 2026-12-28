@@ -1,0 +1,2 @@
+{"axis":"writer","fixture":"writer--bufio","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--bufio--string","sink":"fixture.go:30:2","source":"fixture.go:27:7","type":"string","variant":"bufio"}
+{"axis":"writer","fixture":"writer--bufio","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--bufio--string","sink":"fixture.go:20:2","source":"fixture.go:17:7","type":"string","variant":"bufio"}
