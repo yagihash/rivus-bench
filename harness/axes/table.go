@@ -50,6 +50,7 @@ var Plan = []PlanAxis{
 	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
 	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}},
 	{Axis: "late", Variants: lateVariants(), Langs: []string{"go", "dart", "rust"}, Only: map[string][]string{"timer": {"rust"}, "when-complete": {"go", "rust"}}},
+	{Axis: "bystander", Variants: bystanderVariants(), Langs: []string{"go", "dart", "rust"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -558,4 +559,19 @@ func callbackVariants() []string {
 // none. The deferred forms are in the defer axis.
 func lateVariants() []string {
 	return []string{"task", "method-task", "timer", "once", "cleanup", "local-fn", "finally", "when-complete", "drop"}
+}
+
+// bystanderVariants are the shapes in which the program declares a type that implements an interface, or extends a base class, of the
+// standard library, and no code uses it: does the mere presence of the type change a result? Each shape is a pair of variants, <shape>
+// with the type in its decls and <shape>-alone without it; the flow lines, the control lines and the other decls of the two are the same.
+// The type implements an iterator (iter), a reader or a sink of text (text), a stream (stream), a list (list), or is a class with a
+// getter of the same name as the one that a dynamic receiver is read by (dyn-recv). The controls read another map, buffer, stream or list
+// (dyn-recv: swap the elements). A shape that a language cannot write is n/a in both of its variants: without the type there is nothing
+// to compare with.
+func bystanderVariants() []string {
+	var out []string
+	for _, s := range []string{"iter", "text", "stream", "list", "dyn-recv"} {
+		out = append(out, s, s+"-alone")
+	}
+	return out
 }

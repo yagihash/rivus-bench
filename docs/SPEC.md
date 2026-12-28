@@ -736,7 +736,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared` and `late`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer` and `defer`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer` and `defer`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -893,7 +893,7 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 
 In the two `branch-*` variants the condition is one that a tool cannot decide (`rt.D()`, the take runs both ways), and the control does not flip it. The two are apart so that a miss tells whether the join of two types or of two objects of one type is lost.
 
-**`defer` (Go).** A deferred function runs at the function's exit, so it reads what a variable holds then, not what it held at the `defer` statement: does the value set, or changed, after the `defer` reach the sink? The axis has both types. `s` comes from the source, `k` is a constant, and READ(x) is `defer func() { sink(x) }()`. The control differs in one line:
+**`defer` (Go).** A deferred function runs at the function's exit, so it reads what a variable holds then, not what it held at the `defer` statement: does the value set, or changed, after the `defer` reach the sink? Two variants do not read a variable at the exit: in `direct` the sink call itself is deferred, so its argument is read at the `defer` statement, and in `recover` the deferred function sinks the value of the panic. The axis has both types. `s` comes from the source, `k` is a constant, and READ(x) is `defer func() { sink(x) }()`. The control differs in one line:
 
 | Variant | Flow | Control |
 |---|---|---|
@@ -946,6 +946,18 @@ Go's `fold` is `n/a`: its std has no fold over a slice. Dart's `syncmap` is `n/a
 
 The goroutines of Go's `task` and `method-task` list `go`, `once` lists `std-callback`, Rust's `task` and `method-task` list `thread-spawn`, and Rust's `drop` lists `drop`. Three cells of the table are not variants: the callback of Go's `time.AfterFunc`, of Dart's `Timer` and of Dart's `Future.whenComplete` runs with no frame of the fixture below it, so the take records no call of it. That is a limit of the take and no reason for `n/a`. The deferred forms are in `defer`.
 
+**`bystander`.** Somewhere in the program a type implements an interface, or extends a base class, of the standard library. It is not on the path of the value and no code uses it: does its mere presence change a result? Each shape is two variants, `<shape>` with the type in its decls and `<shape>-alone` without it; the flow lines of the two are the same, and so are the control lines, and the decls differ in nothing but the type. The axis has both types. The methods of the type are never run. `s` comes from the source and `k` is a constant:
+
+| Shape | The unused type (Go, Dart, Rust) | Flow | Control |
+|---|---|---|---|
+| `iter` | an iterator: `n/a` (no interface for iteration), `implements Iterator`, `impl Iterator` | a loop over the entries of a map that holds `s` sinks each value; a second map holds `k` | the loop is over the second map |
+| `text` | a reader or a sink of text: a type that is an `io.Reader` and an `error`, `implements StringSink`, `impl std::fmt::Write` | `s` is written to one buffer and `k` to another; the first is read back (an `int` is parsed) and sunk | the second buffer is read back |
+| `stream` | a stream: `n/a` (no stream type), `extends Stream`, `n/a` (no stream trait) | the sink gets `first` of a stream of `s`, not of a second stream of `k` | `first` of the second |
+| `list` | a list base class: `n/a` (no base class), `extends ListBase`, `n/a` (no base class) | the sink gets `.cast<T>().first` of a list of `s`, not of a second list of `k` | of the second list |
+| `dyn-recv` | a class with a getter `first`, where a function of the program reads `.first` of a `dynamic` receiver: `n/a`, yes, `n/a` (no dynamic receiver in Go and Rust) | it is given the list `[s, k]` | the list `[k, s]` |
+
+Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with the same reason: there is nothing to compare.
+
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis, or has no table for it yet, as `callback` in Rust). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
 | | Go | Dart | Rust |
@@ -973,9 +985,10 @@ The goroutines of Go's `task` and `method-task` list `go`, `once` lists `std-cal
 | `defer` | 17 | — | — |
 | `callback` | 6 | 6 | — |
 | `late` | 8 | 7 | 9 |
-| cells | 287 | 262 | 238 |
-| fixtures | 259 | 244 | 227 |
-| `n/a` cells | 28 | 18 | 11 |
+| `bystander` | 10 | 10 | 10 |
+| cells | 297 | 272 | 248 |
+| fixtures | 261 | 254 | 231 |
+| `n/a` cells | 36 | 18 | 17 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
 - **A pair.** A fixture has, for each of the types `int` and `string`, two functions: `flow_<type>` and `ctrl_<type>`. An axis may have one of the two types only, when its shape is natural with it: its table says `"type": "string"` (or `"int"`), each of its fixtures has that one pair, and `_meta.json` names it (`axis_types`: `{"<axis>": ["string"]}`; the key is absent when every axis has both). Each has its own `source()` and its own `sink()`; no helper holds either. The control is the flow with exactly one thing changed, so that the sink no longer depends on the source. The take runs both with the four source values (§4): the sink of the flow changes with the source, and the sink of the control is called and does not change, or the take fails.
