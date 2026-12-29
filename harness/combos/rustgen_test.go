@@ -95,6 +95,24 @@ func TestRustFixtureFiles(t *testing.T) {
 	if c := readFx(t, root, "Cargo.toml"); !strings.Contains(c, `ext = { path = "ext" }`) || !strings.Contains(c, "rivus-bench-rt") {
 		t.Errorf("Cargo.toml has no ext dependency:\n%s", c)
 	}
+	// the manifest depends on the runtime crate, so the driver takes the runtime from it
+	if m := readFx(t, root, "main.rs"); !strings.Contains(m, "\npub use rivus_bench_rt::rt;\n") || strings.Contains(m, "mod rt;") {
+		t.Errorf("main.rs does not take the runtime from the crate:\n%s", m)
+	}
+}
+
+// Without a crate of its own the manifest has no runtime crate, and the driver keeps the runtime as a module.
+func TestRustDriverWithoutCrate(t *testing.T) {
+	root := rustTestRoot(t, rustTestMeaning, map[string]string{"templates/rust/combos/na.json": `{"assert@pkg": "r"}`})
+	if err := GenerateRustFixtures(root); err != nil {
+		t.Fatal(err)
+	}
+	if c := readFx(t, root, "Cargo.toml"); strings.Contains(c, "rivus-bench-rt") {
+		t.Fatalf("Cargo.toml depends on the runtime crate:\n%s", c)
+	}
+	if m := readFx(t, root, "main.rs"); !strings.Contains(m, "\nmod rt;\n") || strings.Contains(m, "rivus_bench_rt") {
+		t.Errorf("main.rs does not have the runtime as a module:\n%s", m)
+	}
 }
 
 func TestRustNATodoSkip(t *testing.T) {

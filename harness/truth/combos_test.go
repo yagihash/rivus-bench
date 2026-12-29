@@ -221,7 +221,8 @@ const rustComboEntry = `[{"row": "K#one", "slots": ["A", "B", "U", "SINK"], "con
   "flows": [{"id": "then", "from": "A", "to": "SINK", "via": "assign", "implicit": false}]}]`
 
 // rustComboRoot is a Rust take root with the hand-made combo fixture of testdata/combos_rust/k--one (a module file carrier.rs and the
-// crate ext/, which share the runtime crate) as combos/rust/fixtures/k--one; its main.rs is the one generate wrote for the base fixture.
+// crate ext/, which share the runtime crate) as combos/rust/fixtures/k--one; its main.rs takes the runtime from that crate, as generate
+// writes it.
 // edit changes the text of a file of it (name -> text), if not nil.
 func rustComboRoot(t *testing.T, edit func(name, text string) string) string {
 	t.Helper()
@@ -251,11 +252,6 @@ func rustComboRoot(t *testing.T, edit func(name, text string) string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := os.ReadFile(filepath.Join(root, "fixtures", "rust", "k--one", "main.rs"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	put("main.rs", b)
 	return root
 }
 
@@ -323,6 +319,20 @@ func TestTakeRustCombosHopCheck(t *testing.T) {
 		if _, err := takeRustCombos(t, root); err == nil || !strings.Contains(err.Error(), "the arg-param hop "+c.hop+" is not a call the runs saw") {
 			t.Errorf("want the hop %s reported, got %v", c.hop, err)
 		}
+	}
+}
+
+// The manifest depends on the runtime crate, so a main.rs with the runtime as a module too fails the take: the fixture and ext/ would
+// have a runtime each.
+func TestTakeRustCombosModuleRuntime(t *testing.T) {
+	root := rustComboRoot(t, func(name, text string) string {
+		if name != "main.rs" {
+			return text
+		}
+		return strings.Replace(text, "pub use rivus_bench_rt::rt;", "#[path = \"../../../harness/rt/rust/src/rt.rs\"]\n#[allow(dead_code)]\nmod rt;", 1)
+	})
+	if _, err := takeRustCombos(t, root); err == nil || !strings.Contains(err.Error(), "so main.rs must have `pub use rivus_bench_rt::rt;`") {
+		t.Errorf("want the module form refused, got %v", err)
 	}
 }
 

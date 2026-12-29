@@ -2,9 +2,7 @@
 //
 // The driver of one fixture: it explores the decision sequences of fixture() and
 // prints one JSON document (see harness/rt/rust/src/rt.rs).
-#[path = "../../../../harness/rt/rust/src/rt.rs"]
-#[allow(dead_code)]
-mod rt;
+pub use rivus_bench_rt::rt;
 #[allow(dead_code, unused_imports, unused_variables)]
 mod fixture;
 

@@ -587,14 +587,12 @@ func rustToolchain(abs string) error {
 
 var rustVariantRe = regexp.MustCompile(`(?m)^pub fn (flow_\w+|ctrl_\d+(?:_\w+)?)\(\) \{$`)
 
-// rustModRtRe is the `mod rt;` of a fixture's main.rs: the runtime as a module of the crate.
-var rustModRtRe = regexp.MustCompile(`#\[path = "[^"]*/rt\.rs"\]\n(?:#\[allow\(dead_code\)\]\n)?mod rt;`)
-
 // rustFlowMain gives the driver of the take's copy the value-flow variants of the fixture (§4.2): its `rt::driver` call
 // becomes `rt::driver_flows` with the list of the variants. The committed main.rs is not changed.
 //
-// files are the other files of a combo fixture (the driver then knows them: rt::driver_flows_in). shared makes the runtime the library
-// crate (`pub use rivus_bench_rt::rt;`) in place of the module, so that `ext/` and the fixture have one runtime between them.
+// files are the other files of a combo fixture (the driver then knows them: rt::driver_flows_in). shared says that the fixture's manifest
+// depends on the runtime crate: main.rs must then take the runtime from it (`pub use rivus_bench_rt::rt;`) and not have it as a module
+// too, so that the crates of the fixture (`ext/`, `lib/`) and the fixture have one runtime between them.
 func rustFlowMain(path string, fixture []byte, files []string, shared bool) error {
 	var vs []string
 	for _, m := range rustVariantRe.FindAllSubmatch(fixture, -1) {
@@ -604,14 +602,8 @@ func rustFlowMain(path string, fixture []byte, files []string, shared bool) erro
 	if err != nil {
 		return err
 	}
-	if shared {
-		if !rustModRtRe.Match(b) {
-			return fmt.Errorf("main.rs: the `mod rt;` of the runtime is not there")
-		}
-		b = rustModRtRe.ReplaceAll(b, []byte("pub use rivus_bench_rt::rt;"))
-		if err := os.WriteFile(path, b, 0o644); err != nil {
-			return err
-		}
+	if shared && (bytes.Contains(b, []byte("\nmod rt;")) || !bytes.Contains(b, []byte("\npub use rivus_bench_rt::rt;\n"))) {
+		return fmt.Errorf("main.rs: the manifest depends on %s, so main.rs must have `pub use rivus_bench_rt::rt;` and no `mod rt;`", rustRtCrate)
 	}
 	if len(vs) == 0 {
 		return nil
