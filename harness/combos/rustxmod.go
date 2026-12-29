@@ -95,9 +95,7 @@ func GenerateRustXmod(root string) error {
 func xmodRustLayout(id string, in map[string][]byte) (map[string][]byte, error) {
 	out := map[string][]byte{"Cargo.toml": []byte(xmodRootCargo), "app/Cargo.toml": []byte(xmodAppCargo(id)), "lib/Cargo.toml": []byte(xmodLibCargo), "combo.json": in["combo.json"]}
 	out["app/fixture.rs"] = RenameProbeFile(in["fixture.rs"], xmodApp+"fixture.rs")
-	// the driver stands one directory deeper than in the base set: the runtime is the crate, so its `mod rt;` is replaced by the take,
-	// but the path in the committed text is the one of the layout
-	out["app/main.rs"] = []byte(strings.Replace(string(in["main.rs"]), `"../../../harness/`, `"../../../../harness/`, 1))
+	out["app/main.rs"] = in["main.rs"] // it takes the runtime from the crate (rustCrateDriver), so it names no path
 	for name, b := range in {
 		switch name {
 		case "combo.json", "fixture.rs", "main.rs", "Cargo.toml", "ext/Cargo.toml":

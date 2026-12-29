@@ -559,6 +559,11 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	if err != nil {
 		return nil, err
 	}
+	if crate { // the fixture's manifest depends on the runtime crate: main.rs takes the runtime from it
+		if driver, err = rustCrateDriver(driver); err != nil {
+			return nil, err
+		}
+	}
 	out := map[string][]byte{"fixture.rs": probed, "main.rs": driver, "Cargo.toml": d.cargo(id, crate), "combo.json": append(rec, '\n')}
 	if d.xmod {
 		out["Cargo.toml"] = nil // the layout of the workspace has its own manifests
@@ -578,6 +583,19 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 		return xmodRustLayout(id, out)
 	}
 	return out, nil
+}
+
+// rustDriverModRe is the runtime as a module of the crate, as harness/gen/driver_rust.tmpl has it.
+var rustDriverModRe = regexp.MustCompile(`#\[path = "[^"]*/rt\.rs"\]\n#\[allow\(dead_code\)\]\nmod rt;`)
+
+// rustCrateDriver is the driver of a fixture whose manifest depends on the runtime crate (the one of the crate `ext`, and of xmod): it
+// takes the runtime from the crate (`pub use`, so that fixture.rs finds it as `crate::rt`) in place of the module, so that the crates of
+// the fixture share one runtime, compiled once, with one thread-local state.
+func rustCrateDriver(driver []byte) ([]byte, error) {
+	if !rustDriverModRe.Match(driver) {
+		return nil, fmt.Errorf("harness/gen/driver_rust.tmpl: the lines of `mod rt;` are not there")
+	}
+	return rustDriverModRe.ReplaceAll(driver, []byte("pub use rivus_bench_rt::rt;")), nil
 }
 
 // RenameProbeFile (shared with programs/rusttake) names file in the probes of src: FillProbesRust writes `p("fixture.rs:<line>:<col> <name>")`, and only that string is

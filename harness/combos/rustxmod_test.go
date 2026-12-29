@@ -67,7 +67,7 @@ func TestRustXmodLayout(t *testing.T) {
 		"lib/Cargo.toml": {`name = "xmod_lib"`, "rivus-bench-rt = { workspace = true }"},
 		"app/fixture.rs": {`p("app/fixture.rs:`, "xmod_lib::ctx_xmod_e(ctx_s);"},
 		"lib/src/lib.rs": {`p("lib/src/lib.rs:`, "pub fn ctx_xmod_e(", "use rivus_bench_rt::rt::"},
-		"app/main.rs":    {`"../../../../harness/rt/rust/src/rt.rs"`},
+		"app/main.rs":    {"\npub use rivus_bench_rt::rt;\n"},
 	} {
 		got := readXmod(t, root, name)
 		for _, w := range wants {
@@ -75,6 +75,9 @@ func TestRustXmodLayout(t *testing.T) {
 				t.Errorf("%s lacks %q:\n%s", name, w, got)
 			}
 		}
+	}
+	if m := readXmod(t, root, "app/main.rs"); strings.Contains(m, "mod rt;") {
+		t.Errorf("app/main.rs has the runtime a second time, as a module:\n%s", m)
 	}
 	for _, gone := range []string{"fixture.rs", "main.rs", "ext"} {
 		if _, err := os.Stat(filepath.Join(root, "combos", "rust", "xmod", "fixtures", "assert", gone)); err == nil {
