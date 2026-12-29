@@ -9,6 +9,16 @@ import (
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 )
 
+// then returns a function that runs f and then done, on the goroutine that calls it. The exit hook of f has run before
+// done, so what done releases sees the activation of f ended. It stands here, not in fixture.go: a frame of fixture.go
+// below f would be taken as the site of its call.
+func then(f, done func()) func() {
+	return func() {
+		f()
+		done()
+	}
+}
+
 // main answers the two ways a take runs a driver: the cfg runs of fixture, and -flows with one variant of that name.
 func main() {
 	flows := flag.String("flows", "", "")

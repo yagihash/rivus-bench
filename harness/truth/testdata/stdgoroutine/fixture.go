@@ -11,11 +11,10 @@ import (
 var wg sync.WaitGroup
 
 func late() {rt.P("fixture.go:13:6 late")
-	wg.Done()
 }
 
-func fixture() {rt.P("fixture.go:17:6 fixture")
+func fixture() {rt.P("fixture.go:16:6 fixture")
 	wg.Add(1)
-	time.AfterFunc(0, late)
+	time.AfterFunc(0, then(late, wg.Done))
 	wg.Wait()
 }
