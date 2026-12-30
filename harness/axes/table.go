@@ -56,6 +56,7 @@ var Plan = []PlanAxis{
 	{Axis: "chan", Variants: chanVariants(), Langs: []string{"go", "rust"}},
 	{Axis: "origin", Variants: originVariants(), Langs: []string{"go", "dart", "rust"}, Only: originOnly()},
 	{Axis: "fnval", Variants: fnvalVariants(), Langs: []string{"go"}},
+	{Axis: "depfield", Variants: depfieldVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -675,6 +676,15 @@ func bystanderVariants() []string {
 // have no cells.
 func depVariants() []string {
 	return []string{"do", "run", "do-own", "run-own"}
+}
+
+// depfieldVariants are the variants of the depfield axis, Go only: the program gives a dependency (gomod.go) two values, the dependency keeps
+// them in a deep field, and another method of it reads one back. <how>-<N>: N counts the fields after the receiver, as depth's fld-N does
+// (c.cfg.net.addr is 3); set assigns the fields in a method (Configure), new builds them by a composite literal in the constructor. The control
+// swaps the two arguments, so that the source is in the field beside the one read; the second control reads the other of two objects. Only Go
+// has a table; Dart and Rust have no cells.
+func depfieldVariants() []string {
+	return []string{"set-3", "set-4", "set-5", "new-3", "new-4", "new-5"}
 }
 
 // requestVariants are the ways the host of an HTTP request is set before it is sent, Go only: after the request is made, on the request
