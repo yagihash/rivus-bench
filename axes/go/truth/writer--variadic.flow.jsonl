@@ -1,0 +1,3 @@
+{"axis":"writer","fixture":"writer--variadic","flow":false,"func":"ctrl2_string","id":"string--ctrl2","implicit":false,"pair":"writer--variadic--string","sink":"fixture.go:42:2","source":"fixture.go:39:10","type":"string","variant":"variadic"}
+{"axis":"writer","fixture":"writer--variadic","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"writer--variadic--string","sink":"fixture.go:33:2","source":"fixture.go:30:10","type":"string","variant":"variadic"}
+{"axis":"writer","fixture":"writer--variadic","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"writer--variadic--string","sink":"fixture.go:24:2","source":"fixture.go:21:10","type":"string","variant":"variadic"}

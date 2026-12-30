@@ -1,0 +1,3 @@
+{"callee":"fixture.go:12:6 emit","fixture":"writer--variadic","implicit":false,"site":"fixture.go:23:2"}
+{"callee":"fixture.go:12:6 emit","fixture":"writer--variadic","implicit":false,"site":"fixture.go:32:2"}
+{"callee":"fixture.go:12:6 emit","fixture":"writer--variadic","implicit":false,"site":"fixture.go:41:2"}
