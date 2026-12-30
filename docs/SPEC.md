@@ -1002,7 +1002,7 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 
 The order of the goroutines and the threads is forced. In Go, `of-chan` gives `a` and `b` room for one value and waits until the worker has sent; `param` and `field` receive each result right after its own `go` statement, keep both and send one to the sink (two `go` statements in a row, before any receive, are not covered: the take cannot attribute them); in Rust the threads are joined. `reply`, `of-chan`, `param` and `field` list the kind of the start of the worker (`go`, `thread-spawn`). `select` has no implicit call, and in Rust it is `n/a`: std has no select over channels.
 
-**`origin` (Go).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name: does the write reach the original? The axis has both types. Except in `copy-*` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name; the second differs in the write, which stores `k`.
+**`origin` (Go).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names): does the write reach the original? The axis has both types. Except in `copy-*` and `name-*` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name; the second differs in the write, which stores `k`.
 
 In the `ctor-*` variants the object goes into another one through a function that makes it: `type A struct{ o *obj }`, `func newA(o *obj) *A { return &A{o} }`, `type B struct{ o *obj }`, `type F struct{}`. The write is `b.o.a = s` unless the row says otherwise:
 
@@ -1044,7 +1044,16 @@ In `via-*` the interface value goes through another place before the call. Each 
 | `via-set-ptr`, `via-set-val` | a setter of `type H struct { p P }`: `b := &H{}; b.set(p)` (`alias--set-field` has the setter with a concrete pointer) | `b.p.Put(s)`; `sink(o.a)` | `sink(o2.a)` | `b.p.Put(k)` |
 | `via-ctor-ptr`, `via-ctor-val` | a constructor of the holder: `func newH(p P) *H { return &H{p} }` | `newH(p).p.Put(s)`; `sink(o.a)` | `sink(o2.a)` | `newH(p).p.Put(k)` |
 
-The variants make no implicit call. The axis is Go only: Dart and Rust have no table yet, so they have no cells, and it is not `n/a`.
+In the `name-*` variants two names, `h` and `k`, stand for one holder of the object, a function or a library writes through one of them, and the program reads through the other. Here the holder is `type D struct { p *O }` over `type O struct { a T }`, and every function but those of `name-iface` starts with `h := &D{p: &O{a: k2}}`, `h2 := &D{p: &O{a: k2}}`, `k := h` and `s, c`, where `s` comes from the source and `c` is a constant. The first control reads through `h2`, a second holder; the second writes `c`:
+
+| Variant | The write and the read | Flow | Control | Second control |
+|---|---|---|---|---|
+| `name-arg` | the pointer in the field is passed to a function that writes: `func put(o *O, s T) { o.a = s }` | `put(h.p, s)`; `sink(k.p.a)` | `sink(h2.p.a)` | `put(h.p, c)` |
+| `name-iface` | the field is an interface, `type D struct { i P }`, `type V struct { o *O }` with `func (v *V) Put(s T) { v.o.a = s }`, and `func putI(p P, s T) { p.Put(s) }`; the functions make `o` and `o2` first, then `h := &D{i: &V{o}}` and `k := h`, and read the object by its own name | `putI(k.i, s)`; `sink(o.a)` | `sink(o2.a)` | `putI(k.i, c)` |
+| `name-json` | std fills the object, whose field is exported (`A`): `body, _ := json.Marshal(&O{A: s})`, then `json.Unmarshal(body, h.p)` | as described; `sink(k.p.A)` | `sink(h2.p.A)` | marshals `&O{A: c}` |
+| `name-defer` | the read is deferred before the write: `defer func() { sink(k.p.a) }()` | then `h.p.a = s` | the deferred function reads `h2.p.a` | `h.p.a = c` |
+
+`name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. The axis is Go only: Dart and Rust have no table yet, so they have no cells, and it is not `n/a`.
 
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis, or has no table for it yet, as `callback` in Rust). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
@@ -1077,9 +1086,9 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 3 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 24 | — | — |
-| cells | 348 | 282 | 263 |
-| fixtures | 312 | 264 | 244 |
+| `origin` | 28 | — | — |
+| cells | 352 | 282 | 263 |
+| fixtures | 316 | 264 | 244 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
