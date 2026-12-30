@@ -745,12 +745,15 @@ func chanVariants() []string {
 // In the pick-* variants a struct value that holds the pointer is chosen and a function writes through the pointer in it: by a branch that
 // a tool cannot decide, of two fields of a struct (branch), by a loop over a map (range) or by an index into a slice, whose other element
 // holds the control's object (index). pick-loop walks a list to its last node and writes a field of it; its control reads the head.
-// In the ret-* variants a function hands the pointer back in its result, not as a plain pointer: as the second result, in the holder that
+// In the ret-* variants a function hands the pointer back in its result, inside another value, or as a second result: as the second result, in the holder that
 // was passed in, typed as an interface (2nd-iface) or as itself (2nd-ptr); as an element of an array, as the pointer (array) or in a
 // struct (array-struct); in a struct returned as any (any); or two structs deep in a value returned by its address (addr-nested).
 // In the self-* variants the object is held by an implementation of an interface whose method returns its receiver, and calls are chained
 // on it: two writes (chain-2) or three (chain-3) in one expression, three with the result assigned back to a variable in between (assign),
 // or a method that only returns the receiver and then a write (put). The last write stores the value.
+// In the type-* variants a function writes through the pointer after it goes through named types and structs: in a named array type
+// passed by value (array), in a struct that is converted to another named type (conv), or behind an interface two or six structs deep,
+// where the write is a call of its method (nest-2, nest-6).
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -759,7 +762,8 @@ func originVariants() []string {
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind",
 		"pick-branch", "pick-range", "pick-index", "pick-loop",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested",
-		"self-chain-2", "self-chain-3", "self-assign", "self-put"}
+		"self-chain-2", "self-chain-3", "self-assign", "self-put",
+		"type-array", "type-conv", "type-nest-2", "type-nest-6"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.

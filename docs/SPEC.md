@@ -1143,7 +1143,7 @@ In the `pick-*` variants a struct value that holds the pointer, `type G struct{ 
 | `pick-index` | by an index, where `o2` is in the other element: `type N struct{ h G }`, `ns := []N{{G{o}}, {G{o2}}}` | `set(ns[0].h.p, s)`; `sink(o.a)` | `sink(o2.a)` | `set(ns[0].h.p, k)` |
 | `pick-loop` | by a walk of the list to its last node | `x.v = s`; `sink(last.v)` | `sink(head.v)` | `x.v = k` |
 
-In the `ret-*` variants a function hands the pointer back in its result in a form other than a plain pointer. The functions start as `ctor-*` do and end with `sink(o.a)`, the first control with `sink(o2.a)`; the second writes `k` in place of `s`. `type R struct { o *obj }`, `type X struct { o *obj }`, `type box struct { o *obj }`, and a fixture declares only what it uses. `ret-2nd-ptr` differs from `alias--ret-second`, where a method returns two fields of its receiver: here a function returns a `bool` and its argument.
+In the `ret-*` variants a function hands the pointer back in its result, inside another value, or as a second result. The functions start as `ctor-*` do and end with `sink(o.a)`, the first control with `sink(o2.a)`; the second writes `k` in place of `s`. `type R struct { o *obj }`, `type X struct { o *obj }`, `type box struct { o *obj }`, and a fixture declares only what it uses. `ret-2nd-ptr` differs from `alias--ret-second`, where a method returns two fields of its receiver: here a function returns a `bool` and its argument.
 
 | Variant | How the pointer comes back | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1162,6 +1162,15 @@ In the `self-*` variants a method of an interface returns its receiver, and call
 | `self-chain-3` | three in one expression | `((b.Set(k2)).Set(k2)).Set(s)`; `sink(o.a)` | `sink(o2.a)` | `((b.Set(k2)).Set(k2)).Set(k)` |
 | `self-assign` | the result is assigned back: `q := b; q = q.Set(k2); q = q.Set(k2)` | `q.Set(s)`; `sink(o.a)` | `sink(o2.a)` | `q.Set(k)` |
 | `self-put` | the method that returns the receiver does nothing else, and another one writes | `(b.Self()).Put(s)`; `sink(o.a)` | `sink(o2.a)` | `(b.Self()).Put(k)` |
+
+In the `type-*` variants the pointer goes through named types and structs on its way to the function that writes. The functions start as `ctor-*` do and end with `sink(o.a)`, the first control with `sink(o2.a)`; the second writes `k` in place of `s`:
+
+| Variant | What the pointer goes through | Flow | Control | Second control |
+|---|---|---|---|---|
+| `type-array` | a named array type passed by value: `type Arr [2]*obj`, `func put(x Arr, v T) { x[0].a = v }`, with `o3 := &obj{a: k2}`, a third object, in the other element | `put(Arr{o, o3}, s)`; `sink(o.a)` | `sink(o2.a)` | `put(Arr{o, o3}, k)` |
+| `type-conv` | a pointer converted to another named type: `type box struct { o *obj }`, `type box2 box`, `type outer struct { b *box2 }`, `func put(x *outer, v T) { x.b.o.a = v }`, `b := &box{o}` | `put(&outer{(*box2)(b)}, s)`; `sink(o.a)` | `sink(o2.a)` | `put(&outer{(*box2)(b)}, k)` |
+| `type-nest-2` | an interface two structs deep: `type P interface { Put(T) }`, `type R struct { o *obj }` with `func (r *R) Put(v T) { r.o.a = v }`, `type N1 struct { p P }`, `type N2 struct { n N1 }`, `func put(x *N2, v T) { x.n.p.Put(v) }` | `put(&N2{N1{&R{o}}}, s)`; `sink(o.a)` | `sink(o2.a)` | `put(&N2{N1{&R{o}}}, k)` |
+| `type-nest-6` | the same six structs deep, `N1` to `N6`, each a value in the next; it differs from `type-nest-2` in the depth only | `put(&N6{N5{N4{N3{N2{N1{&R{o}}}}}}}, s)`; `sink(o.a)` | `sink(o2.a)` | the same with `k` |
 
 `name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
@@ -1206,11 +1215,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 53 | 8 | 7 |
+| `origin` | 57 | 8 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 395 | 290 | 270 |
-| fixtures | 359 | 272 | 251 |
+| cells | 399 | 290 | 270 |
+| fixtures | 363 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
