@@ -671,21 +671,27 @@ func chanVariants() []string {
 	return []string{"reply", "of-chan", "param", "field", "select"}
 }
 
-// originVariants are the ways another name is made for an object, Go only: a value is written through that name and read by the first one.
-// The control reads a second object, which gets no other name (copy-direct: the original, after a write that stays in the copy), and the
-// second control writes a constant. In the ctor-* variants the object
-// goes into another one through a function that makes it: a method that returns the constructor's result (method); a function or method
-// that takes the pointer out of the result and packs it again (repack, repack-method); the same from a constructor that returns a value
-// (val-repack), whose result is also returned by its address (val-addr); an outer function that returns a value (ret-val); a method that
-// wraps the result (method-wrap); a field assigned after the build (late-field); and functional options of the program, whose option holds
-// the object (opts). In the copy-* variants a struct that another function made is copied, and the copy shares what its pointer field
-// points to: the copy in the same function (local), one returned by a function (ret), a function that copies the pointer field from one
-// struct to another (field), and, as the other side of the local copy, a write to the copy's own field (direct). In the val-* and via-*
-// variants the object is held by an implementation of an interface, and the write is a method call through the interface: the struct goes
-// into the interface as a value, in the same function (val-local), as an argument (val-arg) or as a constructor's result (val-ctor); or the
-// interface value first goes through a closure, a channel, a setter or a constructor of a holder (via-<way>), each with a pointer
-// implementation (ptr) and a value one (val).
+// originVariants are the ways another name is made for an object, Go only: a value is written through that name and read by the first one
+// (copy-direct: the write is to the copy's own field, and the value is read through the copy; name-*: below). The control reads a second
+// object, which gets no other name (copy-direct: the original, after a write that stays in the copy), and the second control writes a
+// constant. In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
+// constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
+// repack-method); the same from a constructor that returns a value (val-repack), whose result is also returned by its address (val-addr);
+// an outer function that returns a value (ret-val); a method that wraps the result (method-wrap); a field assigned after the build
+// (late-field); and functional options of the program, whose option holds the object (opts). In the copy-* variants a struct that another
+// function made is copied, and the copy shares what its pointer field points to: the copy in the same function (local), one returned by a
+// function (ret), a function that copies the pointer field from one struct to another (field), and, as the other side of the local copy, a
+// write to the copy's own field (direct). In the val-* and via-* variants the object is held by an implementation of an interface, and the
+// write is a method call through the interface: the struct goes into the interface as a value, in the same function (val-local), as an
+// argument (val-arg) or as a constructor's result (val-ctor); or the interface value first goes through a closure, a channel, a setter or a
+// constructor of a holder (via-<way>), each with a pointer implementation (ptr) and a value one (val). In the name-* variants two names, h
+// and k, stand for one holder of the object, a function or a library writes through one of them and the program reads through the other: a
+// function writes through the pointer in the holder's field (arg), json.Unmarshal fills the object (json), or the read through k is
+// deferred before the write through h (defer). In name-iface the holder's field is an interface, the write is a method call through k's
+// field, and the program reads the object by its own name, not through h; its control reads a second object, and that of the other name-*
+// variants a second holder.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct",
-		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val"}
+		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
+		"name-arg", "name-iface", "name-json", "name-defer"}
 }
