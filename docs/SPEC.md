@@ -1002,7 +1002,7 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 
 The order of the goroutines and the threads is forced. In Go, `of-chan` gives `a` and `b` room for one value and waits until the worker has sent; `param` and `field` receive each result right after its own `go` statement, keep both and send one to the sink (two `go` statements in a row, before any receive, are not covered: the take cannot attribute them); in Rust the threads are joined. `reply`, `of-chan`, `param` and `field` list the kind of the start of the worker (`go`, `thread-spawn`). `select` has no implicit call, and in Rust it is `n/a`: std has no select over channels.
 
-**`origin` (Go).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names, except `name-iface`, which writes through the second name of a holder and reads the object by its own name): does the write reach the original? The axis has both types. Except in `copy-*` and `name-*` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name; the second differs in the write, which stores `k`.
+**`origin` (Go).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names, except `name-iface`, which writes through the second name of a holder and reads the object by its own name): does the write reach the original? The axis has both types. Except in `copy-*`, `name-*`, `hold-map`, `hold-buf` and `hold-both` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name; the second differs in the write, which stores `k`.
 
 In the `ctor-*` variants the object goes into another one through a function that makes it: `type A struct{ o *obj }`, `func newA(o *obj) *A { return &A{o} }`, `type B struct{ o *obj }`, `type F struct{}`. The write is `b.o.a = s` unless the row says otherwise:
 
@@ -1017,6 +1017,17 @@ In the `ctor-*` variants the object goes into another one through a function tha
 | `ctor-method-wrap` | a method wraps the result: `&W{newA(o)}` | `w.a.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `w.a.o.a = k` |
 | `ctor-late-field` | the field is assigned after the build: `b := &B{}; b.o = newA(o).o` | `b.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
 | `ctor-opts` | functional options of the program: `with(o)` returns a `func(*A)` that sets `a.o = o`, and `build` calls each option on a new `A` | `build(with(o)).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
+
+In the `hold-*` variants a constructor holds something other than a pointer to a struct, or is used in another way than by `ctor-*`. `type C struct { o *obj }` and `func mk(o *obj) *C { return &C{o} }` unless the row says otherwise; `hold-nested`, `hold-copy` and `hold-method` start as `ctor-*` do:
+
+| Variant | What the constructor holds, or how it is used | Flow | Control | Second control |
+|---|---|---|---|---|
+| `hold-map` | a map: `type C struct { m map[string]T }`, `func mk(m map[string]T) *C { return &C{m} }`; the functions start with `m := map[string]T{"a": k2}` and `m2`, its like, then `c := mk(m)` | `c.m["a"] = s`; `sink(m["a"])` | `sink(m2["a"])` | `c.m["a"] = k` |
+| `hold-buf` | a `*bytes.Buffer`: `b := new(bytes.Buffer)`, `b2 := new(bytes.Buffer)`, `c := mk(b)`. A buffer holds text, so an `int` is written as text and parsed back (`string` goes the same way): `var v T; fmt.Sscan(b.String(), &v)` | `c.b.WriteString(fmt.Sprint(s))`; `sink(v)` | parses `b2.String()` | `c.b.WriteString(fmt.Sprint(k))` |
+| `hold-both` | the constructor makes the object and returns the holder and the object: `func mk() (*C, *obj) { o := &obj{a: k2}; return &C{o}, o }`; the functions start with `c, o := mk()` and `c2, o2 := mk()` (in `alias--new-store-ret` the caller gives the holder) | `c.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `c.o.a = k` |
+| `hold-nested` | two levels, `type D struct { c *C }`: `d := &D{mk(o)}` | `d.c.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `d.c.o.a = k` |
+| `hold-copy` | a copy: `func mkc(o *obj) *C { x := *o; return &C{&x} }`, `c := mkc(o)`; the flow reads through the holder, the control the original, which the write does not reach | `c.o.a = s`; `sink(c.o.a)` | `sink(o.a)` | `c.o.a = k` |
+| `hold-method` | the write is in a method of the holder, `func (c *C) set(v T) { c.o.a = v }`: `c := mk(o)` | `c.set(s)`; `sink(o.a)` | `sink(o2.a)` | `c.set(k)` |
 
 In the `copy-*` variants a struct is copied, and the copy shares what its pointer field points to: does a write through the copy reach the original? The original is the struct that is copied, so these functions start differently: `type U struct { a T }`, `type Q struct { u *U; n T }`, `func newQ() *Q { return &Q{u: &U{a: k2}, n: k2} }`, then `q := newQ()`, `q2 := newQ()`, `s, k`, the copy, the write and the read. The first control of the first three reads `q2`, which is not copied:
 
@@ -1096,10 +1107,10 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 3 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 28 | — | — |
+| `origin` | 34 | — | — |
 | `fnval` | 3 | — | — |
-| cells | 355 | 282 | 263 |
-| fixtures | 319 | 264 | 244 |
+| cells | 361 | 282 | 263 |
+| fixtures | 325 | 264 | 244 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

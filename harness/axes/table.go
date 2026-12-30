@@ -690,11 +690,15 @@ func chanVariants() []string {
 // function writes through the pointer in the holder's field (arg), json.Unmarshal fills the object (json), or the read through k is
 // deferred before the write through h (defer). In name-iface the holder's field is an interface, the write is a method call through k's
 // field, and the program reads the object by its own name, not through h; its control reads a second object, and that of the other name-*
-// variants a second holder.
+// variants a second holder. In the hold-* variants a constructor holds something other than a pointer to a struct, or is used in another
+// way than by ctor-*: a map (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object itself
+// and returns the holder and the object (both); the holder is held by another one (nested); the constructor holds a copy of the object, and
+// the program reads through the holder while the control reads the original (copy); and the write is in a method of the holder (method).
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
-		"name-arg", "name-iface", "name-json", "name-defer"}
+		"name-arg", "name-iface", "name-json", "name-defer",
+		"hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method"}
 }
 
 // fnvalVariants are the ways a function value that the code names is mixed with one that comes from a package variable or a default, Go
