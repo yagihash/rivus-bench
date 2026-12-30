@@ -2,7 +2,7 @@
 // It is a dependency of the benchmark (docs/SPEC.md §11), written for this repository: not the program's own code.
 package conn
 
-// NetInt is the address and the name of a int connection.
+// NetInt is the address and the name of an int connection.
 type NetInt struct{ Addr, Name int }
 
 // ConfigInt is what OpenInt takes.

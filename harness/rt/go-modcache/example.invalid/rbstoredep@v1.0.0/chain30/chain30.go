@@ -81,9 +81,6 @@ func (c *ClientInt) Prepare() {
 // Addr returns the address.
 func (c *ClientInt) Addr() int { return c.f30 }
 
-// Name returns the name.
-func (c *ClientInt) Name() int { return c.name }
-
 // ClientString is a client of string values.
 type ClientString struct {
 	f01  string
@@ -162,6 +159,3 @@ func (c *ClientString) Prepare() {
 
 // Addr returns the address.
 func (c *ClientString) Addr() string { return c.f30 }
-
-// Name returns the name.
-func (c *ClientString) Name() string { return c.name }
