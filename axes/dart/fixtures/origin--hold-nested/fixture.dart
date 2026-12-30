@@ -28,8 +28,8 @@ void flow_int() {
   final o2 = ObjInt(30);
   final s = source();
   final k = 20;
-  final d = DInt(mkInt(o));
-  d.c.o.a = s;
+  final outer = DInt(mkInt(o));
+  outer.c.o.a = s;
   sink(o.a);
 }
 
@@ -39,8 +39,8 @@ void ctrl_int() {
   final o2 = ObjInt(30);
   final s = source();
   final k = 20;
-  final d = DInt(mkInt(o));
-  d.c.o.a = s;
+  final outer = DInt(mkInt(o));
+  outer.c.o.a = s;
   sink(o2.a);
 }
 
@@ -50,8 +50,8 @@ void ctrl2_int() {
   final o2 = ObjInt(30);
   final s = source();
   final k = 20;
-  final d = DInt(mkInt(o));
-  d.c.o.a = k;
+  final outer = DInt(mkInt(o));
+  outer.c.o.a = k;
   sink(o.a);
 }
 
@@ -81,8 +81,8 @@ void flow_string() {
   final o2 = ObjString('c30');
   final s = sourceString();
   final k = 'c20';
-  final d = DString(mkString(o));
-  d.c.o.a = s;
+  final outer = DString(mkString(o));
+  outer.c.o.a = s;
   sinkString(o.a);
 }
 
@@ -92,8 +92,8 @@ void ctrl_string() {
   final o2 = ObjString('c30');
   final s = sourceString();
   final k = 'c20';
-  final d = DString(mkString(o));
-  d.c.o.a = s;
+  final outer = DString(mkString(o));
+  outer.c.o.a = s;
   sinkString(o2.a);
 }
 
@@ -103,8 +103,8 @@ void ctrl2_string() {
   final o2 = ObjString('c30');
   final s = sourceString();
   final k = 'c20';
-  final d = DString(mkString(o));
-  d.c.o.a = k;
+  final outer = DString(mkString(o));
+  outer.c.o.a = k;
   sinkString(o.a);
 }
 

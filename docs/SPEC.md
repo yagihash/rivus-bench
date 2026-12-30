@@ -1037,7 +1037,7 @@ Dart has the `hold-*` variants and no other of the axis; `hold-plain` and `hold-
 | `hold-map` | a map, `Map<String, T> m`: the functions start with `m = <String, T>{'a': k2}` and `m2`, its like, then `c = mk(m)` | `c.m['a'] = s`; `sink(m['a']!)` | `sink(m2['a']!)` | `c.m['a'] = k` |
 | `hold-buf` | a `StringBuffer`: `b = StringBuffer()`, `b2 = StringBuffer(k2)` (an empty buffer is not an `int`), `c = mk(b)`. The text is read back, and parsed for an `int` | `c.b.write(s)`; `sink(b.toString())` | reads `b2` | `c.b.write(k)` |
 | `hold-both` | the function makes the object and returns a record of the holder and the object: `final (c, o) = mk()` and `final (c2, o2) = mk()` | `c.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `c.o.a = k` |
-| `hold-nested` | two levels, `class D { C c; D(this.c); }`: `d = D(mk(o))` | `d.c.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `d.c.o.a = k` |
+| `hold-nested` | two levels, `class D { C c; D(this.c); }`: `outer = D(mk(o))` | `outer.c.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `outer.c.o.a = k` |
 | `hold-copy` | a copy: `mkc` returns `C(Obj(o.a))`; the flow reads through the holder, the control the original | `c.o.a = s`; `sink(c.o.a)` | `sink(o.a)` | `c.o.a = k` |
 | `hold-method` | the write is in a method of the holder, `void set(T v) { o.a = v; }`: `c = mk(o)` | `c.set(s)`; `sink(o.a)` | `sink(o2.a)` | `c.set(k)` |
 | `hold-opts` | a function argument sets the field: `with(o)` returns a closure, and the constructor of `C` (`late Obj o`) calls it | `C(with(o)).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
