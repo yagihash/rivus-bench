@@ -982,13 +982,14 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 
 `do-own` and `run-own` are `do` and `run` with the same code written in the fixture's decls (the names carry the type: `GroupInt`, `RunString`); the flow lines differ from the twin's in those names only, and so do the control lines. In `do` and `run` the call of the closure is one `dep-callback` edge (§3). In the `-own` variants that code is the fixture's, so its calls are explicit rows, and the `defer` of its `run` method is a `defer` edge. The axis is Go only. Dart's `hostdep` has the shape of `run` (`direct`), but none of its variants keeps the closure's result in a field, so `do` has no Dart twin. Rust has no table yet. Dart and Rust have no cells for `dep`, and it is not `n/a`.
 
-**`request` (Go).** The host of an HTTP request is set before the request is sent, in the `url.URL` literal that the request is made with or after the request is made: does the host that is set reach the place where the request goes? The axis has strings only (`"type": "string"`). The `RoundTripper` of the fixture (`rec`) keeps `req.URL.Host` and answers itself, so nothing goes to the network, and **the sink gets that host**. `s` comes from the source and `k` is a constant. Each variant lists `std-callback` (the calls of `RoundTrip` and of the `Director`). The control sets a field that does not decide where the request goes, `RawQuery`:
+**`request` (Go).** The host of an HTTP request is set before the request is sent, in the `url.URL` literal that the request is made with or after the request is made: does the host that is set reach the place where the request goes? The axis has strings only (`"type": "string"`). The `RoundTripper` of the fixture (`rec`) keeps `req.URL.Host` and answers itself, so nothing goes to the network, and **the sink gets that host**. `s` comes from the source and `k` is a constant. Each variant lists `std-callback` (the calls of `RoundTrip` and of the `Director` or `Rewrite`). The control sets a field that does not decide where the request goes, `RawQuery`. Only `proxy-rewrite` has a second control (`Director` is deprecated in favour of `Rewrite`):
 
-| Variant | Flow | Control |
-|---|---|---|
-| `rewrite` | a request of `http.NewRequest`; `req.URL.Host = s`; `client.Do(req)` | `req.URL.RawQuery = s` |
-| `literal` | `u := &url.URL{Host: s, RawQuery: k}`; `client.Do(&http.Request{Method: "GET", URL: u})` | `{Host: k, RawQuery: s}` |
-| `director` | the `Director` of an `httputil.ReverseProxy` sets `req.URL.Host = s`; `ServeHTTP` | `req.URL.RawQuery = s` |
+| Variant | Flow | Control | Second control |
+|---|---|---|---|
+| `rewrite` | a request of `http.NewRequest`; `req.URL.Host = s`; `client.Do(req)` | `req.URL.RawQuery = s` | |
+| `literal` | `u := &url.URL{Host: s, RawQuery: k}`; `client.Do(&http.Request{Method: "GET", URL: u})` | `{Host: k, RawQuery: s}` | |
+| `director` | the `Director` of an `httputil.ReverseProxy` sets `req.URL.Host = s`; `ServeHTTP` | `req.URL.RawQuery = s` | |
+| `proxy-rewrite` | the `Rewrite` of an `httputil.ReverseProxy` sets `pr.Out.URL.Host = s`; `ServeHTTP` | `pr.Out.URL.RawQuery = s` | `pr.Out.URL.Host = k` |
 
 **`chan` (Go, Rust).** A value comes back over a channel: which channel, and which field of what was sent, does the sink read? Both types. Dart has no channel (`stream` is its axis), so it has no cells for this axis, and it is not `n/a`. Rust sends with an `mpsc::Sender`. `s` comes from the source and `k` is a constant:
 
@@ -1140,12 +1141,12 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `late` | 8 | 7 | 9 |
 | `bystander` | 10 | 10 | 10 |
 | `dep` | 4 | — | — |
-| `request` | 3 | — | — |
+| `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
 | `origin` | 39 | 8 | 7 |
 | `fnval` | 3 | — | — |
-| cells | 366 | 290 | 270 |
-| fixtures | 330 | 272 | 251 |
+| cells | 367 | 290 | 270 |
+| fixtures | 331 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

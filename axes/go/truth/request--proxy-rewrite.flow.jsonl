@@ -1,0 +1,3 @@
+{"axis":"request","fixture":"request--proxy-rewrite","flow":false,"func":"ctrl2_string","id":"string--ctrl2","implicit":false,"pair":"request--proxy-rewrite--string","sink":"fixture.go:52:2","source":"fixture.go:46:10","type":"string","variant":"proxy-rewrite"}
+{"axis":"request","fixture":"request--proxy-rewrite","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"request--proxy-rewrite--string","sink":"fixture.go:41:2","source":"fixture.go:35:10","type":"string","variant":"proxy-rewrite"}
+{"axis":"request","fixture":"request--proxy-rewrite","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"request--proxy-rewrite--string","sink":"fixture.go:30:2","source":"fixture.go:24:10","type":"string","variant":"proxy-rewrite"}
