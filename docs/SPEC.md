@@ -883,7 +883,7 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 
 **`sink_in: decls`.** A variant of the axes (§11) may say `"sink_in": "decls"` when the shape's sink sits in a method that the flow function reaches, as in `dyn` (a method of an implementation called through an interface value), and the pair would otherwise have to be bent to hold the sink call itself. The rules of the exception are under "The one exception" below; a variant that can keep its sink call in the pair function does not use it.
 
-**`writer` (Go).** A value is written to a destination held as an `io.Writer`, and read back from the object behind the interface: does what is written through the interface reach that object? The axis has strings only (`"type": "string"`). The write is `io.WriteString` (the last five variants write as their rows say), `s` comes from outside and `k` is a constant. The destination is a `bytes.Buffer`, except in the two `recorder` variants, where it is an `httptest.ResponseRecorder` passed as an `http.ResponseWriter`. **The sink is the read-back** (`b.String()`, `rec.Body.String()` passed to the sink), not the `Write`. `emit(w io.Writer, s string)` is the program's own helper that writes `s` to `w`. The control differs in one line:
+**`writer` (Go).** A value is written to a destination held as an `io.Writer`, and read back from the object behind the interface: does what is written through the interface reach that object? The axis has strings only (`"type": "string"`). The write is `io.WriteString` (`bufio`, `json-enc`, `gzip`, `csv` and `write-to` write as their rows say), `s` comes from outside and `k` is a constant. The destination is a `bytes.Buffer`, except in the two `recorder` variants, where it is an `httptest.ResponseRecorder` passed as an `http.ResponseWriter`. **The sink is the read-back** (`b.String()`, `rec.Body.String()` passed to the sink), not the `Write`. `emit(w io.Writer, s string)` is the program's own helper that writes `s` to `w`. Each control differs in one line:
 
 | Variant | Flow | Control |
 |---|---|---|
@@ -903,6 +903,7 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 | `bufio` | `w := bufio.NewWriter(&b)`, write `s`, `w.Flush()` | `bufio.NewWriter(&c)`, `c` a second buffer |
 | `json-enc` | `w := json.NewEncoder(&b)`, `w.Encode(s)` | `json.NewEncoder(&c)` |
 | `gzip` | `w := gzip.NewWriter(&b)`, write `s`, `w.Close()`; `r := new(gzip.Reader)` with `r.Reset(&b)` reads `b` back, and the sink gets the text. Not `gzip.NewReader`: the control leaves `b` empty, so it would return no reader, and the control's sink still has to be called | `gzip.NewWriter(&c)` |
+| `gzip-reader` | `s` written through `gzip.NewWriter(&b)` and `k` through a second one on `&c`, both closed; `gzip.NewReader(&b)` reads `b` back, and the sink gets the text. Both buffers hold a full stream, so `NewReader` returns a reader in the controls too | `gzip.NewReader(&c)`; second control (`ctrl2`): `k` written to `b` in place of `s` |
 | `csv` | `w := csv.NewWriter(&b)`, `w.Write([]string{s})`, `w.Flush()` | `csv.NewWriter(&c)` |
 | `write-to` | `src := bytes.NewBufferString(s)`, `src.WriteTo(&b)` | `src.WriteTo(&c)` |
 
@@ -1135,7 +1136,7 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `throwdep` | — | 3 | — |
 | `stream` | — | 4 | — |
 | `options` | 14 | — | — |
-| `writer` | 18 | — | — |
+| `writer` | 19 | — | — |
 | `defer` | 17 | — | — |
 | `callback` | 6 | 6 | — |
 | `late` | 8 | 7 | 9 |
@@ -1145,8 +1146,8 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `chan` | 5 | — | 5 |
 | `origin` | 39 | 8 | 7 |
 | `fnval` | 3 | — | — |
-| cells | 367 | 290 | 270 |
-| fixtures | 331 | 272 | 251 |
+| cells | 368 | 290 | 270 |
+| fixtures | 332 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
