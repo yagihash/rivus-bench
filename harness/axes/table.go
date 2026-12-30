@@ -365,12 +365,13 @@ func (t Table) PairTypes() []string {
 }
 
 // Variant is one fixture of an axis. A variant that the language cannot express has NA (the reason, in the language's terms) and no
-// lines; any other has Flow and Ctrl.
+// lines; any other has Flow and Ctrl, and it may have Ctrl2, a second control.
 //
-// The lines are the body of the functions flow_<type> and ctrl_<type>; Decls are the declarations the body uses (a type, a helper
+// The lines are the body of the functions flow_<type>, ctrl_<type> and ctrl2_<type> (Bodies); Decls are the declarations the body uses (a type, a helper
 // function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {L} its lower-case name (int, string), {U} its upper-case name (INT, STRING, for a Rust static), {SRC} and {SINK} the source and the sink
 // of the type, {K} and {K2} two constants of the type, {PARSE:x} the text in the variable x read as the type (an int parses it, a string is x itself; Dart and Rust only). Each body has exactly one {SRC} and one {SINK} (a variant with SinkIn: the {SINK} is in Decls, see decls.go, and the bodies have none), and Ctrl differs from Flow in
-// exactly one line. ImplicitCalls lists the implicit-call kinds (docs/SPEC.md §3) that the variant's calls may have; the other variants have
+// exactly one line. Ctrl2 has the rules of Ctrl and differs from it: with two controls a pair shows two things that do not carry the
+// value (another object is read; a safe value is written). ImplicitCalls lists the implicit-call kinds (docs/SPEC.md §3) that the variant's calls may have; the other variants have
 // none, and the take fails on an implicit call that no listed kind claims. Rust's async variants list async-poll: the executor's poll of an
 // async fn is an implicit call.
 type Variant struct {
@@ -382,6 +383,39 @@ type Variant struct {
 	Decls         []string `json:"decls,omitempty"`
 	Flow          []string `json:"flow,omitempty"`
 	Ctrl          []string `json:"ctrl,omitempty"`
+	Ctrl2         []string `json:"ctrl2,omitempty"`
+}
+
+// The roles of the functions of a pair: the prefix of a function's name and the end of its row's id.
+const (
+	RoleFlow  = "flow"
+	RoleCtrl  = "ctrl"
+	RoleCtrl2 = "ctrl2"
+)
+
+// Body is the lines of one function of a pair.
+type Body struct {
+	Role  string
+	Lines []string
+}
+
+// Bodies lists the functions of each pair of v, in the order they are written: the flow, the control and, if v has one, the second
+// control. It is the one list of a pair's functions, which everything that goes over them shares.
+func (v Variant) Bodies() []Body {
+	b := []Body{{RoleFlow, v.Flow}, {RoleCtrl, v.Ctrl}}
+	if len(v.Ctrl2) > 0 {
+		b = append(b, Body{RoleCtrl2, v.Ctrl2})
+	}
+	return b
+}
+
+// FuncName is the name of the function of a role in the pair of a type.
+func FuncName(role, typ string) string { return role + "_" + typ }
+
+// isPairFunc reports whether name is the name of a function of a pair.
+func isPairFunc(name string) bool {
+	role, _, ok := strings.Cut(name, "_")
+	return ok && (role == RoleFlow || role == RoleCtrl || role == RoleCtrl2)
 }
 
 // ID is the id of the fixture of variant v of axis a.
@@ -476,13 +510,17 @@ func validateVariant(lang, axis string, v Variant) []string {
 		bad("the variant name is not lower-case letters and digits in words joined by single hyphens")
 	}
 	if v.NA != "" {
-		if len(v.Flow)+len(v.Ctrl)+len(v.Decls)+len(v.Imports) > 0 {
-			bad("n_a has no imports, decls, flow or ctrl")
+		if len(v.Flow)+len(v.Ctrl)+len(v.Ctrl2)+len(v.Decls)+len(v.Imports) > 0 {
+			bad("n_a has no imports, decls, flow, ctrl or ctrl2")
 		}
 		return errs
 	}
 	parses := langs[lang].types["int"].Parse != ""
-	for _, l := range append(append(append([]string{}, v.Decls...), v.Flow...), v.Ctrl...) {
+	lines := slices.Clone(v.Decls)
+	for _, b := range v.Bodies() {
+		lines = append(lines, b.Lines...)
+	}
+	for _, l := range lines {
 		for _, s := range slotRE.FindAllString(l, -1) {
 			// {PARSE:x} is a slot only where the language can fill it.
 			if !slots[s] && !(parses && parseRE.FindString(s) == s) {
@@ -500,27 +538,32 @@ func validateVariant(lang, axis string, v Variant) []string {
 			bad("sink_in is decls, and the decls have no {SINK}")
 		}
 	}
-	for name, body := range map[string][]string{"flow": v.Flow, "ctrl": v.Ctrl} {
-		text := strings.Join(body, "\n")
+	for _, b := range v.Bodies() {
+		text := strings.Join(b.Lines, "\n")
 		if n := strings.Count(text, "{SRC}"); n != 1 {
-			bad("%s has %d of {SRC}, not 1", name, n)
+			bad("%s has %d of {SRC}, not 1", b.Role, n)
 		}
 		if n := strings.Count(text, "{SINK}"); n != sinks {
-			bad("%s has %d of {SINK}, not %d", name, n, sinks)
+			bad("%s has %d of {SINK}, not %d", b.Role, n, sinks)
 		}
 	}
-	if len(v.Flow) != len(v.Ctrl) {
-		bad("ctrl has %d lines, flow has %d: the control changes one line", len(v.Ctrl), len(v.Flow))
-		return errs
-	}
-	diff := 0
-	for i := range v.Flow {
-		if v.Flow[i] != v.Ctrl[i] {
-			diff++
+	for _, c := range v.Bodies()[1:] {
+		if len(v.Flow) != len(c.Lines) {
+			bad("%s has %d lines, flow has %d: a control changes one line", c.Role, len(c.Lines), len(v.Flow))
+			continue
+		}
+		diff := 0
+		for i := range v.Flow {
+			if v.Flow[i] != c.Lines[i] {
+				diff++
+			}
+		}
+		if diff != 1 {
+			bad("%s differs from flow in %d lines, not 1", c.Role, diff)
 		}
 	}
-	if diff != 1 {
-		bad("ctrl differs from flow in %d lines, not 1", diff)
+	if len(v.Ctrl2) > 0 && slices.Equal(v.Ctrl, v.Ctrl2) {
+		bad("ctrl2 is equal to ctrl")
 	}
 	return errs
 }

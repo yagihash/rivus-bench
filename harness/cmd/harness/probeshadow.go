@@ -109,7 +109,7 @@ func shadowedDecls(lines []string) (bad [][2]string) {
 	return bad
 }
 
-// checkAxesProbeShadow is checkProbeShadow for the Dart axes tables: the decls, and the flow and ctrl bodies.
+// checkAxesProbeShadow is checkProbeShadow for the Dart axes tables: the decls, and the bodies of the functions of a pair.
 func checkAxesProbeShadow(tables map[string]axes.Table) (errs []string) {
 	unslot := func(ls []string) (out []string) {
 		for _, l := range ls {
@@ -125,13 +125,10 @@ func checkAxesProbeShadow(tables map[string]axes.Table) (errs []string) {
 			for _, b := range shadowedDecls(unslot(v.Decls)) {
 				report("decls", b[0], b[1])
 			}
-			for _, body := range []struct {
-				part  string
-				lines []string
-			}{{"flow", v.Flow}, {"ctrl", v.Ctrl}} {
-				for _, l := range unslot(body.lines) {
+			for _, body := range v.Bodies() {
+				for _, l := range unslot(body.Lines) {
 					if n := shadowed(l); n != "" {
-						report(body.part, l, n)
+						report(body.Role, l, n)
 					}
 				}
 			}

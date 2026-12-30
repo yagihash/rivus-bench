@@ -66,11 +66,12 @@ func TestCheckRun(t *testing.T) {
 // flowFile is the flow file of a fixture of the table of the tests, with the control of the string pair at the given positions.
 func flowFile(fixture string, ctrlStringSource, ctrlStringSink string) string {
 	row := func(typ string, flow bool, src, sink string) string {
-		fn := CtrlFunc(typ)
+		role := RoleCtrl
 		if flow {
-			fn = FlowFunc(typ)
+			role = RoleFlow
 		}
-		b, _ := truth.Canon(Row{Fixture: fixture, Flow: flow, Func: fn, ID: RowID(typ, flow), Sink: sink, Source: src, Type: typ, Axis: "ctx", Variant: "local", Pair: PairID(fixture, typ)})
+		fn := FuncName(role, typ)
+		b, _ := truth.Canon(Row{Fixture: fixture, Flow: flow, Func: fn, ID: RowID(typ, role), Sink: sink, Source: src, Type: typ, Axis: "ctx", Variant: "local", Pair: PairID(fixture, typ)})
 		return string(b)
 	}
 	return row("int", true, "fixture.go:10:7", "fixture.go:12:2") + row("int", false, "fixture.go:16:7", "fixture.go:18:2") +

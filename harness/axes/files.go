@@ -89,7 +89,8 @@ func Meta(root, lang string) ([]byte, error) {
 }
 
 // CheckTruth checks the committed truth of the set: the tables and the fixtures (CheckTree), a flow and a calls file for each fixture and
-// none for another, and in each flow file the rows of a fixture (a flow and a control for each of its types, and none of another type)
+// none for another, and in each flow file the rows of a fixture (a flow, a control and, if the table has one, a second control for each
+// of its types, and none of another type or of a function the table does not name)
 // with the fields of the set and
 // no control that shares its (source, sink) with a flow row (the position-pair rule). The positions are checked against the source by the take.
 func CheckTruth(root, lang string) []string {
@@ -135,7 +136,9 @@ func checkFlowFile(root, lang string, f Fixture) []string {
 			errs = append(errs, fmt.Sprintf("%s: %v", f.ID, err))
 			continue
 		}
-		if r.Fixture != f.ID || r.Axis != f.Axis || r.Variant != f.Variant.Name || r.Pair != PairID(f.ID, r.Type) || r.ID != RowID(r.Type, r.Flow) {
+		// The id names the role, and flow says whether the role is the flow's.
+		named := slices.ContainsFunc(f.Variant.Bodies(), func(b Body) bool { return r.ID == RowID(r.Type, b.Role) && r.Flow == (b.Role == RoleFlow) })
+		if r.Fixture != f.ID || r.Axis != f.Axis || r.Variant != f.Variant.Name || r.Pair != PairID(f.ID, r.Type) || !named {
 			errs = append(errs, fmt.Sprintf("%s: the row %s has the fixture, axis, variant, pair or id of another", f.ID, r.ID))
 		}
 		if !slices.Contains(f.Types, r.Type) {
@@ -145,9 +148,9 @@ func checkFlowFile(root, lang string, f Fixture) []string {
 		prs = append(prs, pairs.Row{ID: r.ID, Pair: pairs.Pair{Source: r.Source, Sink: r.Sink}, Flow: r.Flow})
 	}
 	for _, typ := range f.Types {
-		for _, flow := range []bool{true, false} {
-			if !have[RowID(typ, flow)] {
-				errs = append(errs, fmt.Sprintf("%s: no row %s", f.ID, RowID(typ, flow)))
+		for _, b := range f.Variant.Bodies() {
+			if id := RowID(typ, b.Role); !have[id] {
+				errs = append(errs, fmt.Sprintf("%s: no row %s", f.ID, id))
 			}
 		}
 	}
