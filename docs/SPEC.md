@@ -908,6 +908,14 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 | `csv` | `w := csv.NewWriter(&b)`, `w.Write([]string{s})`, `w.Flush()` | `csv.NewWriter(&c)` |
 | `write-to` | `src := bytes.NewBufferString(s)`, `src.WriteTo(&b)` | `src.WriteTo(&c)` |
 
+`box-field`, `bufio-copy` and `variadic` are about where the writer comes from. Each has `var b, c bytes.Buffer`, `s` from outside and a constant `k`, the write, and the sink of `b.String()`, and two controls: `ctrl` reads `c`, which nothing writes, and `ctrl2` writes `k` to `b` in place of `s`:
+
+| Variant | Flow | Control (`ctrl`) | Second control (`ctrl2`) |
+|---|---|---|---|
+| `box-field` | `emit(in{&b}, s)`: `emit(p in, v string)` puts the field `p.out` in a new struct, `x := &box{p.out}`, and writes with `fmt.Fprint(x.w, v)` | sink `c.String()` | `emit(in{&b}, k)` |
+| `bufio-copy` | `var x bufio.Writer = *bufio.NewWriter(&b)`, a copy by value; `x.WriteString(s)`, `x.Flush()` (without it nothing reaches `b`) | sink `c.String()` | `x.WriteString(k)` |
+| `variadic` | `emit(s, &b)`: `emit(v string, ws ...io.Writer)` writes `v` to each `w` of `ws` | sink `c.String()` | `emit(k, &b)` |
+
 In the two `branch-*` variants the condition is one that a tool cannot decide (`rt.D()`, the take runs both ways), and the control does not flip it. The two are apart so that a miss tells whether the join of two types or of two objects of one type is lost.
 
 **`defer` (Go).** A deferred function runs at the function's exit, so it reads what a variable holds then, not what it held at the `defer` statement: does the value set, or changed, after the `defer` reach the sink? Two variants do not read a variable at the exit: in `direct` the sink call itself is deferred, so its argument is read at the `defer` statement, and in `recover` the deferred function sinks the value of the panic. The axis has both types. `s` comes from the source, `k` is a constant, and READ(x) is `defer func() { sink(x) }()`. The control differs in one line:
@@ -1207,7 +1215,7 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `throwdep` | — | 3 | — |
 | `stream` | — | 4 | — |
 | `options` | 14 | — | — |
-| `writer` | 19 | — | — |
+| `writer` | 22 | — | — |
 | `defer` | 17 | — | — |
 | `callback` | 6 | 6 | — |
 | `late` | 8 | 7 | 9 |
@@ -1218,8 +1226,8 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `origin` | 57 | 8 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 399 | 290 | 270 |
-| fixtures | 363 | 272 | 251 |
+| cells | 402 | 290 | 270 |
+| fixtures | 366 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
