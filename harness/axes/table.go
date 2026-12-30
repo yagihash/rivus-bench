@@ -612,9 +612,10 @@ func throwdepVariants() []string {
 // writerVariants are the ways a value is written to a destination held as an io.Writer and read back from the object behind it, Go only.
 // The sink is the read-back (b.String(), rec.Body.String()), not the Write. branch-type and branch-buf join two destinations of two types
 // and of one type, so that a miss tells which join is lost. In bufio, json-enc, gzip, csv and write-to, what is written to a wrapper (or
-// copied by WriteTo) comes out of the writer behind it; gzip reads the text back with a gzip.Reader before the sink.
+// copied by WriteTo) comes out of the writer behind it; gzip reads the text back with a gzip.Reader before the sink, and
+// gzip-reader with gzip.NewReader, from a buffer that holds a full stream in the flow and in both controls.
 func writerVariants() []string {
-	return []string{"local", "branch-type", "branch-buf", "closure", "arg", "arg-file", "arg-2", "arg-other", "field", "multi", "shared", "recorder", "recorder-arg", "bufio", "json-enc", "gzip", "csv", "write-to"}
+	return []string{"local", "branch-type", "branch-buf", "closure", "arg", "arg-file", "arg-2", "arg-other", "field", "multi", "shared", "recorder", "recorder-arg", "bufio", "json-enc", "gzip", "gzip-reader", "csv", "write-to"}
 }
 
 // deferVariants are the ways a deferred function reads a value that is set, or changed, after the defer statement, Go only: the variable
