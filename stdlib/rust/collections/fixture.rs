@@ -3167,3 +3167,983 @@ pub fn ctrl_1_binaryheap_push_other() {
     let r = o.unwrap_or_default();
     sink_string(r);
 }
+
+pub fn flow_vec_first_obj() {
+    let _a = p("fixture.rs:3171:8 flow_vec_first_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.first();
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_first_obj() {
+    let _a = p("fixture.rs:3187:8 ctrl_1_vec_first_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.first();
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_first_obj_other_field() {
+    let _a = p("fixture.rs:3203:8 flow_vec_first_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.first();
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_first_obj_other_field() {
+    let _a = p("fixture.rs:3219:8 ctrl_1_vec_first_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.first();
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_last_obj() {
+    let _a = p("fixture.rs:3235:8 flow_vec_last_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.last();
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_last_obj() {
+    let _a = p("fixture.rs:3251:8 ctrl_1_vec_last_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.last();
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_last_obj_other_field() {
+    let _a = p("fixture.rs:3267:8 flow_vec_last_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.last();
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_last_obj_other_field() {
+    let _a = p("fixture.rs:3283:8 ctrl_1_vec_last_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.last();
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_pop_obj() {
+    let _a = p("fixture.rs:3299:8 flow_vec_pop_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut xs = vec![t];
+    let o = xs.pop();
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_pop_obj() {
+    let _a = p("fixture.rs:3315:8 ctrl_1_vec_pop_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut xs = vec![t];
+    let o = xs.pop();
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn flow_vec_pop_obj_other_field() {
+    let _a = p("fixture.rs:3331:8 flow_vec_pop_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut xs = vec![t];
+    let o = xs.pop();
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_pop_obj_other_field() {
+    let _a = p("fixture.rs:3347:8 ctrl_1_vec_pop_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut xs = vec![t];
+    let o = xs.pop();
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn flow_vec_remove_obj() {
+    let _a = p("fixture.rs:3363:8 flow_vec_remove_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut xs = vec![t];
+    let x = xs.remove(0);
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_remove_obj() {
+    let _a = p("fixture.rs:3378:8 ctrl_1_vec_remove_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut xs = vec![t];
+    let x = xs.remove(0);
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn flow_vec_remove_obj_other_field() {
+    let _a = p("fixture.rs:3393:8 flow_vec_remove_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut xs = vec![t];
+    let x = xs.remove(0);
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_remove_obj_other_field() {
+    let _a = p("fixture.rs:3408:8 ctrl_1_vec_remove_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut xs = vec![t];
+    let x = xs.remove(0);
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn flow_vec_get_obj() {
+    let _a = p("fixture.rs:3423:8 flow_vec_get_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.get(0);
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_get_obj() {
+    let _a = p("fixture.rs:3439:8 ctrl_1_vec_get_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.get(0);
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_get_obj_other_field() {
+    let _a = p("fixture.rs:3455:8 flow_vec_get_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.get(0);
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_get_obj_other_field() {
+    let _a = p("fixture.rs:3471:8 ctrl_1_vec_get_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let xs = vec![t];
+    let o = xs.get(0);
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn flow_vecdeque_pop_front_obj() {
+    let _a = p("fixture.rs:3487:8 flow_vecdeque_pop_front_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(t);
+    let o = q.pop_front();
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn ctrl_1_vecdeque_pop_front_obj() {
+    let _a = p("fixture.rs:3504:8 ctrl_1_vecdeque_pop_front_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(t);
+    let o = q.pop_front();
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn flow_vecdeque_pop_front_obj_other_field() {
+    let _a = p("fixture.rs:3521:8 flow_vecdeque_pop_front_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(t);
+    let o = q.pop_front();
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn ctrl_1_vecdeque_pop_front_obj_other_field() {
+    let _a = p("fixture.rs:3538:8 ctrl_1_vecdeque_pop_front_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(t);
+    let o = q.pop_front();
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn flow_vecdeque_front_obj() {
+    let _a = p("fixture.rs:3555:8 flow_vecdeque_front_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(t);
+    let o = q.front();
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vecdeque_front_obj() {
+    let _a = p("fixture.rs:3572:8 ctrl_1_vecdeque_front_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(t);
+    let o = q.front();
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_vecdeque_front_obj_other_field() {
+    let _a = p("fixture.rs:3589:8 flow_vecdeque_front_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(t);
+    let o = q.front();
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vecdeque_front_obj_other_field() {
+    let _a = p("fixture.rs:3606:8 ctrl_1_vecdeque_front_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut q = std::collections::VecDeque::new();
+    q.push_back(t);
+    let o = q.front();
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_get_obj() {
+    let _a = p("fixture.rs:3623:8 flow_hashmap_get_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.get("k");
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_get_obj() {
+    let _a = p("fixture.rs:3640:8 ctrl_1_hashmap_get_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.get("k");
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_get_obj_other_field() {
+    let _a = p("fixture.rs:3657:8 flow_hashmap_get_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.get("k");
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_get_obj_other_field() {
+    let _a = p("fixture.rs:3674:8 ctrl_1_hashmap_get_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.get("k");
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_remove_obj() {
+    let _a = p("fixture.rs:3691:8 flow_hashmap_remove_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.remove("k");
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_remove_obj() {
+    let _a = p("fixture.rs:3708:8 ctrl_1_hashmap_remove_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.remove("k");
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn flow_hashmap_remove_obj_other_field() {
+    let _a = p("fixture.rs:3725:8 flow_hashmap_remove_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.remove("k");
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_remove_obj_other_field() {
+    let _a = p("fixture.rs:3742:8 ctrl_1_hashmap_remove_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.remove("k");
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn flow_hashmap_entry_obj() {
+    let _a = p("fixture.rs:3759:8 flow_hashmap_entry_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    let e = m.entry("k");
+    let x = e.or_insert(t);
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_entry_obj() {
+    let _a = p("fixture.rs:3775:8 ctrl_1_hashmap_entry_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    let e = m.entry("k");
+    let x = e.or_insert(t);
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_entry_obj_other_field() {
+    let _a = p("fixture.rs:3791:8 flow_hashmap_entry_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    let e = m.entry("k");
+    let x = e.or_insert(t);
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_entry_obj_other_field() {
+    let _a = p("fixture.rs:3807:8 ctrl_1_hashmap_entry_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    let e = m.entry("k");
+    let x = e.or_insert(t);
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_get_obj() {
+    let _a = p("fixture.rs:3823:8 flow_btreemap_get_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", t);
+    let o = m.get("k");
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_get_obj() {
+    let _a = p("fixture.rs:3840:8 ctrl_1_btreemap_get_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", t);
+    let o = m.get("k");
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_get_obj_other_field() {
+    let _a = p("fixture.rs:3857:8 flow_btreemap_get_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", t);
+    let o = m.get("k");
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_get_obj_other_field() {
+    let _a = p("fixture.rs:3874:8 ctrl_1_btreemap_get_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", t);
+    let o = m.get("k");
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_remove_obj() {
+    let _a = p("fixture.rs:3891:8 flow_btreemap_remove_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", t);
+    let o = m.remove("k");
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_remove_obj() {
+    let _a = p("fixture.rs:3908:8 ctrl_1_btreemap_remove_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", t);
+    let o = m.remove("k");
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn flow_btreemap_remove_obj_other_field() {
+    let _a = p("fixture.rs:3925:8 flow_btreemap_remove_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", t);
+    let o = m.remove("k");
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_remove_obj_other_field() {
+    let _a = p("fixture.rs:3942:8 ctrl_1_btreemap_remove_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", t);
+    let o = m.remove("k");
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn flow_btreemap_entry_obj() {
+    let _a = p("fixture.rs:3959:8 flow_btreemap_entry_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    let e = m.entry("k");
+    let x = e.or_insert(t);
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_entry_obj() {
+    let _a = p("fixture.rs:3975:8 ctrl_1_btreemap_entry_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    let e = m.entry("k");
+    let x = e.or_insert(t);
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_entry_obj_other_field() {
+    let _a = p("fixture.rs:3991:8 flow_btreemap_entry_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    let e = m.entry("k");
+    let x = e.or_insert(t);
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_entry_obj_other_field() {
+    let _a = p("fixture.rs:4007:8 ctrl_1_btreemap_entry_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut m = std::collections::BTreeMap::new();
+    let e = m.entry("k");
+    let x = e.or_insert(t);
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn flow_option_take_obj() {
+    let _a = p("fixture.rs:4023:8 flow_option_take_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut c = Some(t);
+    let o = c.take();
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn ctrl_1_option_take_obj() {
+    let _a = p("fixture.rs:4039:8 ctrl_1_option_take_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut c = Some(t);
+    let o = c.take();
+    let x = o.unwrap();
+    let r = x.f;
+    sink_string(r);
+}
+
+pub fn flow_option_take_obj_other_field() {
+    let _a = p("fixture.rs:4055:8 flow_option_take_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut c = Some(t);
+    let o = c.take();
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn ctrl_1_option_take_obj_other_field() {
+    let _a = p("fixture.rs:4071:8 ctrl_1_option_take_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let mut c = Some(t);
+    let o = c.take();
+    let x = o.unwrap();
+    let r = x.g;
+    sink_string(r);
+}
+
+pub fn flow_option_as_ref_obj() {
+    let _a = p("fixture.rs:4087:8 flow_option_as_ref_obj");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let c = Some(t);
+    let o = c.as_ref();
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_option_as_ref_obj() {
+    let _a = p("fixture.rs:4103:8 ctrl_1_option_as_ref_obj");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let c = Some(t);
+    let o = c.as_ref();
+    let x = o.unwrap();
+    let r = x.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_option_as_ref_obj_other_field() {
+    let _a = p("fixture.rs:4119:8 flow_option_as_ref_obj_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let c = Some(t);
+    let o = c.as_ref();
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_option_as_ref_obj_other_field() {
+    let _a = p("fixture.rs:4135:8 ctrl_1_option_as_ref_obj_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let g0 = "k".to_string();
+    let t = T { f: s, g: g0 };
+    let c = Some(t);
+    let o = c.as_ref();
+    let x = o.unwrap();
+    let r = x.g.clone();
+    sink_string(r);
+}
