@@ -1002,7 +1002,7 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 
 The order of the goroutines and the threads is forced. In Go, `of-chan` gives `a` and `b` room for one value and waits until the worker has sent; `param` and `field` receive each result right after its own `go` statement, keep both and send one to the sink (two `go` statements in a row, before any receive, are not covered: the take cannot attribute them); in Rust the threads are joined. `reply`, `of-chan`, `param` and `field` list the kind of the start of the worker (`go`, `thread-spawn`). `select` has no implicit call, and in Rust it is `n/a`: std has no select over channels.
 
-**`origin` (Go).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name: does the write reach the original? The axis has both types. Every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name; the second differs in the write, which stores `k`.
+**`origin` (Go).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name: does the write reach the original? The axis has both types. Except in `copy-*` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name; the second differs in the write, which stores `k`.
 
 In the `ctor-*` variants the object goes into another one through a function that makes it: `type A struct{ o *obj }`, `func newA(o *obj) *A { return &A{o} }`, `type B struct{ o *obj }`, `type F struct{}`. The write is `b.o.a = s` unless the row says otherwise:
 
@@ -1017,6 +1017,15 @@ In the `ctor-*` variants the object goes into another one through a function tha
 | `ctor-method-wrap` | a method wraps the result: `&W{newA(o)}` | `w.a.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `w.a.o.a = k` |
 | `ctor-late-field` | the field is assigned after the build: `b := &B{}; b.o = newA(o).o` | as above | `sink(o2.a)` | `= k` |
 | `ctor-opts` | functional options of the program: `with(o)` returns a `func(*A)` that sets `a.o = o`, and `build` calls each option on a new `A` | `build(with(o)).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
+
+In the `copy-*` variants a struct is copied, and the copy shares what its pointer field points to: does a write through the copy reach the original? The original is the struct that is copied, so these functions start differently: `type U struct { a T }`, `type Q struct { u *U; n T }`, `func newQ() *Q { return &Q{u: &U{a: k2}, n: k2} }`, then `q := newQ()`, `q2 := newQ()`, `s, k`, the copy, the write and the read. The first control of the first three reads `q2`, which is not copied:
+
+| Variant | The copy | Flow | Control | Second control |
+|---|---|---|---|---|
+| `copy-local` | the whole struct, in the same function: `a := new(Q); *a = *q` | `a.u.a = s`; `sink(q.u.a)` | `sink(q2.u.a)` | `a.u.a = k` |
+| `copy-ret` | a function returns the copy: `a := shallow(q)`, which does `a := new(Q); *a = *q; return a` | as above | `sink(q2.u.a)` | `= k` |
+| `copy-field` | a function copies the pointer field: `a := &Q{}; set(a, q)`, which does `a.u = q.u` | as above | `sink(q2.u.a)` | `= k` |
+| `copy-direct` | as `copy-local`; the write is to the copy's own field, which the original does not share | `a.n = s`; `sink(a.n)` | `sink(q.n)` | `a.n = k` |
 
 The variants make no implicit call. The axis is Go only: Dart and Rust have no table yet, so they have no cells, and it is not `n/a`.
 
@@ -1051,9 +1060,9 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 3 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 9 | — | — |
-| cells | 333 | 282 | 263 |
-| fixtures | 297 | 264 | 244 |
+| `origin` | 13 | — | — |
+| cells | 337 | 282 | 263 |
+| fixtures | 301 | 264 | 244 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

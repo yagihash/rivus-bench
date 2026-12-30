@@ -672,12 +672,15 @@ func chanVariants() []string {
 }
 
 // originVariants are the ways another name is made for an object, Go only: a value is written through that name and read by the first one.
-// The control reads a second object, which gets no other name, and the second control writes a constant. In the ctor-* variants the object
+// The control reads a second object, which gets no other name (copy-direct: the original, after a write that stays in the copy), and the
+// second control writes a constant. In the ctor-* variants the object
 // goes into another one through a function that makes it: a method that returns the constructor's result (method); a function or method
 // that takes the pointer out of the result and packs it again (repack, repack-method); the same from a constructor that returns a value
 // (val-repack), whose result is also returned by its address (val-addr); an outer function that returns a value (ret-val); a method that
 // wraps the result (method-wrap); a field assigned after the build (late-field); and functional options of the program, whose option holds
-// the object (opts).
+// the object (opts). In the copy-* variants a struct that another function made is copied, and the copy shares what its pointer field
+// points to: the copy in the same function (local), one returned by a function (ret), a function that copies the pointer field from one
+// struct to another (field), and, as the other side of the local copy, a write to the copy's own field (direct).
 func originVariants() []string {
-	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts"}
+	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct"}
 }
