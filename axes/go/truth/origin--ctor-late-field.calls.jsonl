@@ -1,0 +1,8 @@
+{"callee":"fixture.go:11:6 newAInt","fixture":"origin--ctor-late-field","implicit":false,"site":"fixture.go:19:8"}
+{"callee":"fixture.go:17:6 newBInt","fixture":"origin--ctor-late-field","implicit":false,"site":"fixture.go:28:7"}
+{"callee":"fixture.go:17:6 newBInt","fixture":"origin--ctor-late-field","implicit":false,"site":"fixture.go:38:7"}
+{"callee":"fixture.go:17:6 newBInt","fixture":"origin--ctor-late-field","implicit":false,"site":"fixture.go:48:7"}
+{"callee":"fixture.go:57:6 newAString","fixture":"origin--ctor-late-field","implicit":false,"site":"fixture.go:65:8"}
+{"callee":"fixture.go:63:6 newBString","fixture":"origin--ctor-late-field","implicit":false,"site":"fixture.go:74:7"}
+{"callee":"fixture.go:63:6 newBString","fixture":"origin--ctor-late-field","implicit":false,"site":"fixture.go:84:7"}
+{"callee":"fixture.go:63:6 newBString","fixture":"origin--ctor-late-field","implicit":false,"site":"fixture.go:94:7"}
