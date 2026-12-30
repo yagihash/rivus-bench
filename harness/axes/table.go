@@ -694,11 +694,16 @@ func chanVariants() []string {
 // way than by ctor-*: a map (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object itself
 // and returns the holder and the object (both); the holder is held by another one (nested); the constructor holds a copy of the object, and
 // the program reads through the holder while the control reads the original (copy); and the write is in a method of the holder (method).
+// In the fill-* variants json.Unmarshal gets the address of a second variable that holds the same pointer or map as the first name, and
+// fills what that leads to: a local variable (local), the pointer parameter of a function (arg), a map parameter (map) or a parameter of
+// type any that holds the pointer (any). As the other side, the second variable is first given a new object, which is filled in place of
+// the old one (rebind): the flow reads through the second variable and the control the first object.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
-		"hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method"}
+		"hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method",
+		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind"}
 }
 
 // fnvalVariants are the ways a function value that the code names is mixed with one that comes from a package variable or a default, Go
