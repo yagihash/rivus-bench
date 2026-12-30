@@ -54,6 +54,7 @@ var Plan = []PlanAxis{
 	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
 	{Axis: "request", Variants: requestVariants(), Langs: []string{"go"}},
 	{Axis: "chan", Variants: chanVariants(), Langs: []string{"go", "rust"}},
+	{Axis: "origin", Variants: originVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -668,4 +669,15 @@ func requestVariants() []string {
 // in the field that is not sent back (reply), reads the other channel, or gives the select the other channel.
 func chanVariants() []string {
 	return []string{"reply", "of-chan", "param", "field", "select"}
+}
+
+// originVariants are the ways another name is made for an object, Go only: a value is written through that name and read by the first one.
+// The control reads a second object, which gets no other name, and the second control writes a constant. In the ctor-* variants the object
+// goes into another one through a function that makes it: a method that returns the constructor's result (method); a function or method
+// that takes the pointer out of the result and packs it again (repack, repack-method); the same from a constructor that returns a value
+// (val-repack), whose result is also returned by its address (val-addr); an outer function that returns a value (ret-val); a method that
+// wraps the result (method-wrap); a field assigned after the build (late-field); and functional options of the program, whose option holds
+// the object (opts).
+func originVariants() []string {
+	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts"}
 }

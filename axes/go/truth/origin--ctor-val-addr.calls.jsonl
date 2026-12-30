@@ -1,0 +1,8 @@
+{"callee":"fixture.go:11:6 mkAInt","fixture":"origin--ctor-val-addr","implicit":false,"site":"fixture.go:16:7"}
+{"callee":"fixture.go:15:6 newA2Int","fixture":"origin--ctor-val-addr","implicit":false,"site":"fixture.go:25:7"}
+{"callee":"fixture.go:15:6 newA2Int","fixture":"origin--ctor-val-addr","implicit":false,"site":"fixture.go:35:7"}
+{"callee":"fixture.go:15:6 newA2Int","fixture":"origin--ctor-val-addr","implicit":false,"site":"fixture.go:45:7"}
+{"callee":"fixture.go:54:6 mkAString","fixture":"origin--ctor-val-addr","implicit":false,"site":"fixture.go:59:7"}
+{"callee":"fixture.go:58:6 newA2String","fixture":"origin--ctor-val-addr","implicit":false,"site":"fixture.go:68:7"}
+{"callee":"fixture.go:58:6 newA2String","fixture":"origin--ctor-val-addr","implicit":false,"site":"fixture.go:78:7"}
+{"callee":"fixture.go:58:6 newA2String","fixture":"origin--ctor-val-addr","implicit":false,"site":"fixture.go:88:7"}
