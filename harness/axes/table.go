@@ -685,9 +685,11 @@ func depVariants() []string {
 // others keep the value a longer or wider way: in a list of structs (list), in a config that the client keeps whole, from which Prepare
 // copies the address to a second struct (conn), handed on by Prepare through 30 fields (chain-30), in one of 30 fields that the reader puts
 // into a slice (list-30), and set both directly and through six helpers that assign the same field again (two-paths; the run cannot tell
-// which of the two carried the value). Only Go has a table; Dart and Rust have no cells.
+// which of the two carried the value). In emit-<N> the client is made with a function of the program that captures nothing (report, which
+// has the sink, sink_in: decls), and another method (Flush) calls it with the address, N fields deep; the second control flushes the other
+// object. Only Go has a table; Dart and Rust have no cells.
 func depfieldVariants() []string {
-	return []string{"set-3", "set-4", "set-5", "new-3", "new-4", "new-5", "list", "conn", "chain-30", "list-30", "two-paths"}
+	return []string{"set-3", "set-4", "set-5", "new-3", "new-4", "new-5", "list", "conn", "chain-30", "list-30", "two-paths", "emit-3", "emit-5"}
 }
 
 // requestVariants are the ways the host of an HTTP request is set before it is sent, Go only: after the request is made, on the request
