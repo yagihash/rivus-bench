@@ -54,7 +54,7 @@ var Plan = []PlanAxis{
 	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
 	{Axis: "request", Variants: requestVariants(), Langs: []string{"go"}},
 	{Axis: "chan", Variants: chanVariants(), Langs: []string{"go", "rust"}},
-	{Axis: "origin", Variants: originVariants(), Langs: []string{"go"}},
+	{Axis: "origin", Variants: originVariants(), Langs: []string{"go", "dart"}, Only: originOnly()},
 	{Axis: "fnval", Variants: fnvalVariants(), Langs: []string{"go"}},
 }
 
@@ -693,10 +693,11 @@ func chanVariants() []string {
 	return []string{"reply", "of-chan", "param", "field", "select"}
 }
 
-// originVariants are the ways another name is made for an object, Go only: a value is written through that name and read by the first one
-// (copy-direct: the write is to the copy's own field, and the value is read through the copy; name-*: below). The control reads a second
-// object, which gets no other name (copy-direct: the original, after a write that stays in the copy), and the second control writes a
-// constant. In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
+// originVariants are the ways another name is made for an object: a value is written through that name and read by the first one
+// (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read through the holder of the
+// copy; name-*: below). The control reads a second object, which gets no other name (copy-direct and hold-copy: the original, after a write
+// that stays in the copy), and the second control writes a constant. Go has all but hold-plain and hold-opts; Dart has the hold-* ones only
+// (originOnly). In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
 // constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
 // repack-method); the same from a constructor that returns a value (val-repack), whose result is also returned by its address (val-addr);
 // an outer function that returns a value (ret-val); a method that wraps the result (method-wrap); a field assigned after the build
@@ -714,7 +715,8 @@ func chanVariants() []string {
 // variants a second holder. In the hold-* variants a constructor holds something other than a pointer to a struct, or is used in another
 // way than by ctor-*: a map (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object itself
 // and returns the holder and the object (both); the holder is held by another one (nested); the constructor holds a copy of the object, and
-// the program reads through the holder while the control reads the original (copy); and the write is in a method of the holder (method).
+// the program reads through the holder while the control reads the original (copy); and the write is in a method of the holder (method). Dart has two more: a function returns a holder of the object that it got (plain;
+// Go has ctor-*), and the constructor of the holder calls a function that it gets, which sets the field (opts; Go has ctor-opts).
 // In the fill-* variants json.Unmarshal gets the address of a second variable that holds the same pointer or map as the first name, and
 // fills what that leads to: a local variable (local), the pointer parameter of a function (arg), a map parameter (map) or a parameter of
 // type any that holds the pointer (any). As the other side, the second variable is first given a new object, which is filled in place of
@@ -723,8 +725,19 @@ func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
-		"hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method",
+		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts",
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind"}
+}
+
+// originOnly names the languages of the origin variants that not both Go and Dart have.
+func originOnly() map[string][]string {
+	only := map[string][]string{"hold-plain": {"dart"}, "hold-opts": {"dart"}}
+	for _, v := range originVariants() {
+		if !strings.HasPrefix(v, "hold-") {
+			only[v] = []string{"go"}
+		}
+	}
+	return only
 }
 
 // fnvalVariants are the ways a function value that the code names is mixed with one that comes from a package variable or a default, Go
