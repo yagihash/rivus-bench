@@ -32,16 +32,13 @@ func renderDart(id string, bodies []pairBody) ([]byte, error) {
 	for _, i := range imps {
 		fmt.Fprintf(&b, "import '%s';\n", i)
 	}
-	fmt.Fprintf(&b, "import 'package:rivus_bench_rt/rt.dart';\n\n// %s: for each type a flow function and its control, which differs from it in one line.\n", id)
+	b.WriteString("import 'package:rivus_bench_rt/rt.dart';\n\n" + header(id, bodies) + "\n")
 	var names []string
 	for _, p := range bodies {
 		if len(p.decls) > 0 {
 			b.WriteString("\n" + strings.Join(p.decls, "\n") + "\n")
 		}
-		for _, f := range []struct {
-			name  string
-			lines []string
-		}{{p.flowFn, p.flow}, {p.ctrlFn, p.ctrl}} {
+		for _, f := range p.funcs {
 			// A body that awaits (the Future variants) is an async function; the driver awaits what a variant returns.
 			head := "void " + f.name + "() {"
 			if strings.Contains(strings.Join(f.lines, "\n"), "await ") {

@@ -32,18 +32,31 @@ type lang struct {
 	render     func(id string, bodies []pairBody) ([]byte, error) // the fixture file, before the probes
 	probe      func(src []byte) ([]byte, []string)                // puts the entry probes of the language in it
 	driverFile string                                             // the other file of a fixture: main.go, main.dart
-	driver     func(types []string) []byte                        // the driver of a fixture with the pairs of these types
+	driver     func(funcs []string) []byte                        // the driver of a fixture with these pair functions
 	// more files of a fixture, by name (Rust: its Cargo.toml; Go: go.mod and go.sum of a fixture that is a module of its own)
 	extras func(root string, f Fixture) (map[string][]byte, error)
 }
 
 // pairBody is the text of the functions of one type, with the slots filled.
 type pairBody struct {
-	typ            string
-	imports        []string
-	decls          []string
-	flow, ctrl     []string
-	flowFn, ctrlFn string
+	typ     string
+	imports []string
+	decls   []string
+	funcs   []pairFunc
+}
+
+// pairFunc is one function of a pair: its name and its body.
+type pairFunc struct {
+	name  string
+	lines []string
+}
+
+// header is the comment above the functions of the fixture id.
+func header(id string, bodies []pairBody) string {
+	if len(bodies) > 0 && len(bodies[0].funcs) > 2 {
+		return "// " + id + ": for each type a flow function and two controls, each of which differs from it in one line."
+	}
+	return "// " + id + ": for each type a flow function and its control, which differs from it in one line."
 }
 
 var langs = map[string]lang{"go": {
@@ -87,7 +100,7 @@ var langs = map[string]lang{"go": {
 	},
 }}
 
-// fixedDriver is a driver that runs whatever functions the fixture file lists, so it is the same for every set of types.
+// fixedDriver is a driver that runs whatever functions the fixture file lists, so it is the same for every set of functions.
 func fixedDriver(src string) func([]string) []byte {
 	return func([]string) []byte { return []byte(src) }
 }
@@ -125,16 +138,13 @@ func renderGo(id string, bodies []pairBody) ([]byte, error) {
 		}
 		b.WriteString("\n\trt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n)\n")
 	}
-	fmt.Fprintf(&b, "\n// %s: for each type a flow function and its control, which differs from it in one line.\n", id)
+	b.WriteString("\n" + header(id, bodies) + "\n")
 	var names []string
 	for _, p := range bodies {
 		if len(p.decls) > 0 {
 			b.WriteString("\n" + strings.Join(p.decls, "\n") + "\n")
 		}
-		for _, f := range []struct {
-			name  string
-			lines []string
-		}{{p.flowFn, p.flow}, {p.ctrlFn, p.ctrl}} {
+		for _, f := range p.funcs {
 			fmt.Fprintf(&b, "\nfunc %s() {\n", f.name)
 			for _, l := range f.lines {
 				b.WriteString("\t" + l + "\n")
@@ -150,12 +160,6 @@ func renderGo(id string, bodies []pairBody) ([]byte, error) {
 	b.WriteString("}\n")
 	return []byte(b.String()), nil
 }
-
-// FlowFunc and CtrlFunc are the names of the functions of the pair of a type.
-func FlowFunc(typ string) string { return "flow_" + typ }
-
-// CtrlFunc is the name of the control of the pair of a type.
-func CtrlFunc(typ string) string { return "ctrl_" + typ }
 
 // Fixture is one fixture of the set: the table it is rendered from and its variant.
 type Fixture struct {
@@ -196,9 +200,14 @@ func Generate(root, name string) (map[string][]byte, []string) {
 	var errs []string
 	for _, f := range Fixtures(name, tables) {
 		var bodies []pairBody
+		var funcs []string
 		for _, typ := range f.Types {
 			s := l.types[typ]
-			p := pairBody{typ: typ, flow: fill(f.Variant.Flow, s), ctrl: fill(f.Variant.Ctrl, s), flowFn: FlowFunc(typ), ctrlFn: CtrlFunc(typ)}
+			p := pairBody{typ: typ}
+			for _, b := range f.Variant.Bodies() {
+				p.funcs = append(p.funcs, pairFunc{FuncName(b.Role, typ), fill(b.Lines, s)})
+				funcs = append(funcs, FuncName(b.Role, typ))
+			}
 			p.decls = fill(f.Variant.Decls, s)
 			p.imports = f.Variant.Imports
 			bodies = append(bodies, p)
@@ -213,7 +222,7 @@ func Generate(root, name string) (map[string][]byte, []string) {
 			errs = append(errs, f.ID+": "+e)
 		}
 		dir := filepath.Join("axes", name, "fixtures", f.ID)
-		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, l.driverFile)] = probed, l.driver(f.Types)
+		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, l.driverFile)] = probed, l.driver(funcs)
 		if l.extras != nil {
 			extras, err := l.extras(root, f)
 			if err != nil {

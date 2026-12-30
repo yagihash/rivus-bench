@@ -54,8 +54,9 @@ func TestDartEnds(t *testing.T) {
 
 // A body that awaits is an async function, and dartEnds finds its header.
 func TestDartAsyncFlow(t *testing.T) {
-	src, err := renderDart("field--wrap-future", []pairBody{{flowFn: "flow_int", ctrlFn: "ctrl_int",
-		flow: []string{"final e = await Future.value(source());", "sink(e);"}, ctrl: []string{"final e = await Future.value(source());", "sink(1);"}}})
+	src, err := renderDart("field--wrap-future", []pairBody{{funcs: []pairFunc{
+		{"flow_int", []string{"final e = await Future.value(source());", "sink(e);"}},
+		{"ctrl_int", []string{"final e = await Future.value(source());", "sink(1);"}}}}})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -3,7 +3,7 @@ package truthdiff
 import "strings"
 
 // The axes kinds (G24): the rows of axes/<lang>/truth/, optional as the combo and program kinds. A flow row's id is
-// <type>--flow or <type>--ctrl, its fixture <axis>--<variant>; the fields axis, variant and pair are compared (a change of one is
+// <type>--flow, <type>--ctrl or <type>--ctrl2, its fixture <axis>--<variant>; the fields axis, variant and pair are compared (a change of one is
 // `fields`, not a move). The calls rows are paired like the others.
 func init() {
 	Register(Kind{

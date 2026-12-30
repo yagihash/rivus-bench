@@ -27,8 +27,8 @@ import (
 //
 // For each fixture axes/<lang>/fixtures/<axis>--<variant> the take
 //  1. builds it with the end-recording wrapper and runs every pair function once for each source value (truth.FlowSources);
-//  2. checks each pair by that run: the sink of the flow function changes with the source, and the sink of its control does not (and is
-//     called, so that it tests something). A pair that fails is an error of the table, not truth;
+//  2. checks each pair by that run: the sink of the flow function changes with the source, and the sink of each of its controls does not
+//     (and is called, so that it tests something). A pair that fails is an error of the table, not truth;
 //  3. reads the position of the source and of the sink of each function from the source text, and applies the position-pair rule (package
 //     pairs): a control must not name the (source, sink) of a flow row of its file;
 //  4. resolves the calls the runs saw. A call of an axes fixture is explicit unless the variant lists the kind of an implicit call
@@ -155,13 +155,8 @@ type Row struct {
 	Pair     string `json:"pair"`
 }
 
-// RowID is the id of the row of a function of the pair of typ.
-func RowID(typ string, flow bool) string {
-	if flow {
-		return typ + "--flow"
-	}
-	return typ + "--ctrl"
-}
+// RowID is the id of the row of the function of a role in the pair of typ.
+func RowID(typ, role string) string { return typ + "--" + role }
 
 func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, calls []byte, err error) {
 	fail := func(format string, a ...any) ([]byte, []byte, error) {
@@ -188,11 +183,8 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 	var prs []pairs.Row
 	ran := map[string]bool{}
 	for _, typ := range f.Types {
-		for _, isFlow := range []bool{true, false} {
-			fn := CtrlFunc(typ)
-			if isFlow {
-				fn = FlowFunc(typ)
-			}
+		for _, b := range f.Variant.Bodies() {
+			fn, isFlow := FuncName(b.Role, typ), b.Role == RoleFlow
 			ran[fn] = true
 			if msg := checkRun(fn, isFlow, typ, obs, strs); msg != "" {
 				return fail("%s", msg)
@@ -201,7 +193,7 @@ func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, 
 			if err != nil {
 				return fail("%v", err)
 			}
-			r := Row{Fixture: f.ID, Flow: isFlow, Func: fn, ID: RowID(typ, isFlow), Sink: to, Source: from, Type: typ, Axis: f.Axis, Variant: f.Variant.Name, Pair: PairID(f.ID, typ)}
+			r := Row{Fixture: f.ID, Flow: isFlow, Func: fn, ID: RowID(typ, b.Role), Sink: to, Source: from, Type: typ, Axis: f.Axis, Variant: f.Variant.Name, Pair: PairID(f.ID, typ)}
 			rows = append(rows, r)
 			prs = append(prs, pairs.Row{ID: r.ID, Pair: pairs.Pair{Source: from, Sink: to}, Flow: isFlow})
 		}

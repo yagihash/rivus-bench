@@ -76,7 +76,7 @@ func declSink(src []byte, file string, sinkRE *regexp.Regexp, entered []rt.Call)
 			switch {
 			case k < 0:
 				return "", fmt.Errorf("the sink call at %s is in no function", at)
-			case strings.HasPrefix(starts[k].name, "flow_") || strings.HasPrefix(starts[k].name, "ctrl_"):
+			case isPairFunc(starts[k].name):
 				return "", fmt.Errorf("the sink call at %s is in %s: the sink of a sink_in: decls variant is in a decl'd function", at, starts[k].name)
 			}
 			sinksOf[starts[k].key] = append(sinksOf[starts[k].key], at)

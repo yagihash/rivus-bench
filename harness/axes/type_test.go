@@ -54,7 +54,11 @@ func TestCheckTruthOneType(t *testing.T) {
 		t.Fatal(err)
 	}
 	row := func(typ string, flow bool, line string) string {
-		b, err := truth.Canon(Row{Fixture: "ctx--local", Flow: flow, ID: RowID(typ, flow), Source: "fixture.go:" + line + ":7", Sink: "fixture.go:" + line + ":9",
+		role := RoleCtrl
+		if flow {
+			role = RoleFlow
+		}
+		b, err := truth.Canon(Row{Fixture: "ctx--local", Flow: flow, ID: RowID(typ, role), Source: "fixture.go:" + line + ":7", Sink: "fixture.go:" + line + ":9",
 			Type: typ, Axis: "ctx", Variant: "local", Pair: PairID("ctx--local", typ)})
 		if err != nil {
 			t.Fatal(err)
