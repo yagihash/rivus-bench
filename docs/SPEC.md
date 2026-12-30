@@ -1097,7 +1097,7 @@ Rust has the `hold-*` variants but `hold-opts`, and no other of the axis. The ho
 | `hold-copy` | a copy: `mkc(o: &Obj)` returns `C { o: Obj { a: o.a.clone() } }`, a holder that owns its copy, `let mut c = mkc(&o)`; the flow reads through the holder, the control the original | `c.o.a = s`; `sink(c.o.a)` | `sink(o.a)` | `c.o.a = k` |
 | `hold-method` | the write is in a method of the holder, `fn set(&mut self, v: T) { self.o.a = v; }`: `let mut c = mk(&mut o)` | `c.set(s)`; `sink(o.a)` | `sink(o2.a)` | `c.set(k)` |
 
-In the `copy-*` variants a struct is copied, and the copy shares what its pointer field points to: does a write through the copy reach the original? The original is the struct that is copied, so these functions start differently: `type U struct { a T }`, `type Q struct { u *U; n T }`, `func newQ() *Q { return &Q{u: &U{a: k2}, n: k2} }`, then `q := newQ()`, `q2 := newQ()`, `s, k`, the copy, the write and the read. The first control of the first three reads `q2`, which is not copied:
+In the `copy-*` variants a write through a new object may reach a struct that another function made, the original: the struct is copied and the copy shares what its pointer field points to, or a pointer (a field, or a struct that holds one) is copied out of it, or, in `copy-addr`, the address of one of its fields is handed to another object. These functions start differently: `type U struct { a T }`, `type Q struct { u *U; n T }`, `func newQ() *Q { return &Q{u: &U{a: k2}, n: k2} }`, then `q := newQ()`, `q2 := newQ()`, `s, k`, the copy, the write and the read. The first control of the first three reads `q2`, which the write does not reach:
 
 | Variant | The copy | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1105,6 +1105,16 @@ In the `copy-*` variants a struct is copied, and the copy shares what its pointe
 | `copy-ret` | a function returns the copy: `a := shallow(q)`, which does `a := new(Q); *a = *q; return a` | as above | `sink(q2.u.a)` | `= k` |
 | `copy-field` | a function copies the pointer field: `a := &Q{}; set(a, q)`, which does `a.u = q.u` | as above | `sink(q2.u.a)` | `= k` |
 | `copy-direct` | as `copy-local`; the write is to the copy's own field, which the original does not share | `a.n = s`; `sink(a.n)` | `sink(q.n)` | `a.n = k` |
+
+The next five hand the copy or the address on inside another object. Unlike `copy-ret`, `copy-wrap*` do not return the copy itself (`type H struct { in *Q }`), and unlike `copy-field`, `copy-inner` copies a struct that holds the pointer and `copy-addr` takes an address. `copy-inner` has `type In struct { u *U }` and `type R struct { in In }`, and a constructor `newR` in place of `newQ`; its functions start `r := newR()`, `r2 := newR()`:
+
+| Variant | The copy or the address | Flow | Control | Second control |
+|---|---|---|---|---|
+| `copy-wrap` | `wrap(q)` does `a := *q; return &H{in: &a}` | `wrap(q).in.u.a = s`; `sink(q.u.a)` | `sink(q2.u.a)` | `= k` |
+| `copy-wrap-ptrs` | `wrap(q)` does `a := *q; return []*Q{&a}` | `wrap(q)[0].u.a = s`; `sink(q.u.a)` | `sink(q2.u.a)` | `= k` |
+| `copy-wrap-vals` | `wrap(q)` does `return []Q{*q}` | `wrap(q)[0].u.a = s`; `sink(q.u.a)` | `sink(q2.u.a)` | `= k` |
+| `copy-addr` | no copy: `a := &A{}; set(a, q)`, over `type A struct { p *T }`, does `a.p = &q.n` | `*a.p = s`; `sink(q.n)` | `sink(q2.n)` | `*a.p = k` |
+| `copy-inner` | `a := &R{}; set(a, r)` does `a.in = r.in` | `a.in.u.a = s`; `sink(r.in.u.a)` | `sink(r2.in.u.a)` | `a.in.u.a = k` |
 
 In the `val-*` and `via-*` variants an implementation of `type P interface { Put(T) }` holds the object, and the write is a method call through the interface. `type V struct { o *obj }` implements it with a pointer receiver and `type VV struct { o *obj }` with a value receiver, each with `Put(s T) { v.o.a = s }`; a fixture declares only the one that it uses. The write is `p.Put(s)` unless the row says otherwise, the second control passes `k` in place of `s`, and every one of these functions ends with `sink(o.a)`, the first control with `sink(o2.a)`. In `val-*` the struct `VV` goes into the interface as a value:
 
@@ -1223,11 +1233,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 57 | 8 | 7 |
+| `origin` | 62 | 8 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 402 | 290 | 270 |
-| fixtures | 366 | 272 | 251 |
+| cells | 407 | 290 | 270 |
+| fixtures | 371 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
