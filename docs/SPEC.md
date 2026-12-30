@@ -1037,7 +1037,7 @@ No row is a call into the dependency (§3). The call of `report` is one `dep-cal
 
 The order of the goroutines and the threads is forced. In Go, `of-chan` gives `a` and `b` room for one value and waits until the worker has sent; `param` and `field` receive each result right after its own `go` statement, keep both and send one to the sink (two `go` statements in a row, before any receive, are not covered: the take cannot attribute them); in Rust the threads are joined. `reply`, `of-chan`, `param` and `field` list the kind of the start of the worker (`go`, `thread-spawn`). `select` has no implicit call, and in Rust it is `n/a`: std has no select over channels.
 
-**`origin` (Go, Dart, Rust).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names, except `name-iface`, which writes through the second name of a holder and reads the object by its own name, `hold-copy` through the holder of the copy, and `fill-rebind`, below, which reads through the second variable): does the write reach the original? The axis has both types. Except in `copy-*`, `name-*`, `fill-*`, `hold-map`, `hold-buf` and `hold-both` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name (in `copy-direct` and `hold-copy` it reads the original, and in `fill-rebind` the first object, `o`, so `o2` is unused there); the second differs in the write, which stores `k`.
+**`origin` (Go, Dart, Rust).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names, except `name-iface`, which writes through the second name of a holder and reads the object by its own name, `hold-copy` through the holder of the copy, and `fill-rebind`, below, which reads through the second variable; `pick-loop`, below, walks to the node and reads it by the name it was made with): does the write reach the original? The axis has both types. Except in `copy-*`, `name-*`, `fill-*`, `hold-map`, `hold-buf`, `hold-both` and `pick-loop` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name (in `copy-direct` and `hold-copy` it reads the original, and in `fill-rebind` the first object, `o`, so `o2` is unused there); the second differs in the write, which stores `k`.
 
 In the `ctor-*` variants the object goes into another one through a function that makes it: `type A struct{ o *obj }`, `func newA(o *obj) *A { return &A{o} }`, `type B struct{ o *obj }`, `type F struct{}`. The write is `b.o.a = s` unless the row says otherwise:
 
@@ -1134,6 +1134,15 @@ In the `fill-*` variants std fills an object through the address of a second var
 | `fill-any` | the parameter `x any` of `load`: `load(body, o)` | `sink(o.A)` | `sink(o2.A)` | `&O{A: k}` |
 | `fill-rebind` | the other side: `x := o; x = &O{}; _ = json.Unmarshal(body, &x)`, so the new object is filled and the first one is not | `sink(x.A)` | `sink(o.A)`; `o2` is unused | `&O{A: k}` |
 
+In the `pick-*` variants a struct value that holds the pointer, `type G struct{ p *obj }`, is chosen first, and `func set(o *obj, v T) { o.a = v }` writes through the pointer in it. The functions start as above and read `o.a`, except in `pick-loop`, which walks a list, `type L struct { v T; next *L }`, and has neither `o` nor `o2`: it makes `last := &L{v: k2}`, then `head := &L{v: k2, next: &L{v: k2, next: last}}`, and walks `x := head; for i := 0; i < 2; i++ { x = x.next }`:
+
+| Variant | How the struct is chosen | Flow | Control | Second control |
+|---|---|---|---|---|
+| `pick-branch` | by a branch that a tool cannot decide (`rt.D()`, the take runs both ways): `type D struct{ a, b G }`, `d := D{a: G{o3}, b: G{o}}` with `o3 := &obj{a: k2}`, a third object; `g := d.a; if rt.D() { g = d.b }` | `set(g.p, s)`; `sink(o.a)` | `sink(o2.a)` | `set(g.p, k)` |
+| `pick-range` | by a loop over a map: `m := map[string]G{"a": {o}}; for _, r := range m { set(r.p, s) }` | as described; `sink(o.a)` | `sink(o2.a)` | `set(r.p, k)` |
+| `pick-index` | by an index, where `o2` is in the other element: `type N struct{ h G }`, `ns := []N{{G{o}}, {G{o2}}}` | `set(ns[0].h.p, s)`; `sink(o.a)` | `sink(o2.a)` | `set(ns[0].h.p, k)` |
+| `pick-loop` | by a walk of the list to its last node | `x.v = s`; `sink(last.v)` | `sink(head.v)` | `x.v = k` |
+
 `name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
 **`fnval` (Go).** A function value that the code names is mixed with one that comes from a package variable or a default: is the named function still followed when the other one is mixed in, and the other way round? The axis has both types. Each pair has `func run(x T) { sink(x) }` and `func safe(x T) { run(k) }` (the names carry the type: `runInt`, `safeString`): `safe` has the type of `run` and does not pass its argument on. The sink is in `run` (`sink_in: decls`); every body starts with `s, k`, where `s` comes from the source and `k` is a constant, and passes `s` to the function that is reached. The first control reaches `safe`, the second passes `k`. No package variable is written after its declaration.
@@ -1177,11 +1186,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 39 | 8 | 7 |
+| `origin` | 43 | 8 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 381 | 290 | 270 |
-| fixtures | 345 | 272 | 251 |
+| cells | 385 | 290 | 270 |
+| fixtures | 349 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

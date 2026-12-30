@@ -742,12 +742,16 @@ func chanVariants() []string {
 // fills what that leads to: a local variable (local), the pointer parameter of a function (arg), a map parameter (map) or a parameter of
 // type any that holds the pointer (any). As the other side, the second variable is first given a new object, which is filled in place of
 // the old one (rebind): the flow reads through the second variable and the control the first object.
+// In the pick-* variants a struct value that holds the pointer is chosen and a function writes through the pointer in it: by a branch that
+// a tool cannot decide, of two fields of a struct (branch), by a loop over a map (range) or by an index into a slice, whose other element
+// holds the control's object (index). pick-loop walks a list to its last node and writes a field of it; its control reads the head.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
 		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts",
-		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind"}
+		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind",
+		"pick-branch", "pick-range", "pick-index", "pick-loop"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
