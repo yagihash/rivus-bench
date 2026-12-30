@@ -1,0 +1,316 @@
+{
+  "axis": "origin",
+  "variants": [
+    {
+      "name": "hold-plain",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "struct C{N}<'a> {",
+        "    o: &'a mut Obj{N},",
+        "}",
+        "",
+        "fn mk_{L}(o: &mut Obj{N}) -> C{N}<'_> {",
+        "    @@PROBE mk_{L}|mk_{L}@@",
+        "    C{N} { o }",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut o);",
+        "c.o.a = s;",
+        "{SINK}(o.a.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut o);",
+        "c.o.a = s;",
+        "{SINK}(o2.a.clone());"
+      ],
+      "ctrl2": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut o);",
+        "c.o.a = k;",
+        "{SINK}(o.a.clone());"
+      ]
+    },
+    {
+      "name": "hold-map",
+      "decls": [
+        "struct C{N}<'a> {",
+        "    m: &'a mut std::collections::HashMap<&'static str, {T}>,",
+        "}",
+        "",
+        "fn mk_{L}<'a>(m: &'a mut std::collections::HashMap<&'static str, {T}>) -> C{N}<'a> {",
+        "    @@PROBE mk_{L}|mk_{L}@@",
+        "    C{N} { m }",
+        "}"
+      ],
+      "flow": [
+        "let mut m = std::collections::HashMap::from([(\"a\", {K2})]);",
+        "let m2 = std::collections::HashMap::from([(\"a\", {K2})]);",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut m);",
+        "c.m.insert(\"a\", s);",
+        "{SINK}(m[\"a\"].clone());"
+      ],
+      "ctrl": [
+        "let mut m = std::collections::HashMap::from([(\"a\", {K2})]);",
+        "let m2 = std::collections::HashMap::from([(\"a\", {K2})]);",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut m);",
+        "c.m.insert(\"a\", s);",
+        "{SINK}(m2[\"a\"].clone());"
+      ],
+      "ctrl2": [
+        "let mut m = std::collections::HashMap::from([(\"a\", {K2})]);",
+        "let m2 = std::collections::HashMap::from([(\"a\", {K2})]);",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut m);",
+        "c.m.insert(\"a\", k);",
+        "{SINK}(m[\"a\"].clone());"
+      ]
+    },
+    {
+      "name": "hold-buf",
+      "decls": [
+        "struct C{N}<'a> {",
+        "    b: &'a mut String,",
+        "}",
+        "",
+        "fn mk_{L}(b: &mut String) -> C{N}<'_> {",
+        "    @@PROBE mk_{L}|mk_{L}@@",
+        "    C{N} { b }",
+        "}"
+      ],
+      "flow": [
+        "let mut b = String::new();",
+        "let b2 = {K2}.to_string();",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut b);",
+        "c.b.push_str(&s.to_string());",
+        "{SINK}({PARSE:b});"
+      ],
+      "ctrl": [
+        "let mut b = String::new();",
+        "let b2 = {K2}.to_string();",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut b);",
+        "c.b.push_str(&s.to_string());",
+        "{SINK}({PARSE:b2});"
+      ],
+      "ctrl2": [
+        "let mut b = String::new();",
+        "let b2 = {K2}.to_string();",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let c = mk_{L}(&mut b);",
+        "c.b.push_str(&k.to_string());",
+        "{SINK}({PARSE:b});"
+      ]
+    },
+    {
+      "name": "hold-both",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "struct C{N} {",
+        "    o: std::rc::Rc<std::cell::RefCell<Obj{N}>>,",
+        "}",
+        "",
+        "fn mk_{L}() -> (C{N}, std::rc::Rc<std::cell::RefCell<Obj{N}>>) {",
+        "    @@PROBE mk_{L}|mk_{L}@@",
+        "    let o = std::rc::Rc::new(std::cell::RefCell::new(Obj{N} { a: {K2} }));",
+        "    (C{N} { o: o.clone() }, o)",
+        "}"
+      ],
+      "flow": [
+        "let (c, o) = mk_{L}();",
+        "let (c2, o2) = mk_{L}();",
+        "let s = {SRC};",
+        "let k = {K};",
+        "c.o.borrow_mut().a = s;",
+        "{SINK}(o.borrow().a.clone());"
+      ],
+      "ctrl": [
+        "let (c, o) = mk_{L}();",
+        "let (c2, o2) = mk_{L}();",
+        "let s = {SRC};",
+        "let k = {K};",
+        "c.o.borrow_mut().a = s;",
+        "{SINK}(o2.borrow().a.clone());"
+      ],
+      "ctrl2": [
+        "let (c, o) = mk_{L}();",
+        "let (c2, o2) = mk_{L}();",
+        "let s = {SRC};",
+        "let k = {K};",
+        "c.o.borrow_mut().a = k;",
+        "{SINK}(o.borrow().a.clone());"
+      ]
+    },
+    {
+      "name": "hold-nested",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "struct C{N}<'a> {",
+        "    o: &'a mut Obj{N},",
+        "}",
+        "",
+        "fn mk_{L}(o: &mut Obj{N}) -> C{N}<'_> {",
+        "    @@PROBE mk_{L}|mk_{L}@@",
+        "    C{N} { o }",
+        "}",
+        "",
+        "struct D{N}<'a> {",
+        "    c: C{N}<'a>,",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let d = D{N} { c: mk_{L}(&mut o) };",
+        "d.c.o.a = s;",
+        "{SINK}(o.a.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let d = D{N} { c: mk_{L}(&mut o) };",
+        "d.c.o.a = s;",
+        "{SINK}(o2.a.clone());"
+      ],
+      "ctrl2": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let d = D{N} { c: mk_{L}(&mut o) };",
+        "d.c.o.a = k;",
+        "{SINK}(o.a.clone());"
+      ]
+    },
+    {
+      "name": "hold-copy",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "struct C{N} {",
+        "    o: Obj{N},",
+        "}",
+        "",
+        "fn mkc_{L}(o: &Obj{N}) -> C{N} {",
+        "    @@PROBE mkc_{L}|mkc_{L}@@",
+        "    C{N} {",
+        "        o: Obj{N} { a: o.a.clone() },",
+        "    }",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let mut c = mkc_{L}(&o);",
+        "c.o.a = s;",
+        "{SINK}(c.o.a.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let mut c = mkc_{L}(&o);",
+        "c.o.a = s;",
+        "{SINK}(o.a.clone());"
+      ],
+      "ctrl2": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let mut c = mkc_{L}(&o);",
+        "c.o.a = k;",
+        "{SINK}(c.o.a.clone());"
+      ]
+    },
+    {
+      "name": "hold-method",
+      "decls": [
+        "struct Obj{N} {",
+        "    a: {T},",
+        "}",
+        "",
+        "struct C{N}<'a> {",
+        "    o: &'a mut Obj{N},",
+        "}",
+        "",
+        "impl C{N}<'_> {",
+        "    fn set(&mut self, v: {T}) {",
+        "        @@PROBE set|set@@",
+        "        self.o.a = v;",
+        "    }",
+        "}",
+        "",
+        "fn mk_{L}(o: &mut Obj{N}) -> C{N}<'_> {",
+        "    @@PROBE mk_{L}|mk_{L}@@",
+        "    C{N} { o }",
+        "}"
+      ],
+      "flow": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let mut c = mk_{L}(&mut o);",
+        "c.set(s);",
+        "{SINK}(o.a.clone());"
+      ],
+      "ctrl": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let mut c = mk_{L}(&mut o);",
+        "c.set(s);",
+        "{SINK}(o2.a.clone());"
+      ],
+      "ctrl2": [
+        "let mut o = Obj{N} { a: {K2} };",
+        "let o2 = Obj{N} { a: {K2} };",
+        "let s = {SRC};",
+        "let k = {K};",
+        "let mut c = mk_{L}(&mut o);",
+        "c.set(k);",
+        "{SINK}(o.a.clone());"
+      ]
+    }
+  ]
+}

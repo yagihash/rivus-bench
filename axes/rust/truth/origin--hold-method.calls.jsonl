@@ -1,0 +1,12 @@
+{"callee":"fixture.rs:14:8 set","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:32:7"}
+{"callee":"fixture.rs:14:8 set","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:43:7"}
+{"callee":"fixture.rs:14:8 set","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:54:7"}
+{"callee":"fixture.rs:20:4 mk_int","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:31:17"}
+{"callee":"fixture.rs:20:4 mk_int","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:42:17"}
+{"callee":"fixture.rs:20:4 mk_int","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:53:17"}
+{"callee":"fixture.rs:67:8 set","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:107:7"}
+{"callee":"fixture.rs:67:8 set","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:85:7"}
+{"callee":"fixture.rs:67:8 set","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:96:7"}
+{"callee":"fixture.rs:73:4 mk_string","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:106:17"}
+{"callee":"fixture.rs:73:4 mk_string","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:84:17"}
+{"callee":"fixture.rs:73:4 mk_string","fixture":"origin--hold-method","implicit":false,"site":"fixture.rs:95:17"}

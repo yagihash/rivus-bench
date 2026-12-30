@@ -54,7 +54,7 @@ var Plan = []PlanAxis{
 	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
 	{Axis: "request", Variants: requestVariants(), Langs: []string{"go"}},
 	{Axis: "chan", Variants: chanVariants(), Langs: []string{"go", "rust"}},
-	{Axis: "origin", Variants: originVariants(), Langs: []string{"go", "dart"}, Only: originOnly()},
+	{Axis: "origin", Variants: originVariants(), Langs: []string{"go", "dart", "rust"}, Only: originOnly()},
 	{Axis: "fnval", Variants: fnvalVariants(), Langs: []string{"go"}},
 }
 
@@ -696,27 +696,31 @@ func chanVariants() []string {
 // originVariants are the ways another name is made for an object: a value is written through that name and read by the first one
 // (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read through the holder of the
 // copy; name-*: below). The control reads a second object, which gets no other name (copy-direct and hold-copy: the original, after a write
-// that stays in the copy), and the second control writes a constant. Go has all but hold-plain and hold-opts; Dart has the hold-* ones only
-// (originOnly). In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
-// constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
-// repack-method); the same from a constructor that returns a value (val-repack), whose result is also returned by its address (val-addr);
-// an outer function that returns a value (ret-val); a method that wraps the result (method-wrap); a field assigned after the build
-// (late-field); and functional options of the program, whose option holds the object (opts). In the copy-* variants a struct that another
-// function made is copied, and the copy shares what its pointer field points to: the copy in the same function (local), one returned by a
-// function (ret), a function that copies the pointer field from one struct to another (field), and, as the other side of the local copy, a
-// write to the copy's own field (direct). In the val-* and via-* variants the object is held by an implementation of an interface, and the
-// write is a method call through the interface: the struct goes into the interface as a value, in the same function (val-local), as an
-// argument (val-arg) or as a constructor's result (val-ctor); or the interface value first goes through a closure, a channel, a setter or a
-// constructor of a holder (via-<way>), each with a pointer implementation (ptr) and a value one (val). In the name-* variants two names, h
-// and k, stand for one holder of the object, a function or a library writes through one of them and the program reads through the other: a
-// function writes through the pointer in the holder's field (arg), json.Unmarshal fills the object (json), or the read through k is
-// deferred before the write through h (defer). In name-iface the holder's field is an interface, the write is a method call through k's
-// field, and the program reads the object by its own name, not through h; its control reads a second object, and that of the other name-*
-// variants a second holder. In the hold-* variants a constructor holds something other than a pointer to a struct, or is used in another
-// way than by ctor-*: a map (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object itself
-// and returns the holder and the object (both); the holder is held by another one (nested); the constructor holds a copy of the object, and
-// the program reads through the holder while the control reads the original (copy); and the write is in a method of the holder (method). Dart has two more: a function returns a holder of the object that it got (plain;
-// Go has ctor-*), and the constructor of the holder calls a function that it gets, which sets the field (opts; Go has ctor-opts).
+// that stays in the copy), and the second control writes a constant. Go has all but hold-plain and hold-opts; Dart has the hold-* ones
+// only, and Rust the hold-* ones but hold-opts (originOnly). In the ctor-* variants the object goes into another one through a
+// function that makes it: a method that returns the constructor's result (method); a function or method that takes the pointer out of
+// the result and packs it again (repack, repack-method); the same from a constructor that returns a value (val-repack), whose result
+// is also returned by its address (val-addr); an outer function that returns a value (ret-val); a method that wraps the result
+// (method-wrap); a field assigned after the build (late-field); and functional options of the program, whose option holds the object
+// (opts). In the copy-* variants a struct that another function made is copied, and the copy shares what its pointer field points to:
+// the copy in the same function (local), one returned by a function (ret), a function that copies the pointer field from one struct to
+// another (field), and, as the other side of the local copy, a write to the copy's own field (direct). In the val-* and via-* variants
+// the object is held by an implementation of an interface, and the write is a method call through the interface: the struct goes into
+// the interface as a value, in the same function (val-local), as an argument (val-arg) or as a constructor's result (val-ctor); or the
+// interface value first goes through a closure, a channel, a setter or a constructor of a holder (via-<way>), each with a pointer
+// implementation (ptr) and a value one (val). In the name-* variants two names, h and k, stand for one holder of the object, a
+// function or a library writes through one of them and the program reads through the other: a function writes through the pointer in
+// the holder's field (arg), json.Unmarshal fills the object (json), or the read through k is deferred before the write through h
+// (defer). In name-iface the holder's field is an interface, the write is a method call through k's field, and the program reads the
+// object by its own name, not through h; its control reads a second object, and that of the other name-* variants a second holder. In
+// the hold-* variants a constructor holds something other than a pointer to a struct, or is used in another way than by ctor-*: a map
+// (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object itself and returns the holder
+// and the object (both); the holder is held by another one (nested); the constructor holds a copy of the object, and the program reads
+// through the holder while the control reads the original (copy); and the write is in a method of the holder (method). Dart and Rust
+// have one more: a function returns a holder of the object that it got (plain; Go has ctor-*). Dart has another: the constructor of
+// the holder calls a function that it gets, which sets the field (opts; Go has ctor-opts). Rust holds the object by &mut, and by
+// Rc<RefCell<..>> where &mut cannot express the shape (both: the holder and the object are both returned); in copy the holder owns its
+// copy.
 // In the fill-* variants json.Unmarshal gets the address of a second variable that holds the same pointer or map as the first name, and
 // fills what that leads to: a local variable (local), the pointer parameter of a function (arg), a map parameter (map) or a parameter of
 // type any that holds the pointer (any). As the other side, the second variable is first given a new object, which is filled in place of
@@ -729,9 +733,9 @@ func originVariants() []string {
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind"}
 }
 
-// originOnly names the languages of the origin variants that not both Go and Dart have.
+// originOnly names the languages of the origin variants that not every language of the axis has.
 func originOnly() map[string][]string {
-	only := map[string][]string{"hold-plain": {"dart"}, "hold-opts": {"dart"}}
+	only := map[string][]string{"hold-plain": {"dart", "rust"}, "hold-opts": {"dart"}}
 	for _, v := range originVariants() {
 		if !strings.HasPrefix(v, "hold-") {
 			only[v] = []string{"go"}
