@@ -1002,7 +1002,7 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 
 The order of the goroutines and the threads is forced. In Go, `of-chan` gives `a` and `b` room for one value and waits until the worker has sent; `param` and `field` receive each result right after its own `go` statement, keep both and send one to the sink (two `go` statements in a row, before any receive, are not covered: the take cannot attribute them); in Rust the threads are joined. `reply`, `of-chan`, `param` and `field` list the kind of the start of the worker (`go`, `thread-spawn`). `select` has no implicit call, and in Rust it is `n/a`: std has no select over channels.
 
-**`origin` (Go).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names, except `name-iface`, which writes through the second name of a holder and reads the object by its own name): does the write reach the original? The axis has both types. Except in `copy-*`, `name-*`, `hold-map`, `hold-buf` and `hold-both` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name; the second differs in the write, which stores `k`.
+**`origin` (Go).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names, except `name-iface`, which writes through the second name of a holder and reads the object by its own name, and `fill-rebind`, below, which reads through the second variable): does the write reach the original? The axis has both types. Except in `copy-*`, `name-*`, `fill-*`, `hold-map`, `hold-buf` and `hold-both` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)`. The first control differs in the last line, which reads `o2.a`, the object that gets no other name; the second differs in the write, which stores `k`.
 
 In the `ctor-*` variants the object goes into another one through a function that makes it: `type A struct{ o *obj }`, `func newA(o *obj) *A { return &A{o} }`, `type B struct{ o *obj }`, `type F struct{}`. The write is `b.o.a = s` unless the row says otherwise:
 
@@ -1064,6 +1064,16 @@ In the `name-*` variants two names, `h` and `k`, stand for one holder of the obj
 | `name-json` | std fills the object, whose field is exported (`A`): `body, _ := json.Marshal(&O{A: s})`, then `json.Unmarshal(body, h.p)` | as described; `sink(k.p.A)` | `sink(h2.p.A)` | marshals `&O{A: c}` |
 | `name-defer` | the read is deferred before the write: `defer func() { sink(k.p.a) }()` | then `h.p.a = s` | the deferred function reads `h2.p.a` | `h.p.a = c` |
 
+In the `fill-*` variants std fills an object through the address of a second variable that holds the same pointer (or map) as the first name. `type O struct { A T }`, and every function but those of `fill-map` starts with `o := &O{A: k2}`, `o2 := &O{A: k2}` and `s, k`. Then `body, _ := json.Marshal(&O{A: s})`, the call that fills, and the read. Unmarshal fills what a non-nil pointer leads to, also when the variable is a parameter of type `any` that holds the pointer, and it keeps the entries of a map that is not nil and adds to it. A function `func load(body []byte, x <type>) { _ = json.Unmarshal(body, &x) }` passes the address of its parameter. The second control marshals `&O{A: k}`:
+
+| Variant | The second variable | Flow | Control | Second control |
+|---|---|---|---|---|
+| `fill-local` | a local variable: `x := o; _ = json.Unmarshal(body, &x)` | as described; `sink(o.A)` | `sink(o2.A)` | marshals `&O{A: k}` |
+| `fill-arg` | the parameter `x *O` of `load`: `load(body, o)` | as above | `sink(o2.A)` | `&O{A: k}` |
+| `fill-map` | the parameter `x map[string]T` of `load`; the functions start with `m := map[string]T{"A": k2}` and `m2`, its like: `load(body, m)` | `sink(m["A"])` | `sink(m2["A"])` | `&O{A: k}` |
+| `fill-any` | the parameter `x any` of `load`: `load(body, o)` | `sink(o.A)` | `sink(o2.A)` | `&O{A: k}` |
+| `fill-rebind` | the other side: `x := o; x = &O{}; _ = json.Unmarshal(body, &x)`, so the new object is filled and the first one is not | `sink(x.A)` | `sink(o.A)` | `&O{A: k}` |
+
 `name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. The axis is Go only: Dart and Rust have no table yet, so they have no cells, and it is not `n/a`.
 
 **`fnval` (Go).** A function value that the code names is mixed with one that comes from a package variable or a default: is the named function still followed when the other one is mixed in, and the other way round? The axis has both types. Each pair has `func run(x T) { sink(x) }` and `func safe(x T) { run(k) }` (the names carry the type: `runInt`, `safeString`): `safe` has the type of `run` and does not pass its argument on. The sink is in `run` (`sink_in: decls`); every body starts with `s, k`, where `s` comes from the source and `k` is a constant, and passes `s` to the function that is reached. The first control reaches `safe`, the second passes `k`. No package variable is written after its declaration.
@@ -1107,10 +1117,10 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 3 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 34 | — | — |
+| `origin` | 39 | — | — |
 | `fnval` | 3 | — | — |
-| cells | 361 | 282 | 263 |
-| fixtures | 325 | 264 | 244 |
+| cells | 366 | 282 | 263 |
+| fixtures | 330 | 264 | 244 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
