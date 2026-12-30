@@ -10,7 +10,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/dirhash"
 )
 
-// The fixtures of the Go axes options and dep import a dependency each, which the root module must not require: it cannot be downloaded, so the go
+// The fixtures of the Go axes options, dep and depfield import a dependency each, which the root module must not require: it cannot be downloaded, so the go
 // commands that load every module (`go mod tidy`, `go list -m all`) would fail in the whole repository. Each of these fixtures is a
 // module of its own (go.mod, go.sum), with the root module by `replace` for the runtime, and the dependency is in a module cache that
 // is committed outside axes/go (docs/SPEC.md §11): a user, and the take, set GOMODCACHE and nothing else. The cache has no zip file,
@@ -26,6 +26,7 @@ type goDep struct{ axis, module, version string }
 var goDeps = []goDep{
 	{"options", "example.invalid/rbhostdep", "v1.0.0"},
 	{"dep", "example.invalid/rbcalldep", "v1.0.0"},
+	{"depfield", "example.invalid/rbstoredep", "v1.0.0"},
 }
 
 // goDepOf is the dependency of the axis; false: the fixtures of the axis are not modules of their own.
