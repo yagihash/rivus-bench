@@ -1143,6 +1143,17 @@ In the `pick-*` variants a struct value that holds the pointer, `type G struct{ 
 | `pick-index` | by an index, where `o2` is in the other element: `type N struct{ h G }`, `ns := []N{{G{o}}, {G{o2}}}` | `set(ns[0].h.p, s)`; `sink(o.a)` | `sink(o2.a)` | `set(ns[0].h.p, k)` |
 | `pick-loop` | by a walk of the list to its last node | `x.v = s`; `sink(last.v)` | `sink(head.v)` | `x.v = k` |
 
+In the `ret-*` variants a function hands the pointer back in its result in a form other than a plain pointer. The functions start as `ctor-*` do and end with `sink(o.a)`, the first control with `sink(o2.a)`; the second writes `k` in place of `s`. `type R struct { o *obj }`, `type X struct { o *obj }`, `type box struct { o *obj }`, and a fixture declares only what it uses. `ret-2nd-ptr` differs from `alias--ret-second`, where a method returns two fields of its receiver: here a function returns a `bool` and its argument.
+
+| Variant | How the pointer comes back | Flow | Control | Second control |
+|---|---|---|---|---|
+| `ret-2nd-iface` | the argument is the second result, as an interface: `type P interface { Put(T) }`, `func (r *R) Put(v T) { r.o.a = v }`, `func second(r *R) (bool, P) { return true, r }`, `_, p := second(&R{o})` | `p.Put(s)`; `sink(o.a)` | `sink(o2.a)` | `p.Put(k)` |
+| `ret-2nd-ptr` | the same with the result `(bool, *R)` | `p.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `p.o.a = k` |
+| `ret-array` | an element of an array: `func pair(x X) [2]*obj { return [2]*obj{x.o, nil} }` | `pair(X{o})[0].a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
+| `ret-array-struct` | a struct in an element of an array: `func pair(x X) [2]box { return [2]box{{x.o}, {nil}} }` | `pair(X{o})[0].o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
+| `ret-any` | a struct returned as `any`: `func f(o *obj) any { return box{o} }` | `f(o).(box).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
+| `ret-addr-nested` | two structs deep in a value returned by its address: `type M struct { o *obj }`, `type V struct { m M }`, `func newV(o *obj) *V { v := V{m: M{o}}; return &v }` | `newV(o).m.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
+
 `name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
 **`fnval` (Go).** A function value that the code names is mixed with one that comes from a package variable or a default: is the named function still followed when the other one is mixed in, and the other way round? The axis has both types. Each pair has `func run(x T) { sink(x) }` and `func safe(x T) { run(k) }` (the names carry the type: `runInt`, `safeString`): `safe` has the type of `run` and does not pass its argument on. The sink is in `run` (`sink_in: decls`); every body starts with `s, k`, where `s` comes from the source and `k` is a constant, and passes `s` to the function that is reached. The first control reaches `safe`, the second passes `k`. No package variable is written after its declaration.
@@ -1186,11 +1197,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 43 | 8 | 7 |
+| `origin` | 49 | 8 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 385 | 290 | 270 |
-| fixtures | 349 | 272 | 251 |
+| cells | 391 | 290 | 270 |
+| fixtures | 355 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

@@ -1,0 +1,6 @@
+{"callee":"fixture.go:13:6 pairInt","fixture":"origin--ret-array-struct","implicit":false,"site":"fixture.go:22:2"}
+{"callee":"fixture.go:13:6 pairInt","fixture":"origin--ret-array-struct","implicit":false,"site":"fixture.go:31:2"}
+{"callee":"fixture.go:13:6 pairInt","fixture":"origin--ret-array-struct","implicit":false,"site":"fixture.go:40:2"}
+{"callee":"fixture.go:50:6 pairString","fixture":"origin--ret-array-struct","implicit":false,"site":"fixture.go:59:2"}
+{"callee":"fixture.go:50:6 pairString","fixture":"origin--ret-array-struct","implicit":false,"site":"fixture.go:68:2"}
+{"callee":"fixture.go:50:6 pairString","fixture":"origin--ret-array-struct","implicit":false,"site":"fixture.go:77:2"}
