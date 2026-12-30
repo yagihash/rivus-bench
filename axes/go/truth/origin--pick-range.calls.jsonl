@@ -1,0 +1,6 @@
+{"callee":"fixture.go:11:6 setInt","fixture":"origin--pick-range","implicit":false,"site":"fixture.go:22:3"}
+{"callee":"fixture.go:11:6 setInt","fixture":"origin--pick-range","implicit":false,"site":"fixture.go:34:3"}
+{"callee":"fixture.go:11:6 setInt","fixture":"origin--pick-range","implicit":false,"site":"fixture.go:46:3"}
+{"callee":"fixture.go:55:6 setString","fixture":"origin--pick-range","implicit":false,"site":"fixture.go:66:3"}
+{"callee":"fixture.go:55:6 setString","fixture":"origin--pick-range","implicit":false,"site":"fixture.go:78:3"}
+{"callee":"fixture.go:55:6 setString","fixture":"origin--pick-range","implicit":false,"site":"fixture.go:90:3"}
