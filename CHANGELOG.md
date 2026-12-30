@@ -1,5 +1,23 @@
 # Changelog
 
+## [v0.74.0](https://github.com/yagihash/rivus-bench/compare/v0.73.0...v0.74.0) - 2026-12-30
+
+### Features
+- feat(axes): a pair can have a second control by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1185
+- feat(axes): origin, an object held behind an interface (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1188
+- feat(axes): origin, two names for one holder (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1189
+- feat(axes): fnval, a known function mixed with a package variable (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1190
+- feat(axes): origin, a constructor that holds a map, a buffer or a copy (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1192
+- feat(axes): origin, json.Unmarshal through a second pointer (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1193
+### Other changes
+- fix(axes): correct texts on late, dep, writer, request and field by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1180
+- test(axes): the dep twins keep the code of the dependency by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1182
+- refactor(combos): compile the Rust runtime once in combo fixtures by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1183
+- test(truth): TestStdGoroutineCall gives the same result on every run by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1184
+- feat(axes): origin axis, constructors that hold the read object (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1186
+- feat(axes): origin, a struct copy that shares a pointer (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1187
+- docs: SPEC names the fnval variants and the exception of name-iface by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1191
+
 ## [v0.73.0](https://github.com/yagihash/rivus-bench/compare/v0.72.0...v0.73.0) - 2026-12-28
 
 ### Features
