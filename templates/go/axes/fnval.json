@@ -1,0 +1,8 @@
+{
+  "axis": "fnval",
+  "variants": [
+    {"name": "nil-default", "sink_in": "decls", "decls": ["func run{N}(x {T}) {", "\t{SINK}(x)", "}", "", "func safe{N}(x {T}) {", "\trun{N}({K})", "}", "", "func h{N}(f func({T}), v {T}) {", "\tif f == nil {", "\t\tf = func({T}) {", "\t\t}", "\t}", "\tf(v)", "}"], "flow": ["s, k := {SRC}, {K}", "_, _ = s, k", "h{N}(run{N}, s)"], "ctrl": ["s, k := {SRC}, {K}", "_, _ = s, k", "h{N}(safe{N}, s)"], "ctrl2": ["s, k := {SRC}, {K}", "_, _ = s, k", "h{N}(run{N}, k)"]},
+    {"name": "pick", "sink_in": "decls", "decls": ["func run{N}(x {T}) {", "\t{SINK}(x)", "}", "", "func safe{N}(x {T}) {", "\trun{N}({K})", "}", "", "var hook{N} = run{N}", "", "func pick{N}(c bool) func({T}) {", "\tif c {", "\t\treturn safe{N}", "\t}", "\treturn hook{N}", "}"], "flow": ["s, k := {SRC}, {K}", "_, _ = s, k", "pick{N}(false)(s)"], "ctrl": ["s, k := {SRC}, {K}", "_, _ = s, k", "pick{N}(true)(s)"], "ctrl2": ["s, k := {SRC}, {K}", "_, _ = s, k", "pick{N}(false)(k)"]},
+    {"name": "callers", "sink_in": "decls", "decls": ["func run{N}(x {T}) {", "\t{SINK}(x)", "}", "", "func safe{N}(x {T}) {", "\trun{N}({K})", "}", "", "var hook{N} = run{N}", "", "func h{N}(f func({T}), v {T}) {", "\tf(v)", "}"], "flow": ["s, k := {SRC}, {K}", "_, _ = s, k", "h{N}(safe{N}, k)", "h{N}(hook{N}, s)"], "ctrl": ["s, k := {SRC}, {K}", "_, _ = s, k", "h{N}(safe{N}, k)", "h{N}(safe{N}, s)"], "ctrl2": ["s, k := {SRC}, {K}", "_, _ = s, k", "h{N}(safe{N}, k)", "h{N}(hook{N}, k)"]}
+  ]
+}

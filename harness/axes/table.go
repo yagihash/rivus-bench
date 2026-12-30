@@ -55,6 +55,7 @@ var Plan = []PlanAxis{
 	{Axis: "request", Variants: requestVariants(), Langs: []string{"go"}},
 	{Axis: "chan", Variants: chanVariants(), Langs: []string{"go", "rust"}},
 	{Axis: "origin", Variants: originVariants(), Langs: []string{"go"}},
+	{Axis: "fnval", Variants: fnvalVariants(), Langs: []string{"go"}},
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
@@ -694,4 +695,13 @@ func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer"}
+}
+
+// fnvalVariants are the ways a function value that the code names is mixed with one that comes from a package variable or a default, Go
+// only: the value is passed to the function that is reached, and run sinks it. A function replaces a nil argument with a default
+// (nil-default); a function returns a named function on one branch and a package variable's on the other (pick); one parameter gets a
+// named function from one caller and a package variable from another (callers). The control reaches safe, which has the type of run and
+// does not pass its argument on; the second control passes a constant.
+func fnvalVariants() []string {
+	return []string{"nil-default", "pick", "callers"}
 }
