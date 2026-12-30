@@ -1154,6 +1154,15 @@ In the `ret-*` variants a function hands the pointer back in its result in a for
 | `ret-any` | a struct returned as `any`: `func f(o *obj) any { return box{o} }` | `f(o).(box).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
 | `ret-addr-nested` | two structs deep in a value returned by its address: `type M struct { o *obj }`, `type V struct { m M }`, `func newV(o *obj) *V { v := V{m: M{o}}; return &v }` | `newV(o).m.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
 
+In the `self-*` variants a method of an interface returns its receiver, and calls are chained on it. The chains of `alias--ret-self-*` are on a concrete type. The functions start as `ctor-*` do and end with `sink(o.a)`, the first control with `sink(o2.a)`; the second writes `k` in place of `s`. `type S interface { Set(T) S }`, `type B struct { o *obj }`, `func (b *B) Set(v T) S { b.o.a = v; return b }`, and `var b S = &B{o}` in the body; `self-put` has `type S interface { Self() S; Put(T) }` in place of it, with `func (b *B) Self() S { return b }` and `func (b *B) Put(v T) { b.o.a = v }`. Chained calls are written in parentheses, as in `alias--ret-self-drop`, so that each has a position of its own:
+
+| Variant | The calls | Flow | Control | Second control |
+|---|---|---|---|---|
+| `self-chain-2` | two in one expression | `(b.Set(k2)).Set(s)`; `sink(o.a)` | `sink(o2.a)` | `(b.Set(k2)).Set(k)` |
+| `self-chain-3` | three in one expression | `((b.Set(k2)).Set(k2)).Set(s)`; `sink(o.a)` | `sink(o2.a)` | `((b.Set(k2)).Set(k2)).Set(k)` |
+| `self-assign` | the result is assigned back: `q := b; q = q.Set(k2); q = q.Set(k2)` | `q.Set(s)`; `sink(o.a)` | `sink(o2.a)` | `q.Set(k)` |
+| `self-put` | the method that returns the receiver does nothing else, and another one writes | `(b.Self()).Put(s)`; `sink(o.a)` | `sink(o2.a)` | `(b.Self()).Put(k)` |
+
 `name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
 **`fnval` (Go).** A function value that the code names is mixed with one that comes from a package variable or a default: is the named function still followed when the other one is mixed in, and the other way round? The axis has both types. Each pair has `func run(x T) { sink(x) }` and `func safe(x T) { run(k) }` (the names carry the type: `runInt`, `safeString`): `safe` has the type of `run` and does not pass its argument on. The sink is in `run` (`sink_in: decls`); every body starts with `s, k`, where `s` comes from the source and `k` is a constant, and passes `s` to the function that is reached. The first control reaches `safe`, the second passes `k`. No package variable is written after its declaration.
@@ -1197,11 +1206,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 49 | 8 | 7 |
+| `origin` | 53 | 8 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 391 | 290 | 270 |
-| fixtures | 355 | 272 | 251 |
+| cells | 395 | 290 | 270 |
+| fixtures | 359 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
