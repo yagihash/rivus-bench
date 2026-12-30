@@ -681,10 +681,13 @@ func depVariants() []string {
 // depfieldVariants are the variants of the depfield axis, Go only: the program gives a dependency (gomod.go) two values, the dependency keeps
 // them in a deep field, and another method of it reads one back. <how>-<N>: N counts the fields after the receiver, as depth's fld-N does
 // (c.cfg.net.addr is 3); set assigns the fields in a method (Configure), new builds them by a composite literal in the constructor. The control
-// swaps the two arguments, so that the source is in the field beside the one read; the second control reads the other of two objects. Only Go
-// has a table; Dart and Rust have no cells.
+// swaps the two arguments, so that the source is in the field beside the one read; the second control reads the other of two objects. The
+// others keep the value a longer or wider way: in a list of structs (list), in a config that the client keeps whole, from which Prepare
+// copies the address to a second struct (conn), handed on by Prepare through 30 fields (chain-30), in one of 30 fields that the reader puts
+// into a slice (list-30), and set both directly and through six helpers that assign the same field again (two-paths; the run cannot tell
+// which of the two carried the value). Only Go has a table; Dart and Rust have no cells.
 func depfieldVariants() []string {
-	return []string{"set-3", "set-4", "set-5", "new-3", "new-4", "new-5"}
+	return []string{"set-3", "set-4", "set-5", "new-3", "new-4", "new-5", "list", "conn", "chain-30", "list-30", "two-paths"}
 }
 
 // requestVariants are the ways the host of an HTTP request is set before it is sent, Go only: after the request is made, on the request
