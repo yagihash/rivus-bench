@@ -1,5 +1,31 @@
 # Changelog
 
+## [v0.75.0](https://github.com/yagihash/rivus-bench/compare/v0.74.0...v0.75.0) - 2026-12-30
+
+### Features
+- feat(axes): writer, compressed text read with gzip.NewReader (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1199
+- feat(stdlib): a field of an object taken out of a Go container by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1200
+- feat(axes): depfield axis, a value in a deep field of a dependency (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1203
+- feat(axes): depfield, lists, long chains and two paths in a dependency (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1204
+- feat(axes): origin, a pointer through named types and deep structs (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1212
+- feat(axes): writer from a field, a copy or a variadic parameter (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1213
+### Bug Fixes
+- fix(axes): refuse an empty second control in a table by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1194
+### Other changes
+- feat(axes): origin for Dart, an object held by a made holder by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1196
+- feat(axes): origin for Rust, an object held by the one a function makes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1197
+- feat(axes): request, a proxy that rewrites the host (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1198
+- feat(stdlib): a field of an object taken out of a Dart collection by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1201
+- feat(stdlib): a field of an object taken out of a Rust collection by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1202
+- feat(axes): depfield, a registered function gets the deep field (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1205
+- fix(stdlib): the object rows show which element is taken (Rust, Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1206
+- chore(axes): tidy the module rbstoredep before its first release (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1207
+- docs: a listed implicit call that is not observed fails the stdlib take by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1208
+- feat(axes): origin, a chosen struct that holds the pointer (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1209
+- feat(axes): origin, the pointer comes back in a result (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1210
+- feat(axes): origin, chained calls of a method that returns its receiver (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1211
+- docs: SPEC names the writer variants that write in another way by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1214
+
 ## [v0.74.0](https://github.com/yagihash/rivus-bench/compare/v0.73.0...v0.74.0) - 2026-12-30
 
 ### Features
