@@ -75,6 +75,36 @@ func TestValidateSecondControl(t *testing.T) {
 	}
 }
 
+// A ctrl2 key that is present and empty is refused, in a variant with lines and in an n_a one; a variant without the key is not.
+func TestValidateEmptySecondControl(t *testing.T) {
+	const lines = `"flow":["x := {SRC}","{SINK}(x)"],"ctrl":["x := {SRC}","{SINK}({K})"]`
+	for _, c := range []struct {
+		name, variant string
+		refused       bool
+	}{
+		{"no key", lines, false},
+		{"empty list", lines + `,"ctrl2":[]`, true},
+		{"null", lines + `,"ctrl2":null`, true},
+		{"no key, n_a", `"n_a":"r"`, false},
+		{"empty list, n_a", `"n_a":"r","ctrl2":[]`, true},
+		{"null, n_a", `"n_a":"r","ctrl2":null`, true},
+	} {
+		root := t.TempDir()
+		writeTable(t, root, "go", "ctx", `{"axis":"ctx","variants":[{"name":"local",`+c.variant+`},{"name":"call","n_a":"r"}]}`)
+		tables, err := Load(filepath.Join(root, "templates", "go", "axes"))
+		if err != nil {
+			t.Fatal(c.name, err)
+		}
+		got := Validate("go", tables)
+		if !c.refused && len(got) != 0 {
+			t.Errorf("%s: %v", c.name, got)
+		}
+		if c.refused && (len(got) != 1 || !strings.HasPrefix(got[0], "ctx--local: ctrl2 is empty")) {
+			t.Errorf("%s: not refused by name: %v", c.name, got)
+		}
+	}
+}
+
 // The take of a table with a second control gives three rows for each type, holds the second control to the check of a control, and the
 // check of the tree wants its row.
 func TestTakeSecondControl(t *testing.T) {

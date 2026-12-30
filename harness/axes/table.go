@@ -373,7 +373,8 @@ func (t Table) PairTypes() []string {
 // function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {L} its lower-case name (int, string), {U} its upper-case name (INT, STRING, for a Rust static), {SRC} and {SINK} the source and the sink
 // of the type, {K} and {K2} two constants of the type, {PARSE:x} the text in the variable x read as the type (an int parses it, a string is x itself; Dart and Rust only). Each body has exactly one {SRC} and one {SINK} (a variant with SinkIn: the {SINK} is in Decls, see decls.go, and the bodies have none), and Ctrl differs from Flow in
 // exactly one line. Ctrl2 has the rules of Ctrl and differs from it: with two controls a pair shows two things that do not carry the
-// value (another object is read; a safe value is written). ImplicitCalls lists the implicit-call kinds (docs/SPEC.md §3) that the variant's calls may have; the other variants have
+// value (another object is read; a safe value is written). A variant without a second control leaves the key out: ctrl2 as [] or null is
+// wrong. ImplicitCalls lists the implicit-call kinds (docs/SPEC.md §3) that the variant's calls may have; the other variants have
 // none, and the take fails on an implicit call that no listed kind claims. Rust's async variants list async-poll: the executor's poll of an
 // async fn is an implicit call.
 type Variant struct {
@@ -385,7 +386,24 @@ type Variant struct {
 	Decls         []string `json:"decls,omitempty"`
 	Flow          []string `json:"flow,omitempty"`
 	Ctrl          []string `json:"ctrl,omitempty"`
-	Ctrl2         []string `json:"ctrl2,omitempty"`
+	Ctrl2         keyLines `json:"ctrl2,omitempty"`
+}
+
+// keyLines are the lines of a key that a table may leave out. They are nil only without the key: a key with [] or null gives an empty
+// slice, so that validateVariant can tell it from no key.
+type keyLines []string
+
+// UnmarshalJSON implements json.Unmarshaler. It is called for null too.
+func (l *keyLines) UnmarshalJSON(b []byte) error {
+	var lines []string
+	if err := json.Unmarshal(b, &lines); err != nil {
+		return err
+	}
+	if lines == nil {
+		lines = []string{}
+	}
+	*l = lines
+	return nil
 }
 
 // The roles of the functions of a pair: the prefix of a function's name and the end of its row's id.
@@ -510,6 +528,9 @@ func validateVariant(lang, axis string, v Variant) []string {
 	bad := func(format string, a ...any) { errs = append(errs, id+": "+fmt.Sprintf(format, a...)) }
 	if !nameRE.MatchString(v.Name) {
 		bad("the variant name is not lower-case letters and digits in words joined by single hyphens")
+	}
+	if v.Ctrl2 != nil && len(v.Ctrl2) == 0 {
+		bad("ctrl2 is empty: a variant without a second control has no ctrl2 key")
 	}
 	if v.NA != "" {
 		if len(v.Flow)+len(v.Ctrl)+len(v.Ctrl2)+len(v.Decls)+len(v.Imports) > 0 {
