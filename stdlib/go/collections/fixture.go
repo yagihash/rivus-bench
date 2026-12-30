@@ -1479,13 +1479,14 @@ func flow_list_list_front_obj() {rt.P("fixture.go:1474:6 flow_list_list_front_ob
 	}
 	l := list.New()
 	l.PushBack(&T{f: s, g: "k"})
+	l.PushBack(&T{f: "a", g: "a"})
 	e := l.Front()
 	x := e.Value.(*T)
 	r := x.f
 	sinkString(r)
 }
 
-func ctrl_1_list_list_front_obj() {rt.P("fixture.go:1488:6 ctrl_1_list_list_front_obj")
+func ctrl_1_list_list_front_obj() {rt.P("fixture.go:1489:6 ctrl_1_list_list_front_obj")
 	s := "c10"
 	type T struct {
 		f string
@@ -1493,13 +1494,14 @@ func ctrl_1_list_list_front_obj() {rt.P("fixture.go:1488:6 ctrl_1_list_list_fron
 	}
 	l := list.New()
 	l.PushBack(&T{f: s, g: "k"})
+	l.PushBack(&T{f: "a", g: "a"})
 	e := l.Front()
 	x := e.Value.(*T)
 	r := x.f
 	sinkString(r)
 }
 
-func flow_list_list_front_obj_other_field() {rt.P("fixture.go:1502:6 flow_list_list_front_obj_other_field")
+func flow_list_list_front_obj_other_field() {rt.P("fixture.go:1504:6 flow_list_list_front_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1507,13 +1509,14 @@ func flow_list_list_front_obj_other_field() {rt.P("fixture.go:1502:6 flow_list_l
 	}
 	l := list.New()
 	l.PushBack(&T{f: s, g: "k"})
+	l.PushBack(&T{f: "a", g: "a"})
 	e := l.Front()
 	x := e.Value.(*T)
 	r := x.g
 	sinkString(r)
 }
 
-func ctrl_1_list_list_front_obj_other_field() {rt.P("fixture.go:1516:6 ctrl_1_list_list_front_obj_other_field")
+func ctrl_1_list_list_front_obj_other_field() {rt.P("fixture.go:1519:6 ctrl_1_list_list_front_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
@@ -1521,19 +1524,21 @@ func ctrl_1_list_list_front_obj_other_field() {rt.P("fixture.go:1516:6 ctrl_1_li
 	}
 	l := list.New()
 	l.PushBack(&T{f: s, g: "k"})
+	l.PushBack(&T{f: "a", g: "a"})
 	e := l.Front()
 	x := e.Value.(*T)
 	r := x.g
 	sinkString(r)
 }
 
-func flow_list_list_back_obj() {rt.P("fixture.go:1530:6 flow_list_list_back_obj")
+func flow_list_list_back_obj() {rt.P("fixture.go:1534:6 flow_list_list_back_obj")
 	s := sourceString()
 	type T struct {
 		f string
 		g string
 	}
 	l := list.New()
+	l.PushBack(&T{f: "a", g: "a"})
 	l.PushBack(&T{f: s, g: "k"})
 	e := l.Back()
 	x := e.Value.(*T)
@@ -1541,13 +1546,14 @@ func flow_list_list_back_obj() {rt.P("fixture.go:1530:6 flow_list_list_back_obj"
 	sinkString(r)
 }
 
-func ctrl_1_list_list_back_obj() {rt.P("fixture.go:1544:6 ctrl_1_list_list_back_obj")
+func ctrl_1_list_list_back_obj() {rt.P("fixture.go:1549:6 ctrl_1_list_list_back_obj")
 	s := "c10"
 	type T struct {
 		f string
 		g string
 	}
 	l := list.New()
+	l.PushBack(&T{f: "a", g: "a"})
 	l.PushBack(&T{f: s, g: "k"})
 	e := l.Back()
 	x := e.Value.(*T)
@@ -1555,13 +1561,14 @@ func ctrl_1_list_list_back_obj() {rt.P("fixture.go:1544:6 ctrl_1_list_list_back_
 	sinkString(r)
 }
 
-func flow_list_list_back_obj_other_field() {rt.P("fixture.go:1558:6 flow_list_list_back_obj_other_field")
+func flow_list_list_back_obj_other_field() {rt.P("fixture.go:1564:6 flow_list_list_back_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
 		g string
 	}
 	l := list.New()
+	l.PushBack(&T{f: "a", g: "a"})
 	l.PushBack(&T{f: s, g: "k"})
 	e := l.Back()
 	x := e.Value.(*T)
@@ -1569,13 +1576,14 @@ func flow_list_list_back_obj_other_field() {rt.P("fixture.go:1558:6 flow_list_li
 	sinkString(r)
 }
 
-func ctrl_1_list_list_back_obj_other_field() {rt.P("fixture.go:1572:6 ctrl_1_list_list_back_obj_other_field")
+func ctrl_1_list_list_back_obj_other_field() {rt.P("fixture.go:1579:6 ctrl_1_list_list_back_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
 		g string
 	}
 	l := list.New()
+	l.PushBack(&T{f: "a", g: "a"})
 	l.PushBack(&T{f: s, g: "k"})
 	e := l.Back()
 	x := e.Value.(*T)
@@ -1583,7 +1591,7 @@ func ctrl_1_list_list_back_obj_other_field() {rt.P("fixture.go:1572:6 ctrl_1_lis
 	sinkString(r)
 }
 
-func flow_list_list_remove_obj() {rt.P("fixture.go:1586:6 flow_list_list_remove_obj")
+func flow_list_list_remove_obj() {rt.P("fixture.go:1594:6 flow_list_list_remove_obj")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1597,7 +1605,7 @@ func flow_list_list_remove_obj() {rt.P("fixture.go:1586:6 flow_list_list_remove_
 	sinkString(r)
 }
 
-func ctrl_1_list_list_remove_obj() {rt.P("fixture.go:1600:6 ctrl_1_list_list_remove_obj")
+func ctrl_1_list_list_remove_obj() {rt.P("fixture.go:1608:6 ctrl_1_list_list_remove_obj")
 	s := "c10"
 	type T struct {
 		f string
@@ -1611,7 +1619,7 @@ func ctrl_1_list_list_remove_obj() {rt.P("fixture.go:1600:6 ctrl_1_list_list_rem
 	sinkString(r)
 }
 
-func flow_list_list_remove_obj_other_field() {rt.P("fixture.go:1614:6 flow_list_list_remove_obj_other_field")
+func flow_list_list_remove_obj_other_field() {rt.P("fixture.go:1622:6 flow_list_list_remove_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1625,7 +1633,7 @@ func flow_list_list_remove_obj_other_field() {rt.P("fixture.go:1614:6 flow_list_
 	sinkString(r)
 }
 
-func ctrl_1_list_list_remove_obj_other_field() {rt.P("fixture.go:1628:6 ctrl_1_list_list_remove_obj_other_field")
+func ctrl_1_list_list_remove_obj_other_field() {rt.P("fixture.go:1636:6 ctrl_1_list_list_remove_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
@@ -1639,7 +1647,7 @@ func ctrl_1_list_list_remove_obj_other_field() {rt.P("fixture.go:1628:6 ctrl_1_l
 	sinkString(r)
 }
 
-func flow_ring_ring_next_obj() {rt.P("fixture.go:1642:6 flow_ring_ring_next_obj")
+func flow_ring_ring_next_obj() {rt.P("fixture.go:1650:6 flow_ring_ring_next_obj")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1653,7 +1661,7 @@ func flow_ring_ring_next_obj() {rt.P("fixture.go:1642:6 flow_ring_ring_next_obj"
 	sinkString(r)
 }
 
-func ctrl_1_ring_ring_next_obj() {rt.P("fixture.go:1656:6 ctrl_1_ring_ring_next_obj")
+func ctrl_1_ring_ring_next_obj() {rt.P("fixture.go:1664:6 ctrl_1_ring_ring_next_obj")
 	s := "c10"
 	type T struct {
 		f string
@@ -1667,7 +1675,7 @@ func ctrl_1_ring_ring_next_obj() {rt.P("fixture.go:1656:6 ctrl_1_ring_ring_next_
 	sinkString(r)
 }
 
-func flow_ring_ring_next_obj_other_field() {rt.P("fixture.go:1670:6 flow_ring_ring_next_obj_other_field")
+func flow_ring_ring_next_obj_other_field() {rt.P("fixture.go:1678:6 flow_ring_ring_next_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1681,7 +1689,7 @@ func flow_ring_ring_next_obj_other_field() {rt.P("fixture.go:1670:6 flow_ring_ri
 	sinkString(r)
 }
 
-func ctrl_1_ring_ring_next_obj_other_field() {rt.P("fixture.go:1684:6 ctrl_1_ring_ring_next_obj_other_field")
+func ctrl_1_ring_ring_next_obj_other_field() {rt.P("fixture.go:1692:6 ctrl_1_ring_ring_next_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
@@ -1695,7 +1703,7 @@ func ctrl_1_ring_ring_next_obj_other_field() {rt.P("fixture.go:1684:6 ctrl_1_rin
 	sinkString(r)
 }
 
-func flow_sync_map_load_obj() {rt.P("fixture.go:1698:6 flow_sync_map_load_obj")
+func flow_sync_map_load_obj() {rt.P("fixture.go:1706:6 flow_sync_map_load_obj")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1709,7 +1717,7 @@ func flow_sync_map_load_obj() {rt.P("fixture.go:1698:6 flow_sync_map_load_obj")
 	sinkString(r)
 }
 
-func ctrl_1_sync_map_load_obj() {rt.P("fixture.go:1712:6 ctrl_1_sync_map_load_obj")
+func ctrl_1_sync_map_load_obj() {rt.P("fixture.go:1720:6 ctrl_1_sync_map_load_obj")
 	s := "c10"
 	type T struct {
 		f string
@@ -1723,7 +1731,7 @@ func ctrl_1_sync_map_load_obj() {rt.P("fixture.go:1712:6 ctrl_1_sync_map_load_ob
 	sinkString(r)
 }
 
-func flow_sync_map_load_obj_other_field() {rt.P("fixture.go:1726:6 flow_sync_map_load_obj_other_field")
+func flow_sync_map_load_obj_other_field() {rt.P("fixture.go:1734:6 flow_sync_map_load_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1737,7 +1745,7 @@ func flow_sync_map_load_obj_other_field() {rt.P("fixture.go:1726:6 flow_sync_map
 	sinkString(r)
 }
 
-func ctrl_1_sync_map_load_obj_other_field() {rt.P("fixture.go:1740:6 ctrl_1_sync_map_load_obj_other_field")
+func ctrl_1_sync_map_load_obj_other_field() {rt.P("fixture.go:1748:6 ctrl_1_sync_map_load_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
@@ -1751,7 +1759,7 @@ func ctrl_1_sync_map_load_obj_other_field() {rt.P("fixture.go:1740:6 ctrl_1_sync
 	sinkString(r)
 }
 
-func flow_sync_map_loadanddelete_obj() {rt.P("fixture.go:1754:6 flow_sync_map_loadanddelete_obj")
+func flow_sync_map_loadanddelete_obj() {rt.P("fixture.go:1762:6 flow_sync_map_loadanddelete_obj")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1765,7 +1773,7 @@ func flow_sync_map_loadanddelete_obj() {rt.P("fixture.go:1754:6 flow_sync_map_lo
 	sinkString(r)
 }
 
-func ctrl_1_sync_map_loadanddelete_obj() {rt.P("fixture.go:1768:6 ctrl_1_sync_map_loadanddelete_obj")
+func ctrl_1_sync_map_loadanddelete_obj() {rt.P("fixture.go:1776:6 ctrl_1_sync_map_loadanddelete_obj")
 	s := "c10"
 	type T struct {
 		f string
@@ -1779,7 +1787,7 @@ func ctrl_1_sync_map_loadanddelete_obj() {rt.P("fixture.go:1768:6 ctrl_1_sync_ma
 	sinkString(r)
 }
 
-func flow_sync_map_loadanddelete_obj_other_field() {rt.P("fixture.go:1782:6 flow_sync_map_loadanddelete_obj_other_field")
+func flow_sync_map_loadanddelete_obj_other_field() {rt.P("fixture.go:1790:6 flow_sync_map_loadanddelete_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1793,7 +1801,7 @@ func flow_sync_map_loadanddelete_obj_other_field() {rt.P("fixture.go:1782:6 flow
 	sinkString(r)
 }
 
-func ctrl_1_sync_map_loadanddelete_obj_other_field() {rt.P("fixture.go:1796:6 ctrl_1_sync_map_loadanddelete_obj_other_field")
+func ctrl_1_sync_map_loadanddelete_obj_other_field() {rt.P("fixture.go:1804:6 ctrl_1_sync_map_loadanddelete_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
@@ -1807,14 +1815,14 @@ func ctrl_1_sync_map_loadanddelete_obj_other_field() {rt.P("fixture.go:1796:6 ct
 	sinkString(r)
 }
 
-func flow_slices_maxfunc_obj() {rt.P("fixture.go:1810:6 flow_slices_maxfunc_obj")
+func flow_slices_maxfunc_obj() {rt.P("fixture.go:1818:6 flow_slices_maxfunc_obj")
 	s := sourceString()
 	type T struct {
 		f string
 		g string
 	}
 	xs := []*T{{f: "a", g: "a"}, {f: s, g: "kk"}}
-	x := slices.MaxFunc(xs, func(a, b *T) int {rt.P("fixture.go:1817:26 func-lit")
+	x := slices.MaxFunc(xs, func(a, b *T) int {rt.P("fixture.go:1825:26 func-lit")
 		n := len(a.g)
 		m := len(b.g)
 		return n - m
@@ -1823,14 +1831,14 @@ func flow_slices_maxfunc_obj() {rt.P("fixture.go:1810:6 flow_slices_maxfunc_obj"
 	sinkString(r)
 }
 
-func ctrl_1_slices_maxfunc_obj() {rt.P("fixture.go:1826:6 ctrl_1_slices_maxfunc_obj")
+func ctrl_1_slices_maxfunc_obj() {rt.P("fixture.go:1834:6 ctrl_1_slices_maxfunc_obj")
 	s := "c10"
 	type T struct {
 		f string
 		g string
 	}
 	xs := []*T{{f: "a", g: "a"}, {f: s, g: "kk"}}
-	x := slices.MaxFunc(xs, func(a, b *T) int {rt.P("fixture.go:1833:26 func-lit")
+	x := slices.MaxFunc(xs, func(a, b *T) int {rt.P("fixture.go:1841:26 func-lit")
 		n := len(a.g)
 		m := len(b.g)
 		return n - m
@@ -1839,14 +1847,14 @@ func ctrl_1_slices_maxfunc_obj() {rt.P("fixture.go:1826:6 ctrl_1_slices_maxfunc_
 	sinkString(r)
 }
 
-func flow_slices_maxfunc_obj_other_field() {rt.P("fixture.go:1842:6 flow_slices_maxfunc_obj_other_field")
+func flow_slices_maxfunc_obj_other_field() {rt.P("fixture.go:1850:6 flow_slices_maxfunc_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
 		g string
 	}
 	xs := []*T{{f: "a", g: "a"}, {f: s, g: "kk"}}
-	x := slices.MaxFunc(xs, func(a, b *T) int {rt.P("fixture.go:1849:26 func-lit")
+	x := slices.MaxFunc(xs, func(a, b *T) int {rt.P("fixture.go:1857:26 func-lit")
 		n := len(a.g)
 		m := len(b.g)
 		return n - m
@@ -1855,14 +1863,14 @@ func flow_slices_maxfunc_obj_other_field() {rt.P("fixture.go:1842:6 flow_slices_
 	sinkString(r)
 }
 
-func ctrl_1_slices_maxfunc_obj_other_field() {rt.P("fixture.go:1858:6 ctrl_1_slices_maxfunc_obj_other_field")
+func ctrl_1_slices_maxfunc_obj_other_field() {rt.P("fixture.go:1866:6 ctrl_1_slices_maxfunc_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
 		g string
 	}
 	xs := []*T{{f: "a", g: "a"}, {f: s, g: "kk"}}
-	x := slices.MaxFunc(xs, func(a, b *T) int {rt.P("fixture.go:1865:26 func-lit")
+	x := slices.MaxFunc(xs, func(a, b *T) int {rt.P("fixture.go:1873:26 func-lit")
 		n := len(a.g)
 		m := len(b.g)
 		return n - m
@@ -1871,14 +1879,14 @@ func ctrl_1_slices_maxfunc_obj_other_field() {rt.P("fixture.go:1858:6 ctrl_1_sli
 	sinkString(r)
 }
 
-func flow_slices_minfunc_obj() {rt.P("fixture.go:1874:6 flow_slices_minfunc_obj")
+func flow_slices_minfunc_obj() {rt.P("fixture.go:1882:6 flow_slices_minfunc_obj")
 	s := sourceString()
 	type T struct {
 		f string
 		g string
 	}
 	xs := []*T{{f: "a", g: "aa"}, {f: s, g: "k"}}
-	x := slices.MinFunc(xs, func(a, b *T) int {rt.P("fixture.go:1881:26 func-lit")
+	x := slices.MinFunc(xs, func(a, b *T) int {rt.P("fixture.go:1889:26 func-lit")
 		n := len(a.g)
 		m := len(b.g)
 		return n - m
@@ -1887,14 +1895,14 @@ func flow_slices_minfunc_obj() {rt.P("fixture.go:1874:6 flow_slices_minfunc_obj"
 	sinkString(r)
 }
 
-func ctrl_1_slices_minfunc_obj() {rt.P("fixture.go:1890:6 ctrl_1_slices_minfunc_obj")
+func ctrl_1_slices_minfunc_obj() {rt.P("fixture.go:1898:6 ctrl_1_slices_minfunc_obj")
 	s := "c10"
 	type T struct {
 		f string
 		g string
 	}
 	xs := []*T{{f: "a", g: "aa"}, {f: s, g: "k"}}
-	x := slices.MinFunc(xs, func(a, b *T) int {rt.P("fixture.go:1897:26 func-lit")
+	x := slices.MinFunc(xs, func(a, b *T) int {rt.P("fixture.go:1905:26 func-lit")
 		n := len(a.g)
 		m := len(b.g)
 		return n - m
@@ -1903,14 +1911,14 @@ func ctrl_1_slices_minfunc_obj() {rt.P("fixture.go:1890:6 ctrl_1_slices_minfunc_
 	sinkString(r)
 }
 
-func flow_slices_minfunc_obj_other_field() {rt.P("fixture.go:1906:6 flow_slices_minfunc_obj_other_field")
+func flow_slices_minfunc_obj_other_field() {rt.P("fixture.go:1914:6 flow_slices_minfunc_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
 		g string
 	}
 	xs := []*T{{f: "a", g: "aa"}, {f: s, g: "k"}}
-	x := slices.MinFunc(xs, func(a, b *T) int {rt.P("fixture.go:1913:26 func-lit")
+	x := slices.MinFunc(xs, func(a, b *T) int {rt.P("fixture.go:1921:26 func-lit")
 		n := len(a.g)
 		m := len(b.g)
 		return n - m
@@ -1919,14 +1927,14 @@ func flow_slices_minfunc_obj_other_field() {rt.P("fixture.go:1906:6 flow_slices_
 	sinkString(r)
 }
 
-func ctrl_1_slices_minfunc_obj_other_field() {rt.P("fixture.go:1922:6 ctrl_1_slices_minfunc_obj_other_field")
+func ctrl_1_slices_minfunc_obj_other_field() {rt.P("fixture.go:1930:6 ctrl_1_slices_minfunc_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
 		g string
 	}
 	xs := []*T{{f: "a", g: "aa"}, {f: s, g: "k"}}
-	x := slices.MinFunc(xs, func(a, b *T) int {rt.P("fixture.go:1929:26 func-lit")
+	x := slices.MinFunc(xs, func(a, b *T) int {rt.P("fixture.go:1937:26 func-lit")
 		n := len(a.g)
 		m := len(b.g)
 		return n - m
@@ -1935,7 +1943,7 @@ func ctrl_1_slices_minfunc_obj_other_field() {rt.P("fixture.go:1922:6 ctrl_1_sli
 	sinkString(r)
 }
 
-func flow_slices_clone_obj() {rt.P("fixture.go:1938:6 flow_slices_clone_obj")
+func flow_slices_clone_obj() {rt.P("fixture.go:1946:6 flow_slices_clone_obj")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1948,7 +1956,7 @@ func flow_slices_clone_obj() {rt.P("fixture.go:1938:6 flow_slices_clone_obj")
 	sinkString(r)
 }
 
-func ctrl_1_slices_clone_obj() {rt.P("fixture.go:1951:6 ctrl_1_slices_clone_obj")
+func ctrl_1_slices_clone_obj() {rt.P("fixture.go:1959:6 ctrl_1_slices_clone_obj")
 	s := "c10"
 	type T struct {
 		f string
@@ -1961,7 +1969,7 @@ func ctrl_1_slices_clone_obj() {rt.P("fixture.go:1951:6 ctrl_1_slices_clone_obj"
 	sinkString(r)
 }
 
-func flow_slices_clone_obj_other_field() {rt.P("fixture.go:1964:6 flow_slices_clone_obj_other_field")
+func flow_slices_clone_obj_other_field() {rt.P("fixture.go:1972:6 flow_slices_clone_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
@@ -1974,7 +1982,7 @@ func flow_slices_clone_obj_other_field() {rt.P("fixture.go:1964:6 flow_slices_cl
 	sinkString(r)
 }
 
-func ctrl_1_slices_clone_obj_other_field() {rt.P("fixture.go:1977:6 ctrl_1_slices_clone_obj_other_field")
+func ctrl_1_slices_clone_obj_other_field() {rt.P("fixture.go:1985:6 ctrl_1_slices_clone_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
@@ -1987,7 +1995,7 @@ func ctrl_1_slices_clone_obj_other_field() {rt.P("fixture.go:1977:6 ctrl_1_slice
 	sinkString(r)
 }
 
-func flow_slices_collect_obj() {rt.P("fixture.go:1990:6 flow_slices_collect_obj")
+func flow_slices_collect_obj() {rt.P("fixture.go:1998:6 flow_slices_collect_obj")
 	s := sourceString()
 	type T struct {
 		f string
@@ -2001,7 +2009,7 @@ func flow_slices_collect_obj() {rt.P("fixture.go:1990:6 flow_slices_collect_obj"
 	sinkString(r)
 }
 
-func ctrl_1_slices_collect_obj() {rt.P("fixture.go:2004:6 ctrl_1_slices_collect_obj")
+func ctrl_1_slices_collect_obj() {rt.P("fixture.go:2012:6 ctrl_1_slices_collect_obj")
 	s := "c10"
 	type T struct {
 		f string
@@ -2015,7 +2023,7 @@ func ctrl_1_slices_collect_obj() {rt.P("fixture.go:2004:6 ctrl_1_slices_collect_
 	sinkString(r)
 }
 
-func flow_slices_collect_obj_other_field() {rt.P("fixture.go:2018:6 flow_slices_collect_obj_other_field")
+func flow_slices_collect_obj_other_field() {rt.P("fixture.go:2026:6 flow_slices_collect_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
@@ -2029,7 +2037,7 @@ func flow_slices_collect_obj_other_field() {rt.P("fixture.go:2018:6 flow_slices_
 	sinkString(r)
 }
 
-func ctrl_1_slices_collect_obj_other_field() {rt.P("fixture.go:2032:6 ctrl_1_slices_collect_obj_other_field")
+func ctrl_1_slices_collect_obj_other_field() {rt.P("fixture.go:2040:6 ctrl_1_slices_collect_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
@@ -2043,7 +2051,7 @@ func ctrl_1_slices_collect_obj_other_field() {rt.P("fixture.go:2032:6 ctrl_1_sli
 	sinkString(r)
 }
 
-func flow_maps_clone_obj() {rt.P("fixture.go:2046:6 flow_maps_clone_obj")
+func flow_maps_clone_obj() {rt.P("fixture.go:2054:6 flow_maps_clone_obj")
 	s := sourceString()
 	type T struct {
 		f string
@@ -2056,7 +2064,7 @@ func flow_maps_clone_obj() {rt.P("fixture.go:2046:6 flow_maps_clone_obj")
 	sinkString(r)
 }
 
-func ctrl_1_maps_clone_obj() {rt.P("fixture.go:2059:6 ctrl_1_maps_clone_obj")
+func ctrl_1_maps_clone_obj() {rt.P("fixture.go:2067:6 ctrl_1_maps_clone_obj")
 	s := "c10"
 	type T struct {
 		f string
@@ -2069,7 +2077,7 @@ func ctrl_1_maps_clone_obj() {rt.P("fixture.go:2059:6 ctrl_1_maps_clone_obj")
 	sinkString(r)
 }
 
-func flow_maps_clone_obj_other_field() {rt.P("fixture.go:2072:6 flow_maps_clone_obj_other_field")
+func flow_maps_clone_obj_other_field() {rt.P("fixture.go:2080:6 flow_maps_clone_obj_other_field")
 	s := sourceString()
 	type T struct {
 		f string
@@ -2082,7 +2090,7 @@ func flow_maps_clone_obj_other_field() {rt.P("fixture.go:2072:6 flow_maps_clone_
 	sinkString(r)
 }
 
-func ctrl_1_maps_clone_obj_other_field() {rt.P("fixture.go:2085:6 ctrl_1_maps_clone_obj_other_field")
+func ctrl_1_maps_clone_obj_other_field() {rt.P("fixture.go:2093:6 ctrl_1_maps_clone_obj_other_field")
 	s := "c10"
 	type T struct {
 		f string
