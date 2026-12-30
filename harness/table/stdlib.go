@@ -59,8 +59,8 @@ func LoadStdlib(path, kind string) ([]Meaning, error) {
 }
 
 // StdImplicitCalls are the `implicit_calls` of the entries of a stdlib table, by row: the implicit-call kinds that the entry's call makes
-// (`std-callback` for a closure that std calls, `range-func` for a loop over an iterator). An implicit call that a run observes and no listed
-// kind claims fails the take; a listed kind that is not observed is allowed. The field is read here and not by Meaning, whose file the Rust
+// (`std-callback` for a closure that std calls, `range-func` for a loop over an iterator). The take fails on a listed kind that is not
+// observed, and on an implicit call that a run observes and no listed kind claims. The field is read here and not by Meaning, whose file the Rust
 // input hash covers (a new field there would move the hash of every Rust fixture).
 func StdImplicitCalls(path string, ms []Meaning) (map[string][]string, error) {
 	plain, kinds, _, err := splitExtras(path)
