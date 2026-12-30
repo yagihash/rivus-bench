@@ -877,7 +877,7 @@ Go and Rust have no `Stream` in their standard library, so they have no cells fo
 
 - **The dependency.** It is the module `example.invalid/rbhostdep` v1.0.0, written for this repository, one package for each form (`funcopt`, `methodopt`, `erropt`, `wrapopt`). It is committed in a Go module cache under `harness/rt/go-modcache/`, outside `axes/go`, so that a tool reads it as a dependency and not as the program's own code. `axes/go/_meta.json` has `mod_cache`: `{"dir": "harness/rt/go-modcache", "modules": [{"axes": ["options"], "module": "example.invalid/rbhostdep", "version": "v1.0.0"}, {"axes": ["dep"], "module": "example.invalid/rbcalldep", "version": "v1.0.0"}, {"axes": ["depfield"], "module": "example.invalid/rbstoredep", "version": "v1.0.0"}]}`, the cache directory relative to the repository root and, for each dependency in it that an axis imports, the axes whose fixtures need it.
 - **A second dependency.** The cache also has the module `example.invalid/rbcalldep` v1.0.0, written for this repository: `flight.Group.Do(key, fn)`, which keeps what `fn` returns in a call record behind a pointer and returns it from there, and `lane.RunInt(fn)` and `lane.RunString(fn)`, which call `fn` and return its result. The `dep` axis uses it: `dep--do` and `dep--run` import it, and `dep--do-own` and `dep--run-own` require it in their `go.mod` and do not import it.
-- **A third dependency.** The cache also has the module `example.invalid/rbstoredep` v1.0.0, written for this repository: a client that keeps an address and a name in a deep field, one package for each variant of the `depfield` axis (`set3`, `set4`, `set5`, `new3`, `new4`, `new5`), each with its types and functions once for `int` and once for `string` (`ClientInt`, `ClientString`).
+- **A third dependency.** The cache also has the module `example.invalid/rbstoredep` v1.0.0, written for this repository: a client that keeps an address and a name in a deep field, one package for each variant of the `depfield` axis (`set3`, `set4`, `set5`, `new3`, `new4`, `new5`, `list`, `conn`, `chain30`, `list30`, `twopaths`), each with its types and functions once for `int` and once for `string` (`ClientInt`, `ClientString`).
 - **The fixtures are modules.** Each `axes/go/fixtures/options--*`, `dep--*` and `depfield--*` has its own `go.mod` and `go.sum`, with the root module (the runtime) by `replace`. The root module does not require the dependency. So `go build ./...` and `go vet ./...` of the root do not cover these fixtures (CI's `axes-programs-go` steps vet each and build it in the take).
 - **What a user sets.** `GOMODCACHE`, to the absolute path of the cache, and nothing else; no network is needed. From the repository root: `GOMODCACHE="$PWD/harness/rt/go-modcache" go -C axes/go/fixtures/options--func-const list -deps .`. An analysis of a fixture that imports a dependency needs the variable when it runs; of the `dep` fixtures, those are `do` and `run`, and every `depfield` fixture imports one. The cache has no zip file, so `go mod download` does not work in these modules; nothing needs it.
 - **A change of the dependency.** No go command writes it: edit the sources in the cache, then put the new hash into `.ziphash` (a test of `harness/axes` prints it) and run `harness gen-axes -lang go`, which writes the `go.sum` files from it.
@@ -993,7 +993,7 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `director` | the `Director` of an `httputil.ReverseProxy` sets `req.URL.Host = s`; `ServeHTTP` | `req.URL.RawQuery = s` | |
 | `proxy-rewrite` | the `Rewrite` of an `httputil.ReverseProxy` sets `pr.Out.URL.Host = s`; `ServeHTTP` | `pr.Out.URL.RawQuery = s` | `pr.Out.URL.Host = k` |
 
-**`depfield` (Go).** The program gives a dependency (`example.invalid/rbstoredep`, above) an address and a name, the dependency keeps them in a deep field, and another method of it reads the address back and returns it: does a value pass through a deep field inside a dependency? The sink is in the program, with the call of the reader. The axis has both types. The variant is `<how>-<N>`: `N` counts the fields after the receiver, as `depth`'s `fld-N` does (`c.cfg.net.addr` is 3), and `how` is how the field is filled: `set` assigns it in a method, `Configure`, of an empty client; `new` builds it by a composite literal in the constructor. `s` comes from the source and `k` is a constant. In `set-N` the flow makes two clients, `c` and `c2`, calls `c.Configure(s, k)` and `c2.Configure(k, k)`, and sinks `c.Addr()`; in `new-N` it is `c := New(s, k)` and `c2 := New(k, k)`, with the `_, _ = c, c2` that Go asks for since each function reads one of them:
+**`depfield` (Go).** The program gives a dependency (`example.invalid/rbstoredep`, above) an address and a name, the dependency keeps them in a deep field, and another method of it reads the address back and returns it: does a value pass through a deep field inside a dependency? The sink is in the program, with the call of the reader. The axis has both types. Six variants are `<how>-<N>`: `N` counts the fields after the receiver, as `depth`'s `fld-N` does (`c.cfg.net.addr` is 3), and `how` is how the field is filled: `set` assigns it in a method, `Configure`, of an empty client; `new` builds it by a composite literal in the constructor. `s` comes from the source and `k` is a constant. In `set-N` the flow makes two clients, `c` and `c2`, calls `c.Configure(s, k)` and `c2.Configure(k, k)`, and sinks `c.Addr()`; in `new-N` it is `c := New(s, k)` and `c2 := New(k, k)`, with the `_, _ = c, c2` that Go asks for since each function reads one of them:
 
 | Variant | The path of the field | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1003,6 +1003,18 @@ Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with th
 | `new-3` | `c.cfg.net.addr` | `c := New(s, k)`, reads `c.Addr()` | `c := New(k, s)` | reads `c2.Addr()` |
 | `new-4` | `c.cfg.tr.net.addr` | as `new-3` | as `new-3` | as `new-3` |
 | `new-5` | `c.opts.cfg.tr.net.addr` | as `new-3` | as `new-3` | as `new-3` |
+
+The five other variants keep the address a longer or wider way. Each makes `c` and `c2` (`c2` gets `k` for both values), the flow sinks `c.Addr()`, and the second control reads `c2.Addr()`:
+
+| Variant | How the dependency keeps the address | Flow | Control | Second control |
+|---|---|---|---|---|
+| `list` | `Configure` appends `peer{net: netw{addr, name}}` to `c.peers`; `Addr` returns `c.peers[0].net.addr` | `c.Configure(s, k)`, reads `c.Addr()` | `c.Configure(k, s)` | reads `c2.Addr()` |
+| `conn` | `Open(cfg)` keeps the whole `Config{Net: Net{Addr, Name}}` that the program fills; `Prepare` does `c.conn.dial.addr = c.cfg.Net.Addr`; `Addr` returns that | `c := Open(Config{Net{Addr: s, Name: k}})`, `c.Prepare()`, reads `c.Addr()` | `Net{Addr: k, Name: s}` | reads `c2.Addr()` |
+| `chain-30` | `Configure` sets the first of 30 fields; `Prepare` hands it on, `c.f02 = c.f01` to `c.f30 = c.f29`; `Addr` returns `c.f30`. The name is in a field of its own | `c.Configure(s, k)`, `c.Prepare()`, reads `c.Addr()` | `c.Configure(k, s)` | reads `c2.Addr()` |
+| `list-30` | a struct of 30 fields: `Configure` puts the address in the 17th and the name in the 18th; `Addr` builds a slice of all 30 in order and returns element 16 | as `list` | as `list` | as `list` |
+| `two-paths` | `Configure` sets `c.cfg.net.addr`, and also hands `addr` through six helper methods and fields that end in a second assignment of the same field | as `list` | as `list` | as `list` |
+
+In `two-paths` the value arrives by two paths, and the run cannot tell which of them carried it: the row says only that it arrives.
 
 No row is a call into the dependency (§3), and the variants have no `implicit_calls`. Only Go has a table; Dart and Rust have no cells for `depfield`, and it is not `n/a`.
 
@@ -1160,9 +1172,9 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `chan` | 5 | — | 5 |
 | `origin` | 39 | 8 | 7 |
 | `fnval` | 3 | — | — |
-| `depfield` | 6 | — | — |
-| cells | 374 | 290 | 270 |
-| fixtures | 338 | 272 | 251 |
+| `depfield` | 11 | — | — |
+| cells | 379 | 290 | 270 |
+| fixtures | 343 | 272 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
