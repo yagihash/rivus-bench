@@ -677,11 +677,12 @@ func depVariants() []string {
 }
 
 // requestVariants are the ways the host of an HTTP request is set before it is sent, Go only: after the request is made, on the request
-// that is then given to a client (rewrite); in the url.URL literal that a request is then made with (literal); and in the Director of a
-// reverse proxy (director). The sink is the host that the RoundTripper of the fixture saw, so nothing goes to the network. The control puts
-// the source in the query, which does not decide where the request goes.
+// that is then given to a client (rewrite); in the url.URL literal that a request is then made with (literal); and in the Director
+// (director) or the Rewrite (proxy-rewrite) of a reverse proxy. The sink is the host that the RoundTripper of the fixture saw, so nothing
+// goes to the network. The control puts the source in the query, which does not decide where the request goes; the second control, which
+// only proxy-rewrite has, sets a fixed host while the source is in a variable beside it.
 func requestVariants() []string {
-	return []string{"rewrite", "literal", "director"}
+	return []string{"rewrite", "literal", "director", "proxy-rewrite"}
 }
 
 // chanVariants are the ways a value comes back over a channel, Go and Rust (Dart has no channel; stream is its axis): the channel for the
