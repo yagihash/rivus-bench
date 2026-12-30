@@ -680,7 +680,12 @@ func chanVariants() []string {
 // wraps the result (method-wrap); a field assigned after the build (late-field); and functional options of the program, whose option holds
 // the object (opts). In the copy-* variants a struct that another function made is copied, and the copy shares what its pointer field
 // points to: the copy in the same function (local), one returned by a function (ret), a function that copies the pointer field from one
-// struct to another (field), and, as the other side of the local copy, a write to the copy's own field (direct).
+// struct to another (field), and, as the other side of the local copy, a write to the copy's own field (direct). In the val-* and via-*
+// variants the object is held by an implementation of an interface, and the write is a method call through the interface: the struct goes
+// into the interface as a value, in the same function (val-local), as an argument (val-arg) or as a constructor's result (val-ctor); or the
+// interface value first goes through a closure, a channel, a setter or a constructor of a holder (via-<way>), each with a pointer
+// implementation (ptr) and a value one (val).
 func originVariants() []string {
-	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct"}
+	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct",
+		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val"}
 }

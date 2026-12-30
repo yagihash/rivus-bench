@@ -1015,7 +1015,7 @@ In the `ctor-*` variants the object goes into another one through a function tha
 | `ctor-val-addr` | the value that `mkA` returns is returned by its address: `return &a` | as above | `sink(o2.a)` | `= k` |
 | `ctor-ret-val` | the outer function returns a value: `B{a.o}` of `newA` | as above | `sink(o2.a)` | `= k` |
 | `ctor-method-wrap` | a method wraps the result: `&W{newA(o)}` | `w.a.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `w.a.o.a = k` |
-| `ctor-late-field` | the field is assigned after the build: `b := &B{}; b.o = newA(o).o` | as above | `sink(o2.a)` | `= k` |
+| `ctor-late-field` | the field is assigned after the build: `b := &B{}; b.o = newA(o).o` | `b.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
 | `ctor-opts` | functional options of the program: `with(o)` returns a `func(*A)` that sets `a.o = o`, and `build` calls each option on a new `A` | `build(with(o)).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
 
 In the `copy-*` variants a struct is copied, and the copy shares what its pointer field points to: does a write through the copy reach the original? The original is the struct that is copied, so these functions start differently: `type U struct { a T }`, `type Q struct { u *U; n T }`, `func newQ() *Q { return &Q{u: &U{a: k2}, n: k2} }`, then `q := newQ()`, `q2 := newQ()`, `s, k`, the copy, the write and the read. The first control of the first three reads `q2`, which is not copied:
@@ -1026,6 +1026,23 @@ In the `copy-*` variants a struct is copied, and the copy shares what its pointe
 | `copy-ret` | a function returns the copy: `a := shallow(q)`, which does `a := new(Q); *a = *q; return a` | as above | `sink(q2.u.a)` | `= k` |
 | `copy-field` | a function copies the pointer field: `a := &Q{}; set(a, q)`, which does `a.u = q.u` | as above | `sink(q2.u.a)` | `= k` |
 | `copy-direct` | as `copy-local`; the write is to the copy's own field, which the original does not share | `a.n = s`; `sink(a.n)` | `sink(q.n)` | `a.n = k` |
+
+In the `val-*` and `via-*` variants an implementation of `type P interface { Put(T) }` holds the object, and the write is a method call through the interface. `type V struct { o *obj }` implements it with a pointer receiver and `type VV struct { o *obj }` with a value receiver, each with `Put(s T) { v.o.a = s }`; a fixture declares only the one that it uses. The write is `p.Put(s)` unless the row says otherwise, the second control passes `k` in place of `s`, and every one of these functions ends with `sink(o.a)`, the first control with `sink(o2.a)`. In `val-*` the struct `VV` goes into the interface as a value:
+
+| Variant | How the other name is made | Flow | Control | Second control |
+|---|---|---|---|---|
+| `val-local` | in the same function: `var p P = VV{o}` | `p.Put(s)`; `sink(o.a)` | `sink(o2.a)` | `p.Put(k)` |
+| `val-arg` | as an argument of `func put(p P, s T) { p.Put(s) }` | `put(VV{o}, s)`; `sink(o.a)` | `sink(o2.a)` | `put(VV{o}, k)` |
+| `val-ctor` | as the result of a constructor, `func newP(o *obj) P { return VV{o} }` | `newP(o).Put(s)`; `sink(o.a)` | `sink(o2.a)` | `newP(o).Put(k)` |
+
+In `via-*` the interface value goes through another place before the call. Each has two variants that differ in nothing else: `-ptr` starts with `var p P = &V{o}` and `-val` with `var p P = VV{o}`.
+
+| Variant | The other place | Flow | Control | Second control |
+|---|---|---|---|---|
+| `via-closure-ptr`, `via-closure-val` | a closure captures it: `f := func(s T) { p.Put(s) }` | `f(s)`; `sink(o.a)` | `sink(o2.a)` | `f(k)` |
+| `via-chan-ptr`, `via-chan-val` | a channel: `c := make(chan P, 1); c <- p` | `(<-c).Put(s)`; `sink(o.a)` | `sink(o2.a)` | `(<-c).Put(k)` |
+| `via-set-ptr`, `via-set-val` | a setter of `type H struct { p P }`: `b := &H{}; b.set(p)` (`alias--set-field` has the setter with a concrete pointer) | `b.p.Put(s)`; `sink(o.a)` | `sink(o2.a)` | `b.p.Put(k)` |
+| `via-ctor-ptr`, `via-ctor-val` | a constructor of the holder: `func newH(p P) *H { return &H{p} }` | `newH(p).p.Put(s)`; `sink(o.a)` | `sink(o2.a)` | `newH(p).p.Put(k)` |
 
 The variants make no implicit call. The axis is Go only: Dart and Rust have no table yet, so they have no cells, and it is not `n/a`.
 
@@ -1060,9 +1077,9 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 3 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 13 | — | — |
-| cells | 337 | 282 | 263 |
-| fixtures | 301 | 264 | 244 |
+| `origin` | 24 | — | — |
+| cells | 348 | 282 | 263 |
+| fixtures | 312 | 264 | 244 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
