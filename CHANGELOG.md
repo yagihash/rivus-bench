@@ -1,5 +1,24 @@
 # Changelog
 
+## [v0.77.0](https://github.com/yagihash/rivus-bench/compare/v0.76.0...v0.77.0) - 2026-12-31
+
+### Features
+- feat(axes): closure that reads one field of a captured object (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1229
+- feat(axes): origin, an object put into or out of a container (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1230
+- feat(axes): field, getters behind an abstract or dynamic receiver (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1231
+- feat(axes): origin, a write through the values of a map (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1232
+- feat(axes): origin, an interface element appended, searched, or of two types (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1236
+- feat(axes): index, an element read through a wider static type (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1237
+- feat(axes): interp, an object written into a string and split again (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1238
+### Bug Fixes
+- fix(axes): the closures that read a captured object are arrows (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1233
+- fix(harness): a flow check that runs past its time limit says so by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1235
+### Dependencies
+- chore(deps): update Rust to 1.101.0 and take its truth again by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1234
+### Other changes
+- docs: SPEC §11 says what is special in the new mapkey and type variants by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1226
+- chore: Renovate lists new toolchains on the dashboard and opens no pull request by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1227
+
 ## [v0.76.0](https://github.com/yagihash/rivus-bench/compare/v0.75.0...v0.76.0) - 2026-12-31
 
 ### Features
