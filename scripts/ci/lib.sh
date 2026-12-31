@@ -45,7 +45,7 @@
 # Toolchains. Pinned versions live in the repo (go.mod, the sdk pin in ci.yml and pubspec.yaml, rust-toolchain.toml, which also lists
 # `rust-docs` in `components` since the runner's profile may be minimal). renovate opens no pull request for a toolchain: it lists a new Go,
 # Rust or Dart SDK (grouped with `analyzer`) on the dependency dashboard (renovate.json), and a task moves the pin and takes the truth again
-# in one pull request. That pull request is the event that
+# in one pull request (the exception: a security update skips the dashboard approval and can still open one). That pull request is the event that
 # makes check-grammar fail: the lister output changes, the table lacks a row. To also notice before a bump, a scheduled workflow (weekly,
 # latest-stable.yml, on `schedule` and `workflow_dispatch`) runs the lister against the latest stable toolchain and fails when the list
 # differs; it writes nothing and opens nothing: a failed run is the signal.
