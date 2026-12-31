@@ -32,9 +32,21 @@
   ],
   "packageRules": [
     {
-      "description": "The Dart kind list follows the analyzer version, so the SDK and analyzer move together (docs/SPEC.md §6).",
+      "description": "The Dart kind list follows the analyzer version, so the SDK and analyzer move together (docs/SPEC.md §6). They wait on the dependency dashboard: every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
       "matchPackageNames": ["dart", "analyzer"],
-      "groupName": "dart sdk and analyzer"
+      "groupName": "dart sdk and analyzer",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Rust of rust-toolchain.toml waits on the dependency dashboard: every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
+      "matchManagers": ["rust-toolchain"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "The go and toolchain lines of go.mod (not the modules) wait on the dependency dashboard: every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["golang", "toolchain"],
+      "dependencyDashboardApproval": true
     },
     {
       "description": "The SDK range and pub ranges other than analyzer (see the next rule) are kept on purpose (users run the Dart fixtures with their own SDK), so update only the lock file.",
@@ -42,7 +54,7 @@
       "rangeStrategy": "update-lockfile"
     },
     {
-      "description": "Only the dev-time tool grammar/dart uses analyzer, and its updates must keep coming as PRs in the \"dart sdk and analyzer\" group (Renovate reads no locked version for pub, so update-lockfile skips in-range releases); the SDK ranges stay.",
+      "description": "Only the dev-time tool grammar/dart uses analyzer, and its updates must stay listed in the \"dart sdk and analyzer\" group (Renovate reads no locked version for pub, so update-lockfile skips in-range releases); the SDK ranges stay.",
       "matchManagers": ["pub"],
       "matchPackageNames": ["analyzer"],
       "rangeStrategy": "bump"

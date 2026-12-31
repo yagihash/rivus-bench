@@ -17,8 +17,8 @@
 // version: `dart pub` resolves a version that supports the SDK, and pubspec.lock is committed, so the list
 // changes only when someone bumps it; a bump of either changes kinds.txt. A new SDK that adds syntax is
 // noticed when the analyzer is bumped, not when the SDK is (renovate groups the SDK and the analyzer in one
-// pull request). Alternatives without the dependency were worse: dart analyze / dart format do not print the
-// AST; the language specification's grammar is not the toolchain and is third-party text; a hand-written
+// dependency dashboard entry). Alternatives without the dependency were worse: dart analyze / dart format do
+// not print the AST; the language specification's grammar is not the toolchain and is third-party text; a hand-written
 // list breaks the principle that the toolchain is the source of the kind names.
 //
 // Splits (the table records each, harness/table): ForStatement / ForElement by ForParts (for(;;), for-in, for
