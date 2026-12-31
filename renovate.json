@@ -32,18 +32,18 @@
   ],
   "packageRules": [
     {
-      "description": "The Dart kind list follows the analyzer version, so the SDK and analyzer move together (docs/SPEC.md §6). They wait on the dependency dashboard: every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
+      "description": "The Dart kind list follows the analyzer version, so the SDK and analyzer move together (docs/SPEC.md §6). They wait on the dependency dashboard (a security update skips that): every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
       "matchPackageNames": ["dart", "analyzer"],
       "groupName": "dart sdk and analyzer",
       "dependencyDashboardApproval": true
     },
     {
-      "description": "Rust of rust-toolchain.toml waits on the dependency dashboard: every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
+      "description": "Rust of rust-toolchain.toml waits on the dependency dashboard (a security update skips that): every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
       "matchManagers": ["rust-toolchain"],
       "dependencyDashboardApproval": true
     },
     {
-      "description": "The go and toolchain lines of go.mod (not the modules) wait on the dependency dashboard: every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
+      "description": "The go and toolchain lines of go.mod (not the modules) wait on the dependency dashboard (a security update skips that): every _meta.json records the toolchain, so a task moves the pin and takes the truth again in the same pull request.",
       "matchManagers": ["gomod"],
       "matchDepTypes": ["golang", "toolchain"],
       "dependencyDashboardApproval": true
