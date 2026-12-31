@@ -816,6 +816,11 @@ func chanVariants() []string {
 // each element that writes, and reads the object by its first name. The list holds a wrapper of the object, added by the method
 // that registers it (wrap), stored over the one entry that it has (wrap-set) or added by a second method that the first one calls
 // (wrap-2), or it holds the object itself (plain). The control reads a second object, which is not registered.
+//
+// In the put-* and get-* variants the object goes into a container, or comes out of one, inside a function, and the program writes
+// through what the container holds: a function sends it on a channel (put-chan) or stores it in a slice (put-slice), or returns what
+// it receives from a channel (get-chan). pair-list, unlike the other pair-*, has one object in a field and in a list of the result;
+// the program writes through the list element and reads through the field, and the control writes to the other element.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -828,7 +833,8 @@ func originVariants() []string {
 		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
 		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface",
 		"pair-plain", "pair-wrap", "pair-outer",
-		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2"}
+		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
+		"put-chan", "put-slice", "get-chan", "pair-list"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
