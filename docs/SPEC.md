@@ -737,7 +737,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it; `index` also has three variants that only Dart has: `mapkey-invert`, `mapkey-entries` and `mapkey-list`), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries` and `mapkey-list`. `closure` has `cap-field`, `cap-two` and `cap-object`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -779,6 +779,16 @@ The `overwrite` axis has, besides `local`, `call` and `ref`, five variants for a
 The `branch` axis has three `fail-<way>` variants for a result with a success and a failure value: a function returns a failure that carries the source in its message (`fail-lib`: wrapped by a library, `fmt.Errorf`, `io::Error::new`, `Exception`; `fail-new`: `errors.New`, a `Box<dyn Error>` made from a `String`, a class of our own) or a success value that does not, and the caller passes the failure up (Go `if err != nil { return }`, Rust `?`, Dart a throw that is not caught). The flow sinks the message (read back into the source's type), the control the success value. `fail-ok` is the other pair: the success value carries the source, and the control sinks the success value of a call that got a constant.
 
 The `closure` axis has, besides the closures that return a captured value, ten `write-<where>-<how>` variants for a closure that writes a field of an object outside of it, which the caller reads after the call. The value goes in as the closure's argument. `where` is `self` (a field of the method's receiver; the closure is made in a method) or `obj` (a field of an object the function got as a parameter). `how` is `direct` (called where it was made), `arg` (passed to another function, which calls it), `ret` (returned by a function, and called by its caller), `field` (stored in a holder's field and called through it) or `list` (called out of a list). A control reads another field or another object, or calls a sister function that makes the closure and does not call it (`write-self-ret`, `write-obj-direct`, `write-obj-field`). In Go and Rust the two `ret` variants bind the returned closure to a local before they call it (`f := setter(o)`, then `f(x)`), so the direct call of the result, `setter(o)(x)`, is not covered in those languages; Dart's `ret` variants call it directly. The nearest `alias` variants are `new-closure` and `new-closure-check`, where the object written through the closure is a local of the function that made the closure. Two more variants, `pair-ret` and `pair-struct`, have a function that returns two closures over one variable, `set`, which writes it, and `get`, which reads it: as two results (Dart: a record; Rust: a tuple) or in the fields of a struct or an object. The function is called twice, so each pair has a variable of its own (Rust: `Rc<RefCell<_>>`); the flow writes the source through the first pair and a constant through the second and reads through the first, and the control reads through the second.
+
+Three variants, `cap-<shape>` (Dart only; Go and Rust have no cells, and they are not `n/a`), have a closure that captures an object of which only one field holds the source. Every body has `s` from the source, a constant `k` and `final r = Rec(s, k);`, where `class Rec` has the final fields `data` and `tenant`, in that order. The closures have block bodies. These three have two controls (`ctrl` and `ctrl2`); the other variants of `closure` have one.
+
+| Variant | Closures | Flow | Control (`ctrl`) | Second control (`ctrl2`) |
+|---|---|---|---|---|
+| `cap-field` | `f` returns `r.data` | `f()` | `r = Rec(k, s)`, so the source is in the other field | `f` returns `r.tenant` |
+| `cap-two` | `f` returns `r.data` and `g` returns `r.tenant` | `f()` | `g()` | `r = Rec(k, s)` |
+| `cap-object` | `f` returns `r`, the whole object | `f().data` | `f().tenant` | `r = Rec(k, s)` |
+
+In `combo--elem-field-cap-field` the closure is in a field of a list element; in `closure--pair-struct` the closures are over one variable, not an object's fields.
 
 Each G28 axis is one mechanism per fixture: a fixture passes through exactly one imprecision mechanism unless its variant name says it combines several, so a fix of that mechanism shows in its own rows.
 
@@ -1263,7 +1273,7 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `alloc` | 2 | 2 | 2 |
 | `overwrite` | 8 | 8 | 8 |
 | `branch` | 9 | 9 | 9 |
-| `closure` | 19 | 19 | 19 |
+| `closure` | 19 | 22 | 19 |
 | `depth` | 31 | 31 | 31 |
 | `combo` | 20 | 20 | 20 |
 | `lookup` | 9 | 9 | 9 |
@@ -1286,8 +1296,8 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `origin` | 70 | 17 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 415 | 302 | 270 |
-| fixtures | 379 | 284 | 251 |
+| cells | 415 | 305 | 270 |
+| fixtures | 379 | 287 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
