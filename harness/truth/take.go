@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -56,7 +57,16 @@ type driverOut struct {
 }
 
 // driveTimeout bounds one driver process, so a hanging fixture fails fast instead of waiting for the job limit.
-const driveTimeout = 60 * time.Second
+// It is a variable only for the test of the message.
+var driveTimeout = 60 * time.Second
+
+// limitErr names the limit in the error of a driver process run under ctx, when ctx's deadline is what ended it.
+func limitErr(ctx context.Context, err error) error {
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return fmt.Errorf("timed out after %s: %w", driveTimeout, err)
+	}
+	return err
+}
 
 func drive(bin string, args ...string) ([]rt.Run, error) {
 	var stdout, stderr bytes.Buffer
@@ -65,10 +75,7 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		if ctx.Err() != nil {
-			err = fmt.Errorf("timed out after %s: %w", driveTimeout, err)
-		}
-		return nil, fmt.Errorf("driver %v: %w: %s", args, err, strings.TrimSpace(stderr.String()))
+		return nil, fmt.Errorf("driver %v: %w: %s", args, limitErr(ctx, err), strings.TrimSpace(stderr.String()))
 	}
 	var o driverOut
 	// The driver's document is its last line; a fixture that prints (`println!` of a Rust trap) writes lines before it.

@@ -161,7 +161,7 @@ func goFlowsEnv(bin string, sources []int, only string, env []string) (FlowObs, 
 	}
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, nil, fmt.Errorf("flow check: %w: %s", limitErr(ctx, err), strings.TrimSpace(stderr.String()))
 	}
 	var o struct {
 		Flows   FlowObs    `json:"flows"`

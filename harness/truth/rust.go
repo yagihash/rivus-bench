@@ -655,7 +655,7 @@ func rustFlowsCalls(bin string, sources []int, only string, calls bool) (FlowObs
 	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, nil, nil, fmt.Errorf("flow check: %w: %s", limitErr(ctx, err), strings.TrimSpace(stderr.String()))
 	}
 	var o struct {
 		Flows   FlowObs              `json:"flows"`
