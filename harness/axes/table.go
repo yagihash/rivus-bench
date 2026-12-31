@@ -34,7 +34,7 @@ var Plan = []PlanAxis{
 	{Axis: "alloc", Variants: []string{"local", "call"}},
 	{Axis: "overwrite", Variants: []string{"local", "call", "ref", "fmt-cond", "fmt-copy", "fn-cond", "len-cond", "noref-cond"}},
 	{Axis: "branch", Variants: branchVariants()},
-	{Axis: "closure", Variants: closureVariants()},
+	{Axis: "closure", Variants: closureVariants(), Only: closureOnly()},
 	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "combo", Variants: comboVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "lookup", Variants: lookupVariants(), Langs: []string{"go", "dart", "rust"}},
@@ -223,10 +223,21 @@ func fieldVariants() []string {
 // The pair-* variants have a function that returns two closures over one variable of its own, set writes it and get reads it: as two
 // results (pair-ret) or in the fields of a struct or an object (pair-struct). It is called twice; the flow writes the source through the
 // first pair and reads through it, and the control reads through the second.
+//
+// The cap-* variants have a closure that captures an object of which only one field holds the source: it returns one field (field), one of
+// two closures over the object is called (two), or it returns the whole object and the caller reads a field (object). The controls read the
+// other field or call the other closure, and the second control changes what the first does not: the closure's field or the object's
+// arguments. Dart only (closureOnly).
 func closureVariants() []string {
 	return []string{"local", "call", "chain-2", "chain-3", "chain-5", "chain-fn-3", "chain-local-3",
 		"write-self-direct", "write-self-arg", "write-self-ret", "write-self-field", "write-self-list",
-		"write-obj-direct", "write-obj-arg", "write-obj-ret", "write-obj-field", "write-obj-list", "pair-ret", "pair-struct"}
+		"write-obj-direct", "write-obj-arg", "write-obj-ret", "write-obj-field", "write-obj-list", "pair-ret", "pair-struct",
+		"cap-field", "cap-two", "cap-object"}
+}
+
+// closureOnly names the languages of the closure variants that not every language of the axis has.
+func closureOnly() map[string][]string {
+	return map[string][]string{"cap-field": {"dart"}, "cap-two": {"dart"}, "cap-object": {"dart"}}
 }
 
 // depthVariants are the variants of the depth axis: the field chains of depth 1 to 5, a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g

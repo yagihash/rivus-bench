@@ -112,6 +112,27 @@
       "decls": ["class Pair{N} {", "  final void Function({T}) set;", "  final {T} Function() get;", "", "  Pair{N}(this.set, this.get);", "}", "", "Pair{N} mk{N}() {", "  @@PROBE mk{N}|mk{N}@@", "  late {T} v;", "  final set = ({T} x) {", "    @@PROBE func-lit|({T} x)@@", "    v = x;", "  };", "  final get = () {", "    @@PROBE func-lit|()@@", "    return v;", "  };", "  return Pair{N}(set, get);", "}"],
       "flow": ["final a = mk{N}();", "final b = mk{N}();", "a.set({SRC});", "b.set({K});", "{SINK}(a.get());"],
       "ctrl": ["final a = mk{N}();", "final b = mk{N}();", "a.set({SRC});", "b.set({K});", "{SINK}(b.get());"]
+    },
+    {
+      "name": "cap-field",
+      "decls": ["class Rec{N} {", "  final {T} data;", "  final {T} tenant;", "  Rec{N}(this.data, this.tenant);", "}"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "{SINK}(f());"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "{SINK}(f());"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.tenant;", "};", "{SINK}(f());"]
+    },
+    {
+      "name": "cap-two",
+      "decls": ["class Rec{N} {", "  final {T} data;", "  final {T} tenant;", "  Rec{N}(this.data, this.tenant);", "}"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return r.tenant;", "};", "{SINK}(f());"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return r.tenant;", "};", "{SINK}(g());"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return r.tenant;", "};", "{SINK}(f());"]
+    },
+    {
+      "name": "cap-object",
+      "decls": ["class Rec{N} {", "  final {T} data;", "  final {T} tenant;", "  Rec{N}(this.data, this.tenant);", "}"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r;", "};", "{SINK}(f().data);"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r;", "};", "{SINK}(f().tenant);"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r;", "};", "{SINK}(f().data);"]
     }
   ]
 }
