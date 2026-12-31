@@ -1220,7 +1220,7 @@ In the `type-*` variants the pointer goes through named types and structs on its
 | `type-nest-6` | the same six structs deep, `N1` to `N6`, each a value in the next; it differs from `type-nest-2` in the depth only | `put(&N6{N5{N4{N3{N2{N1{&R{o}}}}}}}, s)`; `sink(o.a)` | `sink(o2.a)` | the same with `k` |
 | `type-narrow-2` | a type parameter narrowed twice, to an interface and then to the concrete type: `type obj struct { val T }` (its field is `val`, so the reads are `o.val` and `o2.val`), `func (o *obj) name() string`, `type named interface { name() string }`, `func set[E any](x E, v T) { if n, ok := any(x).(named); ok { if o, ok := n.(*obj); ok { o.val = v } } }`. `alias--set-narrowed` narrows once, straight to the concrete type | `set(o, s)`; `sink(o.val)` | `sink(o2.val)` | `set(o, k)` |
 
-In the `elem-*` variants a function or a method returns an element of a list, the program writes through the result, and the list is where it is read: does the write through the returned element reach the list? `combo--elem-alias-call` goes the other way (it writes through the list and reads through the result), and `alias--ret-get` returns a field, not an element. The write is to a field of the element, except in `elem-iface`, where a method call writes a map entry. These are the Go rows (Dart's are after them). `type E struct { b T }`; every body starts with `s, k`, each list has two elements, each element starts with `k2` (in its field, or in its map), and the control is about the other element; the second writes `k` in place of `s`. `elem-iface` has `type Meta struct { m map[string]T }` with `func (x *Meta) set(key string, v T) { x.m[key] = v }`, `type Node interface { meta() *Meta }`, `type file struct { mt *Meta }` with `func (f *file) meta() *Meta { return f.mt }`, `type ent struct { node Node }` and `type Dir struct { ents []ent }` with `func (d *Dir) open(i int) Node { return d.ents[i].node }`; each file has a map of its own with `"k": k2`, and the chained calls are written in parentheses, as in `self-*`:
+In the `elem-*` variants a function or a method returns an element of a list, the program writes through the result, and the list is where it is read: does the write through the returned element reach the list? `combo--elem-alias-call` goes the other way (it writes through the list and reads through the result), and `alias--ret-get` returns a field, not an element. The write is to a field of the element, except in `elem-iface*`, where a method call writes a map entry. These are the Go rows (Dart's are after them). `type E struct { b T }`; every body starts with `s, k`, each list has two elements, each element starts with `k2` (in its field, or in its map), and the control is about the other element; the second writes `k` in place of `s`. `elem-iface` has `type Meta struct { m map[string]T }` with `func (x *Meta) set(key string, v T) { x.m[key] = v }`, `type Node interface { meta() *Meta }`, `type file struct { mt *Meta }` with `func (f *file) meta() *Meta { return f.mt }`, `type ent struct { node Node }` and `type Dir struct { ents []ent }` with `func (d *Dir) open(i int) Node { return d.ents[i].node }`; each file has a map of its own with `"k": k2`, and the chained calls are written in parentheses, as in `self-*`. In `elem-iface-append`, `-find` and `-impls` an entry has a name too (`type ent struct { name string; node Node }`), and the two are `"a"` and `"b"`:
 
 | Variant | How the element comes back | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1228,6 +1228,9 @@ In the `elem-*` variants a function or a method returns an element of a list, th
 | `elem-ret-addr` | a list of values: `func at(xs []E, i int) *E { return &xs[i] }` | `at(xs, 0).b = s`; `sink(xs[0].b)` | `sink(xs[1].b)` | `at(xs, 0).b = k` |
 | `elem-method-addr` | the list is a field of the receiver: `type L struct { es []E }`, `func (t *L) at(i int) *E { return &t.es[i] }` | `t.at(0).b = s`; `sink(t.es[0].b)` | `sink(t.es[1].b)` | `t.at(0).b = k` |
 | `elem-iface` | the element holds an interface value, and a method is called on what a method of it returns | `((d.open(0)).meta()).set("k", s)`; `sink(((d.open(0)).meta()).m["k"])` | `((d.open(1)).meta()).set("k", s)` | `((d.open(0)).meta()).set("k", k)` |
+| `elem-iface-append` | as `elem-iface`, but appended, not from a literal: `d := &Dir{}`, `d.ents = append(d.ents, ent{"a", n})` and the same for `"b"` with `n2`, two files made in the body | `((d.open(0)).meta()).set("k", s)`; `sink(((d.open(0)).meta()).m["k"])` | `((d.open(1)).meta()).set("k", s)` | `((d.open(0)).meta()).set("k", k)` |
+| `elem-iface-find` | as `elem-iface`, but searched by name: `func (d *Dir) find(name string) Node { for _, e := range d.ents { if e.name == name { return e.node } }; return nil }` | `((d.find("a")).meta()).set("k", s)`; `sink(((d.find("a")).meta()).m["k"])` | `((d.find("b")).meta()).set("k", s)` | `((d.find("a")).meta()).set("k", k)` |
+| `elem-iface-impls` | as `elem-iface`, but of two types: the first element holds a `*file`, the second a `*mem` (`type mem struct { mt *Meta }` with its own `meta()`) | `((d.open(0)).meta()).set("k", s)`; `sink(((d.open(0)).meta()).m["k"])` | `((d.open(1)).meta()).set("k", s)` | `((d.open(0)).meta()).set("k", k)` |
 
 Dart has `elem-ret`, as Go, and `elem-method`, which Go lacks (its elements are values there, so it has `elem-method-addr`). `class E { T b; E(this.b); }`; each list has two elements, both with `k2`; the functions start with `s` and `k`:
 
@@ -1325,11 +1328,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 74 | 19 | 7 |
+| `origin` | 77 | 19 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 419 | 311 | 270 |
-| fixtures | 383 | 293 | 251 |
+| cells | 422 | 311 | 270 |
+| fixtures | 386 | 293 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

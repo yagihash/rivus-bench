@@ -817,6 +817,8 @@ func chanVariants() []string {
 // values and the address of one is returned, of a parameter (ret-addr) or of a field of the receiver (method-addr); or it
 // holds an interface value, and the write is a method call at the end of a chain of calls on it (iface). Dart's elements are
 // references, so it has ret, and a method that returns an element of a field of the receiver (method), with no address taken.
+// Three more differ from iface in one point each, and their entries have a name: the elements are appended (iface-append), the
+// element is searched by its name (iface-find) or the two elements hold two types (iface-impls).
 //
 // In the pair-* variants a function makes one object and puts it into two fields of its result; the program writes through one
 // field and reads through the other. The result is used as it is (plain), returned once more by a second function (wrap), or
@@ -844,7 +846,7 @@ func originVariants() []string {
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
 		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
-		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface",
+		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls",
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
 		"put-chan", "put-slice", "get-chan", "pair-list",
@@ -870,7 +872,7 @@ func originOnly() map[string][]string {
 	for _, v := range []string{"vals-first", "vals-tolist"} {
 		only[v] = []string{"dart"}
 	}
-	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface"} {
+	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls"} {
 		only[v] = []string{"go"}
 	}
 	return only
