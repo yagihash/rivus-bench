@@ -788,7 +788,8 @@ func chanVariants() []string {
 //
 // In the type-* variants a function writes through the pointer after it goes through named types and structs: in a named
 // array type passed by value (array), in a struct that is converted to another named type (conv), or behind an interface
-// two or six structs deep, where the write is a call of its method (nest-2, nest-6).
+// two or six structs deep, where the write is a call of its method (nest-2, nest-6); or a function takes it as a value of
+// its type parameter, narrows it to an interface and then to its concrete type, and writes (narrow-2).
 //
 // In the elem-* variants a function or a method returns an element of a list, the program writes through the result and
 // reads the element through the list, and the control is about the other element: the list holds pointers (ret); it holds
@@ -813,7 +814,7 @@ func originVariants() []string {
 		"pick-branch", "pick-range", "pick-index", "pick-loop",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
-		"type-array", "type-conv", "type-nest-2", "type-nest-6",
+		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
 		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface",
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2"}
