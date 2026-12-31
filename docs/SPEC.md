@@ -737,7 +737,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep` and `stream`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries`, `mapkey-list`, `wide-map`, `wide-list`, `wide-map-of` and `wide-arg`. `closure` has `cap-field`, `cap-two` and `cap-object`. `field` has `iface-abstract-field`, `iface-getter`, `dyn-getter` and `dyn-field`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep`, `stream` and `interp`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries`, `mapkey-list`, `wide-map`, `wide-list`, `wide-map-of` and `wide-arg`. `closure` has `cap-field`, `cap-two` and `cap-object`. `field` has `iface-abstract-field`, `iface-getter`, `dyn-getter` and `dyn-field`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -904,6 +904,17 @@ Go and Rust have the `throwdep` shape too and do not have the axis yet, so they 
 - `bounded`: `first` in a generic function whose element type is a bounded type parameter (`E extends` the class of the object).
 
 Go and Rust have no `Stream` in their standard library, so they have no cells for the axis, and it is not `n/a`.
+
+**`interp` (Dart).** An object that holds a string is written into a string by interpolation, a function of the program takes the string apart, and the piece it returns is read: does the value go through the text that the language or the standard library writes of the object? Both types. `v` is `'a!$s!b'` and `w` is `'a!$k!b'`, where `s` comes from the source and `k` is a constant, so that the piece between the marks, `String one(String x) => x.split('!')[1];`, is the value itself; an `int` is parsed back. The second control writes `v = 'a!$k!b'` in each variant. Unlike the `stringinterpolation` fixtures, what is interpolated holds the value and is not the value itself; unlike `Exception@str` of `stdlib/dart`, no exception carries it.
+
+| variant | the flow | the first control |
+|---|---|---|
+| `list` | `one('${[v]}')` | `one('${[w]}')` |
+| `map` | `one('${{'a': v}}')` | `one('${{'a': w}}')` |
+| `record` | `one('${(a: v, b: 1)}')` | `one('${(a: w, b: 1)}')` |
+| `class` | `one('${It(v, w)}')`, a class with a `toString` of its own that returns its first field (`implicit_calls`: `tostring`), to compare the others with | `one('${It(w, v)}')` |
+
+A list, a map and a record have no `toString` of the program, so only `class` has an implicit call. Go and Rust have no cells for the axis, and it is not `n/a`.
 
 **`options` (Go).** A dependency holds the functional options: its `WithString(s)` (`WithInt`) returns an option that captured the value, its `New(opts ...)` calls the options and stores what they captured, and the program reads it back through a getter, `GetString` (`GetInt`). A tool that does not model what an unread dependency does with an option loses the flow, or reports the control. The variants are `<form>-<shape>`. The form is how the dependency writes an option: `func` (a `func(*Config)`), `method` (a function type with a method, behind an interface), `err` (a `func(*Config) error`) or `wrap` (a `func(*Config)` wrapped in a struct, behind an interface). The shape is how the control differs from the flow:
 
@@ -1328,6 +1339,7 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `throwstd` | — | 5 | — |
 | `throwdep` | — | 3 | — |
 | `stream` | — | 4 | — |
+| `interp` | — | 4 | — |
 | `options` | 14 | — | — |
 | `writer` | 22 | — | — |
 | `defer` | 17 | — | — |
@@ -1340,8 +1352,8 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `origin` | 77 | 19 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 422 | 315 | 270 |
-| fixtures | 386 | 297 | 251 |
+| cells | 422 | 319 | 270 |
+| fixtures | 386 | 301 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
