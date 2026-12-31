@@ -885,7 +885,8 @@ func chanVariants() []string {
 // (first) or each element of a list made of them (tolist), and reads the field by the key. The control reads the other field.
 // In five more the values come back from a function (fn) or a getter (getter) as a lazy view, and the program takes the first of
 // them (first) or each one (for); to compare, a getter returns a list field (getter-list), which is read by the index. Their
-// control reads the other map or holder.
+// control reads the other map or holder. In two more the object is taken out of the values by a method: reduce, whose callback
+// keeps the first of two entries (reduce), or an explicit iterator over one entry (iterator). Their control reads the other map.
 //
 // In the new-* variants a function with no argument makes an object, puts it into a field of a second object and returns the second one,
 // so that nobody but the function names the inner object. The program writes into the map of the inner object through the result and
@@ -906,7 +907,7 @@ func originVariants() []string {
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
 		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "pair-list",
-		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list",
+		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator",
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field"}
 }
 
@@ -926,7 +927,7 @@ func originOnly() map[string][]string {
 	for _, v := range []string{"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2"} {
 		only[v] = []string{"dart"}
 	}
-	for _, v := range []string{"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list"} {
+	for _, v := range []string{"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator"} {
 		only[v] = []string{"dart"}
 	}
 	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread"} {
