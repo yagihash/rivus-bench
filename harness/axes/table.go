@@ -875,6 +875,12 @@ func chanVariants() []string {
 //
 // In the vals-* variants the program writes a field of an object that it reaches through the values of a map, the first of them
 // (first) or each element of a list made of them (tolist), and reads the field by the key. The control reads the other field.
+//
+// In the new-* variants a function with no argument makes an object, puts it into a field of a second object and returns the second one,
+// so that nobody but the function names the inner object. The program writes into the map of the inner object through the result and
+// reads the same path again. The field has an interface type (iface-field), is also read by a method (iface-getter) or is a list that a
+// method indexes (iface-elem), and, to compare, is a pointer (ptr-field). The control writes through a second result, and the second
+// control writes to the other field or element of the same result.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -889,7 +895,8 @@ func originVariants() []string {
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
 		"put-chan", "put-slice", "get-chan", "pair-list",
-		"vals-first", "vals-tolist"}
+		"vals-first", "vals-tolist",
+		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
