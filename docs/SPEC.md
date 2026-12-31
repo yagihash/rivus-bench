@@ -1117,7 +1117,7 @@ No row is a call into the dependency (§3). The call of `report` is one `dep-cal
 
 The order of the goroutines and the threads is forced. In Go, `of-chan` gives `a` and `b` room for one value and waits until the worker has sent; `param` and `field` receive each result right after its own `go` statement, keep both and send one to the sink (two `go` statements in a row, before any receive, are not covered: the take cannot attribute them); in Rust the threads are joined. `reply`, `of-chan`, `param` and `field` list the kind of the start of the worker (`go`, `thread-spawn`). `select` has no implicit call, and in Rust it is `n/a`: std has no select over channels.
 
-**`origin` (Go, Dart, Rust).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names, except `name-iface`, which writes through the second name of a holder and reads the object by its own name, `hold-copy` through the holder of the copy, and `fill-rebind`, below, which reads through the second variable; `pick-loop`, below, walks to the node and reads it by the name it was made with; `ret-both-*`, below, writes through one result of a function and reads through the other; `pair-*`, below, writes through one field and reads through the other (`pair-list` through a list element and a field); `reg-*`, below, writes through the elements of a list that the object is registered in; `vals-*`, below, writes through the values of a map and reads by the key; `new-*`, below, writes and reads through the result of the function that made the object, which has no name in the program): does the write reach the original? The axis has both types. Except in `copy-*`, `name-*`, `fill-*`, `hold-map`, `hold-buf`, `hold-both`, `pick-loop`, `pick-recv`, `ret-both-*`, `elem-*`, `pair-*`, `reg-*`, `vals-*` and `new-*` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)` (`hold-copy`: `sink(c.o.a)`). The first control differs in the last line, which reads `o2.a`, the object that the write does not reach (in `copy-direct` and `hold-copy` it reads the original, and in `fill-rebind` the first object, `o`, so `o2` is unused there); the second differs in the write, which stores `k`.
+**`origin` (Go, Dart, Rust).** An object is made first, another name for it is made somewhere, a value is written through that name, and the program reads it by the first name (`copy-direct` reads it through the copy, and `name-*`, below, through the second of two names, except `name-iface`, which writes through the second name of a holder and reads the object by its own name, `hold-copy` through the holder of the copy, and `fill-rebind`, below, which reads through the second variable; `pick-loop`, below, walks to the node and reads it by the name it was made with; `ret-both-*`, below, writes through one result of a function and reads through the other; `pair-*`, below, writes through one field and reads through the other (`pair-list` through a list element and a field); `reg-*`, below, writes through the elements of a list that the object is registered in; `vals-*`, below, writes through the values of a map and reads by the key; `new-*`, below, writes and reads through the result of the function that made the object, which has no name in the program): does the write reach the original? The axis has both types. Except in `copy-*`, `name-*`, `fill-*`, `hold-map`, `hold-buf`, `hold-both`, `pick-loop`, `pick-recv`, `ret-both-*`, `elem-*`, `pair-*`, `reg-*`, `vals-*`, `new-*`, `put-addr` and `put-sub` (below), every function starts with `o := &obj{a: k2}` and `o2 := &obj{a: k2}`, where `type obj struct{ a T }` (the names carry the type: `objInt`, `AString`), and `s, k`; `s` comes from the source and `k` and `k2` are constants. It then gives `o` another name in the way of the variant, writes `s` through it and ends with `sink(o.a)` (`hold-copy`: `sink(c.o.a)`). The first control differs in the last line, which reads `o2.a`, the object that the write does not reach (in `copy-direct` and `hold-copy` it reads the original, and in `fill-rebind` the first object, `o`, so `o2` is unused there); the second differs in the write, which stores `k`.
 
 In the `ctor-*` variants the object goes into another one through a function that makes it: `type A struct{ o *obj }`, `func newA(o *obj) *A { return &A{o} }`, `type B struct{ o *obj }`, `type F struct{}`. The write is `b.o.a = s` unless the row says otherwise:
 
@@ -1321,13 +1321,20 @@ Dart's three have `class Obj { T v; Obj(this.v); }`, `class Both { final Obj a; 
 | `pair-wrap` | one more function: `Both wrap() => pair();` | `w.a.v = s`; `sink(w.b.v)` | `sink(w2.b.v)` | `w.a.v = k` |
 | `pair-outer` | one more function, which puts it into an object: `class Outer { final Both p; Outer(this.p); }`, `Outer wrap() => Outer(pair());` | `w.p.a.v = s`; `sink(w.p.b.v)` | `sink(w2.p.b.v)` | `w.p.a.v = k` |
 
-In the `put-*` and `get-*` variants (Go) the object goes into a container, or comes out of one, inside a function, and the program writes through what the container holds. The functions start as above, with `o`, `o2`, `s` and `k`; the control reads `o2.a` and the second writes `k` in place of `s`. A channel has room for one value, so no goroutine is needed:
+In the `put-*` and `get-*` variants (Go), but `put-addr` and `put-sub`, which follow, the object goes into a container, or comes out of one, inside a function, and the program writes through what the container holds. The functions start as above, with `o`, `o2`, `s` and `k`; the control reads `o2.a` and the second writes `k` in place of `s`. A channel has room for one value, so no goroutine is needed:
 
 | Variant | What the function does | Flow | Control | Second control |
 |---|---|---|---|---|
 | `put-chan` | sends the object: `func put(c chan *obj, o *obj) { c <- o }`; `c := make(chan *obj, 1)`, `put(c, o)`. In `origin--via-chan-ptr` the program itself sends and receives | `(<-c).a = s`; `sink(o.a)` | `sink(o2.a)` | `(<-c).a = k` |
 | `put-slice` | stores the object: `func put(l []*obj, o *obj) { l[0] = o }`; `l := make([]*obj, 1)`, `put(l, o)`. In `alias--set-elem` a method appends to its receiver's list | `l[0].a = s`; `sink(o.a)` | `sink(o2.a)` | `l[0].a = k` |
 | `get-chan` | returns what it receives: `func get(c chan *obj) *obj { return <-c }`; the program sends `o`, `c <- o` | `get(c).a = s`; `sink(o.a)` | `sink(o2.a)` | `get(c).a = k` |
+
+In `put-addr` and `put-sub` (Go) a function stores a reference into an array of one argument in a field of another, and the program writes through that field and reads the array: there is no `o` or `o2`. `type Q struct { arr [2]T }`; every body starts with `q := &Q{arr: [2]T{k2, k2}}`, `q2`, its like, `s`, `k` and `a := &A{}`. They differ from `put-slice`, which stores a pointer to an object in a list, and from `elem-ret-addr` and `copy-addr`, where the address is returned or is that of a field that is not in an array:
+
+| Variant | What the function stores | Flow | Control | Second control |
+|---|---|---|---|---|
+| `put-addr` | the address of one element: `type A struct { p *T }`, `func setp(a *A, q *Q) { a.p = &q.arr[1] }`, `setp(a, q)` | `*a.p = s`; `sink(q.arr[1])` | `sink(q2.arr[1])` | `*a.p = k` |
+| `put-sub` | to compare, a slice of the array: `type A struct { s []T }`, `func sets(a *A, q *Q) { a.s = q.arr[:] }`, `sets(a, q)` | `a.s[0] = s`; `sink(q.arr[0])` | `sink(q2.arr[0])` | `a.s[0] = k` |
 
 `pair-list` (Go) puts one object into a field and into a list of the result: `type S struct { one *obj; all []*obj }` and `func mk() *S { x := &obj{a: k2}; return &S{one: x, all: []*obj{{a: k2}, x}} }`. Every body starts with `q := mk()`, `s` and `k`. In `origin--pair-plain` the two places are fields:
 
@@ -1404,11 +1411,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 97 | 19 | 7 |
+| `origin` | 99 | 19 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 442 | 325 | 270 |
-| fixtures | 406 | 307 | 251 |
+| cells | 444 | 325 | 270 |
+| fixtures | 408 | 307 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

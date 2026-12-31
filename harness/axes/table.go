@@ -787,10 +787,11 @@ func chanVariants() []string {
 //
 // In the copy-* variants a write through a new object may reach a struct that another function made. The struct is copied,
 // and the copy shares what its pointer field points to: the copy in the same function (local), one returned by a function
-// (ret), or returned inside a struct (wrap), in a slice of pointers (wrap-ptrs) or in a slice of values (wrap-vals); a
-// function copies the pointer field from one struct to another (field), or a struct field that holds the pointer (inner);
-// and, as the other side of the local copy, a write to the copy's own field (direct). In addr nothing is copied: a function
-// puts the address of a field of the struct into a field of another object, and the write is through that pointer.
+// (ret), or returned inside a struct (wrap), in a slice of pointers (wrap-ptrs), in a slice of values (wrap-vals) or in a
+// slice of values that is a list literal in a field of the result (wrap-list); a function copies the pointer field from one
+// struct to another (field), or a struct field that holds the pointer (inner); and, as the other side of the local copy, a
+// write to the copy's own field (direct). In addr nothing is copied: a function puts the address of a field of the struct
+// into a field of another object, and the write is through that pointer.
 //
 // In the val-* and via-* variants the object is held by an implementation of an interface, and the write is a method call
 // through the interface: the struct goes into the interface as a value, in the same function (val-local), as an argument
@@ -875,6 +876,10 @@ func chanVariants() []string {
 // through what the container holds: a function sends it on a channel (put-chan) or stores it in a slice (put-slice), or returns what
 // it receives from a channel (get-chan). pair-list, unlike the other pair-*, has one object in a field and in a list of the result;
 // the program writes through the list element and reads through the field, and the control writes to the other element.
+// In put-addr and put-sub the container is a field of another argument and what it holds is a reference into an array of the
+// first: a function stores the address of one element (put-addr) or a slice of the whole array (put-sub), the program writes
+// through it and reads the array, and the control reads the array of a second struct. Unlike put-slice, no object is put in a
+// list; unlike elem-ret-addr and copy-addr, the address is neither returned nor that of a field that is not in an array.
 //
 // In the vals-* variants the program writes a field of an object that it reaches through the values of a map, the first of them
 // (first) or each element of a list made of them (tolist), and reads the field by the key. The control reads the other field.
@@ -897,7 +902,7 @@ func originVariants() []string {
 		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
-		"put-chan", "put-slice", "get-chan", "pair-list",
+		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "pair-list",
 		"vals-first", "vals-tolist",
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field"}
 }
