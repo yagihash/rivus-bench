@@ -116,23 +116,23 @@
     {
       "name": "cap-field",
       "decls": ["class Rec{N} {", "  final {T} data;", "  final {T} tenant;", "  Rec{N}(this.data, this.tenant);", "}"],
-      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "{SINK}(f());"],
-      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "{SINK}(f());"],
-      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.tenant;", "};", "{SINK}(f());"]
+      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () => (@@EPROBE func-lit|() =>@@, r.data).$2;", "{SINK}(f());"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () => (@@EPROBE func-lit|() =>@@, r.data).$2;", "{SINK}(f());"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () => (@@EPROBE func-lit|() =>@@, r.tenant).$2;", "{SINK}(f());"]
     },
     {
       "name": "cap-two",
       "decls": ["class Rec{N} {", "  final {T} data;", "  final {T} tenant;", "  Rec{N}(this.data, this.tenant);", "}"],
-      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return r.tenant;", "};", "{SINK}(f());"],
-      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return r.tenant;", "};", "{SINK}(g());"],
-      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r.data;", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return r.tenant;", "};", "{SINK}(f());"]
+      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () => (@@EPROBE func-lit|() =>@@, r.data).$2;", "final g = () => (@@EPROBE func-lit|() =>@@, r.tenant).$2;", "{SINK}(f());"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () => (@@EPROBE func-lit|() =>@@, r.data).$2;", "final g = () => (@@EPROBE func-lit|() =>@@, r.tenant).$2;", "{SINK}(g());"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () => (@@EPROBE func-lit|() =>@@, r.data).$2;", "final g = () => (@@EPROBE func-lit|() =>@@, r.tenant).$2;", "{SINK}(f());"]
     },
     {
       "name": "cap-object",
       "decls": ["class Rec{N} {", "  final {T} data;", "  final {T} tenant;", "  Rec{N}(this.data, this.tenant);", "}"],
-      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r;", "};", "{SINK}(f().data);"],
-      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r;", "};", "{SINK}(f().tenant);"],
-      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () {", "  @@PROBE func-lit|()@@", "  return r;", "};", "{SINK}(f().data);"]
+      "flow": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () => (@@EPROBE func-lit|() =>@@, r).$2;", "{SINK}(f().data);"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(s, k);", "final f = () => (@@EPROBE func-lit|() =>@@, r).$2;", "{SINK}(f().tenant);"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final r = Rec{N}(k, s);", "final f = () => (@@EPROBE func-lit|() =>@@, r).$2;", "{SINK}(f().data);"]
     }
   ]
 }

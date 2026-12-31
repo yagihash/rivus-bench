@@ -13,34 +13,25 @@ void flow_int() {
   final s = source();
   final k = 20;
   final r = RecInt(s, k);
-  final f = () {
-    p('fixture.dart:16:13 func-lit');
-    return r;
-  };
+  final f = () => r; // @p 18-19 fixture.dart:16:13 func-lit
   sink(f().data);
 }
 
 void ctrl_int() {
-  p('fixture.dart:23:6 ctrl_int');
+  p('fixture.dart:20:6 ctrl_int');
   final s = source();
   final k = 20;
   final r = RecInt(s, k);
-  final f = () {
-    p('fixture.dart:28:13 func-lit');
-    return r;
-  };
+  final f = () => r; // @p 18-19 fixture.dart:25:13 func-lit
   sink(f().tenant);
 }
 
 void ctrl2_int() {
-  p('fixture.dart:35:6 ctrl2_int');
+  p('fixture.dart:29:6 ctrl2_int');
   final s = source();
   final k = 20;
   final r = RecInt(k, s);
-  final f = () {
-    p('fixture.dart:40:13 func-lit');
-    return r;
-  };
+  final f = () => r; // @p 18-19 fixture.dart:34:13 func-lit
   sink(f().data);
 }
 
@@ -51,38 +42,29 @@ class RecString {
 }
 
 void flow_string() {
-  p('fixture.dart:53:6 flow_string');
+  p('fixture.dart:44:6 flow_string');
   final s = sourceString();
   final k = 'c20';
   final r = RecString(s, k);
-  final f = () {
-    p('fixture.dart:58:13 func-lit');
-    return r;
-  };
+  final f = () => r; // @p 18-19 fixture.dart:49:13 func-lit
   sinkString(f().data);
 }
 
 void ctrl_string() {
-  p('fixture.dart:65:6 ctrl_string');
+  p('fixture.dart:53:6 ctrl_string');
   final s = sourceString();
   final k = 'c20';
   final r = RecString(s, k);
-  final f = () {
-    p('fixture.dart:70:13 func-lit');
-    return r;
-  };
+  final f = () => r; // @p 18-19 fixture.dart:58:13 func-lit
   sinkString(f().tenant);
 }
 
 void ctrl2_string() {
-  p('fixture.dart:77:6 ctrl2_string');
+  p('fixture.dart:62:6 ctrl2_string');
   final s = sourceString();
   final k = 'c20';
   final r = RecString(k, s);
-  final f = () {
-    p('fixture.dart:82:13 func-lit');
-    return r;
-  };
+  final f = () => r; // @p 18-19 fixture.dart:67:13 func-lit
   sinkString(f().data);
 }
 

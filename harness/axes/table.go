@@ -181,9 +181,10 @@ func branchVariants() []string {
 // control's field (nest-struct-lit/set/for: a struct inside the element; nest-list-lit/call: a list inside the element; nest-lists-fld/top: a
 // list of lists); the flow reads the field with the source, the control reads the other.
 //
-// The last four read a field through a getter that the static type of the receiver does not show: the receiver has an abstract type that
-// declares an abstract field (iface-abstract-field) or a getter (iface-getter), or is dynamic (dyn-getter; dyn-field reads a plain field, to
-// compare). The first control puts the source in the other field, and the second reads something else. Dart only (fieldOnly).
+// The last four read a field of a receiver whose static type does not show what the read runs: the receiver has an abstract type that
+// declares an abstract field (iface-abstract-field) or a getter (iface-getter), or is dynamic (dyn-getter; dyn-field). The read runs a getter
+// in all but dyn-field, which reads a plain field, to compare. The first control puts the source in the other field, and the second reads
+// something else. Dart only (fieldOnly).
 func fieldVariants() []string {
 	out := []string{"local", "call", "nested"}
 	for _, w := range []string{"copy-spread", "copy-builtin", "copy-extend", "copy-collect", "copy-loop", "add-ret", "add-inplace"} {
