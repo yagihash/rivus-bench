@@ -1,0 +1,6 @@
+{"callee":"fixture.go:11:16 LInt.at","fixture":"origin--elem-method-addr","implicit":false,"site":"fixture.go:19:2"}
+{"callee":"fixture.go:11:16 LInt.at","fixture":"origin--elem-method-addr","implicit":false,"site":"fixture.go:27:2"}
+{"callee":"fixture.go:11:16 LInt.at","fixture":"origin--elem-method-addr","implicit":false,"site":"fixture.go:35:2"}
+{"callee":"fixture.go:43:19 LString.at","fixture":"origin--elem-method-addr","implicit":false,"site":"fixture.go:51:2"}
+{"callee":"fixture.go:43:19 LString.at","fixture":"origin--elem-method-addr","implicit":false,"site":"fixture.go:59:2"}
+{"callee":"fixture.go:43:19 LString.at","fixture":"origin--elem-method-addr","implicit":false,"site":"fixture.go:67:2"}
