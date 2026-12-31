@@ -170,7 +170,7 @@ func indexVariants() []string {
 
 // fieldOnly names the languages of the field variants that not every language of the axis has.
 func fieldOnly() map[string][]string {
-	return map[string][]string{"iface-abstract-field": {"dart"}, "iface-getter": {"dart"}, "dyn-getter": {"dart"}, "dyn-field": {"dart"}}
+	return map[string][]string{"iface-abstract-field": {"dart"}, "iface-getter": {"dart"}, "dyn-getter": {"dart"}, "dyn-field": {"dart"}, "dyn-method": {"dart"}, "dyn-method-two": {"dart"}}
 }
 
 // indexOnly names the languages of the index variants that not every language of the axis has.
@@ -201,10 +201,15 @@ func branchVariants() []string {
 // control's field (nest-struct-lit/set/for: a struct inside the element; nest-list-lit/call: a list inside the element; nest-lists-fld/top: a
 // list of lists); the flow reads the field with the source, the control reads the other.
 //
-// The last four read a field of a receiver whose static type does not show what the read runs: the receiver has an abstract type that
+// Four read a field of a receiver whose static type does not show what the read runs: the receiver has an abstract type that
 // declares an abstract field (iface-abstract-field) or a getter (iface-getter), or is dynamic (dyn-getter; dyn-field). The read runs a getter
 // in all but dyn-field, which reads a plain field, to compare. The first control puts the source in the other field, and the second reads
 // something else. Dart only (fieldOnly).
+//
+// In dyn-method and dyn-method-two a method of a dynamic receiver makes a new object from the fields of the receiver and returns it, where
+// dyn-getter's getter returns the field itself, and a field of that object is read. In dyn-method-two a second class has a method of the
+// same name that uses the other field. The first control puts the source in the other field, and the second reads the result for the other
+// object. Dart only (fieldOnly).
 func fieldVariants() []string {
 	out := []string{"local", "call", "nested"}
 	for _, w := range []string{"copy-spread", "copy-builtin", "copy-extend", "copy-collect", "copy-loop", "add-ret", "add-inplace"} {
@@ -236,7 +241,7 @@ func fieldVariants() []string {
 	for _, w := range []string{"new-field", "new-get", "wrap-field", "wrap-get", "set-field", "set-get", "plain", "iface", "embed"} {
 		out = append(out, "box-"+w)
 	}
-	return append(out, "iface-abstract-field", "iface-getter", "dyn-getter", "dyn-field")
+	return append(out, "iface-abstract-field", "iface-getter", "dyn-getter", "dyn-field", "dyn-method", "dyn-method-two")
 }
 
 // closureVariants are the variants of the closure axis: a closure built in the same function (local) and returned by a call (call); then a
