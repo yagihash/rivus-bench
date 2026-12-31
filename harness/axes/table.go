@@ -822,7 +822,9 @@ func chanVariants() []string {
 // In the pick-* variants a struct value that holds the pointer is chosen and a function writes through the pointer in it:
 // by a branch that a tool cannot decide, of two fields of a struct (branch), by a loop over a map (range) or by an index
 // into a slice, whose other element holds the control's object (index). pick-loop walks a list to its last node and writes
-// a field of it; its control reads the head.
+// a field of it; its control reads the head. pick-recv has no such struct value or function: an interface variable is
+// assigned a struct that holds the pointer, on a branch another one, and the program writes through the pointer that a
+// method with a value receiver returns; its control reads a third struct, which the variable never gets.
 //
 // In the ret-* variants a function hands the pointer back in its result, inside another value, or as a second result: as
 // the second result, in the holder that was passed in, typed as an interface (2nd-iface) or as itself (2nd-ptr); as an
@@ -888,7 +890,7 @@ func originVariants() []string {
 		"name-arg", "name-iface", "name-json", "name-defer",
 		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts",
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind",
-		"pick-branch", "pick-range", "pick-index", "pick-loop",
+		"pick-branch", "pick-range", "pick-index", "pick-loop", "pick-recv",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
 		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
