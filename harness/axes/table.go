@@ -716,7 +716,8 @@ func chanVariants() []string {
 // first one (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
 // and hold-copy: the original, after a write that stays in the copy), and the second control writes a constant. Go has all
-// but hold-plain and hold-opts; Dart has the hold-* ones only, and Rust the hold-* ones but hold-opts (originOnly).
+// but hold-plain, hold-opts and elem-method; Dart has the hold-* ones, elem-ret and elem-method, and Rust the hold-* ones but
+// hold-opts (originOnly).
 //
 // In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
 // constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
@@ -780,7 +781,8 @@ func chanVariants() []string {
 // In the elem-* variants a function or a method returns an element of a list, the program writes through the result and
 // reads the element through the list, and the control is about the other element: the list holds pointers (ret); it holds
 // values and the address of one is returned, of a parameter (ret-addr) or of a field of the receiver (method-addr); or it
-// holds an interface value, and the write is a method call at the end of a chain of calls on it (iface).
+// holds an interface value, and the write is a method call at the end of a chain of calls on it (iface). Dart's elements are
+// references, so it has ret, and a method that returns an element of a field of the receiver (method), with no address taken.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -791,16 +793,21 @@ func originVariants() []string {
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
 		"type-array", "type-conv", "type-nest-2", "type-nest-6",
-		"elem-ret", "elem-ret-addr", "elem-method-addr", "elem-iface"}
+		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
 func originOnly() map[string][]string {
 	only := map[string][]string{"hold-plain": {"dart", "rust"}, "hold-opts": {"dart"}}
 	for _, v := range originVariants() {
-		if !strings.HasPrefix(v, "hold-") {
+		if !strings.HasPrefix(v, "hold-") && !strings.HasPrefix(v, "elem-") {
 			only[v] = []string{"go"}
 		}
+	}
+	only["elem-ret"] = []string{"go", "dart"}
+	only["elem-method"] = []string{"dart"}
+	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface"} {
+		only[v] = []string{"go"}
 	}
 	return only
 }
