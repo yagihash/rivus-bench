@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.76.0](https://github.com/yagihash/rivus-bench/compare/v0.75.0...v0.76.0) - 2026-12-31
+
+### Features
+- feat(axes): origin, a copy or an address handed on inside another object (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1215
+- feat(axes): origin, a write through a returned list element (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1217
+- feat(axes): origin, a write through a returned list element (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1220
+- feat(axes): origin, one object in two fields of a wrapped result (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1221
+- feat(axes): origin, one object in two fields of a wrapped result (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1222
+- feat(axes): origin, writes through a list of registered objects (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1223
+- feat(axes): index, the keys of a map taken out by a function (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1224
+- feat(axes): origin, a type parameter narrowed twice (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1225
+### Other changes
+- ci: run the Dart scale checks in the shorter job by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1219
+
 ## [v0.75.0](https://github.com/yagihash/rivus-bench/compare/v0.74.0...v0.75.0) - 2026-12-30
 
 ### Features
