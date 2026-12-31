@@ -714,56 +714,73 @@ func chanVariants() []string {
 
 // originVariants are the ways another name is made for an object: a value is written through that name and read by the
 // first one (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read
-// through the holder of the copy; name-*: below). The control reads a second object, which gets no other name
-// (copy-direct and hold-copy: the original, after a write that stays in the copy), and the second control writes a
-// constant. Go has all but hold-plain and hold-opts; Dart has the hold-* ones only, and Rust the hold-* ones but
-// hold-opts (originOnly). In the ctor-* variants the object goes into another one through a function that makes it: a
-// method that returns the constructor's result (method); a function or method that takes the pointer out of the result
-// and packs it again (repack, repack-method); the same from a constructor that returns a value (val-repack), whose
-// result is also returned by its address (val-addr); an outer function that returns a value (ret-val); a method that
-// wraps the result (method-wrap); a field assigned after the build (late-field); and functional options of the program,
-// whose option holds the object (opts). In the copy-* variants a write through a new object may reach a struct that
-// another function made. The struct is copied, and the copy shares what its pointer field points to: the copy in the
-// same function (local), one returned by a function (ret), or returned inside a struct (wrap), in a slice of pointers
-// (wrap-ptrs) or in a slice of values (wrap-vals); a function copies the pointer field from one struct to another
-// (field), or a struct field that holds the pointer (inner); and, as the other side of the local copy, a write to the
-// copy's own field (direct). In addr nothing is copied: a function puts the address of a field of the struct into a
-// field of another object, and the write is through that pointer. In the val-* and via-* variants the object is held by
-// an implementation of an interface, and the write is a method call through the interface: the struct goes into the
-// interface as a value, in the same function (val-local), as an argument (val-arg) or as a constructor's result
-// (val-ctor); or the interface value first goes through a closure, a channel, a setter or a constructor of a holder
-// (via-<way>), each with a pointer implementation (ptr) and a value one (val). In the name-* variants two names, h and
-// k, stand for one holder of the object, a function or a library writes through one of them and the program reads
-// through the other: a function writes through the pointer in the holder's field (arg), json.Unmarshal fills the object
-// (json), or the read through k is deferred before the write through h (defer). In name-iface the holder's field is an
-// interface, the write is a method call through k's field, and the program reads the object by its own name, not
-// through h; its control reads a second object, and that of the other name-* variants a second holder. In the hold-*
-// variants a constructor holds something other than a pointer to a struct, or is used in another way than by ctor-*: a
-// map (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object itself and
-// returns the holder and the object (both); the holder is held by another one (nested); the constructor holds a copy of
-// the object, and the program reads through the holder while the control reads the original (copy); and the write is in
-// a method of the holder (method). Dart and Rust have one more: a function returns a holder of the object that it got
+// through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
+// and hold-copy: the original, after a write that stays in the copy), and the second control writes a constant. Go has all
+// but hold-plain and hold-opts; Dart has the hold-* ones only, and Rust the hold-* ones but hold-opts (originOnly).
+//
+// In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
+// constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
+// repack-method); the same from a constructor that returns a value (val-repack), whose result is also returned by its
+// address (val-addr); an outer function that returns a value (ret-val); a method that wraps the result (method-wrap); a
+// field assigned after the build (late-field); and functional options of the program, whose option holds the object (opts).
+//
+// In the copy-* variants a write through a new object may reach a struct that another function made. The struct is copied,
+// and the copy shares what its pointer field points to: the copy in the same function (local), one returned by a function
+// (ret), or returned inside a struct (wrap), in a slice of pointers (wrap-ptrs) or in a slice of values (wrap-vals); a
+// function copies the pointer field from one struct to another (field), or a struct field that holds the pointer (inner);
+// and, as the other side of the local copy, a write to the copy's own field (direct). In addr nothing is copied: a function
+// puts the address of a field of the struct into a field of another object, and the write is through that pointer.
+//
+// In the val-* and via-* variants the object is held by an implementation of an interface, and the write is a method call
+// through the interface: the struct goes into the interface as a value, in the same function (val-local), as an argument
+// (val-arg) or as a constructor's result (val-ctor); or the interface value first goes through a closure, a channel, a
+// setter or a constructor of a holder (via-<way>), each with a pointer implementation (ptr) and a value one (val).
+//
+// In the name-* variants two names, h and k, stand for one holder of the object, a function or a library writes through one
+// of them and the program reads through the other: a function writes through the pointer in the holder's field (arg),
+// json.Unmarshal fills the object (json), or the read through k is deferred before the write through h (defer). In
+// name-iface the holder's field is an interface, the write is a method call through k's field, and the program reads the
+// object by its own name, not through h; its control reads a second object, and that of the other name-* variants a second
+// holder.
+//
+// In the hold-* variants a constructor holds something other than a pointer to a struct, or is used in another way than by
+// ctor-*: a map (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object
+// itself and returns the holder and the object (both); the holder is held by another one (nested); the constructor holds a
+// copy of the object, and the program reads through the holder while the control reads the original (copy); and the write
+// is in a method of the holder (method). Dart and Rust have one more: a function returns a holder of the object that it got
 // (plain; Go has ctor-*). Dart has another: the constructor of the holder calls a function that it gets, which sets the
-// field (opts; Go has ctor-opts). Rust holds the object by &mut, and by Rc<RefCell<..>> where &mut cannot express the
-// shape (both: the holder and the object are both returned); in copy the holder owns its copy. In the fill-* variants
-// json.Unmarshal gets the address of a second variable that holds the same pointer or map as the first name, and fills
-// what that leads to: a local variable (local), the pointer parameter of a function (arg), a map parameter (map) or a
-// parameter of type any that holds the pointer (any). As the other side, the second variable is first given a new
-// object, which is filled in place of the old one (rebind): the flow reads through the second variable and the control
-// the first object. In the pick-* variants a struct value that holds the pointer is chosen and a function writes
-// through the pointer in it: by a branch that a tool cannot decide, of two fields of a struct (branch), by a loop over
-// a map (range) or by an index into a slice, whose other element holds the control's object (index). pick-loop walks a
-// list to its last node and writes a field of it; its control reads the head. In the ret-* variants a function hands
-// the pointer back in its result, inside another value, or as a second result: as the second result, in the holder that
-// was passed in, typed as an interface (2nd-iface) or as itself (2nd-ptr); as an element of an array, as the pointer
-// (array) or in a struct (array-struct); in a struct returned as any (any); or two structs deep in a value returned by
-// its address (addr-nested). In the self-* variants the object is held by an implementation of an interface whose
-// method returns its receiver, and calls are chained on it: two writes (chain-2) or three (chain-3) in one expression,
-// three with the result assigned back to a variable in between (assign), or a method that only returns the receiver and
-// then a write (put). The last write stores the value. In the type-* variants a function writes through the pointer
-// after it goes through named types and structs: in a named array type passed by value (array), in a struct that is
-// converted to another named type (conv), or behind an interface two or six structs deep, where the write is a call of
-// its method (nest-2, nest-6).
+// field (opts; Go has ctor-opts). Rust holds the object by &mut, and by Rc<RefCell<..>> where &mut cannot express the shape
+// (both: the holder and the object are both returned); in copy the holder owns its copy.
+//
+// In the fill-* variants json.Unmarshal gets the address of a second variable that holds the same pointer or map as the
+// first name, and fills what that leads to: a local variable (local), the pointer parameter of a function (arg), a map
+// parameter (map) or a parameter of type any that holds the pointer (any). As the other side, the second variable is first
+// given a new object, which is filled in place of the old one (rebind): the flow reads through the second variable and the
+// control the first object.
+//
+// In the pick-* variants a struct value that holds the pointer is chosen and a function writes through the pointer in it:
+// by a branch that a tool cannot decide, of two fields of a struct (branch), by a loop over a map (range) or by an index
+// into a slice, whose other element holds the control's object (index). pick-loop walks a list to its last node and writes
+// a field of it; its control reads the head.
+//
+// In the ret-* variants a function hands the pointer back in its result, inside another value, or as a second result: as
+// the second result, in the holder that was passed in, typed as an interface (2nd-iface) or as itself (2nd-ptr); as an
+// element of an array, as the pointer (array) or in a struct (array-struct); in a struct returned as any (any); or two
+// structs deep in a value returned by its address (addr-nested).
+//
+// In the self-* variants the object is held by an implementation of an interface whose method returns its receiver, and
+// calls are chained on it: two writes (chain-2) or three (chain-3) in one expression, three with the result assigned back
+// to a variable in between (assign), or a method that only returns the receiver and then a write (put). The last write
+// stores the value.
+//
+// In the type-* variants a function writes through the pointer after it goes through named types and structs: in a named
+// array type passed by value (array), in a struct that is converted to another named type (conv), or behind an interface
+// two or six structs deep, where the write is a call of its method (nest-2, nest-6).
+//
+// In the elem-* variants a function or a method returns an element of a list, the program writes through the result and
+// reads the element through the list, and the control is about the other element: the list holds pointers (ret); it holds
+// values and the address of one is returned, of a parameter (ret-addr) or of a field of the receiver (method-addr); or it
+// holds an interface value, and the write is a method call at the end of a chain of calls on it (iface).
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -773,7 +790,8 @@ func originVariants() []string {
 		"pick-branch", "pick-range", "pick-index", "pick-loop",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
-		"type-array", "type-conv", "type-nest-2", "type-nest-6"}
+		"type-array", "type-conv", "type-nest-2", "type-nest-6",
+		"elem-ret", "elem-ret-addr", "elem-method-addr", "elem-iface"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
