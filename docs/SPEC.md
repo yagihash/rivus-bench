@@ -1197,6 +1197,7 @@ In the `type-*` variants the pointer goes through named types and structs on its
 | `type-conv` | a pointer converted to another named type: `type box struct { o *obj }`, `type box2 box`, `type outer struct { b *box2 }`, `func put(x *outer, v T) { x.b.o.a = v }`, `b := &box{o}` | `put(&outer{(*box2)(b)}, s)`; `sink(o.a)` | `sink(o2.a)` | `put(&outer{(*box2)(b)}, k)` |
 | `type-nest-2` | an interface two structs deep: `type P interface { Put(T) }`, `type R struct { o *obj }` with `func (r *R) Put(v T) { r.o.a = v }`, `type N1 struct { p P }`, `type N2 struct { n N1 }`, `func put(x *N2, v T) { x.n.p.Put(v) }` | `put(&N2{N1{&R{o}}}, s)`; `sink(o.a)` | `sink(o2.a)` | `put(&N2{N1{&R{o}}}, k)` |
 | `type-nest-6` | the same six structs deep, `N1` to `N6`, each a value in the next; it differs from `type-nest-2` in the depth only | `put(&N6{N5{N4{N3{N2{N1{&R{o}}}}}}}, s)`; `sink(o.a)` | `sink(o2.a)` | the same with `k` |
+| `type-narrow-2` | a type parameter narrowed twice, to an interface and then to the concrete type: `type obj struct { val T }` (its field is `val`, so the reads are `o.val` and `o2.val`), `func (o *obj) name() string`, `type named interface { name() string }`, `func set[E any](x E, v T) { if n, ok := any(x).(named); ok { if o, ok := n.(*obj); ok { o.val = v } } }`. `alias--set-narrowed` narrows once, straight to the concrete type | `set(o, s)`; `sink(o.val)` | `sink(o2.val)` | `set(o, k)` |
 
 In the `elem-*` variants a function or a method returns an element of a list, the program writes through the result, and the list is where it is read: does the write through the returned element reach the list? `combo--elem-alias-call` goes the other way (it writes through the list and reads through the result), and `alias--ret-get` returns a field, not an element. The write is to a field of the element, except in `elem-iface`, where a method call writes a map entry. These are the Go rows (Dart's are after them). `type E struct { b T }`; every body starts with `s, k`, each list has two elements, each element starts with `k2` (in its field, or in its map), and the control is about the other element; the second writes `k` in place of `s`. `elem-iface` has `type Meta struct { m map[string]T }` with `func (x *Meta) set(key string, v T) { x.m[key] = v }`, `type Node interface { meta() *Meta }`, `type file struct { mt *Meta }` with `func (f *file) meta() *Meta { return f.mt }`, `type ent struct { node Node }` and `type Dir struct { ents []ent }` with `func (d *Dir) open(i int) Node { return d.ents[i].node }`; each file has a map of its own with `"k": k2`, and the chained calls are written in parentheses, as in `self-*`:
 
@@ -1282,11 +1283,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 69 | 17 | 7 |
+| `origin` | 70 | 17 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 414 | 302 | 270 |
-| fixtures | 378 | 284 | 251 |
+| cells | 415 | 302 | 270 |
+| fixtures | 379 | 284 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
