@@ -783,6 +783,10 @@ func chanVariants() []string {
 // values and the address of one is returned, of a parameter (ret-addr) or of a field of the receiver (method-addr); or it
 // holds an interface value, and the write is a method call at the end of a chain of calls on it (iface). Dart's elements are
 // references, so it has ret, and a method that returns an element of a field of the receiver (method), with no address taken.
+//
+// In the pair-* variants a function makes one object and puts it into two fields of its result; the program writes through one
+// field and reads through the other. The result is used as it is (plain), returned once more by a second function (wrap), or
+// put into a struct by it (outer). The control reads the same path of a second result.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -793,7 +797,8 @@ func originVariants() []string {
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
 		"type-array", "type-conv", "type-nest-2", "type-nest-6",
-		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface"}
+		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface",
+		"pair-plain", "pair-wrap", "pair-outer"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
