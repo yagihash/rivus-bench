@@ -34,7 +34,8 @@ import (
 // Where this text matching gives an error, Dart's analyzer is asked for the static type of the
 // receiver in the resolved AST (grammar/dart/bin/receiver_types.dart), so any other form is typed
 // too. A receiver with no class as its static type (`dynamic`), or a member that does not resolve or
-// is not declared in the SDK, is still an error.
+// is not declared in the SDK, is still an error. A call with no receiver is typed there only when it is a top-level function of the SDK
+// (`jsonDecode`), whose entry is its name alone.
 
 // The fixed names of the syntax constructs that call into the SDK without any API call in
 // the source (`via_syntax`, §3).
@@ -164,10 +165,14 @@ func declares(src, name string) bool {
 	return regexp.MustCompile(`\b(?:class|mixin|enum|typedef|extension[ \t]+type(?:[ \t]+const)?)[ \t]+` + regexp.QuoteMeta(name) + `\b`).MatchString(src)
 }
 
-// viaEntry is the entry of the member name of the class t; a getter has to be one that listens to a Stream.
+// viaEntry is the entry of the member name of the class t, or, with no class, of the top-level function name; a getter has to be
+// one that listens to a Stream.
 func viaEntry(t, name string, getter bool) (string, error) {
 	if getter && (t != "Stream" || !slices.Contains(streamGetters, name)) {
 		return "", fmt.Errorf("%s.%s is not a known getter of Stream", t, name)
+	}
+	if t == "" {
+		return name, nil
 	}
 	return t + "." + name, nil
 }
