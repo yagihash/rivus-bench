@@ -16,7 +16,7 @@ import (
 // pins says where CI's version of each language comes from.
 var pins = map[string]string{
 	"go":   "the `toolchain` line of go.mod",
-	"dart": "the `sdk:` pin in .github/workflows/ci.yml (renovate bumps it)",
+	"dart": "the `sdk:` pin in .github/workflows/ci.yml",
 	"rust": "rust-toolchain.toml",
 }
 

@@ -43,8 +43,9 @@
 # prints the patch that makes the tree match (`check_clean` below), which a developer applies from the log.
 #
 # Toolchains. Pinned versions live in the repo (go.mod, the sdk pin in ci.yml and pubspec.yaml, rust-toolchain.toml, which also lists
-# `rust-docs` in `components` since the runner's profile may be minimal); renovate proposes bumps, with a package rule that groups the Dart
-# SDK and `analyzer` into one pull request (and Go / Rust toolchain with their language version). A bump pull request is the event that
+# `rust-docs` in `components` since the runner's profile may be minimal). renovate opens no pull request for a toolchain: it lists a new Go,
+# Rust or Dart SDK (grouped with `analyzer`) on the dependency dashboard (renovate.json), and a task moves the pin and takes the truth again
+# in one pull request. That pull request is the event that
 # makes check-grammar fail: the lister output changes, the table lacks a row. To also notice before a bump, a scheduled workflow (weekly,
 # latest-stable.yml, on `schedule` and `workflow_dispatch`) runs the lister against the latest stable toolchain and fails when the list
 # differs; it writes nothing and opens nothing: a failed run is the signal.

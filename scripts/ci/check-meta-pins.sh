@@ -13,7 +13,7 @@ root=${ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}
 case "$lang" in
   go) pin=$(sed -n 's/^toolchain[[:space:]][[:space:]]*\(go[0-9][^[:space:]]*\).*/\1/p' "$root/go.mod") ;;
   dart)
-    # every `sdk:` line must carry the renovate comment (one without it is a pin renovate does not bump); `sdk: stable` is not a pin
+    # every `sdk:` line must carry the renovate comment (one without it is a pin renovate does not see); `sdk: stable` is not a pin
     if bad=$(grep -En '^[[:space:]]*sdk:[[:space:]]*[0-9]' "$root/.github/workflows/ci.yml" | grep -v '# renovate: datasource=dart-version'); then
       echo "::error::check-meta-pins: an sdk pin without the renovate dart-version comment: $bad" >&2
       exit 1
