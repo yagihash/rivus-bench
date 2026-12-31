@@ -85,6 +85,20 @@
       "flow": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(s, k), 'b': It{N}(k, k)};", "{SINK}(read{N}(m));"],
       "ctrl": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(k, s), 'b': It{N}(k, k)};", "{SINK}(read{N}(m));"],
       "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(k, k), 'b': It{N}(s, k)};", "{SINK}(read{N}(m));"]
+    },
+    {
+      "name": "wide-put",
+      "decls": ["class It{N} {", "  final {T} v;", "  final {T} w;", "  It{N}(this.v, this.w);", "}", "", "dynamic make{N}({T} x, {T} y) => (@@EPROBE make{N}|make{N}@@, It{N}(x, y)).$2;"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{};", "final m2 = <String, It{N}>{'a': It{N}(k, k)};", "final Map<String, dynamic> o = m;", "o['a'] = make{N}(s, k);", "{SINK}(m['a']!.v);"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{};", "final m2 = <String, It{N}>{'a': It{N}(k, k)};", "final Map<String, dynamic> o = m;", "o['a'] = make{N}(s, k);", "{SINK}(m['a']!.w);"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{};", "final m2 = <String, It{N}>{'a': It{N}(k, k)};", "final Map<String, dynamic> o = m;", "o['a'] = make{N}(s, k);", "{SINK}(m2['a']!.v);"]
+    },
+    {
+      "name": "wide-put-arg",
+      "decls": ["class It{N} {", "  final {T} v;", "  final {T} w;", "  It{N}(this.v, this.w);", "}", "", "dynamic make{N}({T} x, {T} y) => (@@EPROBE make{N}|make{N}@@, It{N}(x, y)).$2;", "", "void put{N}(Map<String, dynamic> o, dynamic e) {", "  @@PROBE put{N}|put{N}@@", "  o['a'] = e;", "}"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{};", "final m2 = <String, It{N}>{'a': It{N}(k, k)};", "put{N}(m, make{N}(s, k));", "{SINK}(m['a']!.v);"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{};", "final m2 = <String, It{N}>{'a': It{N}(k, k)};", "put{N}(m, make{N}(s, k));", "{SINK}(m['a']!.w);"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{};", "final m2 = <String, It{N}>{'a': It{N}(k, k)};", "put{N}(m, make{N}(s, k));", "{SINK}(m2['a']!.v);"]
     }
   ]
 }
