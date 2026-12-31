@@ -57,6 +57,34 @@
     {"name": "put-out", "decls": ["void put{N}(Map<String, {T}> m, {T} v) {", "  @@PROBE put{N}|put{N}@@", "  m['a'] = v;", "}"], "flow": ["final m = <String, {T}>{};", "final n = <String, {T}>{};", "put{N}(m, {SRC});", "put{N}(n, {K});", "{SINK}(m['a']!);"], "ctrl": ["final m = <String, {T}>{};", "final n = <String, {T}>{};", "put{N}(m, {SRC});", "put{N}(n, {K});", "{SINK}(n['a']!);"]},
     {"name": "mapkey-invert", "decls": ["Map<{T}, {T}> invert{N}(Map<{T}, {T}> m) {", "  @@PROBE invert{N}|invert{N}@@", "  return {for (final e in m.entries) e.value: e.key};", "}"], "flow": ["final s = {SRC};", "final k = {K};", "final m = {s: k};", "{SINK}(invert{N}(m).values.first);"], "ctrl": ["final s = {SRC};", "final k = {K};", "final m = {k: s};", "{SINK}(invert{N}(m).values.first);"], "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = {s: k};", "{SINK}(invert{N}(m).keys.first);"]},
     {"name": "mapkey-entries", "decls": ["List<MapEntry<{T}, {T}>> ents{N}(Map<{T}, {T}> m) {", "  @@PROBE ents{N}|ents{N}@@", "  return [...m.entries];", "}"], "flow": ["final s = {SRC};", "final k = {K};", "final m = {s: k};", "{SINK}(ents{N}(m).first.key);"], "ctrl": ["final s = {SRC};", "final k = {K};", "final m = {k: s};", "{SINK}(ents{N}(m).first.key);"], "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = {s: k};", "{SINK}(ents{N}(m).first.value);"]},
-    {"name": "mapkey-list", "decls": ["List<{T}> ks{N}(Map<{T}, {T}> m) {", "  @@PROBE ks{N}|ks{N}@@", "  return [for (final e in m.entries) e.key];", "}"], "flow": ["final s = {SRC};", "final k = {K};", "final m = {s: k};", "final m2 = {k: k};", "{SINK}(ks{N}(m).first);"], "ctrl": ["final s = {SRC};", "final k = {K};", "final m = {k: s};", "final m2 = {k: k};", "{SINK}(ks{N}(m).first);"], "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = {s: k};", "final m2 = {k: k};", "{SINK}(ks{N}(m2).first);"]}
+    {"name": "mapkey-list", "decls": ["List<{T}> ks{N}(Map<{T}, {T}> m) {", "  @@PROBE ks{N}|ks{N}@@", "  return [for (final e in m.entries) e.key];", "}"], "flow": ["final s = {SRC};", "final k = {K};", "final m = {s: k};", "final m2 = {k: k};", "{SINK}(ks{N}(m).first);"], "ctrl": ["final s = {SRC};", "final k = {K};", "final m = {k: s};", "final m2 = {k: k};", "{SINK}(ks{N}(m).first);"], "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = {s: k};", "final m2 = {k: k};", "{SINK}(ks{N}(m2).first);"]},
+    {
+      "name": "wide-map",
+      "decls": ["class It{N} {", "  final {T} v;", "  final {T} w;", "  It{N}(this.v, this.w);", "}"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(s, k), 'b': It{N}(k, k)};", "final Map<String, dynamic> o = m;", "{SINK}((o['a'] as It{N}).v);"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(s, k), 'b': It{N}(k, k)};", "final Map<String, dynamic> o = m;", "{SINK}((o['a'] as It{N}).w);"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(s, k), 'b': It{N}(k, k)};", "final Map<String, dynamic> o = m;", "{SINK}((o['b'] as It{N}).v);"]
+    },
+    {
+      "name": "wide-list",
+      "decls": ["class It{N} {", "  final {T} v;", "  final {T} w;", "  It{N}(this.v, this.w);", "}"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final l = <It{N}>[It{N}(s, k), It{N}(k, k)];", "final List<dynamic> o = l;", "{SINK}((o[0] as It{N}).v);"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final l = <It{N}>[It{N}(s, k), It{N}(k, k)];", "final List<dynamic> o = l;", "{SINK}((o[0] as It{N}).w);"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final l = <It{N}>[It{N}(s, k), It{N}(k, k)];", "final List<dynamic> o = l;", "{SINK}((o[1] as It{N}).v);"]
+    },
+    {
+      "name": "wide-map-of",
+      "decls": ["class It{N} {", "  final {T} v;", "  final {T} w;", "  It{N}(this.v, this.w);", "}"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(s, k), 'b': It{N}(k, k)};", "final Map<String, dynamic> o = Map<String, It{N}>.of(m);", "{SINK}((o['a'] as It{N}).v);"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(s, k), 'b': It{N}(k, k)};", "final Map<String, dynamic> o = Map<String, It{N}>.of(m);", "{SINK}((o['a'] as It{N}).w);"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(s, k), 'b': It{N}(k, k)};", "final Map<String, dynamic> o = Map<String, It{N}>.of(m);", "{SINK}((o['b'] as It{N}).v);"]
+    },
+    {
+      "name": "wide-arg",
+      "decls": ["class It{N} {", "  final {T} v;", "  final {T} w;", "  It{N}(this.v, this.w);", "}", "", "{T} read{N}(Map<String, dynamic> o) => (@@EPROBE read{N}|read{N}@@, (o['a'] as It{N}).v).$2;"],
+      "flow": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(s, k), 'b': It{N}(k, k)};", "{SINK}(read{N}(m));"],
+      "ctrl": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(k, s), 'b': It{N}(k, k)};", "{SINK}(read{N}(m));"],
+      "ctrl2": ["final s = {SRC};", "final k = {K};", "final m = <String, It{N}>{'a': It{N}(k, k), 'b': It{N}(s, k)};", "{SINK}(read{N}(m));"]
+    }
   ]
 }

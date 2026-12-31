@@ -147,6 +147,13 @@ func indexVariants() []string {
 	for _, w := range []string{"invert", "entries", "list"} {
 		out = append(out, "mapkey-"+w)
 	}
+	// wide-<shape>: a map or a list of one class is held under a wider static type, with dynamic elements, and an element is taken out, cast
+	// and read: by another variable (map, list), as a copy (map-of) or as a parameter (arg). The flow reads the field with the source, the
+	// first control the other field and the second the other element; in wide-arg, which reads in a function, the controls change the line
+	// that makes the map. Dart only (indexOnly).
+	for _, w := range []string{"map", "list", "map-of", "arg"} {
+		out = append(out, "wide-"+w)
+	}
 	return out
 }
 
@@ -157,7 +164,8 @@ func fieldOnly() map[string][]string {
 
 // indexOnly names the languages of the index variants that not every language of the axis has.
 func indexOnly() map[string][]string {
-	return map[string][]string{"mapkey-invert": {"dart"}, "mapkey-entries": {"dart"}, "mapkey-list": {"dart"}}
+	return map[string][]string{"mapkey-invert": {"dart"}, "mapkey-entries": {"dart"}, "mapkey-list": {"dart"},
+		"wide-map": {"dart"}, "wide-list": {"dart"}, "wide-map-of": {"dart"}, "wide-arg": {"dart"}}
 }
 
 // branchVariants are the variants of the branch axis: a constant condition in the same function (local), through a call (call) and a switch
