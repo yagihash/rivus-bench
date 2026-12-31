@@ -776,8 +776,9 @@ func chanVariants() []string {
 // first one (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
 // and hold-copy: the original, after a write that stays in the copy), and the second control writes a constant. Go has all
-// but hold-plain, hold-opts, elem-method, reg-* and vals-*; Dart has the hold-* ones, elem-ret, elem-method, pair-plain, pair-wrap,
-// pair-outer, reg-* and vals-*, and Rust the hold-* ones but hold-opts (originOnly).
+// but hold-plain, hold-opts, hold-dyn, elem-method, reg-* and vals-*; Dart has the hold-* ones, elem-ret, elem-method, pair-plain, pair-wrap,
+// pair-outer, reg-* and vals-*, and Rust the hold-* ones but hold-opts
+// and hold-dyn (originOnly).
 //
 // In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
 // constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
@@ -811,7 +812,8 @@ func chanVariants() []string {
 // copy of the object, and the program reads through the holder while the control reads the original (copy); and the write
 // is in a method of the holder (method). Dart and Rust have one more: a function returns a holder of the object that it got
 // (plain; Go has ctor-*). Dart has another: the constructor of the holder calls a function that it gets, which sets the
-// field (opts; Go has ctor-opts). Rust holds the object by &mut, and by Rc<RefCell<..>> where &mut cannot express the shape
+// field (opts; Go has ctor-opts). And in dyn the constructor puts its argument into a field of type dynamic, and the write goes
+// through that field to a field of the object; unlike plain there is no function that returns the holder. Rust holds the object by &mut, and by Rc<RefCell<..>> where &mut cannot express the shape
 // (both: the holder and the object are both returned); in copy the holder owns its copy.
 //
 // In the fill-* variants json.Unmarshal gets the address of a second variable that holds the same pointer or map as the
@@ -897,7 +899,7 @@ func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
-		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts",
+		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts", "hold-dyn",
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind",
 		"pick-branch", "pick-range", "pick-index", "pick-loop", "pick-recv",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap",
@@ -913,7 +915,7 @@ func originVariants() []string {
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
 func originOnly() map[string][]string {
-	only := map[string][]string{"hold-plain": {"dart", "rust"}, "hold-opts": {"dart"}}
+	only := map[string][]string{"hold-plain": {"dart", "rust"}, "hold-opts": {"dart"}, "hold-dyn": {"dart"}}
 	for _, v := range originVariants() {
 		if !strings.HasPrefix(v, "hold-") && !strings.HasPrefix(v, "elem-") {
 			only[v] = []string{"go"}
