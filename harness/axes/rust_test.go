@@ -1,14 +1,21 @@
 package axes
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
 
+// rustFieldVariants are the variants of the field axis that Rust has.
+func rustFieldVariants() []string {
+	plan := PlanFor("rust")
+	return plan[slices.IndexFunc(plan, func(p PlanAxis) bool { return p.Axis == "field" })].Variants
+}
+
 // rustBoxTable is a Rust table of the shape the set uses: a helper with its own probe, and a control that reads the other field.
 var rustBoxTable = tableText("field", `{"name":"local","decls":["struct Box{N} {","    a: {T},","    b: {T},","}"],
   "flow":["let mut o = Box{N} { a: {K}, b: {K2} };","o.a = {SRC};","{SINK}(o.a);"],
-  "ctrl":["let mut o = Box{N} { a: {K}, b: {K2} };","o.a = {SRC};","{SINK}(o.b);"]}`, fieldVariants())
+  "ctrl":["let mut o = Box{N} { a: {K}, b: {K2} };","o.a = {SRC};","{SINK}(o.b);"]}`, rustFieldVariants())
 
 func TestGenerateRust(t *testing.T) {
 	root := t.TempDir()
