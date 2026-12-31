@@ -819,6 +819,12 @@ func chanVariants() []string {
 // element of an array, as the pointer (array) or in a struct (array-struct); in a struct returned as any (any); or two
 // structs deep in a value returned by its address (addr-nested).
 //
+// In the ret-both-* variants a function returns two results that share one object, and the program writes through one and
+// reads through the other. In five of them a constructor returns a log and an object that holds it, whose method writes the
+// log: its last value is a field (iface), a struct (struct), the last element of a list (list) or of a list of structs
+// (structs), and the object comes back as an interface, or as itself (ptr, else as iface). In wrap the two results are two
+// holders of one object, which a second function hands on. The control reads through the results of a second call.
+//
 // In the self-* variants the object is held by an implementation of an interface whose method returns its receiver, and
 // calls are chained on it: two writes (chain-2) or three (chain-3) in one expression, three with the result assigned back
 // to a variable in between (assign), or a method that only returns the receiver and then a write (put). The last write
@@ -866,7 +872,7 @@ func originVariants() []string {
 		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts",
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind",
 		"pick-branch", "pick-range", "pick-index", "pick-loop",
-		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested",
+		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
 		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
 		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
