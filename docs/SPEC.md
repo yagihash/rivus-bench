@@ -1204,7 +1204,7 @@ Dart has `elem-ret`, as Go, and `elem-method`, which Go lacks (its elements are 
 | Variant | How the element comes back | Flow | Control | Second control |
 |---|---|---|---|---|
 | `elem-ret` | a function: `E pick(List<E> q) { return q[0]; }` | `pick(m).b = s`; `sink(m[0].b)` | `sink(m[1].b)` | `pick(m).b = k` |
-| `elem-method` | a method of the holder of the list: `class L { final List<E> es; L(this.es); E at(int i) { return es[i]; } }` | `t.at(0).b = s`; `sink(t.es[0].b)` | `sink(t.es[1].b)` | `t.at(0).b = k` |
+| `elem-method` | a method of the holder of the list: `class L { final List<E> es; L(this.es); E at(int i) { return es[i]; } }` | `h.at(0).b = s`; `sink(h.es[0].b)` | `sink(h.es[1].b)` | `h.at(0).b = k` |
 
 `name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
