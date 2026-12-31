@@ -312,6 +312,7 @@ bool odd(int x) {
 
 // analyzerSrc has the forms that the text matching does not type, and some that both type. A `// <name>` comment marks a line.
 const analyzerSrc = `import 'dart:collection';
+import 'dart:convert';
 import 'package:rivus_bench_rt/rt.dart';
 
 class H {
@@ -370,6 +371,7 @@ Future<void> f(List<int> param, Node node, dynamic dyn, Object? obj, Stream<int>
   obj.nope(); // unknown
   await xs.first; // sync getter
   use(cmp); // no receiver
+  jsonDecode('1', reviver: (k, v) => v); // top-level
   final h = H();
   await h.first(); // own local
   await Box().h.first(); // own field
@@ -421,6 +423,7 @@ func TestDartAnalyzerViaEntry(t *testing.T) {
 		{"unknown", "nope", "", "has no member nope"},
 		{"sync getter", "await ", "", "not a known getter"},
 		{"no receiver", "use", "", "has no receiver"},
+		{"top-level", "jsonDecode", "jsonDecode", ""},
 		{"own local", "await ", "", "H.first is not declared in the SDK"},
 		{"own field", "await ", "", "H.first is not declared in the SDK"},
 		{"own getter", "await ", "", "H.all is not declared in the SDK"},

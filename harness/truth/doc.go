@@ -116,7 +116,8 @@
 // name as the fixture writes them, from a list literal, a typed local, a `var` with an understood
 // initializer, a fixture function with a declared return type, or `.map` / `.toList` on those; where that text
 // matching cannot tell the type, the pinned `analyzer` gives the static type from the resolved AST
-// (grammar/dart/bin/receiver_types.dart), and a `dynamic` or unresolved receiver makes the take fail). Rust
+// (grammar/dart/bin/receiver_types.dart), which also names a top-level function of the SDK (`jsonDecode`, its name alone), and a `dynamic`
+// or unresolved receiver makes the take fail). Rust
 // reads it from the source too (see rust.go). Where the source calls no API, there is no `via_entry` and the record has a `via_syntax`
 // instead (docs/SPEC.md §2.2). Name normalization applies to `via_entry` only and only for Rust (Go and Dart
 // take the name from the source): generic arguments and the `::{{closure}}` and hash suffixes are dropped,

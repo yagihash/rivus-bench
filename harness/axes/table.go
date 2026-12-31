@@ -49,7 +49,7 @@ var Plan = []PlanAxis{
 	{Axis: "options", Variants: optionsVariants(), Langs: []string{"go"}},
 	{Axis: "writer", Variants: writerVariants(), Langs: []string{"go"}},
 	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
-	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}},
+	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}, Only: map[string][]string{"reviver-decode": {"dart"}, "reviver-codec": {"dart"}}},
 	{Axis: "late", Variants: lateVariants(), Langs: []string{"go", "dart", "rust"}, Only: map[string][]string{"timer": {"rust"}, "when-complete": {"go", "rust"}}},
 	{Axis: "bystander", Variants: bystanderVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
@@ -693,10 +693,12 @@ func deferVariants() []string {
 // a predicate over a slice or list (slice-pred), the comparator of a sort (sort), a fold (fold; Go's std has none over a slice), and each
 // entry of a map, read for a field of the value (mapval) or for the key (mapkey), and each entry of Go's sync.Map, read for a field of
 // the value (syncmap; Dart has no such type). The control gives the same function another container, or puts the source where the closure
-// does not read: for mapval and syncmap in the key, for mapkey in the value. Rust has the shape too and has no table yet, so it has no
+// does not read: for mapval and syncmap in the key, for mapkey in the value. In Dart only, the JSON decoder calls a reviver with each
+// value of the text it decodes, and the closure sinks the value of the key "a" (reviver-decode: jsonDecode; reviver-codec: a JsonCodec
+// made with the reviver); ctrl decodes a text of constants, and ctrl2 has the source under the other key. Rust has the shape too and has no table yet, so it has no
 // cells.
 func callbackVariants() []string {
-	return []string{"slice-pred", "sort", "fold", "mapval", "mapkey", "syncmap"}
+	return []string{"slice-pred", "sort", "fold", "mapval", "mapkey", "syncmap", "reviver-decode", "reviver-codec"}
 }
 
 // lateVariants are the ways a function is registered or started before the variable that it reads is assigned, and runs after that: a

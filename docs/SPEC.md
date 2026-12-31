@@ -80,7 +80,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 - `site` is the position of the call in the caller. A call made by the runtime has the site the language reports (§3).
 - `implicit` is `true` when the source has no call expression for that callee at the site. A call through a closure-valued variable, loop variable, parameter, field or element, `f(x)`, `(self.f)(x)` or `fs[i](x)`, is written in the source as a call, so it is explicit, whatever function the value holds. `kind` names the implicit call (§3) and is absent for explicit calls.
 - `stmt` is the position of the statement that caused an implicit call, when the site is not it (§3 lists it per kind). A deferred call and an explicit call of the same function at the same site are two lines, told apart by `implicit` and `stmt`.
-- `via` is `"std"` when the immediate caller is in the standard library; `site` is then the nearest fixture frame. `via_entry` is the std function the fixture called to get there, as the source writes it (`sort.Slice`, `List.sort`, `Iterator::count`; in Dart it can be a getter of the SDK, `Stream.first`), never a runtime-internal name. `via_syntax` (Dart, Rust; instead of `via_entry`, only with `via`) names the syntax that called into std when the source calls no API: Dart `interpolation`, `sync-star-iteration`; Rust `for-iteration`, `try-operator`, `comparison-operator`, `derive`.
+- `via` is `"std"` when the immediate caller is in the standard library; `site` is then the nearest fixture frame. `via_entry` is the std function the fixture called to get there, as the source writes it (`sort.Slice`, `List.sort`, `Iterator::count`; a top-level function of the Dart SDK is its name alone, `jsonDecode`; in Dart it can be a getter of the SDK, `Stream.first`), never a runtime-internal name. `via_syntax` (Dart, Rust; instead of `via_entry`, only with `via`) names the syntax that called into std when the source calls no API: Dart `interpolation`, `sync-star-iteration`; Rust `for-iteration`, `try-operator`, `comparison-operator`, `derive`.
 - `order`, `modes` as for cfg. `derived` (Dart only; `"static"` for a call read from the source, see below, or `"site"` for a row of the combos set whose call was observed but whose site was not: see "Dart's contexts" in §8).
 
 **Dart constructors without a body.** A run cannot observe a call to a constructor with no body (the implicit default constructor, `Box();`, an initializer-list-only one, a mixin application's forwarding constructors, an extension type's representation constructor, a primary constructor with no body). Their declarations are listed in `truth/dart/_bodiless_ctors.json`, a sorted array of `{"fixture","line","col","type","name","kind"}` (`kind`: `implicit-default`, `bodiless`, `initializer-list`, `mixin-application`, `extension-type-representation`, `primary`, `primary-initializer-list`; the position is what a callee id would use). Calls to them are rows with `"derived":"static"`: they are read from the source, not observed, and may include a call in code that the run never reaches, so a row is not proof that the call ran. A tear-off of such a constructor gets no row.
@@ -121,7 +121,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 - `getter`, `setter`, `call`, `operator`: `site` is the expression the stack reports (the name, the `(` of `call`, the operator token).
 - `pattern-getter`: a field of an object pattern; `site` is the `:`.
 - `tostring`: `site` is the interpolated literal; `via: std`, `via_syntax: interpolation`.
-- `std-callback`: a fixture function the SDK calls (`List.forEach`, a comparator); `via: std`, `via_entry` the SDK method.
+- `std-callback`: a fixture function the SDK calls (`List.forEach`, a comparator); `via: std`, `via_entry` the SDK method or top-level function.
 - `dep-callback`: a closure of the fixture that a function of a hosted pub dependency calls (`axes/`, §11); `site` is the fixture's call that entered the dependency (for a stored closure the later `kept.fire()`, not the constructor that stored it). When the dependency calls the closure after it has suspended (`hostdep--async`), `site` is instead the `await` where the fixture function waits, not the call. The row has no `via`.
 - `sync-star-iterate`: the body of a `sync*` generator run by a `for-in` (`via: std`, `via_syntax: sync-star-iteration`). `await-for`: an `async*` body run by `await for`. `yield-star`: an `async*` body run by `yield*`. `await-std`: an `async*` body started by an SDK stream consumer (`via: std`, `via_entry: Stream.toList`), or a closure of the fixture that an SDK stream consumer calls while the function is suspended at its `await` (the predicate of `Stream.firstWhere`, `stream--first-where` in §11), or the callback of a `.then` that the SDK calls while the function is suspended at its `await` (`via_entry: Future.then`; the `then` context of the async combos, §8); `site` is that `await`. Calling a generator is not an edge; the consumer's is. `yield*` of an iterable or stream held in a variable (a parameter, a local, a field) follows the same rule as `yield* g(v)`: the site is where the body runs, not where the generator was called (for `async*`, the outer `yield*`; for `sync*`, the consumer of the outer iterable: the for-in or the SDK consumer).
 - `super-ctor`: the implicit `super()` of a generative constructor; `site` and `stmt` are the constructor's name in its declaration (or the class name).
@@ -737,7 +737,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep`, `stream` and `interp`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries`, `mapkey-list`, `wide-map`, `wide-list`, `wide-map-of`, `wide-arg`, `wide-put` and `wide-put-arg`. `closure` has `cap-field`, `cap-two` and `cap-object`. `field` has `iface-abstract-field`, `iface-getter`, `dyn-getter`, `dyn-field`, `dyn-method` and `dyn-method-two`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep`, `stream` and `interp`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries`, `mapkey-list`, `wide-map`, `wide-list`, `wide-map-of`, `wide-arg`, `wide-put` and `wide-put-arg`. `closure` has `cap-field`, `cap-two` and `cap-object`. `field` has `iface-abstract-field`, `iface-getter`, `dyn-getter`, `dyn-field`, `dyn-method` and `dyn-method-two`. `callback` has `reviver-decode` and `reviver-codec`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -1005,7 +1005,7 @@ In the two `branch-*` variants the condition is one that a tool cannot decide (`
 
 A deferred call is in the calls truth with `stmt`, the position of its `defer` statement (§2.2), except a deferred sink call (`direct`): it has no calls row, and the calls file of that fixture is empty.
 
-**`callback` (Go, Dart).** A function of the standard library calls a closure of the program with an element of a container, and the closure sinks a field, the key or the value. The sink is written in the pair body, in the closure. `s` comes from the source, `k` is a constant, and each variant lists `std-callback`:
+**`callback` (Go, Dart).** A function of the standard library calls a closure of the program with an element of a container, and the closure sinks a field, the key or the value. The sink is written in the pair body, in the closure. `s` comes from the source, `k` is a constant, and each variant lists `std-callback` (the two `reviver-*` variants are below):
 
 | Variant | std function (Go, Dart) | Flow | Control |
 |---|---|---|---|
@@ -1017,6 +1017,15 @@ A deferred call is in the calls truth with `stmt`, the position of its `defer` s
 | `syncmap` | `(*sync.Map).Range`, — (`n/a`) | a field of the stored value holds `s`, and the closure reads it | the key holds `s` |
 
 Go's `fold` is `n/a`: its std has no fold over a slice. Dart's `syncmap` is `n/a`: it has no concurrent map type like `sync.Map`.
+
+Two variants, `reviver-<way>` (Dart only; Go's `encoding/json` has no such parameter, and Go and Rust have no cells, which are not `n/a`), have the JSON decoder of `dart:convert` call a `reviver` of the program with each value of the text: with the value of `'a'`, with that of `'b'`, and at the end with the whole map and the key `null`. The closure sinks the value of the key `'a'` only. Every body has `s` from the source, a constant `k` and `final j = jsonEncode({'a': s, 'b': k});`, the text that is decoded; each has a second control:
+
+| Variant | The program calls | Flow | Control | Second control |
+|---|---|---|---|---|
+| `reviver-decode` | `jsonDecode(j, reviver: ..)` | the value of `'a'` is `s` | the text has constants only, `{'a': k, 'b': k}` | `s` is under the other key, `{'a': k, 'b': s}` |
+| `reviver-codec` | `JsonCodec(reviver: ..).decode(j)` | the same | the same | the same |
+
+The `via_entry` of a variant's `std-callback` is the function that the program calls, `jsonDecode` or `JsonCodec.decode` (the calls rows of the axes set do not record it). The near rows are the `jsonDecode@*` rows of `stdlib/`, where the decoded value comes back as the result and no closure is given.
 
 **`late`.** A function is registered or started, a variable that it reads is assigned after that, and then it runs: does the value reach the sink? The axis has both types. `s` comes from the source, `k` is a constant. Where the function runs on another goroutine or thread, or behind a future, it waits on a gate that is opened after the assignment, so the order is the same in every run, and the pair function waits until the sink has been called. The control differs in one line: it assigns `s` to a second variable, object or field, which the function does not read.
 
@@ -1375,7 +1384,7 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `options` | 14 | — | — |
 | `writer` | 22 | — | — |
 | `defer` | 17 | — | — |
-| `callback` | 6 | 6 | — |
+| `callback` | 6 | 8 | — |
 | `late` | 8 | 7 | 9 |
 | `bystander` | 10 | 10 | 10 |
 | `dep` | 4 | — | — |
@@ -1384,8 +1393,8 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `origin` | 90 | 19 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 435 | 323 | 270 |
-| fixtures | 399 | 305 | 251 |
+| cells | 435 | 325 | 270 |
+| fixtures | 399 | 307 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

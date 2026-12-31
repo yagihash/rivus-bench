@@ -7,7 +7,7 @@
 // caller writes both. A request is one JSON line on stdin: {"changed": [paths written or removed since the last request],
 // "file": path, "offset": UTF-16 offset in the file, "await": bool}. The offset is that of the member's name, or with "await"
 // that of the `await` whose operand is the call or the getter. The answer is one JSON line on stdout: {"type": class,
-// "name": member, "getter": bool} or {"error": reason}. At the end of stdin <dir> is removed.
+// "name": member, "getter": bool} or {"error": reason}; "type" is empty for a top-level function of the SDK. At the end of stdin <dir> is removed.
 import 'dart:convert';
 import 'dart:io';
 
@@ -111,6 +111,12 @@ class _Find extends RecursiveAstVisitor<void> {
     required bool getter,
   }) {
     if (target == null) {
+      // A top-level function of the SDK (`jsonDecode`) has no class: its entry is its name alone.
+      final function = name.element;
+      if (function is TopLevelFunctionElement && function.library.isInSdk) {
+        answer = {'type': '', 'name': name.name, 'getter': false};
+        return;
+      }
       answer = {'error': '${name.name} has no receiver'};
       return;
     }
