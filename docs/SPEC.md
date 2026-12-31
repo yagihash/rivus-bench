@@ -1072,7 +1072,7 @@ In the `hold-*` variants a constructor holds something other than a pointer to a
 | `hold-copy` | a copy: `func mkc(o *obj) *C { x := *o; return &C{&x} }`, `c := mkc(o)`; the flow reads through the holder, the control the original, which the write does not reach | `c.o.a = s`; `sink(c.o.a)` | `sink(o.a)` | `c.o.a = k` |
 | `hold-method` | the write is in a method of the holder, `func (c *C) set(v T) { c.o.a = v }`: `c := mk(o)` | `c.set(s)`; `sink(o.a)` | `sink(o2.a)` | `c.set(k)` |
 
-Dart has the `hold-*` variants and no other of the axis; `hold-plain` is not in Go and `hold-opts` is Dart only (Go has both shapes in `ctor-*`). `class Obj { T a; Obj(this.a); }`, `class C { Obj o; C(this.o); }` and `C mk(Obj o) => C(o)` (with a body, for the probe) unless the row says otherwise; the functions start with `o = Obj(k2)` and `o2 = Obj(k2)`:
+Dart has the `hold-*` variants, `elem-ret` and `elem-method` (both below) and no other of the axis; `hold-plain` is not in Go and `hold-opts` is Dart only (Go has both shapes in `ctor-*`). `class Obj { T a; Obj(this.a); }`, `class C { Obj o; C(this.o); }` and `C mk(Obj o) => C(o)` (with a body, for the probe) unless the row says otherwise; the functions start with `o = Obj(k2)` and `o2 = Obj(k2)`:
 
 | Variant | What holds the object, or how it is used | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1190,7 +1190,7 @@ In the `type-*` variants the pointer goes through named types and structs on its
 | `type-nest-2` | an interface two structs deep: `type P interface { Put(T) }`, `type R struct { o *obj }` with `func (r *R) Put(v T) { r.o.a = v }`, `type N1 struct { p P }`, `type N2 struct { n N1 }`, `func put(x *N2, v T) { x.n.p.Put(v) }` | `put(&N2{N1{&R{o}}}, s)`; `sink(o.a)` | `sink(o2.a)` | `put(&N2{N1{&R{o}}}, k)` |
 | `type-nest-6` | the same six structs deep, `N1` to `N6`, each a value in the next; it differs from `type-nest-2` in the depth only | `put(&N6{N5{N4{N3{N2{N1{&R{o}}}}}}}, s)`; `sink(o.a)` | `sink(o2.a)` | the same with `k` |
 
-In the `elem-*` variants a function or a method returns an element of a list, a field is written through the result, and the list is where it is read: does the write through the returned element reach the list? `combo--elem-alias-call` goes the other way (it writes through the list and reads through the result), and `alias--ret-get` returns a field, not an element. `type E struct { b T }`; every body starts with `s, k`, each list has two elements, all fields start as `k2`, and the control is about the other element; the second writes `k` in place of `s`. `elem-iface` has `type Meta struct { m map[string]T }` with `func (x *Meta) set(key string, v T) { x.m[key] = v }`, `type Node interface { meta() *Meta }`, `type file struct { mt *Meta }` with `func (f *file) meta() *Meta { return f.mt }`, `type ent struct { node Node }` and `type Dir struct { ents []ent }` with `func (d *Dir) open(i int) Node { return d.ents[i].node }`; each file has a map of its own with `"k": k2`, and the chained calls are written in parentheses, as in `self-*`:
+In the `elem-*` variants a function or a method returns an element of a list, the program writes through the result, and the list is where it is read: does the write through the returned element reach the list? `combo--elem-alias-call` goes the other way (it writes through the list and reads through the result), and `alias--ret-get` returns a field, not an element. The write is to a field of the element, except in `elem-iface`, where a method call writes a map entry. These are the Go rows (Dart's are after them). `type E struct { b T }`; every body starts with `s, k`, each list has two elements, each element starts with `k2` (in its field, or in its map), and the control is about the other element; the second writes `k` in place of `s`. `elem-iface` has `type Meta struct { m map[string]T }` with `func (x *Meta) set(key string, v T) { x.m[key] = v }`, `type Node interface { meta() *Meta }`, `type file struct { mt *Meta }` with `func (f *file) meta() *Meta { return f.mt }`, `type ent struct { node Node }` and `type Dir struct { ents []ent }` with `func (d *Dir) open(i int) Node { return d.ents[i].node }`; each file has a map of its own with `"k": k2`, and the chained calls are written in parentheses, as in `self-*`:
 
 | Variant | How the element comes back | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1198,6 +1198,13 @@ In the `elem-*` variants a function or a method returns an element of a list, a 
 | `elem-ret-addr` | a list of values: `func at(xs []E, i int) *E { return &xs[i] }` | `at(xs, 0).b = s`; `sink(xs[0].b)` | `sink(xs[1].b)` | `at(xs, 0).b = k` |
 | `elem-method-addr` | the list is a field of the receiver: `type L struct { es []E }`, `func (t *L) at(i int) *E { return &t.es[i] }` | `t.at(0).b = s`; `sink(t.es[0].b)` | `sink(t.es[1].b)` | `t.at(0).b = k` |
 | `elem-iface` | the element holds an interface value, and a method is called on what a method of it returns | `((d.open(0)).meta()).set("k", s)`; `sink(((d.open(0)).meta()).m["k"])` | `((d.open(1)).meta()).set("k", s)` | `((d.open(0)).meta()).set("k", k)` |
+
+Dart has `elem-ret`, as Go, and `elem-method`, which Go lacks (its elements are values there, so it has `elem-method-addr`). `class E { T b; E(this.b); }`; each list has two elements, both with `k2`; the functions start with `s` and `k`:
+
+| Variant | How the element comes back | Flow | Control | Second control |
+|---|---|---|---|---|
+| `elem-ret` | a function: `E pick(List<E> q) { return q[0]; }` | `pick(m).b = s`; `sink(m[0].b)` | `sink(m[1].b)` | `pick(m).b = k` |
+| `elem-method` | a method of the holder of the list: `class L { final List<E> es; L(this.es); E at(int i) { return es[i]; } }` | `h.at(0).b = s`; `sink(h.es[0].b)` | `sink(h.es[1].b)` | `h.at(0).b = k` |
 
 `name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
@@ -1242,11 +1249,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 66 | 8 | 7 |
+| `origin` | 66 | 10 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 411 | 290 | 270 |
-| fixtures | 375 | 272 | 251 |
+| cells | 411 | 292 | 270 |
+| fixtures | 375 | 274 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
