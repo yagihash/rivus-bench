@@ -1,0 +1,6 @@
+{"callee":"fixture.dart:40:8 oneString","fixture":"interp--record","implicit":false,"site":"fixture.dart:51:15"}
+{"callee":"fixture.dart:40:8 oneString","fixture":"interp--record","implicit":false,"site":"fixture.dart:61:15"}
+{"callee":"fixture.dart:40:8 oneString","fixture":"interp--record","implicit":false,"site":"fixture.dart:71:15"}
+{"callee":"fixture.dart:5:8 oneInt","fixture":"interp--record","implicit":false,"site":"fixture.dart:16:15"}
+{"callee":"fixture.dart:5:8 oneInt","fixture":"interp--record","implicit":false,"site":"fixture.dart:26:15"}
+{"callee":"fixture.dart:5:8 oneInt","fixture":"interp--record","implicit":false,"site":"fixture.dart:36:15"}

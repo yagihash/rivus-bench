@@ -1,0 +1,148 @@
+{
+  "axis": "interp",
+  "variants": [
+    {
+      "name": "list",
+      "decls": [
+        "String one{N}(String x) {",
+        "  @@PROBE one{N}|one{N}@@",
+        "  return x.split('!')[1];",
+        "}"
+      ],
+      "flow": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$s!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${[v]}');",
+        "{SINK}({PARSE:got});"
+      ],
+      "ctrl": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$s!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${[w]}');",
+        "{SINK}({PARSE:got});"
+      ],
+      "ctrl2": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$k!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${[v]}');",
+        "{SINK}({PARSE:got});"
+      ]
+    },
+    {
+      "name": "map",
+      "decls": [
+        "String one{N}(String x) {",
+        "  @@PROBE one{N}|one{N}@@",
+        "  return x.split('!')[1];",
+        "}"
+      ],
+      "flow": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$s!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${{'a': v}}');",
+        "{SINK}({PARSE:got});"
+      ],
+      "ctrl": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$s!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${{'a': w}}');",
+        "{SINK}({PARSE:got});"
+      ],
+      "ctrl2": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$k!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${{'a': v}}');",
+        "{SINK}({PARSE:got});"
+      ]
+    },
+    {
+      "name": "record",
+      "decls": [
+        "String one{N}(String x) {",
+        "  @@PROBE one{N}|one{N}@@",
+        "  return x.split('!')[1];",
+        "}"
+      ],
+      "flow": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$s!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${(a: v, b: 1)}');",
+        "{SINK}({PARSE:got});"
+      ],
+      "ctrl": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$s!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${(a: w, b: 1)}');",
+        "{SINK}({PARSE:got});"
+      ],
+      "ctrl2": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$k!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${(a: v, b: 1)}');",
+        "{SINK}({PARSE:got});"
+      ]
+    },
+    {
+      "name": "class",
+      "implicit_calls": [
+        "tostring"
+      ],
+      "decls": [
+        "class It{N} {",
+        "  final String v;",
+        "  final String w;",
+        "  It{N}(this.v, this.w);",
+        "  @override",
+        "  String toString() => (@@EPROBE It{N}.toString|toString@@, v).$2;",
+        "}",
+        "",
+        "String one{N}(String x) {",
+        "  @@PROBE one{N}|one{N}@@",
+        "  return x.split('!')[1];",
+        "}"
+      ],
+      "flow": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$s!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${It{N}(v, w)}');",
+        "{SINK}({PARSE:got});"
+      ],
+      "ctrl": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$s!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${It{N}(w, v)}');",
+        "{SINK}({PARSE:got});"
+      ],
+      "ctrl2": [
+        "final s = {SRC};",
+        "final k = {K};",
+        "final v = 'a!$k!b';",
+        "final w = 'a!$k!b';",
+        "final got = one{N}('${It{N}(v, w)}');",
+        "{SINK}({PARSE:got});"
+      ]
+    }
+  ]
+}

@@ -45,6 +45,7 @@ var Plan = []PlanAxis{
 	{Axis: "throwstd", Variants: []string{"parse-int", "parse-json", "parse-date", "parse-uri", "future-error"}, Langs: []string{"dart"}},
 	{Axis: "throwdep", Variants: throwdepVariants(), Langs: []string{"dart"}},
 	{Axis: "stream", Variants: streamVariants(), Langs: []string{"dart"}},
+	{Axis: "interp", Variants: interpVariants(), Langs: []string{"dart"}},
 	{Axis: "options", Variants: optionsVariants(), Langs: []string{"go"}},
 	{Axis: "writer", Variants: writerVariants(), Langs: []string{"go"}},
 	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
@@ -72,6 +73,14 @@ func sharedVariants() []string {
 // control reads the constant.
 func streamVariants() []string {
 	return []string{"first", "first-where", "to-list", "bounded"}
+}
+
+// interpVariants are the objects that hold a string, are written into a string by interpolation and have the piece taken out again by a
+// function of the program, Dart only: a list, a map, a record, and, to compare the others with, a class with a toString of its own. The
+// language or the standard library writes the text of the first three. The control builds the object of the other string (class: swaps the
+// arguments), and the second control writes a constant.
+func interpVariants() []string {
+	return []string{"list", "map", "record", "class"}
 }
 
 // PlanAxis is one axis of Plan.
