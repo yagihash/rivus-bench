@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.78.0](https://github.com/yagihash/rivus-bench/compare/v0.77.0...v0.78.0) - 2026-12-31
+
+### Features
+- feat(axes): origin, an element appended by a method or reached by a returned address (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1239
+- feat(axes): field, a dynamic method that returns a new object (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1244
+- feat(axes): callback, the reviver of the JSON decoder (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1245
+### Other changes
+- feat(axes): origin, a caller's struct put into a list by a function (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1241
+- feat(axes): origin, two results that share one object (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1242
+- feat(axes): index, an object put into a map through a wider type (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1243
+
 ## [v0.77.0](https://github.com/yagihash/rivus-bench/compare/v0.76.0...v0.77.0) - 2026-12-31
 
 ### Features
