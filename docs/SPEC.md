@@ -1255,6 +1255,9 @@ In the `elem-*` variants a function or a method returns an element of a list, th
 | `elem-add-ptr` | as `elem-add-iface`, with no interface (there is no type `Node`): `ent.node`, the parameter of `add` and the result of `open` are `*file` | `((d.open(0)).meta()).set("k", s)`; `sink(((d.open(0)).meta()).m["k"])` | `((d.open(1)).meta()).set("k", s)` | `((d.open(0)).meta()).set("k", k)` |
 | `elem-addr-find` | a method searches a list of values and returns the address of an element: `type Mount struct { p string; fs *FS }`, `type FS struct { root *Dir }`, `type Table struct { ms []Mount }`, `func (t *Table) find(p string) *Mount { for i := range t.ms { if t.ms[i].p == p { return &t.ms[i] } }; return nil }`; the mounts are `"/"` and `"/b"`, each with its own `FS`, `Dir`, file `"a"` and map, and `Dir.open(name string) Node` searches by name (the body of `find` in `elem-iface-find`). Unlike `elem-method-addr`, which takes an index and writes a field of the element, it searches by a key and the write is further fields and calls away; unlike `elem-iface-find`, what is returned is an address | `(((t.find("/")).fs.root.open("a")).meta()).set("k", s)`; `sink((((t.find("/")).fs.root.open("a")).meta()).m["k"])` | `(((t.find("/b")).fs.root.open("a")).meta()).set("k", s)` | the flow with `k` |
 | `elem-addr-index` | as `elem-addr-find`, from which it differs in the access only: the program indexes the list itself, `t.ms[0]`, and `Table` has no `find` | `((t.ms[0].fs.root.open("a")).meta()).set("k", s)`; `sink(((t.ms[0].fs.root.open("a")).meta()).m["k"])` | `((t.ms[1].fs.root.open("a")).meta()).set("k", s)` | the flow with `k` |
+| `elem-put-index` | as `elem-iface-append`, but the caller makes the struct that is the element and a function puts it into the list (not a method that makes it from its parts, as in `elem-add-iface`, and not a pointer, as in `put-slice`): `func set(d *Dir, e ent) { d.ents[0] = e }`, `d := &Dir{ents: []ent{{}, {"b", n2}}}`, `e := ent{"a", n}`, `set(d, e)` | `((d.open(0)).meta()).set("k", s)`; `sink(((d.open(0)).meta()).m["k"])` | `((d.open(1)).meta()).set("k", s)` | `((d.open(0)).meta()).set("k", k)` |
+| `elem-put-append` | as `elem-put-index`, but appended: `func put(d *Dir, e ent) { d.ents = append(d.ents, e) }`, `e := ent{"a", n}`, `e2 := ent{"b", n2}`, `put(d, e)`, `put(d, e2)` on an empty `Dir` | `((d.open(0)).meta()).set("k", s)`; `sink(((d.open(0)).meta()).m["k"])` | `((d.open(1)).meta()).set("k", s)` | `((d.open(0)).meta()).set("k", k)` |
+| `elem-put-spread` | as `elem-put-index`, but a slice of them is appended: `func putAll(d *Dir, es []ent) { d.ents = append(d.ents, es...) }`, `es := []ent{{"a", n}, {"b", n2}}`, `putAll(d, es)` on an empty `Dir` | `((d.open(0)).meta()).set("k", s)`; `sink(((d.open(0)).meta()).m["k"])` | `((d.open(1)).meta()).set("k", s)` | `((d.open(0)).meta()).set("k", k)` |
 
 Dart has `elem-ret`, as Go, and `elem-method`, which Go lacks (its elements are values there, so it has `elem-method-addr`). `class E { T b; E(this.b); }`; each list has two elements, both with `k2`; the functions start with `s` and `k`:
 
@@ -1353,11 +1356,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 81 | 19 | 7 |
+| `origin` | 84 | 19 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 426 | 319 | 270 |
-| fixtures | 390 | 301 | 251 |
+| cells | 429 | 319 | 270 |
+| fixtures | 393 | 301 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
