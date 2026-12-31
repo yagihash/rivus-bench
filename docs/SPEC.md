@@ -1144,7 +1144,7 @@ In the `hold-*` variants a constructor holds something other than a pointer to a
 | `hold-copy` | a copy: `func mkc(o *obj) *C { x := *o; return &C{&x} }`, `c := mkc(o)`; the flow reads through the holder, the control the original, which the write does not reach | `c.o.a = s`; `sink(c.o.a)` | `sink(o.a)` | `c.o.a = k` |
 | `hold-method` | the write is in a method of the holder, `func (c *C) set(v T) { c.o.a = v }`: `c := mk(o)` | `c.set(s)`; `sink(o.a)` | `sink(o2.a)` | `c.set(k)` |
 
-Dart has the `hold-*` variants, `elem-ret`, `elem-method`, `pair-plain`, `pair-wrap`, `pair-outer`, `reg-*` and `vals-*` (all below) and no other of the axis; `hold-plain` is not in Go and `hold-opts` is Dart only (Go has both shapes in `ctor-*`). `class Obj { T a; Obj(this.a); }`, `class C { Obj o; C(this.o); }` and `C mk(Obj o) => C(o)` (with a body, for the probe) unless the row says otherwise; the functions start with `o = Obj(k2)` and `o2 = Obj(k2)`:
+Dart has the `hold-*` variants, `elem-ret`, `elem-method`, `pair-plain`, `pair-wrap`, `pair-outer`, `reg-*` and `vals-*` (all below) and no other of the axis; `hold-plain` is not in Go, `hold-opts` is Dart only (Go has both shapes in `ctor-*`) and `hold-dyn` is Dart only. `class Obj { T a; Obj(this.a); }`, `class C { Obj o; C(this.o); }` and `C mk(Obj o) => C(o)` (with a body, for the probe) unless the row says otherwise (`hold-dyn` has its own classes and no `mk`); the functions start with `o = Obj(k2)` and `o2 = Obj(k2)` (`hold-dyn`: `It(k2)`):
 
 | Variant | What holds the object, or how it is used | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1156,8 +1156,9 @@ Dart has the `hold-*` variants, `elem-ret`, `elem-method`, `pair-plain`, `pair-w
 | `hold-copy` | a copy: `mkc` returns `C(Obj(o.a))`; the flow reads through the holder, the control the original | `c.o.a = s`; `sink(c.o.a)` | `sink(o.a)` | `c.o.a = k` |
 | `hold-method` | the write is in a method of the holder, `void set(T v) { o.a = v; }`: `c = mk(o)` | `c.set(s)`; `sink(o.a)` | `sink(o2.a)` | `c.set(k)` |
 | `hold-opts` | a function argument sets the field: `with(o)` returns a closure, and the constructor of `C` (`late Obj o`) calls it | `C(with(o)).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
+| `hold-dyn` | a field of type `dynamic`, set by the constructor, which is called where the holder is needed: `class It { T v; It(this.v); }`, `class D { D(this.x); dynamic x; }`, `c = D(o)`. Unlike `hold-plain`, the field has no static type of the object and there is no `mk`; unlike `field--dyn-field`, which reads through a `dynamic` parameter, the write goes through a `dynamic` field | `c.x.v = s`; `sink(o.v)` | `sink(o2.v)` | `c.x.v = k` |
 
-Rust has the `hold-*` variants but `hold-opts`, and no other of the axis. The holder holds the object by `&mut`, `struct C<'a> { o: &'a mut Obj }` with `fn mk(o: &mut Obj) -> C<'_>` unless the row says otherwise (the borrow ends before the read by the first name). Only `hold-both` uses `Rc<RefCell<..>>`: it returns the holder together with the object, which `&mut` cannot express. `struct Obj { a: T }`; the functions start with `let mut o = Obj { a: k2 }`, `let o2 = Obj { a: k2 }`, `s` and `k`:
+Rust has the `hold-*` variants but `hold-opts` and `hold-dyn`, and no other of the axis. The holder holds the object by `&mut`, `struct C<'a> { o: &'a mut Obj }` with `fn mk(o: &mut Obj) -> C<'_>` unless the row says otherwise (the borrow ends before the read by the first name). Only `hold-both` uses `Rc<RefCell<..>>`: it returns the holder together with the object, which `&mut` cannot express. `struct Obj { a: T }`; the functions start with `let mut o = Obj { a: k2 }`, `let o2 = Obj { a: k2 }`, `s` and `k`:
 
 | Variant | What holds the object, or how it is used | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1418,11 +1419,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 99 | 26 | 7 |
+| `origin` | 99 | 27 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 444 | 332 | 270 |
-| fixtures | 408 | 314 | 251 |
+| cells | 444 | 333 | 270 |
+| fixtures | 408 | 315 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
