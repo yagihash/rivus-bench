@@ -716,7 +716,7 @@ func chanVariants() []string {
 // first one (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
 // and hold-copy: the original, after a write that stays in the copy), and the second control writes a constant. Go has all
-// but hold-plain, hold-opts and elem-method; Dart has the hold-* ones, elem-ret and elem-method, and Rust the hold-* ones but
+// but hold-plain, hold-opts and elem-method; Dart has the hold-* ones, elem-ret, elem-method and pair-*, and Rust the hold-* ones but
 // hold-opts (originOnly).
 //
 // In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
@@ -811,6 +811,9 @@ func originOnly() map[string][]string {
 	}
 	only["elem-ret"] = []string{"go", "dart"}
 	only["elem-method"] = []string{"dart"}
+	for _, v := range []string{"pair-plain", "pair-wrap", "pair-outer"} {
+		only[v] = []string{"go", "dart"}
+	}
 	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface"} {
 		only[v] = []string{"go"}
 	}

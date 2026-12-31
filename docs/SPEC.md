@@ -1206,13 +1206,21 @@ Dart has `elem-ret`, as Go, and `elem-method`, which Go lacks (its elements are 
 | `elem-ret` | a function: `E pick(List<E> q) { return q[0]; }` | `pick(m).b = s`; `sink(m[0].b)` | `sink(m[1].b)` | `pick(m).b = k` |
 | `elem-method` | a method of the holder of the list: `class L { final List<E> es; L(this.es); E at(int i) { return es[i]; } }` | `h.at(0).b = s`; `sink(h.es[0].b)` | `sink(h.es[1].b)` | `h.at(0).b = k` |
 
-In the `pair-*` variants (Go only) a function makes one object, puts it into two fields of its result, and the program writes through one field and reads through the other. `type obj struct{ v T }`, `type Pair struct{ a, b *obj }` and `func pair() *Pair { t := &obj{v: k2}; return &Pair{a: t, b: t} }`; every body starts with `w` and `w2`, two results of the same function, and `s, k`. The control reads the same path of `w2`, the second writes `k` in place of `s`. They differ from `origin--hold-both`, where the object comes back once in a holder and once by itself, and from `closure--pair-struct`, which is about closures over one variable:
+In the `pair-*` variants (Go and Dart) a function makes one object, puts it into two fields of its result, and the program writes through one field and reads through the other. `type obj struct{ v T }`, `type Pair struct{ a, b *obj }` and `func pair() *Pair { t := &obj{v: k2}; return &Pair{a: t, b: t} }`; every body starts with `w` and `w2`, two results of the same function, and `s, k`. The control reads the same path of `w2`, the second writes `k` in place of `s`. The table is Go's (Dart's follows it). They differ from `origin--hold-both`, where the object comes back once in a holder and once by itself, and from `closure--pair-struct`, which is about closures over one variable:
 
 | Variant | What returns the pair | Flow | Control | Second control |
 |---|---|---|---|---|
 | `pair-plain` | `pair` itself, without a wrapper | `w.a.v = s`; `sink(w.b.v)` | `sink(w2.b.v)` | `w.a.v = k` |
 | `pair-wrap` | one more function: `func wrap() *Pair { return pair() }` | `w.a.v = s`; `sink(w.b.v)` | `sink(w2.b.v)` | `w.a.v = k` |
 | `pair-outer` | one more function, which puts it into a struct: `type Outer struct{ p *Pair }`, `func wrap() *Outer { return &Outer{p: pair()} }` | `w.p.a.v = s`; `sink(w.p.b.v)` | `sink(w2.p.b.v)` | `w.p.a.v = k` |
+
+Dart's `pair-*` have `class Obj { T v; Obj(this.v); }`, `class Both { final Obj a; final Obj b; Both(this.a, this.b); }` and `Both pair() { final x = Obj(k2); return Both(x, x); }`; every body starts with `w` and `w2`, two results of the same function, then `s` and `k`:
+
+| Variant | What returns the pair | Flow | Control | Second control |
+|---|---|---|---|---|
+| `pair-plain` | `pair` itself, without a wrapper | `w.a.v = s`; `sink(w.b.v)` | `sink(w2.b.v)` | `w.a.v = k` |
+| `pair-wrap` | one more function: `Both wrap() => pair();` | `w.a.v = s`; `sink(w.b.v)` | `sink(w2.b.v)` | `w.a.v = k` |
+| `pair-outer` | one more function, which puts it into an object: `class Outer { final Both p; Outer(this.p); }`, `Outer wrap() => Outer(pair());` | `w.p.a.v = s`; `sink(w.p.b.v)` | `sink(w2.p.b.v)` | `w.p.a.v = k` |
 
 `name-defer` lists the implicit-call kind `defer`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
@@ -1257,11 +1265,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 69 | 10 | 7 |
+| `origin` | 69 | 13 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 414 | 292 | 270 |
-| fixtures | 378 | 274 | 251 |
+| cells | 414 | 295 | 270 |
+| fixtures | 378 | 277 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
