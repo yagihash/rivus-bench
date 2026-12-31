@@ -1,0 +1,6 @@
+{"callee":"fixture.dart:34:32 entsString","fixture":"index--mapkey-entries","implicit":false,"site":"fixture.dart:44:14"}
+{"callee":"fixture.dart:34:32 entsString","fixture":"index--mapkey-entries","implicit":false,"site":"fixture.dart:52:14"}
+{"callee":"fixture.dart:34:32 entsString","fixture":"index--mapkey-entries","implicit":false,"site":"fixture.dart:60:14"}
+{"callee":"fixture.dart:5:26 entsInt","fixture":"index--mapkey-entries","implicit":false,"site":"fixture.dart:15:8"}
+{"callee":"fixture.dart:5:26 entsInt","fixture":"index--mapkey-entries","implicit":false,"site":"fixture.dart:23:8"}
+{"callee":"fixture.dart:5:26 entsInt","fixture":"index--mapkey-entries","implicit":false,"site":"fixture.dart:31:8"}

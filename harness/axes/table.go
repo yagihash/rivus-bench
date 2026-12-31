@@ -29,7 +29,7 @@ import (
 var Plan = []PlanAxis{
 	{Axis: "ctx", Variants: []string{"local", "call"}},
 	{Axis: "field", Variants: fieldVariants()},
-	{Axis: "index", Variants: indexVariants()},
+	{Axis: "index", Variants: indexVariants(), Only: indexOnly()},
 	{Axis: "recv", Variants: []string{"static", "local", "call"}},
 	{Axis: "alloc", Variants: []string{"local", "call"}},
 	{Axis: "overwrite", Variants: []string{"local", "call", "ref", "fmt-cond", "fmt-copy", "fn-cond", "len-cond", "noref-cond"}},
@@ -140,7 +140,19 @@ func indexVariants() []string {
 	for _, w := range []string{"local", "param", "entry", "remove", "values", "out"} {
 		out = append(out, "put-"+w)
 	}
+	// mapkey-<shape>: a function takes the keys of a map out, and the program reads them from its result: inverted to a map (invert), as
+	// a list of entries (entries) or as a list of keys (list). The key is the source and the value a constant; the control has them the
+	// other way round, and the second control reads something else of the same map, or the keys of another. Dart only (indexOnly). Unlike
+	// callback--mapkey no closure is called, and unlike the Map.entries and Map.keys rows of stdlib the program's own function reads the map.
+	for _, w := range []string{"invert", "entries", "list"} {
+		out = append(out, "mapkey-"+w)
+	}
 	return out
+}
+
+// indexOnly names the languages of the index variants that not every language of the axis has.
+func indexOnly() map[string][]string {
+	return map[string][]string{"mapkey-invert": {"dart"}, "mapkey-entries": {"dart"}, "mapkey-list": {"dart"}}
 }
 
 // branchVariants are the variants of the branch axis: a constant condition in the same function (local), through a call (call) and a switch
