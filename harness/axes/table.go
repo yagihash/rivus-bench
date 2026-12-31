@@ -839,7 +839,9 @@ func chanVariants() []string {
 // In the add-* variants a method appends the elements of iface-append, which hold an interface value (add-iface) or a
 // pointer to the type itself (add-ptr). In the addr-* variants an element of a list of values holds an object that is
 // read through further fields and a search by name; a method searches the element and returns its address (addr-find),
-// or the program indexes the list itself (addr-index).
+// or the program indexes the list itself (addr-index). In the put-* variants of elem-* the caller makes the struct that is the
+// element, and a function, not a method, puts it into the list: it stores it over the first of two elements (put-index),
+// appends it (put-append) or appends a slice of them (put-spread).
 //
 // In the pair-* variants a function makes one object and puts it into two fields of its result; the program writes through one
 // field and reads through the other. The result is used as it is (plain), returned once more by a second function (wrap), or
@@ -867,7 +869,7 @@ func originVariants() []string {
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
 		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
-		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index",
+		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
 		"put-chan", "put-slice", "get-chan", "pair-list",
@@ -893,7 +895,7 @@ func originOnly() map[string][]string {
 	for _, v := range []string{"vals-first", "vals-tolist"} {
 		only[v] = []string{"dart"}
 	}
-	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index"} {
+	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread"} {
 		only[v] = []string{"go"}
 	}
 	return only
