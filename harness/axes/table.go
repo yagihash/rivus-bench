@@ -851,7 +851,8 @@ func chanVariants() []string {
 // holds an interface value, and the write is a method call at the end of a chain of calls on it (iface). Dart's elements are
 // references, so it has ret, and a method that returns an element of a field of the receiver (method), with no address taken.
 // Three more differ from iface in one point each, and their entries have a name: the elements are appended (iface-append), the
-// element is searched by its name (iface-find) or the two elements hold two types (iface-impls).
+// element is searched by its name (iface-find) or the two elements hold two types (iface-impls). In whole the search of
+// iface-find returns the element itself, by value, and the program reaches the object through its field.
 // In the add-* variants a method appends the elements of iface-append, which hold an interface value (add-iface) or a
 // pointer to the type itself (add-ptr). In the addr-* variants an element of a list of values holds an object that is
 // read through further fields and a search by name; a method searches the element and returns its address (addr-find),
@@ -882,7 +883,7 @@ func chanVariants() []string {
 // method indexes (iface-elem), and, to compare, is a pointer (ptr-field). The control writes through a second result, and the second
 // control writes to the other field or element of the same result.
 func originVariants() []string {
-	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-addr", "copy-inner",
+	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
 		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts",
@@ -891,7 +892,7 @@ func originVariants() []string {
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
 		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
-		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
+		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
 		"put-chan", "put-slice", "get-chan", "pair-list",
@@ -918,7 +919,7 @@ func originOnly() map[string][]string {
 	for _, v := range []string{"vals-first", "vals-tolist"} {
 		only[v] = []string{"dart"}
 	}
-	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread"} {
+	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread"} {
 		only[v] = []string{"go"}
 	}
 	return only
