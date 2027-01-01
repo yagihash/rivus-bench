@@ -1145,7 +1145,7 @@ In the `ctor-*` variants the object goes into another one through a function tha
 | `ctor-late-field` | the field is assigned after the build: `b := &B{}; b.o = newA(o).o` | `b.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
 | `ctor-opts` | functional options of the program: `with(o)` returns a `func(*A)` that sets `a.o = o`, and `build` calls each option on a new `A` | `build(with(o)).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
 
-In the `hold-*` variants a constructor holds something other than a pointer to a struct, or is used in another way than by `ctor-*`. `type C struct { o *obj }` and `func mk(o *obj) *C { return &C{o} }` unless the row says otherwise; `hold-nested`, `hold-copy` and `hold-method` start as `ctor-*` do:
+In the `hold-*` variants a constructor holds something other than a pointer to a struct, or is used in another way than by `ctor-*`. `type C struct { o *obj }` and `func mk(o *obj) *C { return &C{o} }` unless the row says otherwise; `hold-nested`, `hold-copy` and `hold-method` start as `ctor-*` do (`hold-atomic` has no constructor):
 
 | Variant | What the constructor holds, or how it is used | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1155,8 +1155,9 @@ In the `hold-*` variants a constructor holds something other than a pointer to a
 | `hold-nested` | two levels, `type D struct { c *C }`: `d := &D{mk(o)}` | `d.c.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `d.c.o.a = k` |
 | `hold-copy` | a copy: `func mkc(o *obj) *C { x := *o; return &C{&x} }`, `c := mkc(o)`; the flow reads through the holder, the control the original, which the write does not reach | `c.o.a = s`; `sink(c.o.a)` | `sink(o.a)` | `c.o.a = k` |
 | `hold-method` | the write is in a method of the holder, `func (c *C) set(v T) { c.o.a = v }`: `c := mk(o)` | `c.set(s)`; `sink(o.a)` | `sink(o2.a)` | `c.set(k)` |
+| `hold-atomic` | an `atomic.Pointer` of std, with no function of the program: `var x atomic.Pointer[obj]`, `x.Store(o)`. Unlike `put-chan` and `put-slice`, std holds the object and the program puts it in itself | `x.Load().a = s`; `sink(o.a)` | `sink(o2.a)` | `x.Load().a = k` |
 
-Dart has the `hold-*` variants, `elem-ret`, `elem-method`, `pair-plain`, `pair-wrap`, `pair-outer`, `reg-*` and `vals-*` (all below) and no other of the axis; `hold-plain` is not in Go, `hold-opts` is Dart only (Go has both shapes in `ctor-*`) and `hold-dyn` is Dart only. `class Obj { T a; Obj(this.a); }`, `class C { Obj o; C(this.o); }` and `C mk(Obj o) => C(o)` (with a body, for the probe) unless the row says otherwise (`hold-dyn` has its own classes and no `mk`); the functions start with `o = Obj(k2)` and `o2 = Obj(k2)` (`hold-dyn`: `It(k2)`):
+Dart has the `hold-*` variants but `hold-atomic`, `elem-ret`, `elem-method`, `pair-plain`, `pair-wrap`, `pair-outer`, `reg-*` and `vals-*` (all below) and no other of the axis; `hold-atomic` is Go only, `hold-plain` is not in Go, `hold-opts` is Dart only (Go has both shapes in `ctor-*`) and `hold-dyn` is Dart only. `class Obj { T a; Obj(this.a); }`, `class C { Obj o; C(this.o); }` and `C mk(Obj o) => C(o)` (with a body, for the probe) unless the row says otherwise (`hold-dyn` has its own classes and no `mk`); the functions start with `o = Obj(k2)` and `o2 = Obj(k2)` (`hold-dyn`: `It(k2)`):
 
 | Variant | What holds the object, or how it is used | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1170,7 +1171,7 @@ Dart has the `hold-*` variants, `elem-ret`, `elem-method`, `pair-plain`, `pair-w
 | `hold-opts` | a function argument sets the field: `with(o)` returns a closure, and the constructor of `C` (`late Obj o`) calls it | `C(with(o)).o.a = s`; `sink(o.a)` | `sink(o2.a)` | `= k` |
 | `hold-dyn` | a field of type `dynamic`, set by the constructor, which is called where the holder is needed: `class It { T v; It(this.v); }`, `class D { D(this.x); dynamic x; }`, `c = D(o)`. Unlike `hold-plain`, the field has no static type of the object and there is no `mk`; unlike `field--dyn-field`, which reads through a `dynamic` parameter, the write goes through a `dynamic` field | `c.x.v = s`; `sink(o.v)` | `sink(o2.v)` | `c.x.v = k` |
 
-Rust has the `hold-*` variants but `hold-opts` and `hold-dyn`, and no other of the axis. The holder holds the object by `&mut`, `struct C<'a> { o: &'a mut Obj }` with `fn mk(o: &mut Obj) -> C<'_>` unless the row says otherwise (the borrow ends before the read by the first name). Only `hold-both` uses `Rc<RefCell<..>>`: it returns the holder together with the object, which `&mut` cannot express. `struct Obj { a: T }`; the functions start with `let mut o = Obj { a: k2 }`, `let o2 = Obj { a: k2 }`, `s` and `k`:
+Rust has the `hold-*` variants but `hold-atomic`, `hold-opts` and `hold-dyn`, and no other of the axis. The holder holds the object by `&mut`, `struct C<'a> { o: &'a mut Obj }` with `fn mk(o: &mut Obj) -> C<'_>` unless the row says otherwise (the borrow ends before the read by the first name). Only `hold-both` uses `Rc<RefCell<..>>`: it returns the holder together with the object, which `&mut` cannot express. `struct Obj { a: T }`; the functions start with `let mut o = Obj { a: k2 }`, `let o2 = Obj { a: k2 }`, `s` and `k`:
 
 | Variant | What holds the object, or how it is used | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1359,13 +1360,16 @@ Dart's three have `class Obj { T v; Obj(this.v); }`, `class Both { final Obj a; 
 | `pair-wrap` | one more function: `Both wrap() => pair();` | `w.a.v = s`; `sink(w.b.v)` | `sink(w2.b.v)` | `w.a.v = k` |
 | `pair-outer` | one more function, which puts it into an object: `class Outer { final Both p; Outer(this.p); }`, `Outer wrap() => Outer(pair());` | `w.p.a.v = s`; `sink(w.p.b.v)` | `sink(w2.p.b.v)` | `w.p.a.v = k` |
 
-In the `put-*` and `get-*` variants (Go), but `put-addr` and `put-sub`, which follow, the object goes into a container, or comes out of one, inside a function, and the program writes through what the container holds. The functions start as above, with `o`, `o2`, `s` and `k`; the control reads `o2.a` and the second writes `k` in place of `s`. A channel has room for one value, so no goroutine is needed:
+In the `put-*` and `get-*` variants (Go), but `put-addr` and `put-sub`, which follow, the object goes into a container, or comes out of one, inside a function, and the program writes through what the container holds. The functions start as above, with `o`, `o2`, `s` and `k`; the control reads `o2.a` and the second writes `k` in place of `s`. A channel has room for one value, so only `put-chan-go` starts a goroutine:
 
 | Variant | What the function does | Flow | Control | Second control |
 |---|---|---|---|---|
 | `put-chan` | sends the object: `func put(c chan *obj, o *obj) { c <- o }`; `c := make(chan *obj, 1)`, `put(c, o)`. In `origin--via-chan-ptr` the program itself sends and receives | `(<-c).a = s`; `sink(o.a)` | `sink(o2.a)` | `(<-c).a = k` |
 | `put-slice` | stores the object: `func put(l []*obj, o *obj) { l[0] = o }`; `l := make([]*obj, 1)`, `put(l, o)`. In `alias--set-elem` a method appends to its receiver's list | `l[0].a = s`; `sink(o.a)` | `sink(o2.a)` | `l[0].a = k` |
 | `get-chan` | returns what it receives: `func get(c chan *obj) *obj { return <-c }`; the program sends `o`, `c <- o` | `get(c).a = s`; `sink(o.a)` | `sink(o2.a)` | `get(c).a = k` |
+| `put-reslice` | stores into a slice of its argument: `func put(l []*obj, o *obj) { l[1:][0] = o }`; `l := make([]*obj, 2)`, `put(l, o)`. Unlike `put-slice`, the index in the function is not the one that is read | `l[1].a = s`; `sink(o.a)` | `sink(o2.a)` | `l[1].a = k` |
+| `put-array` | stores through a pointer to an array: `func put(a *[2]*obj, o *obj) { a[0] = o }`; `var a [2]*obj`, `put(&a, o)`. Unlike `put-slice`, the container is an array | `a[0].a = s`; `sink(o.a)` | `sink(o2.a)` | `a[0].a = k` |
+| `put-chan-go` | sends the object on a goroutine: `func put(c chan *obj, o *obj) { go func() { c <- o }() }`; `c := make(chan *obj, 1)`, `put(c, o)`. Unlike `put-chan`, a closure sends, and `put` does not wait for it | `(<-c).a = s`; `sink(o.a)` | `sink(o2.a)` | `(<-c).a = k` |
 
 In `put-addr` and `put-sub` (Go) a function stores a reference into an array of one argument in a field of another, and the program writes through that field and reads the array: there is no `o` or `o2`. `type Q struct { arr [2]T }`; every body starts with `q := &Q{arr: [2]T{k2, k2}}`, `q2`, its like, `s`, `k` and `a := &A{}`. They differ from `put-slice`, which stores a pointer to an object in a list, and from `elem-ret-addr` and `copy-addr`, where the address is returned or is that of a field that is not in an array:
 
@@ -1442,7 +1446,7 @@ In `range-key-send` and `range-key-chan` no field is written: the value goes thr
 | `range-key-send` | a client that holds the channel | `h.all(s)`; `sink(<-c.send)` | `sink(<-c2.send)` | `h.all(k)` |
 | `range-key-chan` | the channel | `h.all(s)`; `sink(<-c)` | `sink(<-c2)` | `h.all(k)` |
 
-`name-defer` lists the implicit-call kind `defer`, `vals-getter-*` (Dart) list `getter` and `vals-reduce` (Dart) lists `std-callback`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
+`name-defer` lists the implicit-call kind `defer`, `vals-getter-*` (Dart) list `getter`, `vals-reduce` (Dart) lists `std-callback` and `put-chan-go` (Go) lists `go`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
 **`fnval` (Go).** A function value that the code names is mixed with one that comes from a package variable or a default: is the named function still followed when the other one is mixed in, and the other way round? The axis has both types. Each pair has `func run(x T) { sink(x) }` and `func safe(x T) { run(k) }` (the names carry the type: `runInt`, `safeString`): `safe` has the type of `run` and does not pass its argument on. The sink is in `run` (`sink_in: decls`); every body starts with `s, k`, where `s` comes from the source and `k` is a constant, and passes `s` to the function that is reached. The first control reaches `safe`, the second passes `k`. No package variable is written after its declaration.
 
@@ -1486,11 +1490,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 119 | 27 | 7 |
+| `origin` | 123 | 27 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 472 | 333 | 270 |
-| fixtures | 436 | 315 | 251 |
+| cells | 476 | 333 | 270 |
+| fixtures | 440 | 315 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
