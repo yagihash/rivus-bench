@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -203,5 +204,35 @@ func TestGenerateRejects(t *testing.T) {
 				t.Fatalf("got %v, want %q", err, tc.want)
 			}
 		})
+	}
+}
+
+// Every committed program of Go and Dart has an empty main, so that a static tool reads a whole program (docs/SPEC.md §8).
+func TestProgramsHaveEmptyMain(t *testing.T) {
+	for lang, tc := range map[string]struct{ file, main string }{
+		"go":   {"stubs.go", "func main() {}"},
+		"dart": {"main.dart", "void main() {}"},
+	} {
+		base := filepath.Join("..", "..", "programs", lang)
+		es, err := os.ReadDir(base)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n := 0
+		for _, e := range es {
+			if !e.IsDir() || strings.HasPrefix(e.Name(), "_") || e.Name() == "truth" {
+				continue
+			}
+			n++
+			b, err := os.ReadFile(filepath.Join(base, e.Name(), tc.file))
+			if err != nil {
+				t.Errorf("%s/%s: %v", lang, e.Name(), err)
+			} else if !slices.Contains(strings.Split(string(b), "\n"), tc.main) {
+				t.Errorf("%s/%s: %s has no %q", lang, e.Name(), tc.file, tc.main)
+			}
+		}
+		if n == 0 {
+			t.Errorf("%s: no program", lang)
+		}
 	}
 }

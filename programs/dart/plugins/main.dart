@@ -59,3 +59,6 @@ void plugDefault() {
   send(open(e, r, 'net', Cfg('', '10.0.0.9')), payload());
   send(open(e, r, 'db', Cfg('', '')), payload());
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

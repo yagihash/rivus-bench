@@ -110,3 +110,6 @@ void repoDesk() {
   sinkString('k-dmark', dk.markOf());
   sinkString('k-drest', dk.restOf());
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}
