@@ -690,6 +690,349 @@
         "f := fs{N}{files: []file{N}{{content: content{N}{ids: []{T}{v, {K}}}}}}",
         "{SINK}(f.files[0].content.ids[1])"
       ]
+    },
+    {
+      "name": "fld-6",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }",
+        "",
+        "type lv5{N} struct{ x lv4{N} }",
+        "",
+        "type lv6{N} struct{ x lv5{N} }"
+      ],
+      "flow": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv6{N}",
+        "o.x.x.x.x.x.a = s",
+        "o.x.x.x.x.x.b = k",
+        "{SINK}(o.x.x.x.x.x.a)"
+      ],
+      "ctrl": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv6{N}",
+        "o.x.x.x.x.x.a = s",
+        "o.x.x.x.x.x.b = k",
+        "{SINK}(o.x.x.x.x.x.b)"
+      ],
+      "ctrl2": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv6{N}",
+        "o.x.x.x.x.x.a = k",
+        "o.x.x.x.x.x.b = k",
+        "{SINK}(o.x.x.x.x.x.a)"
+      ]
+    },
+    {
+      "name": "fld-8",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }",
+        "",
+        "type lv5{N} struct{ x lv4{N} }",
+        "",
+        "type lv6{N} struct{ x lv5{N} }",
+        "",
+        "type lv7{N} struct{ x lv6{N} }",
+        "",
+        "type lv8{N} struct{ x lv7{N} }"
+      ],
+      "flow": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv8{N}",
+        "o.x.x.x.x.x.x.x.a = s",
+        "o.x.x.x.x.x.x.x.b = k",
+        "{SINK}(o.x.x.x.x.x.x.x.a)"
+      ],
+      "ctrl": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv8{N}",
+        "o.x.x.x.x.x.x.x.a = s",
+        "o.x.x.x.x.x.x.x.b = k",
+        "{SINK}(o.x.x.x.x.x.x.x.b)"
+      ],
+      "ctrl2": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv8{N}",
+        "o.x.x.x.x.x.x.x.a = k",
+        "o.x.x.x.x.x.x.x.b = k",
+        "{SINK}(o.x.x.x.x.x.x.x.a)"
+      ]
+    },
+    {
+      "name": "fldfn-4",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }",
+        "",
+        "func put{N}(o *lv4{N}, v {T}) {",
+        "\to.x.x.x.a = v",
+        "}",
+        "",
+        "func get{N}(o *lv4{N}) {T} {",
+        "\treturn o.x.x.x.a",
+        "}",
+        "",
+        "func getB{N}(o *lv4{N}) {T} {",
+        "\treturn o.x.x.x.b",
+        "}"
+      ],
+      "flow": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv4{N}{}",
+        "put{N}(o, s)",
+        "{SINK}(get{N}(o))"
+      ],
+      "ctrl": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv4{N}{}",
+        "put{N}(o, s)",
+        "{SINK}(getB{N}(o))"
+      ],
+      "ctrl2": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv4{N}{}",
+        "put{N}(o, k)",
+        "{SINK}(get{N}(o))"
+      ]
+    },
+    {
+      "name": "fldfn-6",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }",
+        "",
+        "type lv5{N} struct{ x lv4{N} }",
+        "",
+        "type lv6{N} struct{ x lv5{N} }",
+        "",
+        "func put{N}(o *lv6{N}, v {T}) {",
+        "\to.x.x.x.x.x.a = v",
+        "}",
+        "",
+        "func get{N}(o *lv6{N}) {T} {",
+        "\treturn o.x.x.x.x.x.a",
+        "}",
+        "",
+        "func getB{N}(o *lv6{N}) {T} {",
+        "\treturn o.x.x.x.x.x.b",
+        "}"
+      ],
+      "flow": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv6{N}{}",
+        "put{N}(o, s)",
+        "{SINK}(get{N}(o))"
+      ],
+      "ctrl": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv6{N}{}",
+        "put{N}(o, s)",
+        "{SINK}(getB{N}(o))"
+      ],
+      "ctrl2": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv6{N}{}",
+        "put{N}(o, k)",
+        "{SINK}(get{N}(o))"
+      ]
+    },
+    {
+      "name": "fldfn-8",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv4{N} struct{ x lv3{N} }",
+        "",
+        "type lv5{N} struct{ x lv4{N} }",
+        "",
+        "type lv6{N} struct{ x lv5{N} }",
+        "",
+        "type lv7{N} struct{ x lv6{N} }",
+        "",
+        "type lv8{N} struct{ x lv7{N} }",
+        "",
+        "func put{N}(o *lv8{N}, v {T}) {",
+        "\to.x.x.x.x.x.x.x.a = v",
+        "}",
+        "",
+        "func get{N}(o *lv8{N}) {T} {",
+        "\treturn o.x.x.x.x.x.x.x.a",
+        "}",
+        "",
+        "func getB{N}(o *lv8{N}) {T} {",
+        "\treturn o.x.x.x.x.x.x.x.b",
+        "}"
+      ],
+      "flow": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv8{N}{}",
+        "put{N}(o, s)",
+        "{SINK}(get{N}(o))"
+      ],
+      "ctrl": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv8{N}{}",
+        "put{N}(o, s)",
+        "{SINK}(getB{N}(o))"
+      ],
+      "ctrl2": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "o := &lv8{N}{}",
+        "put{N}(o, k)",
+        "{SINK}(get{N}(o))"
+      ]
+    },
+    {
+      "name": "fldmix-6",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv5{N} struct{ m map[string][]lv2{N} }",
+        "",
+        "type lv6{N} struct{ x lv5{N} }"
+      ],
+      "flow": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv6{N}",
+        "o.x.m = map[string][]lv2{N}{\"k\": {{}}}",
+        "o.x.m[\"k\"][0].x.a = s",
+        "o.x.m[\"k\"][0].x.b = k",
+        "{SINK}(o.x.m[\"k\"][0].x.a)"
+      ],
+      "ctrl": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv6{N}",
+        "o.x.m = map[string][]lv2{N}{\"k\": {{}}}",
+        "o.x.m[\"k\"][0].x.a = s",
+        "o.x.m[\"k\"][0].x.b = k",
+        "{SINK}(o.x.m[\"k\"][0].x.b)"
+      ],
+      "ctrl2": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv6{N}",
+        "o.x.m = map[string][]lv2{N}{\"k\": {{}}}",
+        "o.x.m[\"k\"][0].x.a = k",
+        "o.x.m[\"k\"][0].x.b = k",
+        "{SINK}(o.x.m[\"k\"][0].x.a)"
+      ]
+    },
+    {
+      "name": "fldmix-8",
+      "decls": [
+        "type lv1{N} struct{ a, b {T} }",
+        "",
+        "type lv2{N} struct{ x lv1{N} }",
+        "",
+        "type lv3{N} struct{ x lv2{N} }",
+        "",
+        "type lv6{N} struct{ m map[string][]lv3{N} }",
+        "",
+        "type lv7{N} struct{ x lv6{N} }",
+        "",
+        "type lv8{N} struct{ x lv7{N} }"
+      ],
+      "flow": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv8{N}",
+        "o.x.x.m = map[string][]lv3{N}{\"k\": {{}}}",
+        "o.x.x.m[\"k\"][0].x.x.a = s",
+        "o.x.x.m[\"k\"][0].x.x.b = k",
+        "{SINK}(o.x.x.m[\"k\"][0].x.x.a)"
+      ],
+      "ctrl": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv8{N}",
+        "o.x.x.m = map[string][]lv3{N}{\"k\": {{}}}",
+        "o.x.x.m[\"k\"][0].x.x.a = s",
+        "o.x.x.m[\"k\"][0].x.x.b = k",
+        "{SINK}(o.x.x.m[\"k\"][0].x.x.b)"
+      ],
+      "ctrl2": [
+        "s, k := {SRC}, {K}",
+        "_, _ = s, k",
+        "var o lv8{N}",
+        "o.x.x.m = map[string][]lv3{N}{\"k\": {{}}}",
+        "o.x.x.m[\"k\"][0].x.x.a = k",
+        "o.x.x.m[\"k\"][0].x.x.b = k",
+        "{SINK}(o.x.x.m[\"k\"][0].x.x.a)"
+      ]
+    },
+    {
+      "name": "rec-4",
+      "decls": [
+        "type nd{N} struct {",
+        "\ta, b {T}",
+        "\tnext *nd{N}",
+        "}"
+      ],
+      "flow": [
+        "s, k := {SRC}, {K}",
+        "n := &nd{N}{next: &nd{N}{next: &nd{N}{next: &nd{N}{}}}}",
+        "n.next.next.next.a = s",
+        "n.next.next.next.b = k",
+        "{SINK}(n.next.next.next.a)"
+      ],
+      "ctrl": [
+        "s, k := {SRC}, {K}",
+        "n := &nd{N}{next: &nd{N}{next: &nd{N}{next: &nd{N}{}}}}",
+        "n.next.next.next.a = s",
+        "n.next.next.next.b = k",
+        "{SINK}(n.next.next.next.b)"
+      ],
+      "ctrl2": [
+        "s, k := {SRC}, {K}",
+        "n := &nd{N}{next: &nd{N}{next: &nd{N}{next: &nd{N}{}}}}",
+        "n.next.next.next.a = s",
+        "n.next.next.next.b = k",
+        "{SINK}(n.next.next.a)"
+      ]
     }
   ]
 }
