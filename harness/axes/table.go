@@ -840,6 +840,10 @@ func chanVariants() []string {
 // (structs), and the object comes back as an interface, or as itself (ptr, else as iface). In wrap the two results are two
 // holders of one object, which a second function hands on. The control reads through the results of a second call.
 //
+// In the ret-same-* variants a function makes one object and returns it under two names: as a pointer and as an interface
+// that holds it (iface), as two interfaces (ifaces), or by itself and in a list (list). The program writes through one name
+// and reads through the other. The control reads a result of a second call.
+//
 // In the self-* variants the object is held by an implementation of an interface whose method returns its receiver, and
 // calls are chained on it: two writes (chain-2) or three (chain-3) in one expression, three with the result assigned back
 // to a variable in between (assign), or a method that only returns the receiver and then a write (put). The last write
@@ -878,6 +882,7 @@ func chanVariants() []string {
 // through what the container holds: a function sends it on a channel (put-chan) or stores it in a slice (put-slice), or returns what
 // it receives from a channel (get-chan). pair-list, unlike the other pair-*, has one object in a field and in a list of the result;
 // the program writes through the list element and reads through the field, and the control writes to the other element.
+// pair-array is the same with an array in place of the list.
 // In put-addr and put-sub the container is a field of another argument and what it holds is a reference into an array of the
 // first: a function stores the address of one element (put-addr) or a slice of the whole array (put-sub), the program writes
 // through it and reads the array, and the control reads the array of a second struct. Unlike put-slice, no object is put in a
@@ -915,13 +920,13 @@ func originVariants() []string {
 		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts", "hold-dyn",
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind",
 		"pick-branch", "pick-range", "pick-index", "pick-loop", "pick-recv",
-		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap",
+		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap", "ret-same-iface", "ret-same-ifaces", "ret-same-list",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
 		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
 		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
-		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "pair-list",
+		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "pair-list", "pair-array",
 		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator",
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
 		"keep-subs", "keep-ask",
