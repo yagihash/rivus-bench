@@ -352,3 +352,6 @@ void note(Out out, Req q) {
   out.{{layer "n11"}}mounts(q.name);
   out.{{layer "n12"}}mounts(q.group);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

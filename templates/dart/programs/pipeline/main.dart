@@ -72,3 +72,6 @@ void batchCell() {
   {{sink "k-cell0"}}sinkString('k-cell0', {{layer "cread"}}cells[0].mark);
   {{sink "k-cell1"}}sinkString('k-cell1', cells[1].mark);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

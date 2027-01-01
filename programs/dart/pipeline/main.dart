@@ -72,3 +72,6 @@ void batchCell() {
   sinkString('k-cell0', cells[0].mark);
   sinkString('k-cell1', cells[1].mark);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

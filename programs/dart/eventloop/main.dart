@@ -87,3 +87,6 @@ Future<void> evLim() async {
   final (fs, base) = world();
   await loop(events([Frame(1, 7, ''), Frame(1, 8, '')]), fs, base, source('e-limit'));
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

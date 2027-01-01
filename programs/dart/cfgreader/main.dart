@@ -82,3 +82,6 @@ void cfgItems() {
   final b = findItem(all, 'b');
   emitItems(fs, Conn(), a, b);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

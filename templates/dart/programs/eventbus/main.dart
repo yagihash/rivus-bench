@@ -75,3 +75,6 @@ Future<void> busNote() async {
   {{probe}}
   await run([login(), note(), Event('note', 0, 'bye')], 5000);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

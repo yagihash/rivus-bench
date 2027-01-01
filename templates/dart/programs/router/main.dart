@@ -58,3 +58,6 @@ void rtTable() {
   run{{layer "tsel"}}(b);
   Effects().tab({{layer "tread"}}b.out);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

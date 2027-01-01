@@ -352,3 +352,6 @@ void note(Out out, Req q) {
   out.mounts(q.name);
   out.mounts(q.group);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

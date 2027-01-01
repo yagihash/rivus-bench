@@ -82,3 +82,6 @@ void cfgItems() {
   final b = {{layer "ifb"}}findItem(all, 'b');
   {{layer "iemit"}}emitItems(fs, Conn(), a, b);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

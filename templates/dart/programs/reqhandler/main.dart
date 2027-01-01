@@ -84,3 +84,6 @@ void reqBad() {
   final (db, fs) = world();
   serve(request(7, true), db, fs);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}

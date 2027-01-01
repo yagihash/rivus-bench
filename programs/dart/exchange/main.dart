@@ -126,3 +126,6 @@ void bookClose() {
   ]));
   receive(out);
 }
+
+// the take runs the scenarios through a driver of its own; this makes the committed program a whole one
+void main() {}
