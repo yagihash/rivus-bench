@@ -291,16 +291,14 @@
    "from": "s-key",
    "to": "k-row",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true
+   "reason": "dead-branch"
   },
   {
    "scenario": "repo-miss",
    "from": "s-key",
    "to": "k-pub",
    "reached": false,
-   "reason": "dead-branch",
-   "data_dependent": true
+   "reason": "dead-branch"
   },
   {
    "scenario": "repo-miss",
