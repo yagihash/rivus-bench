@@ -874,12 +874,17 @@ func chanVariants() []string {
 // In the type-* variants a function writes through the pointer after it goes through named types and structs: in a named
 // array type passed by value (array), in a struct that is converted to another named type (conv), or behind an interface
 // two or six structs deep, where the write is a call of its method (nest-2, nest-6); or a function takes it as a value of
-// its type parameter, narrows it to an interface and then to its concrete type, and writes (narrow-2).
+// its type parameter, narrows it to an interface and then to its concrete type, and writes (narrow-2). In the any-* variants, Go
+// only, no other name is made: the program writes through type assertions on fields of type any and reads the same path again,
+// behind two assertions (any-2), an assertion and a pointer field (any-ptr), one assertion (any-1), or one assertion and a struct
+// field (any-fld, whose control reads the other field of that struct; that of the others reads the path of a second object).
 //
 // In the elem-* variants a function or a method returns an element of a list, the program writes through the result and
 // reads the element through the list, and the control is about the other element: the list holds pointers (ret); it holds
 // values and the address of one is returned, of a parameter (ret-addr) or of a field of the receiver (method-addr); or it
-// holds an interface value, and the write is a method call at the end of a chain of calls on it (iface). Dart's elements are
+// holds an interface value, and the write is a method call at the end of a chain of calls on it (iface). In ret-in the list
+// holds pointers, as in ret, and the address of a struct field of what the first one points to is returned; the program reads
+// it through that element's own name, and the control through the other's. Dart's elements are
 // references, so it has ret, and a method that returns an element of a field of the receiver (method), with no address taken.
 // Three more differ from iface in one point each, and their entries have a name: the elements are appended (iface-append), the
 // element is searched by its name (iface-find) or the two elements hold two types (iface-impls). In whole the search of
@@ -944,8 +949,8 @@ func originVariants() []string {
 		"pick-branch", "pick-range", "pick-index", "pick-loop", "pick-recv",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap", "ret-same-iface", "ret-same-ifaces", "ret-same-list",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
-		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2",
-		"elem-ret", "elem-method", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
+		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2", "type-any-2", "type-any-ptr", "type-any-1", "type-any-fld",
+		"elem-ret", "elem-method", "elem-ret-in", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
 		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "pair-list", "pair-array",
@@ -975,7 +980,7 @@ func originOnly() map[string][]string {
 	for _, v := range []string{"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator"} {
 		only[v] = []string{"dart"}
 	}
-	for _, v := range []string{"elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread"} {
+	for _, v := range []string{"elem-ret-in", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread"} {
 		only[v] = []string{"go"}
 	}
 	return only
