@@ -895,6 +895,11 @@ func chanVariants() []string {
 // reads the same path again. The field has an interface type (iface-field), is also read by a method (iface-getter) or is a list that a
 // method indexes (iface-elem), and, to compare, is a pointer (ptr-field). The control writes through a second result, and the second
 // control writes to the other field or element of the same result.
+//
+// In the keep-* variants, unlike the others, no field is written: a method makes a channel with room for one value, keeps it in its
+// receiver and returns it, and another method sends on the kept one later; the program receives from the one that it got. The channels
+// are kept in a list that a publish goes over (subs) or in a map by a key that the reply names (ask). The control receives from the
+// channel that the other call returned (of a second list, or under the second key), and the second control sends a constant.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -910,7 +915,8 @@ func originVariants() []string {
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
 		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "pair-list",
 		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator",
-		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field"}
+		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
+		"keep-subs", "keep-ask"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
