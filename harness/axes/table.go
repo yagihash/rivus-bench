@@ -900,6 +900,11 @@ func chanVariants() []string {
 // receiver and returns it, and another method sends on the kept one later; the program receives from the one that it got. The channels
 // are kept in a list that a publish goes over (subs) or in a map by a key that the reply names (ask). The control receives from the
 // channel that the other call returned (of a second list, or under the second key), and the second control sends a constant.
+//
+// In the range-* variants the object goes into a container and a range loop takes it out again. It is the key of a map, and
+// the loop writes through it (key), or the program writes by the object's own name and the loop reads (key-read), or one
+// method registers it as a key and another one loops and writes (key-hub). To compare, it is the value of a map (val) or an
+// element of a slice (slice). The control is about a second object, which is in no container.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -916,7 +921,8 @@ func originVariants() []string {
 		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "pair-list",
 		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator",
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
-		"keep-subs", "keep-ask"}
+		"keep-subs", "keep-ask",
+		"range-key", "range-key-read", "range-key-hub", "range-val", "range-slice"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
