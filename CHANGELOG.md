@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.79.0](https://github.com/yagihash/rivus-bench/compare/v0.78.0...v0.79.0) - 2026-12-31
+
+### Features
+- feat(axes): origin, an object that a function makes inside its result (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1246
+- feat(axes): origin, a struct value copied out of or into a list (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1248
+- feat(axes): origin, a value receiver behind a two-branch interface (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1249
+- feat(axes): origin, a reference into an array stored in another argument (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1250
+- feat(axes): origin, the values of a map returned by a function or a getter (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1251
+- feat(axes): origin, a value of a map taken by reduce or an iterator (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1252
+- feat(axes): origin, an object held in a dynamic field (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1253
+
 ## [v0.78.0](https://github.com/yagihash/rivus-bench/compare/v0.77.0...v0.78.0) - 2026-12-31
 
 ### Features
