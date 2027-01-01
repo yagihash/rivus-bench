@@ -842,7 +842,8 @@ func chanVariants() []string {
 // first name, and fills what that leads to: a local variable (local), the pointer parameter of a function (arg), a map
 // parameter (map) or a parameter of type any that holds the pointer (any). As the other side, the second variable is first
 // given a new object, which is filled in place of the old one (rebind): the flow reads through the second variable and the
-// control the first object.
+// control the first object. In one more there is no second variable: a struct whose field already holds the pointer is filled, so the
+// decoder writes into the object that is there (field).
 //
 // In the pick-* variants a struct value that holds the pointer is chosen and a function writes through the pointer in it:
 // by a branch that a tool cannot decide, of two fields of a struct (branch), by a loop over a map (range) or by an index
@@ -947,7 +948,7 @@ func originVariants() []string {
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
 		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-atomic", "hold-opts", "hold-dyn",
-		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind",
+		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind", "fill-field",
 		"pick-branch", "pick-range", "pick-index", "pick-loop", "pick-recv",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap", "ret-same-iface", "ret-same-ifaces", "ret-same-list",
 		"self-chain-2", "self-chain-3", "self-assign", "self-put",
