@@ -931,10 +931,14 @@ func chanVariants() []string {
 // method indexes (iface-elem), and, to compare, is a pointer (ptr-field). The control writes through a second result, and the second
 // control writes to the other field or element of the same result.
 //
-// In the keep-* variants, unlike the others, no field is written: a method makes a channel with room for one value, keeps it in its
+// In keep-subs and keep-ask, unlike the others, no field is written: a method makes a channel with room for one value, keeps it in its
 // receiver and returns it, and another method sends on the kept one later; the program receives from the one that it got. The channels
 // are kept in a list that a publish goes over (subs) or in a map by a key that the reply names (ask). The control receives from the
 // channel that the other call returned (of a second list, or under the second key), and the second control sends a constant.
+// In the other keep-* variants what is kept and returned is a new object: a method keeps it in a map of its receiver by a key (map),
+// or a function appends it to a package variable (list), and the program writes a field through the result and reads it from what
+// was kept. In map-init, to compare, the value is in the object before it is kept, and the program writes nothing after the call.
+// The control reads the object that the other call made, and the second control writes a constant, or passes one.
 //
 // In the range-* variants the object goes into a container and a range loop takes it out again. It is the key of a map, and
 // the loop writes through it (key), or the program writes by the object's own name and the loop reads (key-read), or one
@@ -959,7 +963,7 @@ func originVariants() []string {
 		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "put-reslice", "put-array", "put-chan-go", "pair-list", "pair-array",
 		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator",
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
-		"keep-subs", "keep-ask",
+		"keep-subs", "keep-ask", "keep-map", "keep-map-init", "keep-list",
 		"range-key", "range-key-read", "range-key-hub", "range-val", "range-slice",
 		"range-key-send", "range-key-chan"}
 }
