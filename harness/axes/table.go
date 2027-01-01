@@ -791,7 +791,8 @@ func chanVariants() []string {
 // originVariants are the ways another name is made for an object: a value is written through that name and read by the
 // first one (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
-// and hold-copy: the original, after a write that stays in the copy), and the second control writes a constant. Go has all
+// and hold-copy: the original, after a write that stays in the copy; copy-back*: below), and the second control writes a
+// constant. Go has all
 // but hold-plain, hold-opts, hold-dyn, elem-method, reg-* and vals-*; Dart has the hold-* ones, elem-ret, elem-method, pair-plain, pair-wrap,
 // pair-outer, reg-* and vals-*, and Rust the hold-* ones but hold-opts
 // and hold-dyn (originOnly).
@@ -809,6 +810,11 @@ func chanVariants() []string {
 // struct to another (field), or a struct field that holds the pointer (inner); and, as the other side of the local copy, a
 // write to the copy's own field (direct). In addr nothing is copied: a function puts the address of a field of the struct
 // into a field of another object, and the write is through that pointer.
+//
+// In the copy-back* variants the value is written before the copy is made, and read by the same name: a function copies the
+// struct that its argument points to, and writes the copy back over it, after it changed another field (back) or nothing
+// (back-same). The control calls a function that puts a new object into the copy before it writes it back, and the second
+// control writes a constant.
 //
 // In the val-* and via-* variants the object is held by an implementation of an interface, and the write is a method call
 // through the interface: the struct goes into the interface as a value, in the same function (val-local), as an argument
@@ -930,7 +936,7 @@ func chanVariants() []string {
 // (key-chan), and the program receives from the registered channel. The control receives from a second channel, which is not
 // registered and holds a constant, and the second control sends a constant.
 func originVariants() []string {
-	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner",
+	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
 		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts", "hold-dyn",
