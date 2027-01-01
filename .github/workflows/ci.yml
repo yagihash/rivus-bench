@@ -349,7 +349,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: yagihash/actions/check-actions-security@7af1ae39acf668cef89d822e34d72fa184db3344 # v0.4.0
+      - uses: yagihash/actions/check-actions-security@a4bd571d6de0056994acc9650996325601b047a7 # v0.4.2
 
   # The test of the ghmint policies (.github/ghmint-test). It runs only when the policies or the test changed.
   ghmint-test:
@@ -965,7 +965,7 @@ jobs:
             exit 1
           fi
 
-      - uses: yagihash/actions/ci-ok@7af1ae39acf668cef89d822e34d72fa184db3344 # v0.4.0
+      - uses: yagihash/actions/ci-ok@a4bd571d6de0056994acc9650996325601b047a7 # v0.4.2
         with:
           needs: ${{ toJSON(needs) }}
           filter-job: changes
