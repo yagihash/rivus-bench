@@ -90,7 +90,7 @@
     {"scenario": "fs-mount", "from": "s-mpoint", "to": "k-mounts", "reached": true, "implicit": false, "via": ["fmp", "fm", "mrp2", "mro"]},
     {"scenario": "fs-mount", "from": "s-user", "to": "k-mounts", "reached": false, "reason": "overwritten", "data_dependent": true},
     {"scenario": "fs-mount", "from": "s-cwd", "to": "k-mounts", "reached": false, "reason": "before-write", "data_dependent": true},
-    {"scenario": "fs-miss", "from": "s-xkey", "to": "k-stat", "reached": false, "reason": "dead-branch", "data_dependent": true},
+    {"scenario": "fs-miss", "from": "s-xkey", "to": "k-stat", "reached": false, "reason": "dead-branch"},
     {"scenario": "fs-miss", "from": "s-xkey", "to": "k-feed", "reached": true, "implicit": false, "via": ["fxk", "fx", "nt", "n1"]},
     {"scenario": "fs-miss", "from": "s-xval", "to": "k-feed", "reached": true, "implicit": false, "via": ["fxv", "fx", "nt", "n2"]},
     {"scenario": "fs-miss", "from": "s-label", "to": "k-feed", "reached": true, "implicit": false, "via": ["flb", "fx", "nt", "n3"]},
