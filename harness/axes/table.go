@@ -792,10 +792,10 @@ func chanVariants() []string {
 // first one (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
 // and hold-copy: the original, after a write that stays in the copy; copy-back*: below), and the second control writes a
-// constant. Go has all
-// but hold-plain, hold-opts, hold-dyn, elem-method, reg-*, vals-*, keep-field and keep-completer; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method,
-// pair-plain, pair-wrap, pair-outer, reg-*, vals-*, keep-map, keep-field and keep-completer, and Rust the hold-* ones but
-// hold-atomic, hold-opts and hold-dyn (originOnly).
+// constant. Go has all but hold-plain, hold-opts, hold-dyn, hold-await, elem-method, reg-*, vals-*, keep-field and
+// keep-completer; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method, pair-plain, pair-wrap, pair-outer,
+// reg-*, vals-*, keep-map, keep-field and keep-completer, and Rust the hold-* ones but hold-atomic, hold-opts, hold-dyn and
+// hold-await (originOnly).
 //
 // In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
 // constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
@@ -832,12 +832,14 @@ func chanVariants() []string {
 // ctor-*: a map (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object
 // itself and returns the holder and the object (both); the holder is held by another one (nested); the constructor holds a
 // copy of the object, and the program reads through the holder while the control reads the original (copy); and the write
-// is in a method of the holder (method). Go has one more: an atomic.Pointer of std holds the object, with no constructor or other
-// function of the program, and the write is through what Load returns (atomic). Dart and Rust have one more: a function returns a holder of the object that it got
-// (plain; Go has ctor-*). Dart has another: the constructor of the holder calls a function that it gets, which sets the
-// field (opts; Go has ctor-opts). And in dyn the constructor puts its argument into a field of type dynamic, and the write goes
-// through that field to a field of the object; unlike plain there is no function that returns the holder. Rust holds the object by &mut, and by Rc<RefCell<..>> where &mut cannot express the shape
-// (both: the holder and the object are both returned); in copy the holder owns its copy.
+// is in a method of the holder (method). Go has one more: an atomic.Pointer of std holds the object, with no constructor or
+// other function of the program, and the write is through what Load returns (atomic). Dart and Rust have one more: a
+// function returns a holder of the object that it got (plain; Go has ctor-*). Dart has another: the constructor of the
+// holder calls a function that it gets, which sets the field (opts; Go has ctor-opts). And in dyn the constructor puts its
+// argument into a field of type dynamic, and the write goes through that field to a field of the object; unlike plain there
+// is no function that returns the holder. Rust holds the object by &mut, and by Rc<RefCell<..>> where &mut cannot express
+// the shape (both: the holder and the object are both returned); in copy the holder owns its copy. Dart also has await:
+// there is no constructor of a holder, the object goes through a Future, and the write is through what await gives back.
 //
 // In the fill-* variants json.Unmarshal gets the address of a second variable that holds the same pointer or map as the
 // first name, and fills what that leads to: a local variable (local), the pointer parameter of a function (arg), a map
@@ -955,7 +957,7 @@ func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
-		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-atomic", "hold-opts", "hold-dyn",
+		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-atomic", "hold-opts", "hold-dyn", "hold-await",
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind", "fill-field",
 		"pick-branch", "pick-range", "pick-index", "pick-loop", "pick-recv",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap", "ret-same-iface", "ret-same-ifaces", "ret-same-list",
@@ -974,7 +976,7 @@ func originVariants() []string {
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
 func originOnly() map[string][]string {
-	only := map[string][]string{"hold-plain": {"dart", "rust"}, "hold-opts": {"dart"}, "hold-dyn": {"dart"}, "hold-atomic": {"go"}}
+	only := map[string][]string{"hold-plain": {"dart", "rust"}, "hold-opts": {"dart"}, "hold-dyn": {"dart"}, "hold-await": {"dart"}, "hold-atomic": {"go"}}
 	for _, v := range originVariants() {
 		if !strings.HasPrefix(v, "hold-") && !strings.HasPrefix(v, "elem-") {
 			only[v] = []string{"go"}
