@@ -793,8 +793,9 @@ func chanVariants() []string {
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
 // and hold-copy: the original, after a write that stays in the copy; copy-back*: below), and the second control writes a
 // constant. Go has all
-// but hold-plain, hold-opts, hold-dyn, elem-method, reg-* and vals-*; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method,
-// pair-plain, pair-wrap, pair-outer, reg-* and vals-*, and Rust the hold-* ones but hold-atomic, hold-opts and hold-dyn (originOnly).
+// but hold-plain, hold-opts, hold-dyn, elem-method, reg-*, vals-*, keep-field and keep-completer; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method,
+// pair-plain, pair-wrap, pair-outer, reg-*, vals-*, keep-map, keep-field and keep-completer, and Rust the hold-* ones but
+// hold-atomic, hold-opts and hold-dyn (originOnly).
 //
 // In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
 // constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
@@ -939,6 +940,9 @@ func chanVariants() []string {
 // or a function appends it to a package variable (list), and the program writes a field through the result and reads it from what
 // was kept. In map-init, to compare, the value is in the object before it is kept, and the program writes nothing after the call.
 // The control reads the object that the other call made, and the second control writes a constant, or passes one.
+// Dart has map too, and two of its own: a method keeps the object in a field of its receiver (field), or a Completer, on which
+// another method completes the kept one later while the program awaits the returned one (completer). There the control reads a
+// second receiver, and in completer it awaits the Completer that the second one returned.
 //
 // In the range-* variants the object goes into a container and a range loop takes it out again. It is the key of a map, and
 // the loop writes through it (key), or the program writes by the object's own name and the loop reads (key-read), or one
@@ -963,7 +967,7 @@ func originVariants() []string {
 		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "put-reslice", "put-array", "put-chan-go", "pair-list", "pair-array",
 		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator",
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
-		"keep-subs", "keep-ask", "keep-map", "keep-map-init", "keep-list",
+		"keep-subs", "keep-ask", "keep-map", "keep-map-init", "keep-list", "keep-field", "keep-completer",
 		"range-key", "range-key-read", "range-key-hub", "range-val", "range-slice",
 		"range-key-send", "range-key-chan"}
 }
@@ -989,6 +993,10 @@ func originOnly() map[string][]string {
 	}
 	for _, v := range []string{"elem-ret-in", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread"} {
 		only[v] = []string{"go"}
+	}
+	only["keep-map"] = []string{"go", "dart"}
+	for _, v := range []string{"keep-field", "keep-completer"} {
+		only[v] = []string{"dart"}
 	}
 	return only
 }
