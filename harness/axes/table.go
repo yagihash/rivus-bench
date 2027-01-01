@@ -793,9 +793,8 @@ func chanVariants() []string {
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
 // and hold-copy: the original, after a write that stays in the copy; copy-back*: below), and the second control writes a
 // constant. Go has all
-// but hold-plain, hold-opts, hold-dyn, elem-method, reg-* and vals-*; Dart has the hold-* ones, elem-ret, elem-method, pair-plain, pair-wrap,
-// pair-outer, reg-* and vals-*, and Rust the hold-* ones but hold-opts
-// and hold-dyn (originOnly).
+// but hold-plain, hold-opts, hold-dyn, elem-method, reg-* and vals-*; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method,
+// pair-plain, pair-wrap, pair-outer, reg-* and vals-*, and Rust the hold-* ones but hold-atomic, hold-opts and hold-dyn (originOnly).
 //
 // In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
 // constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
@@ -832,7 +831,8 @@ func chanVariants() []string {
 // ctor-*: a map (map) or a *bytes.Buffer (buf), where the control reads a second one; the constructor makes the object
 // itself and returns the holder and the object (both); the holder is held by another one (nested); the constructor holds a
 // copy of the object, and the program reads through the holder while the control reads the original (copy); and the write
-// is in a method of the holder (method). Dart and Rust have one more: a function returns a holder of the object that it got
+// is in a method of the holder (method). Go has one more: an atomic.Pointer of std holds the object, with no constructor or other
+// function of the program, and the write is through what Load returns (atomic). Dart and Rust have one more: a function returns a holder of the object that it got
 // (plain; Go has ctor-*). Dart has another: the constructor of the holder calls a function that it gets, which sets the
 // field (opts; Go has ctor-opts). And in dyn the constructor puts its argument into a field of type dynamic, and the write goes
 // through that field to a field of the object; unlike plain there is no function that returns the holder. Rust holds the object by &mut, and by Rc<RefCell<..>> where &mut cannot express the shape
@@ -909,7 +909,9 @@ func chanVariants() []string {
 // through what the container holds: a function sends it on a channel (put-chan) or stores it in a slice (put-slice), or returns what
 // it receives from a channel (get-chan). pair-list, unlike the other pair-*, has one object in a field and in a list of the result;
 // the program writes through the list element and reads through the field, and the control writes to the other element.
-// pair-array is the same with an array in place of the list.
+// pair-array is the same with an array in place of the list. Three more put variants are less direct than put-slice and put-chan: the
+// function stores into the first element of a slice of its argument that starts at the second (put-reslice), stores through a pointer
+// to an array (put-array), or sends from a closure that it starts on a goroutine (put-chan-go).
 // In put-addr and put-sub the container is a field of another argument and what it holds is a reference into an array of the
 // first: a function stores the address of one element (put-addr) or a slice of the whole array (put-sub), the program writes
 // through it and reads the array, and the control reads the array of a second struct. Unlike put-slice, no object is put in a
@@ -944,7 +946,7 @@ func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
 		"name-arg", "name-iface", "name-json", "name-defer",
-		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-opts", "hold-dyn",
+		"hold-plain", "hold-map", "hold-buf", "hold-both", "hold-nested", "hold-copy", "hold-method", "hold-atomic", "hold-opts", "hold-dyn",
 		"fill-local", "fill-arg", "fill-map", "fill-any", "fill-rebind",
 		"pick-branch", "pick-range", "pick-index", "pick-loop", "pick-recv",
 		"ret-2nd-iface", "ret-2nd-ptr", "ret-array", "ret-array-struct", "ret-any", "ret-addr-nested", "ret-both-iface", "ret-both-struct", "ret-both-list", "ret-both-structs", "ret-both-ptr", "ret-both-wrap", "ret-same-iface", "ret-same-ifaces", "ret-same-list",
@@ -953,7 +955,7 @@ func originVariants() []string {
 		"elem-ret", "elem-method", "elem-ret-in", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
 		"pair-plain", "pair-wrap", "pair-outer",
 		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
-		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "pair-list", "pair-array",
+		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "put-reslice", "put-array", "put-chan-go", "pair-list", "pair-array",
 		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator",
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
 		"keep-subs", "keep-ask",
@@ -963,7 +965,7 @@ func originVariants() []string {
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
 func originOnly() map[string][]string {
-	only := map[string][]string{"hold-plain": {"dart", "rust"}, "hold-opts": {"dart"}, "hold-dyn": {"dart"}}
+	only := map[string][]string{"hold-plain": {"dart", "rust"}, "hold-opts": {"dart"}, "hold-dyn": {"dart"}, "hold-atomic": {"go"}}
 	for _, v := range originVariants() {
 		if !strings.HasPrefix(v, "hold-") && !strings.HasPrefix(v, "elem-") {
 			only[v] = []string{"go"}
