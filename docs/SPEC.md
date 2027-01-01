@@ -737,7 +737,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep`, `stream` and `interp`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries`, `mapkey-list`, `wide-map`, `wide-list`, `wide-map-of`, `wide-arg`, `wide-put` and `wide-put-arg`. `closure` has `cap-field`, `cap-two` and `cap-object`. `field` has `iface-abstract-field`, `iface-getter`, `dyn-getter`, `dyn-field`, `dyn-method` and `dyn-method-two`. `callback` has `reviver-decode` and `reviver-codec`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep`, `stream` and `interp`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries`, `mapkey-list`, `wide-map`, `wide-list`, `wide-map-of`, `wide-arg`, `wide-put` and `wide-put-arg`. `closure` has `cap-field`, `cap-two` and `cap-object`. `field` has `iface-abstract-field`, `iface-getter`, `dyn-getter`, `dyn-field`, `dyn-method` and `dyn-method-two`. `callback` has `reviver-decode` and `reviver-codec`. Some are Go's only: `depth` has `fld-6`, `fld-8`, `fldfn-4`, `fldfn-6`, `fldfn-8`, `fldmix-6`, `fldmix-8` and `rec-4`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -826,8 +826,8 @@ In `combo--elem-field-cap-field` the closure is in a field of a list element; in
 
 Each G28 axis is one mechanism per fixture: a fixture passes through exactly one imprecision mechanism unless its variant name says it combines several, so a fix of that mechanism shows in its own rows.
 
-- **`depth`** (31 variants): how long the access path to the value is. The variant is `<shape>-<N>`, `N` being the number of levels; a `*` (pointer or reference dereference) counts as one level.
-  - `fld-N`: a field chain `a.b.c`, N = 1 to 5.
+- **`depth`** (39 variants in Go, 31 in Dart and Rust): how long the access path to the value is. The variant is `<shape>-<N>`, `N` being the number of levels; a `*` (pointer or reference dereference) counts as one level.
+  - `fld-N`: a field chain `a.b.c`, N = 1 to 5, and in Go only 6 and 8.
   - `elfld-N`: an element then fields, `xs[i].a.b`, N = 1 to 5.
   - `mapfld-N`: a map entry then fields, `m[k].f.g`, N = 1 to 5.
   - `elel-N`: a container of containers with N container levels, N = 2 to 4, mixing slices (lists, vectors) and maps: `xs[0][0]`, `xs[0]["k"][0]`, `m["k"][0]["a"][0]`.
@@ -835,6 +835,18 @@ Each G28 axis is one mechanism per fixture: a fixture passes through exactly one
   - `cap-N`: a closure that captures a closure, N = 1 to 3.
   - `mix-N`: one long path of fields, pointers and elements, N = 5 to 7, e.g. `s.repo.*db.*rows[*]`.
   - `rd-N`: a shallow write and a deep read path, e.g. `f.files[i].Content.ID[j]`, N = 3 to 5.
+  - `fldfn-N` (Go only): the chain of `fld-N` written in one function and read in another, N = 4, 6 and 8.
+  - `fldmix-N` (Go only): the chain of `fld-N` with a map value and a slice element in its middle, N = 6 and 8.
+  - `rec-4` (Go only): the fourth node of a type that contains itself.
+
+  The eight Go-only variants (Dart and Rust have no cells for them, and they are not `n/a`) count levels as `fld-N` does. The types are `lv1 struct { a, b T }`, `lv2 struct { x lv1 }` and so on, and every level has its fields even where a variant does not read them. Every body has `s` from the source and a constant `k`. Below, the path of N levels is `o.x. ... .x.a`, shown for N = 8. Each of the eight has two controls (`ctrl` and `ctrl2`); the older variants of `depth` have one.
+
+  | Variant | Shape | Flow | Control (`ctrl`) | Second control (`ctrl2`) |
+  |---|---|---|---|---|
+  | `fld-6`, `fld-8` | a longer `fld-5`: `var o lv8` | `o.x.x.x.x.x.x.x.a = s`, `b = k` at the same path, `sink` of `a` | `sink` of `b` | `k` written to `a` in place of `s` |
+  | `fldfn-4`, `-6`, `-8` | `o := &lv8{}`; `put(o *lv8, v T)` writes the path, `get(o)` and `getB(o)` return its `a` and its `b` | `put(o, s)`, `sink(get(o))` | `sink(getB(o))`, which nothing wrote | `put(o, k)` |
+  | `fldmix-6`, `fldmix-8` | one field of the middle holds a `map[string][]` of the next type, with no pointer; the map value and the element count as a level each. For 8: `o.x.x.m = map[string][]lv3{"k": {{}}}` | `o.x.x.m["k"][0].x.x.a = s`, `b = k` at the same path, `sink` of `a` | `sink` of `b` | `k` written to `a` in place of `s` |
+  | `rec-4` | `type nd struct { a, b T; next *nd }`, four nodes made by a nested literal | `n.next.next.next.a = s`, `b = k` on the same node, `sink` of `a` | `sink` of `b` | `sink(n.next.next.a)`, the third node |
 - **`combo`** (20 variants): two mechanisms on purpose. `elem-field-key`, `-val`, `-mapkey` and `-mapval` (the key side against the value side of a tuple or a map entry); `elem-field-cap-field` (an element that holds a closure that captures a value with a field); `inst-field` (the same field of two values); `alias-elem-*` (a write through a reference held by an element: `index`, `for`, `pop`, `into-iter`, `iter-mut`, `box`); `alias-key-*` (the same by a map entry: `direct`, `ref`, `values`, `iter`); `elem-alias-*` (the reverse: an element is written, then read through another reference to the same element: `ref` takes the reference first and writes by index, `late` takes it after the write, `two` writes through one reference and reads through another, `call` gets the reference from a function; the control reads the other field, or the reference to another element; Go and Rust use a pointer or reference, Dart's objects are references, and where Rust cannot write while a reference is held, `ref` and `two` hold the elements as `Rc<RefCell<..>>`). In Go the `mapkey` and `mapval` variants write `_, _ = k, v` after the range clause: the compiler rejects an unused variable, so the line is there for the language, not to hide a use from a tool.
 - **`lookup`** (9 variants): a selection by a key comparison, each through one mechanism: `scan`, `find`, `map`, `miss` (the not-found side), `fifo` (append, then read at `pos++`), `pred-find`, `pred-filter`, `pred-named` (a std function that takes a predicate, over a table of constant key and value pairs: `slices.IndexFunc`, `firstWhere` / `where(..).toList()`, `Iterator::find` / `filter(..).collect()`; the closure captures the source and only compares it with the key (`!=`, so it always finds the first element); the flow holds the source in a table value, the control holds constants; `pred-named` calls a named function from the closure; Go's `pred-filter` is `n/a`: its std has no filter over a slice) and `constkey` (a set and a get with a constant key over `slots[i].v`).
 - **`alias`** (37 variants): two names for one storage location, each through one mechanism: a reference to a local `local`, one passed into a call `call`, one kept in a container `held`, a reference to a field `field`. In the `set-*` the second name is made inside a called function. In all of them but `set-narrowed` (below, after the `held-*`), a method of `B` keeps the object `o`, the caller writes through `b` and reads `o` (Rust: the objects are `Rc<RefCell<..>>`; only `set-setter` is `n/a` there and in Go):
@@ -1437,7 +1449,7 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `overwrite` | 8 | 8 | 8 |
 | `branch` | 9 | 9 | 9 |
 | `closure` | 19 | 22 | 19 |
-| `depth` | 31 | 31 | 31 |
+| `depth` | 39 | 31 | 31 |
 | `combo` | 20 | 20 | 20 |
 | `lookup` | 9 | 9 | 9 |
 | `alias` | 37 | 37 | 37 |
@@ -1460,8 +1472,8 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `origin` | 112 | 27 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 457 | 333 | 270 |
-| fixtures | 421 | 315 | 251 |
+| cells | 465 | 333 | 270 |
+| fixtures | 429 | 315 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.

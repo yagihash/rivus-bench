@@ -35,7 +35,7 @@ var Plan = []PlanAxis{
 	{Axis: "overwrite", Variants: []string{"local", "call", "ref", "fmt-cond", "fmt-copy", "fn-cond", "len-cond", "noref-cond"}},
 	{Axis: "branch", Variants: branchVariants()},
 	{Axis: "closure", Variants: closureVariants(), Only: closureOnly()},
-	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}},
+	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}, Only: depthOnly()},
 	{Axis: "combo", Variants: comboVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "lookup", Variants: lookupVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "alias", Variants: aliasVariants(), Langs: []string{"go", "dart", "rust"}},
@@ -278,7 +278,9 @@ func closureOnly() map[string][]string {
 // depthVariants are the variants of the depth axis: the field chains of depth 1 to 5, a.b.c (fld), xs[i].a.b (elfld) and m[k].f.g
 // (mapfld); a container of containers (elel-N has N container levels, N = 2 to 4, mixing slices and maps); and fields
 // through a pointer or reference (ptr-1 to 4; ptr-4 is Rust's Rc<RefCell<S>>); a chain of closure captures (cap-1 to 3, the last one with a
-// recursive closure); and one long path that mixes fields, pointers and elements (mix-5 to 7); and a shallow write with a deep read path (rd-3 to 5).
+// recursive closure); and one long path that mixes fields, pointers and elements (mix-5 to 7); and a shallow write with a deep read path (rd-3 to 5). Then, Go only
+// (depthOnly): longer field chains (fld-6, -8); the chain written and read in functions of their own (fldfn-4, -6, -8); a chain with a map
+// value and a slice element in its middle (fldmix-6, -8); and the fourth node of a type that contains itself (rec-4).
 func depthVariants() []string {
 	var out []string
 	for _, k := range []string{"fld", "elfld", "mapfld"} {
@@ -299,6 +301,20 @@ func depthVariants() []string {
 		for n := k.from; n <= k.to; n++ {
 			out = append(out, fmt.Sprintf("%s-%d", k.name, n))
 		}
+	}
+	return append(out, depthGo()...)
+}
+
+// depthGo are the depth variants that only Go has.
+func depthGo() []string {
+	return []string{"fld-6", "fld-8", "fldfn-4", "fldfn-6", "fldfn-8", "fldmix-6", "fldmix-8", "rec-4"}
+}
+
+// depthOnly names the languages of the depth variants that not every language of the axis has.
+func depthOnly() map[string][]string {
+	out := map[string][]string{}
+	for _, v := range depthGo() {
+		out[v] = []string{"go"}
 	}
 	return out
 }
