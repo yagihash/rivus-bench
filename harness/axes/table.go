@@ -964,7 +964,8 @@ func chanVariants() []string {
 // element of a slice (slice). The control is about a second object, which is in no container. In two more no field is written: the
 // loop sends on a channel that it reaches through the keys, the channel field of a registered client (key-send) or the key itself
 // (key-chan), and the program receives from the registered channel. The control receives from a second channel, which is not
-// registered and holds a constant, and the second control sends a constant.
+// registered and holds a constant, and the second control sends a constant. Dart has key, and takes the key out in two other
+// ways: by the callback of forEach (key-foreach) and from the entries (key-entries).
 //
 // In the bind-* variants no field of a holder gets the object: a pointer variable of the caller is bound to it, by a closure that
 // assigns the captured variable (closure), by a function that gets the variable's address (ptr), or by a closure that sync.Once
@@ -1008,7 +1009,7 @@ func originVariants() []string {
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
 		"keep-subs", "keep-ask", "keep-map", "keep-map-init", "keep-list", "keep-field", "keep-completer",
 		"range-key", "range-key-read", "range-key-hub", "range-val", "range-slice",
-		"range-key-send", "range-key-chan",
+		"range-key-send", "range-key-chan", "range-key-foreach", "range-key-entries",
 		"bind-closure", "bind-ptr", "bind-once", "bind-closure-read", "bind-ptr-read",
 		"repack-arg", "repack-method", "repack-elem",
 		"put-any", "recv-any-fld", "recv-any-fn", "recv-any-arg", "recv-iface",
@@ -1037,6 +1038,10 @@ func originOnly() map[string][]string {
 	}
 	for _, v := range []string{"elem-ret-in", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread"} {
 		only[v] = []string{"go"}
+	}
+	only["range-key"] = []string{"go", "dart"}
+	for _, v := range []string{"range-key-foreach", "range-key-entries"} {
+		only[v] = []string{"dart"}
 	}
 	only["keep-map"] = []string{"go", "dart"}
 	for _, v := range []string{"keep-field", "keep-completer"} {
