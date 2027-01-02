@@ -1,0 +1,3 @@
+{"axis":"twice","fixture":"twice--setter","flow":false,"func":"ctrl2_string","id":"string--ctrl2","implicit":false,"pair":"twice--setter--string","sink":"fixture.dart:50:3","source":"fixture.dart:46:13","type":"string","variant":"setter"}
+{"axis":"twice","fixture":"twice--setter","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"twice--setter--string","sink":"fixture.dart:41:3","source":"fixture.dart:37:13","type":"string","variant":"setter"}
+{"axis":"twice","fixture":"twice--setter","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"twice--setter--string","sink":"fixture.dart:32:3","source":"fixture.dart:28:13","type":"string","variant":"setter"}
