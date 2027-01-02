@@ -1014,6 +1014,13 @@ func chanVariants() []string {
 // the new object writes into the receiver, which the program reads by its own name. The two calls are in the same function (local),
 // in a function of their own (fn) or in one expression (chain); to compare, a plain function makes the new object (plain). The
 // control reads a second receiver and the second control writes a constant.
+//
+// In the conv-* variants (Go) a struct value is converted to another named type, which copies it: what the copy points at is shared with
+// the original, its value fields are not. The copy-* variants copy a struct of the same type by *a = *q. A function writes through the
+// pointer of the converted copy in a local variable and the program reads the object by its own name (local) or through the original
+// struct (src); the converted value is an argument (arg) or has a struct type without a name (anon); the struct holds an array of
+// pointers (ptrs) or a map (map). The control reads a second object or a second struct, in ptrs the other element. To compare, the
+// struct has a value field only (val): the program reads the copy, and the control the original, which the write does not change.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -1040,7 +1047,8 @@ func originVariants() []string {
 		"append-zero", "append-zero-var", "append-spare",
 		"send-list", "send-index", "send-set", "send-map",
 		"link-two", "link-var", "link-arg", "link-value", "link-impls", "link-global",
-		"begin-local", "begin-fn", "begin-chain", "begin-plain"}
+		"begin-local", "begin-fn", "begin-chain", "begin-plain",
+		"conv-local", "conv-src", "conv-arg", "conv-anon", "conv-ptrs", "conv-map", "conv-val"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
