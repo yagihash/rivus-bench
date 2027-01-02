@@ -1,5 +1,24 @@
 # Changelog
 
+## [v0.82.0](https://github.com/yagihash/rivus-bench/compare/v0.81.0...v0.82.0) - 2027-01-02
+
+### Features
+- feat(axes): twice, one place written two times in a row (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1292
+- feat(axes): twice, one place written two times in a row (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1294
+- feat(axes): origin, a converted struct shares what it points at (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1296
+### Bug Fixes
+- fix(readme): the number of callback variants, checked by the counts test by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1288
+- fix(axes): origin's recv-any-fn waits for the send, so that its runs agree by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1291
+- fix(axes): origin's conv-anon declares no type that it does not use (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1298
+- fix(library): a table with an unknown slot is an error by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1300
+- fix(library): a glob that matches no fixture is an error of the take by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1301
+### Other changes
+- test(axes): the bystander pair test fails when a plan gives no names by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1290
+- feat(library): the package that generates the Go library fixtures by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1293
+- feat(library): take the truth of the open Go library fixtures by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1295
+- feat(library): the mains that an analyzer is given decide the verdict by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1297
+- feat(library): truth-diff and the coverage table read library/ by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1299
+
 ## [v0.81.0](https://github.com/yagihash/rivus-bench/compare/v0.80.0...v0.81.0) - 2027-01-02
 
 ### Features
