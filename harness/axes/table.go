@@ -958,6 +958,11 @@ func chanVariants() []string {
 // assigns the captured variable (closure), by a function that gets the variable's address (ptr), or by a closure that sync.Once
 // calls (once). The program writes through the variable and reads by the object's own name. The two *-read variants go the other
 // way, write by the object's name and read through the variable; their control writes to the second object.
+//
+// In the repack-* variants a function takes a pointer out of a field of its argument and returns it in a new struct; the program
+// writes through the new struct and reads through the argument. The function gets the argument (arg), is a method of it (method) or
+// gets a list whose first element it is (elem), which holds the control's object too. The control reads through a second argument.
+// ctor-repack and ctor-repack-method differ: their function gets the object itself, and the program reads by the object's name.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -977,7 +982,8 @@ func originVariants() []string {
 		"keep-subs", "keep-ask", "keep-map", "keep-map-init", "keep-list", "keep-field", "keep-completer",
 		"range-key", "range-key-read", "range-key-hub", "range-val", "range-slice",
 		"range-key-send", "range-key-chan",
-		"bind-closure", "bind-ptr", "bind-once", "bind-closure-read", "bind-ptr-read"}
+		"bind-closure", "bind-ptr", "bind-once", "bind-closure-read", "bind-ptr-read",
+		"repack-arg", "repack-method", "repack-elem"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
