@@ -228,6 +228,12 @@ func (c Change) paths() []string {
 	if codegenCoverage(c) {
 		return []string{"codegen/" + c.Lang + "/truth/" + c.Fixture + ".*"}
 	}
+	if k, ok := strings.CutPrefix(c.Kind, "library-"); ok {
+		return []string{"library/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
+	if libraryCoverage(c) {
+		return []string{"library/" + c.Lang + "/truth/" + c.Fixture + ".*"}
+	}
 	if k, ok := strings.CutPrefix(c.Kind, "prog-"); ok {
 		return []string{"programs/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
@@ -306,6 +312,9 @@ func (c Change) paths() []string {
 func (c Change) fallbackPaths() []string {
 	if codegenCoverage(c) { // the same for a cell of the codegen set
 		return []string{"codegen/" + c.Lang + "/fixtures/" + c.Fixture, "templates/" + c.Lang + "/codegen/" + strings.SplitN(c.Fixture, "--", 2)[0] + ".json"}
+	}
+	if libraryCoverage(c) { // the same for a cell of the library set
+		return []string{"library/" + c.Lang + "/fixtures/" + c.Fixture, "templates/" + c.Lang + "/library/" + strings.SplitN(c.Fixture, "--", 2)[0] + ".json"}
 	}
 	if axisCoverage(c) { // a todo or n/a cell has no truth file: its state is in the table and the fixture directory
 		return []string{"axes/" + c.Lang + "/fixtures/" + c.Fixture, "templates/" + c.Lang + "/axes/" + strings.SplitN(c.Fixture, "--", 2)[0] + ".json"}
@@ -461,8 +470,8 @@ func structure(c Change, oldFix, toolchainChanged map[string]bool) string {
 	switch {
 	case c.Class == Moved:
 		return Positions
-	case c.Class == Added && (c.isAxis() || c.isCodegen()):
-		return NewVariant // a pair of an axis, or a flow through generated code, is a new variant of a flow that exists, not a new syntax or program
+	case c.Class == Added && (c.isAxis() || c.isCodegen() || c.isLibrary()):
+		return NewVariant // a pair of an axis, or a flow through generated code or a library, is a new variant of a flow that exists, not a new syntax or program
 	case c.Class == Added && (strings.HasPrefix(c.Kind, "combo-") || c.Ctx != ""):
 		return NewProgram // a combination of rows that exist is a new program, not a new syntax
 	case c.Class == Added && (strings.HasPrefix(c.Kind, "std-") || stdCoverage(c)):
@@ -731,6 +740,8 @@ func (c Change) treeKey() string {
 			tree = "axes"
 		case codegenCoverage(c):
 			tree = "codegen"
+		case libraryCoverage(c):
+			tree = "library"
 		case c.isXmodCell():
 			tree = "xmod"
 		case c.isAsyncCell():
@@ -754,6 +765,8 @@ func (c Change) treeKey() string {
 		tree = "axes"
 	case strings.HasPrefix(c.Kind, "codegen-"):
 		tree = "codegen"
+	case strings.HasPrefix(c.Kind, "library-"):
+		tree = "library"
 	case strings.HasPrefix(c.Kind, "combo-xmod-"):
 		tree = "xmod"
 	case strings.HasPrefix(c.Kind, "combo-async-"):

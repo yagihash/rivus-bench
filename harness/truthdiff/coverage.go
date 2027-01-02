@@ -68,7 +68,10 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 			// A G29 codegen cell ("<lang>-codegen-<shape>--<mechanism>") has none either.
 			shape, _ := x["shape"].(string)
 			isCodegen := shape != "" && strings.HasPrefix(id, rowLang(id)+"-codegen-")
-			if id != "" && hasState && (hasKind || isProg || isAxis || isCodegen) {
+			// A library cell ("<lang>-library-<way>--<placement>") has none either.
+			way, _ := x["way"].(string)
+			isLibrary := way != "" && strings.HasPrefix(id, rowLang(id)+"-library-")
+			if id != "" && hasState && (hasKind || isProg || isAxis || isCodegen || isLibrary) {
 				if seen[id] {
 					return fmt.Errorf("duplicate coverage id %s", id)
 				}
@@ -101,6 +104,15 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 						}
 					}
 					f, fx = g, strings.TrimPrefix(id, rowLang(id)+"-codegen-")
+				}
+				if isLibrary { // the same: the cell is of the fixture <way>--<placement>
+					g := map[string]any{}
+					for _, n := range axisCellFields {
+						if v, ok := f[n]; ok {
+							g[n] = v
+						}
+					}
+					f, fx = g, strings.TrimPrefix(id, rowLang(id)+"-library-")
 				}
 				ctx, _, isCombo := comboCoverage(id)
 				if isCombo { // a G13 cell: only these fields are compared
