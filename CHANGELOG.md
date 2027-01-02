@@ -1,5 +1,26 @@
 # Changelog
 
+## [v0.81.0](https://github.com/yagihash/rivus-bench/compare/v0.80.0...v0.81.0) - 2027-01-02
+
+### Features
+- feat(axes): origin, a pointer variable bound by a closure or **T (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1274
+- feat(axes): origin, a pointer taken out of an argument into a new struct (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1275
+- feat(axes): origin, an object that comes back as an interface value (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1276
+- feat(axes): origin, a write into nested maps of any (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1277
+- feat(axes): overwrite, a function that writes the old value back (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1278
+- feat(axes): origin, append into the array of an older slice (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1279
+- feat(axes): origin, an object taken out of a set by a loop (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1280
+- feat(axes): origin, an object taken out of a map key (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1281
+- feat(axes): origin, a stream controller taken out of a container (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1282
+- feat(axes): origin, an object stored by an indirect setter call (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1284
+- feat(axes): origin, a method returning an object holding its receiver by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1285
+- feat(axes): callback, a method that fmt calls (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1286
+- feat(axes): bystander, an unrelated Iterable beside a writing loop (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1287
+### Bug Fixes
+- fix(truth): a Dart take names the analyzer's failure first by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1283
+### Other changes
+- ci: move the Dart xmod combos checks from dart-4 to dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1272
+
 ## [v0.80.0](https://github.com/yagihash/rivus-bench/compare/v0.79.0...v0.80.0) - 2027-01-01
 
 ### Features
