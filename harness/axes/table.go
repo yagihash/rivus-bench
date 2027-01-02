@@ -961,13 +961,18 @@ func chanVariants() []string {
 //
 // In the repack-* variants a function takes a pointer out of a field of its argument and returns it in a new struct; the program
 // writes through the new struct and reads through the argument. The function gets the argument (arg), is a method of it (method) or
-// gets a list whose first element it is (elem), which holds the control's object too. The control reads through a second argument.
+// gets a list whose first element it is (elem), which holds the control's object too. The control reads through a second object of the argument's
+// type.
 // ctor-repack and ctor-repack-method differ: their function gets the object itself, and the program reads by the object's name.
 //
 // In put-any and the recv-* variants the program gets the object back as an interface value, out of a list or a channel that
 // another function or goroutine filled, and writes through it: a function stores it in a []any (put-any); a goroutine sends it on
 // a chan any and the received value goes into a field first (recv-any-fld), is received by a function (recv-any-fn) or is an
 // argument (recv-any-arg); or a function sends it on a channel of an interface, whose method writes (recv-iface).
+//
+// In the any-map-* variants a map is held in nested maps of type map[string]any, as a JSON decoder makes them. The program goes down by
+// type assertions, writes into the innermost map and reads that map by its own name: one level, to compare (1), two levels (2), or two
+// levels walked by a loop (loop). The control reads a second map, which is put into no other.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -989,7 +994,8 @@ func originVariants() []string {
 		"range-key-send", "range-key-chan",
 		"bind-closure", "bind-ptr", "bind-once", "bind-closure-read", "bind-ptr-read",
 		"repack-arg", "repack-method", "repack-elem",
-		"put-any", "recv-any-fld", "recv-any-fn", "recv-any-arg", "recv-iface"}
+		"put-any", "recv-any-fld", "recv-any-fn", "recv-any-arg", "recv-iface",
+		"any-map-1", "any-map-2", "any-map-loop"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
