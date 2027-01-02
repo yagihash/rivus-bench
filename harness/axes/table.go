@@ -63,8 +63,8 @@ var Plan = []PlanAxis{
 // overwriteVariants are the ways a variable that holds the source is, or is not, overwritten: by a constant in the same function (local),
 // through a call that returns its argument (call) or that writes through a reference (ref), after a reference is passed to a function that
 // does not keep it (fmt-cond, fmt-copy, fn-cond, len-cond, and noref-cond, which passes none), and by a function that writes back the value
-// that it read through its pointer parameter, so that the value survives (restore: a constant is written in between; restore-self: Go only,
-// the value is read and written back with nothing in between). The control of the last two calls a function that ends with a constant.
+// that it read through its pointer parameter, so that the value survives (restore and restore-self, Go only: a constant is written in
+// between, or the value is read and written back with nothing in between). The control of the last two calls a function that ends with a constant.
 func overwriteVariants() []string {
 	return []string{"local", "call", "ref", "fmt-cond", "fmt-copy", "fn-cond", "len-cond", "noref-cond", "restore", "restore-self"}
 }
@@ -916,7 +916,9 @@ func chanVariants() []string {
 // In the reg-* variants an object is registered in a list that a holder keeps, the program goes over the list and calls a method on
 // each element that writes, and reads the object by its first name. The list holds a wrapper of the object, added by the method
 // that registers it (wrap), stored over the one entry that it has (wrap-set) or added by a second method that the first one calls
-// (wrap-2), or it holds the object itself (plain). The control reads a second object, which is not registered.
+// (wrap-2), or it holds the object itself (plain). The control reads a second object, which is not registered. In the reg-set-*
+// variants the object is put into a Set and a loop writes a field of each element: the object is added by addAll of a list (all) or by
+// add (add), or by a method of a holder whose other method loops (hub).
 //
 // In the put-* and get-* variants the object goes into a container, or comes out of one, inside a function, and the program writes
 // through what the container holds: a function sends it on a channel (put-chan) or stores it in a slice (put-slice), or returns what
@@ -1000,7 +1002,7 @@ func originVariants() []string {
 		"type-array", "type-conv", "type-nest-2", "type-nest-6", "type-narrow-2", "type-any-2", "type-any-ptr", "type-any-1", "type-any-fld",
 		"elem-ret", "elem-method", "elem-ret-in", "elem-ret-addr", "elem-method-addr", "elem-iface", "elem-iface-append", "elem-iface-find", "elem-whole", "elem-iface-impls", "elem-add-iface", "elem-add-ptr", "elem-addr-find", "elem-addr-index", "elem-put-index", "elem-put-append", "elem-put-spread",
 		"pair-plain", "pair-wrap", "pair-outer",
-		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2",
+		"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2", "reg-set-all", "reg-set-add", "reg-set-hub",
 		"put-chan", "put-slice", "put-addr", "put-sub", "get-chan", "put-reslice", "put-array", "put-chan-go", "pair-list", "pair-array",
 		"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator",
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
@@ -1027,7 +1029,7 @@ func originOnly() map[string][]string {
 	for _, v := range []string{"pair-plain", "pair-wrap", "pair-outer"} {
 		only[v] = []string{"go", "dart"}
 	}
-	for _, v := range []string{"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2"} {
+	for _, v := range []string{"reg-wrap", "reg-wrap-set", "reg-plain", "reg-wrap-2", "reg-set-all", "reg-set-add", "reg-set-hub"} {
 		only[v] = []string{"dart"}
 	}
 	for _, v := range []string{"vals-first", "vals-tolist", "vals-fn-first", "vals-fn-for", "vals-getter-first", "vals-getter-for", "vals-getter-list", "vals-reduce", "vals-iterator"} {
