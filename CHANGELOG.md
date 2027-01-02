@@ -1,5 +1,29 @@
 # Changelog
 
+## [v0.80.0](https://github.com/yagihash/rivus-bench/compare/v0.79.0...v0.80.0) - 2027-01-01
+
+### Features
+- feat(axes): origin, a new channel that is kept and returned (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1258
+- feat(axes): origin, an object a range loop takes out of a map key (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1259
+- feat(axes): origin, a channel reached through the keys of a map (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1260
+- feat(programs): an empty main in every Dart program by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1261
+- feat(axes): origin, one object that a function returns under two names (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1262
+- feat(axes): depth, field paths deeper than five levels (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1264
+- feat(axes): origin, a struct copied and written back over itself (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1265
+- feat(axes): origin, a write into an object some steps inside another (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1266
+- feat(axes): origin, an object put into a container less directly (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1267
+- feat(axes): origin, json fills the object that a field already holds (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1268
+- feat(axes): origin, a new object that is kept and returned (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1269
+- feat(axes): origin, a new object that is kept and returned (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1270
+- feat(axes): origin, an object that goes through a Future (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1271
+### Bug Fixes
+- fix(programs): memfs, a dead branch no data decides is not data_dependent by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1254
+### Dependencies
+- chore(deps): update yagihash/actions action to v0.4.2 by @renovate[bot] in https://github.com/yagihash/rivus-bench/pull/1257
+### Other changes
+- fix(programs): four controls that the code decides are not data_dependent by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1256
+- docs(spec): how a tool reads the committed Dart and Rust programs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/1263
+
 ## [v0.79.0](https://github.com/yagihash/rivus-bench/compare/v0.78.0...v0.79.0) - 2026-12-31
 
 ### Features
