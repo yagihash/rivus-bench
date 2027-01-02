@@ -1,0 +1,6 @@
+{"callee":"fixture.dart:13:19 func-lit","fixture":"origin--send-index","implicit":true,"kind":"std-callback","site":"fixture.dart:17:9"}
+{"callee":"fixture.dart:28:20 func-lit","fixture":"origin--send-index","implicit":true,"kind":"std-callback","site":"fixture.dart:33:6"}
+{"callee":"fixture.dart:43:19 func-lit","fixture":"origin--send-index","implicit":true,"kind":"std-callback","site":"fixture.dart:47:9"}
+{"callee":"fixture.dart:58:19 func-lit","fixture":"origin--send-index","implicit":true,"kind":"std-callback","site":"fixture.dart:62:9"}
+{"callee":"fixture.dart:73:20 func-lit","fixture":"origin--send-index","implicit":true,"kind":"std-callback","site":"fixture.dart:78:6"}
+{"callee":"fixture.dart:88:19 func-lit","fixture":"origin--send-index","implicit":true,"kind":"std-callback","site":"fixture.dart:92:9"}
