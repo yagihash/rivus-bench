@@ -10,6 +10,7 @@
 //	harness gen-axes -lang go|dart|rust [-root .]  ; the fixtures of the axes set (G24)
 //	harness gen-codegen -lang go|dart|rust [-root .]  ; the fixtures of the codegen set (G29)
 //	harness gen-library -lang go [-root .]  ; the fixtures of the library set (harness/library)
+//	harness take-truth|check-grammar -lang go -set library [-root .]  ; the truth of the library set, and its check against the tree
 //	harness gen-programs -lang go|dart|rust [-root .]  ; check-grammar -set programs checks it
 //	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-j n] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
 package main
@@ -77,7 +78,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	audit := fs.Int("audit-inputs", 0, "take-truth -lang rust -skip-unchanged: also take n fixtures that it would skip, picked by sha256(-audit-seed + id), and fail if a truth file differs")
 	auditSeed := fs.String("audit-seed", "", "take-truth -audit-inputs: the seed of the pick (the head of the pull request)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json or an <id>.inputs file disagrees with the files; builds nothing")
-	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction), \"combos-xmod\" on combos/<lang>/xmod (G17), \"combos-async\" on combos/<lang>/async (G18), \"combos-dyn\" on combos/<lang>/dyn (G22) instead of fixtures/<lang> and truth/<lang>; \"axes\" works on axes/<lang> (G24), \"codegen\" on codegen/<lang> (G29)")
+	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction), \"combos-xmod\" on combos/<lang>/xmod (G17), \"combos-async\" on combos/<lang>/async (G18), \"combos-dyn\" on combos/<lang>/dyn (G22) instead of fixtures/<lang> and truth/<lang>; \"axes\" works on axes/<lang> (G24), \"codegen\" on codegen/<lang> (G29), \"library\" on library/<lang> (Go)")
 	jobs := fs.Int("j", 0, "take-truth: number of workers (default: $RIVUS_BENCH_JOBS, else the number of CPUs when $CI is set, else at most 4); each worker starts toolchain processes, so use a small number on a local machine")
 	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row, a combos, programs, axes or codegen cell is todo (with -set: the cells of that set; not for combos-xmod, stdlib), or has flow truth no: todo")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
@@ -121,6 +122,13 @@ func run(args []string, stdout, stderr *os.File) int {
 			return 2
 		}
 		return runCodegen(args[0], *lang, *root, *only, *twice, stdout, stderr)
+	}
+	if *set == "library" {
+		if (args[0] != "check-grammar" && args[0] != "take-truth") || *noTodo || *timings != "" || *skip || *archOnly || *verify || (args[0] == "check-grammar" && *only != "") {
+			fmt.Fprintln(stderr, args[0]+": -set library is for check-grammar with -lang and -root, and for take-truth with -lang, -root, -only and -twice")
+			return 2
+		}
+		return runLibrary(args[0], *lang, *root, *only, *twice, stdout, stderr)
 	}
 	if *set == "stdlib" {
 		if (args[0] != "check-grammar" && args[0] != "take-truth") || (*lang != "go" && *lang != "dart" && *lang != "rust") || *noTodo || *timings != "" || *skip || *archOnly || *verify || (args[0] == "check-grammar" && *only != "") {
