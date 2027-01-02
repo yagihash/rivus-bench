@@ -18,22 +18,25 @@ import (
 	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
-// The builds of the two programs of a Go fixture. Each stands wrapped copies in place of the committed files (go build -overlay) and
-// builds in the committed module, with no workspace, no network and no toolchain download.
+// The build of the given main of a Go fixture. It stands wrapped copies in place of the committed files (go build -overlay) and builds
+// in the committed module, with no workspace, no network and no toolchain download.
 
-// mainName is what the committed main of the visible caller is called in the default program, whose own main is the driver.
+// mainName is what the committed main is called in the program that the take runs, whose own main is the driver.
 const mainName = "benchMain"
 
-// defaultVariant is the file of the default program that gives the driver its one variant. The runtime takes the frames of main.go as the
-// fixture's, so that the calls below the committed main have a site (truth.CheckDriverCalls).
-const defaultVariant = `package main
-
-import rt "github.com/yagihash/rivus-bench/harness/rt/go"
-
-func init() { rt.SetFixtureFile("main.go") }
-
-var flowVariants = map[string]func(){"main": ` + mainName + `}
-`
+// mainVariants is the file that gives the driver its variants: the committed main, named main, and each function of it that is a
+// unit's, by its own name. The runtime takes the frames of main.go as the fixture's, so that the calls below these functions have a
+// site (truth.CheckDriverCalls).
+func mainVariants(us []unit) []byte {
+	var b strings.Builder
+	b.WriteString("package main\n\nimport rt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n\nfunc init() { rt.SetFixtureFile(\"main.go\") }\n\n")
+	fmt.Fprintf(&b, "var flowVariants = map[string]func(){\n\"main\": %s,\n", mainName)
+	for _, u := range us {
+		fmt.Fprintf(&b, "%q: %s,\n", u.mainFunc(), u.mainFunc())
+	}
+	b.WriteString("}\n")
+	return []byte(b.String())
+}
 
 // wrapTree wraps every Go file below dir: the wrapped copies by the path of the committed file.
 func wrapTree(dir string) (map[string][]byte, error) {
@@ -56,27 +59,9 @@ func wrapTree(dir string) (map[string][]byte, error) {
 	return out, err
 }
 
-// goBuildUser builds users/<id>: its calls and the library are wrapped, its driver is not.
-func goBuildUser(root, id, tmp string) (string, error) {
-	files, err := wrapTree(filepath.Join(Dir(root, "go"), "fixtures", id))
-	if err != nil {
-		return "", err
-	}
-	dir := filepath.Join(Dir(root, "go"), "users", id)
-	calls := filepath.Join(dir, "fixture.go")
-	src, err := os.ReadFile(calls)
-	if err != nil {
-		return "", err
-	}
-	if files[calls], _, err = wrap.Go(src); err != nil {
-		return "", fmt.Errorf("%s: wrap: %w", calls, err)
-	}
-	return goBuildOverlay(dir, ".", tmp, files)
-}
-
-// goBuildDefault builds the visible caller of fixtures/<id> with its main renamed, beside the driver of the axes set.
-func goBuildDefault(root, id, tmp string) (string, error) {
-	dir := filepath.Join(Dir(root, "go"), "fixtures", id)
+// goBuildMain builds the given main of fixtures/<id> with its func main renamed, beside the driver of the axes set.
+func goBuildMain(root, id, tmp string) (string, error) {
+	dir := filepath.Join(fixturesDir(root, "go"), id)
 	files, err := wrapTree(dir)
 	if err != nil {
 		return "", err
@@ -87,7 +72,7 @@ func goBuildDefault(root, id, tmp string) (string, error) {
 		return "", fmt.Errorf("%s: %w", main, err)
 	}
 	files[filepath.Join(start, "bench_driver.go")] = []byte(axes.GoDriver)
-	files[filepath.Join(start, "bench_variant.go")] = []byte(defaultVariant)
+	files[filepath.Join(start, "bench_variant.go")] = mainVariants(units("go"))
 	return goBuildOverlay(dir, "./start", tmp, files)
 }
 

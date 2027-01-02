@@ -19,19 +19,23 @@ import (
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
-// The take of the library set, for an open fixture (the placement same). Like the codegen set it is a package of its own: harness/truth is
-// used and not changed. Each fixture is run as two programs, both built from copies wrapped to record how each call ends:
+// The take of the library set, for the placement main. Like the codegen set it is a package of its own: harness/truth is used and not
+// changed. The given main of a fixture is built from copies wrapped to record how each call ends, and run with its func main renamed:
+// the driver runs each of its unit functions by itself, so that what a sink gets belongs to a unit, and the renamed main, once for each
+// source value. The runs decide:
 //
-//   - U, the user (users/<id>), runs each function of flowVariants once for each source value. The sink of a flow changes with the source;
-//     the sink of a ctrl is called and does not change (axes.CheckRun); a ctrl2 enters the library's Run<F> and emit<F> and its sink gets
-//     nothing. That nothing is not empty: the same text of the user reaches the sink on the flow's unit in the same run.
-//   - D, the default (fixtures/<id>/start), runs the committed main itself as one variant named main. It enters every emit<F> and no sink
-//     gets anything.
+//   - the main calls every unit function, and each of them enters the library's emit<F>;
+//   - the sink of a flow changes with the source's value (axes.CheckRun);
+//   - the sink of a ctrl and of a ctrl2 gets nothing. That nothing is not empty: the same library text, or all but one line of it, reaches
+//     the sink on the flow's unit.
 //
 // The rows are read from the library's source (rows); the call log is used for the checks above only, there is no calls truth.
 
-// libFile is the file of the library below the fixture's directory, in the placement same.
-const libFile = "gate/gate.go"
+// libFile and mainFile are the files of the library and of the given main below the fixture's directory, in the placement main.
+const (
+	libFile  = "gate/gate.go"
+	mainFile = "start/main.go"
+)
 
 // Row is a flow row of the truth as the take writes it: the base fields (docs/SPEC.md §2.3) and no other.
 type Row struct {
@@ -59,6 +63,9 @@ func units(lang string) []unit {
 	}
 	return out
 }
+
+// mainFunc is the function of the given main that uses the unit.
+func (u unit) mainFunc() string { return strings.ToLower(u.role) + strings.TrimPrefix(u.name, u.role) }
 
 // run and emit are the functions of the unit that hold its source and its sink.
 func (u unit) run() string  { return "Run" + u.name }
@@ -129,51 +136,39 @@ func Take(root, lang string, only []string) (map[string][]byte, error) {
 }
 
 func takeFixture(root, lang, id, tmp string) ([]byte, error) {
-	user, err := goBuildUser(root, id, filepath.Join(tmp, "user"))
+	bin, err := goBuildMain(root, id, tmp)
 	if err != nil {
-		return nil, fmt.Errorf("the user's program: %w", err)
+		return nil, fmt.Errorf("the given main: %w", err)
 	}
-	obs, strs, log, err := truth.GoLang.FlowCalls(user, truth.FlowSources)
+	obs, strs, log, err := truth.GoLang.FlowCalls(bin, truth.FlowSources)
 	if err != nil {
-		return nil, fmt.Errorf("the user's program: %w", err)
+		return nil, fmt.Errorf("the given main: %w", err)
 	}
-	if err := checkUser(units(lang), obs, strs, log); err != nil {
-		return nil, fmt.Errorf("the user's program: %w", err)
-	}
-	def, err := goBuildDefault(root, id, filepath.Join(tmp, "default"))
-	if err != nil {
-		return nil, fmt.Errorf("the default program: %w", err)
-	}
-	obs, strs, log, err = truth.GoLang.FlowCalls(def, truth.FlowSources)
-	if err != nil {
-		return nil, fmt.Errorf("the default program: %w", err)
-	}
-	if err := checkDefault(units(lang), obs, strs, log); err != nil {
-		return nil, fmt.Errorf("the default program: %w", err)
+	if err := checkMain(units(lang), obs, strs, log); err != nil {
+		return nil, fmt.Errorf("the given main: %w", err)
 	}
 	return rows(root, lang, id)
 }
 
-// checkUser is the check of the run of U: each unit has its function in the user's program, and by the unit's role its sink follows the
-// source (Flow), is called and does not (Ctrl), or is not reached although the unit is entered (Ctrl2).
-func checkUser(us []unit, obs truth.FlowObs, strs truth.FlowStrObs, log map[string][]rt.Call) error {
-	want := map[string]bool{}
+// checkMain is the check of the runs of the given main: its func main calls each unit function, each unit function enters the
+// library's emit<F>, and by the unit's role the sink follows the source (Flow) or gets nothing (Ctrl, Ctrl2).
+func checkMain(us []unit, obs truth.FlowObs, strs truth.FlowStrObs, log map[string][]rt.Call) error {
+	want := map[string]bool{"main": true}
 	for _, u := range us {
-		fn := u.run()
+		fn := u.mainFunc()
 		want[fn] = true
-		if u.role != "Ctrl2" {
-			if msg := axes.CheckRun(fn, u.role == "Flow", u.typ, obs, strs); msg != "" {
-				return errors.New(msg)
-			}
-			continue
+		if !entered(log["main"], mainFile, fn) {
+			return fmt.Errorf("main never calls %s, so the given main does not use the unit", fn)
 		}
-		for _, f := range []string{u.run(), u.emit()} {
-			if !entered(log[fn], f) {
-				return fmt.Errorf("%s is a ctrl2 but the library's %s is never entered, so it tests nothing", fn, f)
-			}
+		if !entered(log[fn], libFile, u.emit()) {
+			return fmt.Errorf("%s never enters the library's %s, so it does not show what the main does with the setting", fn, u.emit())
 		}
-		if err := checkSilent(fn, obs, strs); err != nil {
-			return err
+		if u.role != "Flow" {
+			if err := checkSilent(fn, obs, strs); err != nil {
+				return err
+			}
+		} else if msg := axes.CheckRun(fn, true, u.typ, obs, strs); msg != "" {
+			return errors.New(msg)
 		}
 	}
 	for fn := range obs {
@@ -184,20 +179,10 @@ func checkUser(us []unit, obs truth.FlowObs, strs truth.FlowStrObs, log map[stri
 	return nil
 }
 
-// checkDefault is the check of the run of D, the one variant main: every emit<F> is entered and no sink gets anything.
-func checkDefault(us []unit, obs truth.FlowObs, strs truth.FlowStrObs, log map[string][]rt.Call) error {
-	for _, u := range us {
-		if !entered(log["main"], u.emit()) {
-			return fmt.Errorf("main never enters the library's %s, so it does not show that the setting is closed there", u.emit())
-		}
-	}
-	return checkSilent("main", obs, strs)
-}
-
-// entered reports whether the log has a call of the function fn of the library.
-func entered(log []rt.Call, fn string) bool {
+// entered reports whether the log has a call of the function fn of the fixture file.
+func entered(log []rt.Call, file, fn string) bool {
 	return slices.ContainsFunc(log, func(c rt.Call) bool {
-		return strings.HasPrefix(c.Callee, libFile+":") && strings.HasSuffix(c.Callee, " "+fn)
+		return strings.HasPrefix(c.Callee, file+":") && strings.HasSuffix(c.Callee, " "+fn)
 	})
 }
 
@@ -214,7 +199,7 @@ func checkSilent(fn string, obs truth.FlowObs, strs truth.FlowStrObs) error {
 		got = got || slices.ContainsFunc(runs, func(t []string) bool { return len(t) > 0 })
 	}
 	if got {
-		return fmt.Errorf("%s leaves the setting closed but its run reaches a sink", fn)
+		return fmt.Errorf("%s is a control but its run reaches a sink", fn)
 	}
 	return nil
 }
@@ -222,7 +207,7 @@ func checkSilent(fn string, obs truth.FlowObs, strs truth.FlowStrObs) error {
 // rows are the lines of the truth file of the fixture id, from the text of its library: for each unit the position of the one source call
 // of Run<F> and of the one sink call of emit<F>, and flow by its role. The runs of the take are what make them true.
 func rows(root, lang, id string) ([]byte, error) {
-	src, err := os.ReadFile(filepath.Join(Dir(root, lang), "fixtures", id, filepath.FromSlash(libFile)))
+	src, err := os.ReadFile(filepath.Join(fixturesDir(root, lang), id, filepath.FromSlash(libFile)))
 	if err != nil {
 		return nil, err
 	}

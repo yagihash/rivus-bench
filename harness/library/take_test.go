@@ -10,10 +10,10 @@ import (
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
-// written is a temporary root with the generated trees of the ctor--same cell of the table.
+// written is a temporary root with the generated trees of the ctor--main cell of the table.
 func written(t *testing.T, table string) string {
 	t.Helper()
-	plan(t, Cell{"ctor", Same})
+	plan(t, Cell{"ctor", Main})
 	root := tempRoot(t, table)
 	if err := Write(root, "go", generate(t, root)); err != nil {
 		t.Fatal(err)
@@ -23,7 +23,7 @@ func written(t *testing.T, table string) string {
 }
 
 // The take of a good table gives the six rows, twice the same; the tree with that truth passes the check, and one with another does not.
-func TestTakeCtorSame(t *testing.T) {
+func TestTakeCtorMain(t *testing.T) {
 	root := written(t, ctorTable)
 	files, err := Take(root, "go", nil)
 	if err != nil {
@@ -36,12 +36,12 @@ func TestTakeCtorSame(t *testing.T) {
 	if err := truth.Same(files, again); err != nil {
 		t.Fatal(err)
 	}
-	got := string(files["ctor--same.flow.jsonl"])
+	got := string(files["ctor--main.flow.jsonl"])
 	if len(files) != 1 || strings.Count(got, "\n") != 6 {
 		t.Fatalf("files %v:\n%s", files, got)
 	}
 	for _, want := range []string{
-		`{"fixture":"ctor--same","flow":true,"func":"RunFlowInt","id":"int--flow","implicit":false,"sink":"gate/gate.go:`,
+		`{"fixture":"ctor--main","flow":true,"func":"RunFlowInt","id":"int--flow","implicit":false,"sink":"gate/gate.go:`,
 		`"flow":false,"func":"RunCtrlString","id":"string--ctrl",`,
 		`"flow":false,"func":"RunCtrl2Int","id":"int--ctrl2",`,
 	} {
@@ -61,7 +61,7 @@ func TestTakeCtorSame(t *testing.T) {
 	}
 
 	meta, err := Meta(root, "go")
-	if err != nil || !strings.Contains(string(meta), `"fixtures":["ctor--same"]`) || strings.Contains(string(meta), "contexts") {
+	if err != nil || !strings.Contains(string(meta), `"fixtures":["ctor--main"]`) || strings.Contains(string(meta), "contexts") {
 		t.Fatalf("meta %s %v", meta, err)
 	}
 	check := func(want string) {
@@ -74,41 +74,40 @@ func TestTakeCtorSame(t *testing.T) {
 	check("_meta.json: is not there")
 	put(t, MetaPath(root, "go"), meta)
 	check("")
-	flow := filepath.Join(TruthDir(root, "go"), "ctor--same.flow.jsonl")
+	flow := filepath.Join(TruthDir(root, "go"), "ctor--main.flow.jsonl")
 	put(t, flow, []byte(strings.Replace(got, `"flow":true`, `"flow":false`, 1)))
 	check("take the truth again")
 	put(t, flow, []byte(got))
-	put(t, filepath.Join(TruthDir(root, "go"), "gone--same.flow.jsonl"), nil)
+	put(t, filepath.Join(TruthDir(root, "go"), "gone--main.flow.jsonl"), nil)
 	check("is not the file of a fixture")
 	if err := WriteTruth(root, "go", files); err != nil { // removes it
 		t.Fatal(err)
 	}
 	check("")
-	extra := filepath.Join(Dir(root, "go"), "users", "ctor--same", "more.go")
+	extra := filepath.Join(Dir(root, "go"), "fixtures", "ctor--main", "more.go")
 	put(t, extra, []byte("package main\n"))
 	check("no table makes this file")
 	if err := os.Remove(extra); err != nil {
 		t.Fatal(err)
 	}
-	put(t, filepath.Join(Dir(root, "go"), "fixtures", "ctor--same", "go.mod"), []byte("module examplelib\n"))
+	put(t, filepath.Join(Dir(root, "go"), "fixtures", "ctor--main", "go.mod"), []byte("module examplelib\n"))
 	check("is not what `harness gen-library` writes")
 }
 
 // Each check of the take fails on a table that is wrong in that way.
 func TestTakeErrors(t *testing.T) {
+	const off, on = `"off": ["gate.Run{F}(gate.New{F}(false))"]`, `"on": ["gate.Run{F}(gate.New{F}(true))"]`
 	for _, c := range []struct{ name, old, new, want string }{
-		{"a flow that does not reach the sink", `"user": ["gate.Run{F}(gate.New{F}(true))"]`, `"user": ["gate.Run{F}(gate.New{F}(false))"]`,
-			"RunFlowInt is a flow but the sink's value never changes"},
-		{"a ctrl whose sink changes with the source", `["{SINK}(s)", "{SINK}({K})"]`, `["{SINK}(s)", "{SINK}(s + s)"]`,
-			"RunCtrlInt is a control but the sink's value changes"},
-		{"a ctrl2 that reaches the sink", `"return &Opts{F}{raw: false}"]`, `"return &Opts{F}{raw: true}"]`,
-			"RunCtrl2Int leaves the setting closed but its run reaches a sink"},
+		{"a flow that the main leaves off", on, `"on": ["gate.Run{F}(gate.New{F}(false))"]`,
+			"flowInt is a flow but the sink's value never changes"},
+		{"a ctrl that the main turns on", off, `"off": ["gate.Run{F}(gate.New{F}(true))"]`,
+			"ctrlInt is a control but its run reaches a sink"},
+		{"a ctrl2 whose library does not ignore the setting", `"return &Opts{F}{raw: false}"]`, `"return &Opts{F}{raw: true}"]`,
+			"ctrl2Int is a control but its run reaches a sink"},
 		{"a ctrl2 whose emit is never entered", `["return &Opts{F}{raw: raw}", "return &Opts{F}{raw: false}"]`, `["emit{F}(s, o)", "_, _ = s, o"]`,
-			"the library's emitCtrl2Int is never entered"},
-		{"a main that opens the setting", `"default": ["gate.Run{F}(gate.New{F}(false))"]`, `"default": ["gate.Run{F}(gate.New{F}(true))"]`,
-			"main leaves the setting closed but its run reaches a sink"},
-		{"a main that does not enter a unit", `"default": ["gate.Run{F}(gate.New{F}(false))"]`, `"default": ["_ = gate.New{F}(false)"]`,
-			"main never enters the library's emitFlowInt"},
+			"ctrl2Int never enters the library's emitCtrl2Int"},
+		{"a unit that the main never enters", off, `"off": ["_ = gate.New{F}(false)"]`,
+			"ctrlInt never enters the library's emitCtrlInt"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			table := strings.Replace(ctorTable, c.old, c.new, 1)
@@ -120,5 +119,23 @@ func TestTakeErrors(t *testing.T) {
 				t.Errorf("error %v, want one with %q", err, c.want)
 			}
 		})
+	}
+}
+
+// A given main whose func main does not call a unit's function fails the take: what the main does not do does not decide a row.
+func TestTakeUncalledUnit(t *testing.T) {
+	root := written(t, ctorTable)
+	path := filepath.Join(Dir(root, "go"), "fixtures", "ctor--main", "start", "main.go")
+	src, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changed := strings.Replace(string(src), "\tctrlInt()\n", "", 1)
+	if changed == string(src) {
+		t.Fatalf("no call of ctrlInt in\n%s", src)
+	}
+	put(t, path, []byte(changed))
+	if _, err := Take(root, "go", nil); err == nil || !strings.Contains(err.Error(), "main never calls ctrlInt") {
+		t.Errorf("error %v", err)
 	}
 }

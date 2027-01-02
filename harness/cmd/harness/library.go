@@ -10,7 +10,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
-// runGenLibrary is `harness gen-library -lang go [-root dir]`: it writes library/<lang>/{fixtures,users} from templates/<lang>/library. With
+// runGenLibrary is `harness gen-library -lang go [-root dir]`: it writes library/<lang>/fixtures from templates/<lang>/library. With
 // no cell in the plan and no table it writes nothing.
 func runGenLibrary(args []string, stderr *os.File) int {
 	fs := flag.NewFlagSet("gen-library", flag.ContinueOnError)
