@@ -24,7 +24,7 @@ import (
 // the driver runs each of its unit functions by itself, so that what a sink gets belongs to a unit, and the renamed main, once for each
 // source value. The runs decide:
 //
-//   - the main calls every unit function, and each of them enters the library's emit<F>;
+//   - the main calls every unit function, and each of them enters the library's Run<F>, whose source the row records, and emit<F>;
 //   - the sink of a flow changes with the source's value (axes.CheckRun);
 //   - the sink of a ctrl and of a ctrl2 gets nothing. That nothing is not empty: the same library text, or all but one line of it, reaches
 //     the sink on the flow's unit.
@@ -151,7 +151,7 @@ func takeFixture(root, lang, id, tmp string) ([]byte, error) {
 }
 
 // checkMain is the check of the runs of the given main: its func main calls each unit function, each unit function enters the
-// library's emit<F>, and by the unit's role the sink follows the source (Flow) or gets nothing (Ctrl, Ctrl2).
+// library's Run<F> and emit<F>, and by the unit's role the sink follows the source (Flow) or gets nothing (Ctrl, Ctrl2).
 func checkMain(us []unit, obs truth.FlowObs, strs truth.FlowStrObs, log map[string][]rt.Call) error {
 	want := map[string]bool{"main": true}
 	for _, u := range us {
@@ -160,8 +160,10 @@ func checkMain(us []unit, obs truth.FlowObs, strs truth.FlowStrObs, log map[stri
 		if !entered(log["main"], mainFile, fn) {
 			return fmt.Errorf("main never calls %s, so the given main does not use the unit", fn)
 		}
-		if !entered(log[fn], libFile, u.emit()) {
-			return fmt.Errorf("%s never enters the library's %s, so it does not show what the main does with the setting", fn, u.emit())
+		for _, f := range []string{u.run(), u.emit()} {
+			if !entered(log[fn], libFile, f) {
+				return fmt.Errorf("%s never enters the library's %s, so it does not show what the main does with the setting", fn, f)
+			}
 		}
 		if u.role != "Flow" {
 			if err := checkSilent(fn, obs, strs); err != nil {

@@ -107,7 +107,7 @@ func TestTakeErrors(t *testing.T) {
 		{"a ctrl2 whose emit is never entered", `["return &Opts{F}{raw: raw}", "return &Opts{F}{raw: false}"]`, `["emit{F}(s, o)", "_, _ = s, o"]`,
 			"ctrl2Int never enters the library's emitCtrl2Int"},
 		{"a unit that the main never enters", off, `"off": ["_ = gate.New{F}(false)"]`,
-			"ctrlInt never enters the library's emitCtrlInt"},
+			"ctrlInt never enters the library's RunCtrlInt"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			table := strings.Replace(ctorTable, c.old, c.new, 1)
@@ -137,5 +137,18 @@ func TestTakeUncalledUnit(t *testing.T) {
 	put(t, path, []byte(changed))
 	if _, err := Take(root, "go", nil); err == nil || !strings.Contains(err.Error(), "main never calls ctrlInt") {
 		t.Errorf("error %v", err)
+	}
+}
+
+// A given main that reaches emit<F> by another function than Run<F> fails the take: the row's source, which is in Run<F>, never ran.
+func TestTakeRunNeverEntered(t *testing.T) {
+	table := strings.NewReplacer(
+		`"func emit{F}(s {T}, o *Opts{F}) {",`,
+		`"func Also{F}(o *Opts{F}) {", "\ts := {SRC}", "\temit{F}(s, o)", "}", "", "func emit{F}(s {T}, o *Opts{F}) {",`,
+		"gate.Run{F}(", "gate.Also{F}(",
+	).Replace(ctorTable)
+	_, err := Take(written(t, table), "go", nil)
+	if want := "flowInt never enters the library's RunFlowInt"; err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("error %v, want one with %q", err, want)
 	}
 }
