@@ -924,7 +924,8 @@ func chanVariants() []string {
 // the program writes through the list element and reads through the field, and the control writes to the other element.
 // pair-array is the same with an array in place of the list. Three more put variants are less direct than put-slice and put-chan: the
 // function stores into the first element of a slice of its argument that starts at the second (put-reslice), stores through a pointer
-// to an array (put-array), or sends from a closure that it starts on a goroutine (put-chan-go).
+// to an array (put-array), or sends from a closure that it starts on a goroutine (put-chan-go). put-any, described below, has such
+// a name too.
 // In put-addr and put-sub the container is a field of another argument and what it holds is a reference into an array of the
 // first: a function stores the address of one element (put-addr) or a slice of the whole array (put-sub), the program writes
 // through it and reads the array, and the control reads the array of a second struct. Unlike put-slice, no object is put in a
@@ -982,6 +983,11 @@ func chanVariants() []string {
 // In the any-map-* variants a map is held in nested maps of type map[string]any, as a JSON decoder makes them. The program goes down by
 // type assertions, writes into the innermost map and reads that map by its own name: one level, to compare (1), two levels (2), or two
 // levels walked by a loop (loop). The control reads a second map, which is put into no other.
+//
+// In the append-* variants there is no object: append to a slice that has room writes into the array that an older slice still shows,
+// and the program reads the older slice. The append is to the empty start of a slice of two elements, as one expression (zero) or
+// by a variable (zero-var), or to a slice with a length of one and room for one more (spare). The control cuts the capacity by a
+// three-index slice, so append makes a new array and the value does not arrive.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -1004,7 +1010,8 @@ func originVariants() []string {
 		"bind-closure", "bind-ptr", "bind-once", "bind-closure-read", "bind-ptr-read",
 		"repack-arg", "repack-method", "repack-elem",
 		"put-any", "recv-any-fld", "recv-any-fn", "recv-any-arg", "recv-iface",
-		"any-map-1", "any-map-2", "any-map-loop"}
+		"any-map-1", "any-map-2", "any-map-loop",
+		"append-zero", "append-zero-var", "append-spare"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
