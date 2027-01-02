@@ -1015,8 +1015,8 @@ func chanVariants() []string {
 // in a function of their own (fn) or in one expression (chain); to compare, a plain function makes the new object (plain). The
 // control reads a second receiver and the second control writes a constant.
 //
-// In the conv-* variants (Go) a struct value is converted to another named type, which copies it: what the copy points at is shared with
-// the original, its value fields are not. The copy-* variants copy a struct of the same type by *a = *q. A function writes through the
+// In the conv-* variants (Go) a struct value is converted to another struct type, which copies it: what the copy points at is shared
+// with the original, its value fields are not. The copy-* variants copy a struct of the same type by *a = *q. A function writes through the
 // pointer of the converted copy in a local variable and the program reads the object by its own name (local) or through the original
 // struct (src); the converted value is an argument (arg) or has a struct type without a name (anon); the struct holds an array of
 // pointers (ptrs) or a map (map). The control reads a second object or a second struct, in ptrs the other element. To compare, the
