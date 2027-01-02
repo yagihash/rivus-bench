@@ -1,0 +1,3 @@
+{"callee":"fixture.go:12:6 gString","fixture":"twice--ref","implicit":false,"site":"fixture.go:29:2"}
+{"callee":"fixture.go:7:6 fString","fixture":"twice--ref","implicit":false,"site":"fixture.go:21:2"}
+{"callee":"fixture.go:7:6 fString","fixture":"twice--ref","implicit":false,"site":"fixture.go:37:2"}

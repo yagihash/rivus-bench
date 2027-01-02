@@ -737,7 +737,7 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 ## 11. Axes (`axes/`)
 
-An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep`, `stream` and `interp`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval` and `depfield`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries`, `mapkey-list`, `wide-map`, `wide-list`, `wide-map-of`, `wide-arg`, `wide-put` and `wide-put-arg`. `closure` has `cap-field`, `cap-two` and `cap-object`. `field` has `iface-abstract-field`, `iface-getter`, `dyn-getter`, `dyn-field`, `dyn-method` and `dyn-method-two`. `callback` has `reviver-decode` and `reviver-codec`. Some are Go's only: `depth` has `fld-6`, `fld-8`, `fldfn-4`, `fldfn-6`, `fldfn-8`, `fldmix-6`, `fldmix-8` and `rec-4`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
+An axis is one thing that a value flow can depend on: the request it belongs to (`ctx`), a field (`field`), an index or a key (`index`), the receiver of a method (`recv`), the allocation site of an object (`alloc`), an overwrite (`overwrite`), a branch (`branch`) or a closure (`closure`). Each axis has a few variants (`local`: all in one function; `call`: through a call; and the ones of its own). Each language's plan also has the 4 G28 axes `depth`, `combo`, `lookup` and `alias`, and `dyn`, `shared`, `late` and `bystander`, Go's and Dart's have `callback`, every language has `origin` (Dart and Rust a part of it), Go's and Rust's have `chan`, Dart's has `hostdep`, `throwstd`, `throwdep`, `stream` and `interp`, and Go's has `options`, `writer`, `defer`, `dep`, `request`, `fnval`, `depfield` and `twice`; how many variants and fixtures that makes is in **Counts** below. Some variants of a shared axis are Dart's only: `index` has `mapkey-invert`, `mapkey-entries`, `mapkey-list`, `wide-map`, `wide-list`, `wide-map-of`, `wide-arg`, `wide-put` and `wide-put-arg`. `closure` has `cap-field`, `cap-two` and `cap-object`. `field` has `iface-abstract-field`, `iface-getter`, `dyn-getter`, `dyn-field`, `dyn-method` and `dyn-method-two`. `callback` has `reviver-decode` and `reviver-codec`. Some are Go's only: `depth` has `fld-6`, `fld-8`, `fldfn-4`, `fldfn-6`, `fldfn-8`, `fldmix-6`, `fldmix-8` and `rec-4`. The cells that a language cannot write are `n/a`, see below. A tool that follows the flow but does not model the axis reports the control too, so the pairs tell what a tool models.
 
 The `index` axis has, besides `local`, `call` and `map`, nine `param-<way>-<what>` variants: the elements of a slice or list taken as a **parameter**, read in one way and sent to the sink. The way is `for` (a loop that returns the first element), `first` (`first()`, `.first`), `get` (`get(0)`, `elementAt(0)`) or `next` (`iter().next()`, `.iterator`; in Go a pull closure, `next()`). The element is a struct read by a field (`fld`; `-lit` passes an array or list literal, `-vec` a vector or list that the caller builds, in Rust `&Vec<T>` against `&[T]`) or the value itself (`elem`). The flow reads the field or the element that holds the source, and the control has the source in the other field or the other element.
 
@@ -1586,6 +1586,19 @@ In the `begin-*` variants (Go) a method returns a new object that holds its rece
 
 The variants make no implicit call. The axis is Go only: Dart and Rust have no table yet, so they have no cells, and it is not `n/a`.
 
+**`twice` (Go).** One place is written two times in a row and then read: first a string made from the parameter `x`, then `x` itself or a piece of it. Does the second write still carry the value, for a tool that takes the two writes as one or drops the second as a repeat? The axis has strings only. Each body starts with `s, k`, where `s` comes from the source and `k` is a constant, calls `f` and reads the place for the sink. `g` is `f` with a constant in the second write; the control calls `g` and the second control passes `k` in place of `s`. `type O struct { a string }`. The variants make no implicit call:
+
+| Variant | The place | `f`: first write, second write | Flow | Control | Second control |
+|---|---|---|---|---|---|
+| `ref` | `var v string`, through its address | `*q = "p" + x`, `*q = x` | `f(&v, s)`; `sink(v)` | `g(&v, s)` | `f(&v, k)` |
+| `fld` | a field of a local struct that `f` returns | `b.a = "p" + x`, `b.a = x` | `b := f(s)`; `sink(b.a)` | `b := g(s)` | `b := f(k)` |
+| `ptrfld` | a field behind a pointer, `h := &H{o: &O{}}` | `h.o.a = "p" + x`, `h.o.a = x` | `f(h, s)`; `sink(h.o.a)` | `g(h, s)` | `f(h, k)` |
+| `setter` | a field that a method `set` writes, `b := &O{}` | `b.set("p" + x)`, `b.set(x)` | `f(b, s)`; `sink(b.a)` | `g(b, s)` | `f(b, k)` |
+| `fld-trim` | as `fld` | `b.a = strings.TrimSpace(x)`, `b.a = x` | `b := f(s)`; `sink(b.a)` | `b := g(s)` | `b := f(k)` |
+| `fld-cut` | as `fld` | `b.a = "p" + x`, `b.a = x[1:]` | `b := f(s)`; `sink(b.a)` | `b := g(s)` | `b := f(k)` |
+
+Unlike the `overwrite` axis's `restore-self`, which writes back the value that was there, and its `ref`, which writes a constant, here both writes are made from the parameter.
+
 **Counts.** The cells of each language are the variants of its plan's axes, one row per axis below (— where the language does not have the axis, or has no table for it yet, as `callback` in Rust). A cell is a fixture or `n/a`. One `n/a` cell is named nowhere else in this section: Dart's `overwrite--ref` (Dart has no reference argument, so a callee cannot overwrite the caller's variable).
 
 | | Go | Dart | Rust |
@@ -1621,8 +1634,9 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `origin` | 156 | 41 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 517 | 349 | 270 |
-| fixtures | 481 | 331 | 251 |
+| `twice` | 6 | — | — |
+| cells | 523 | 349 | 270 |
+| fixtures | 487 | 331 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
