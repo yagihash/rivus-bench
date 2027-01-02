@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -68,6 +69,14 @@ type tableFile struct {
 	On    []string `json:"on"`
 }
 
+var (
+	// slotRE matches a slot, with or without an argument. A slot starts with a capital and has no space, so that code such as
+	// []int{1} or Opts{raw: raw} is none.
+	slotRE = regexp.MustCompile(`\{[A-Z][A-Z0-9]*(:[^{}\s]*)?\}`)
+	// slots are the slots that the generator fills; a line with another one is wrong.
+	slots = map[string]bool{"{F}": true, "{T}": true, "{SRC}": true, "{SINK}": true, "{K}": true}
+)
+
 // parseTable checks one table.
 func parseTable(b []byte) (Table, []string) {
 	var f tableFile
@@ -90,6 +99,11 @@ func parseTable(b []byte) (Table, []string) {
 		for _, s := range l.lines {
 			if strings.ContainsFunc(s, func(r rune) bool { return r != '\t' && unicode.IsControl(r) }) {
 				errs = append(errs, fmt.Sprintf("%s: %q is not one line of text", l.name, s))
+			}
+			for _, slot := range slotRE.FindAllString(s, -1) {
+				if !slots[slot] {
+					errs = append(errs, fmt.Sprintf("%s: the slot %s in %q is unknown", l.name, slot, s))
+				}
 			}
 		}
 	}

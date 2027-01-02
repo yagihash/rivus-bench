@@ -155,6 +155,7 @@ func TestTableErrors(t *testing.T) {
 		{"not a pair", `, "return &Opts{F}{raw: false}"]`, `]`, "is not [old line, new line]"},
 		{"unknown field", `"off"`, `"offs"`, "unknown field"},
 		{"two lines in one", `"\ts := {SRC}"`, `"\ts := {SRC}\n"`, "is not one line"},
+		{"unknown slot", `{SINK}(s)`, `{SNK}(s)`, "the slot {SNK}"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			plan(t, Cell{"ctor", Main})
