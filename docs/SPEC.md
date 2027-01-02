@@ -810,6 +810,13 @@ Two more variants of `field` with a `dynamic` receiver (Dart only; Go and Rust h
 
 The `overwrite` axis has, besides `local`, `call` and `ref`, five variants for a constant overwrite after a variable is passed by reference to a function that does not keep it: `fmt-cond` (a formatted print of the reference, Go `fmt.Sprint(&x)`, Rust `format!("{}", &x)`, Dart `StringBuffer.write(x)`), `fn-cond` (the project's own function with a body, Go `note(&x)`), `len-cond` (a function that only reads the length through the reference) and `noref-cond` (no reference is passed). In each, `x` is overwritten under `if k > 0` with `k` a constant local (not `data_dependent`): the flow has `k = 0` (the run takes the branch that does not overwrite), the control `k = 1`. `fmt-copy` has an unconditional overwrite: the value is copied (`y := x`) after the reference is passed, then `x` is overwritten; the flow sinks the copy, the control sinks `x`. Dart has no reference to a local: `fmt-*` pass the value, and `fn-cond` and `len-cond` pass an object and overwrite its field `v`.
 
+Two variants, `restore` and `restore-self` (Go only; Dart and Rust have no cells, and they are not `n/a`), have a function that writes back the value that it read through its pointer parameter, so that the value survives. Every body has `s` from the source, a constant `k`, `x := s`, one call with `&x` and `sink(x)`. In both controls of the two, `g` reads `*p`, writes it back and then writes a constant. `restore-self` writes the value back with nothing in between; vet refuses the self-assignment `*p = *p`, so `f` is `old := *p; *p = old`. The near variants are `ref` (the function writes its argument) and `origin--copy-back-same` (a whole struct is written back). They make no implicit call.
+
+| Variant | `f` | Flow | Control (`ctrl`) | Second control (`ctrl2`) |
+|---|---|---|---|---|
+| `restore` | `old := *p; *p = k2; *p = old` | `f(&x)` | `g(&x)` | `x := k` |
+| `restore-self` | `old := *p; *p = old` | `f(&x)` | `g(&x)` | `x := k` |
+
 The `branch` axis has three `fail-<way>` variants for a result with a success and a failure value: a function returns a failure that carries the source in its message (`fail-lib`: wrapped by a library, `fmt.Errorf`, `io::Error::new`, `Exception`; `fail-new`: `errors.New`, a `Box<dyn Error>` made from a `String`, a class of our own) or a success value that does not, and the caller passes the failure up (Go `if err != nil { return }`, Rust `?`, Dart a throw that is not caught). The flow sinks the message (read back into the source's type), the control the success value. `fail-ok` is the other pair: the success value carries the source, and the control sinks the success value of a call that got a constant.
 
 The `closure` axis has, besides the closures that return a captured value, ten `write-<where>-<how>` variants for a closure that writes a field of an object outside of it, which the caller reads after the call. The value goes in as the closure's argument. `where` is `self` (a field of the method's receiver; the closure is made in a method) or `obj` (a field of an object the function got as a parameter). `how` is `direct` (called where it was made), `arg` (passed to another function, which calls it), `ret` (returned by a function, and called by its caller), `field` (stored in a holder's field and called through it) or `list` (called out of a list). A control reads another field or another object, or calls a sister function that makes the closure and does not call it (`write-self-ret`, `write-obj-direct`, `write-obj-field`). In Go and Rust the two `ret` variants bind the returned closure to a local before they call it (`f := setter(o)`, then `f(x)`), so the direct call of the result, `setter(o)(x)`, is not covered in those languages; Dart's `ret` variants call it directly. The nearest `alias` variants are `new-closure` and `new-closure-check`, where the object written through the closure is a local of the function that made the closure. Two more variants, `pair-ret` and `pair-struct`, have a function that returns two closures over one variable, `set`, which writes it, and `get`, which reads it: as two results (Dart: a record; Rust: a tuple) or in the fields of a struct or an object. The function is called twice, so each pair has a variable of its own (Rust: `Rc<RefCell<_>>`); the flow writes the source through the first pair and a constant through the second and reads through the first, and the control reads through the second.
@@ -1521,7 +1528,7 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `index` | 41 | 50 | 41 |
 | `recv` | 3 | 3 | 3 |
 | `alloc` | 2 | 2 | 2 |
-| `overwrite` | 8 | 8 | 8 |
+| `overwrite` | 10 | 8 | 8 |
 | `branch` | 9 | 9 | 9 |
 | `closure` | 19 | 22 | 19 |
 | `depth` | 39 | 31 | 31 |
@@ -1547,8 +1554,8 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `origin` | 143 | 31 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 496 | 337 | 270 |
-| fixtures | 460 | 319 | 251 |
+| cells | 498 | 337 | 270 |
+| fixtures | 462 | 319 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
