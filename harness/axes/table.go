@@ -51,7 +51,7 @@ var Plan = []PlanAxis{
 	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
 	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}, Only: map[string][]string{"reviver-decode": {"dart"}, "reviver-codec": {"dart"}, "fmt-string-ptr": {"go"}, "fmt-string-slice": {"go"}, "fmt-string-map": {"go"}, "fmt-string-val": {"go"}, "fmt-error": {"go"}, "fmt-write": {"go"}}},
 	{Axis: "late", Variants: lateVariants(), Langs: []string{"go", "dart", "rust"}, Only: map[string][]string{"timer": {"rust"}, "when-complete": {"go", "rust"}}},
-	{Axis: "bystander", Variants: bystanderVariants(), Langs: []string{"go", "dart", "rust"}},
+	{Axis: "bystander", Variants: bystanderVariants(), Langs: []string{"go", "dart", "rust"}, Only: map[string][]string{"values": {"dart"}, "values-alone": {"dart"}}},
 	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
 	{Axis: "request", Variants: requestVariants(), Langs: []string{"go"}},
 	{Axis: "chan", Variants: chanVariants(), Langs: []string{"go", "rust"}},
@@ -746,12 +746,13 @@ func lateVariants() []string {
 // standard library, and no code uses it: does the mere presence of the type change a result? Each shape is a pair of variants, <shape>
 // with the type in its decls and <shape>-alone without it; the flow lines, the control lines and the other decls of the two are the same.
 // The type implements an iterator (iter), a reader or a sink of text (text), a stream (stream), a list (list), or is a class with a
-// getter of the same name as the one that a dynamic receiver is read by (dyn-recv). The controls read another map, buffer, stream or list
-// (dyn-recv: swap the elements). A shape that a language cannot write is n/a in both of its variants: without the type there is nothing
+// getter of the same name as the one that a dynamic receiver is read by (dyn-recv), or extends Iterable beside a loop over the values of a
+// map that writes into an object (values, Dart only). The controls read another map, buffer, stream, list or object (dyn-recv: swap the
+// elements); the second control of values writes a constant. A shape that a language cannot write is n/a in both of its variants: without the type there is nothing
 // to compare with.
 func bystanderVariants() []string {
 	var out []string
-	for _, s := range []string{"iter", "text", "stream", "list", "dyn-recv"} {
+	for _, s := range []string{"iter", "text", "stream", "list", "dyn-recv", "values"} {
 		out = append(out, s, s+"-alone")
 	}
 	return out

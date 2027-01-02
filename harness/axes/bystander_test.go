@@ -21,7 +21,13 @@ func TestBystanderPairsDifferInTheTypeOnly(t *testing.T) {
 		for _, v := range tables["bystander"].Variants {
 			byName[v.Name] = v
 		}
-		for _, name := range bystanderVariants() {
+		var names []string
+		for _, p := range PlanFor(lang) {
+			if p.Axis == "bystander" {
+				names = p.Variants
+			}
+		}
+		for _, name := range names {
 			if strings.HasSuffix(name, "-alone") {
 				continue
 			}
@@ -31,7 +37,7 @@ func TestBystanderPairsDifferInTheTypeOnly(t *testing.T) {
 				t.Errorf("%s: %s or %s-alone is missing", lang, name, name)
 				continue
 			}
-			if with.NA != alone.NA || !slices.Equal(with.Flow, alone.Flow) || !slices.Equal(with.Ctrl, alone.Ctrl) ||
+			if with.NA != alone.NA || !slices.Equal(with.Flow, alone.Flow) || !slices.Equal(with.Ctrl, alone.Ctrl) || !slices.Equal(with.Ctrl2, alone.Ctrl2) ||
 				!reflect.DeepEqual(with.ImplicitCalls, alone.ImplicitCalls) || !reflect.DeepEqual(with.SinkIn, alone.SinkIn) {
 				t.Errorf("%s: %s and %s-alone differ outside decls and imports", lang, name, name)
 			}

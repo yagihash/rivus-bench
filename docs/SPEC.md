@@ -1082,8 +1082,11 @@ The goroutines of Go's `task` and `method-task` list `go`, `once` lists `std-cal
 | `stream` | a stream: `n/a` (no stream type), `extends Stream`, `n/a` (no stream trait) | the sink gets `first` of a stream of `s`, not of a second stream of `k` | `first` of the second |
 | `list` | a list base class: `n/a` (no base class), `extends ListBase`, `n/a` (no base class) | the sink gets `.cast<T>().first` of a list of `s`, not of a second list of `k` | of the second list |
 | `dyn-recv` | a class with a getter `first`, where a function of the program reads `.first` of a `dynamic` receiver: `n/a`, yes, `n/a` (no dynamic receiver in Go and Rust) | it is given the list `[s, k]` | the list `[k, s]` |
+| `values` | a class that extends `Iterable<int>`, Dart only | `o` and `o2` are two objects and `m` is `{'a': o}`; a loop `for (final x in m.values) { x.a = s; }`, then the sink gets `o.a` | the sink gets `o2.a`; the second control writes `x.a = k` |
 
 Where a shape is `n/a` in a language, its `-alone` variant is `n/a` too, with the same reason: there is nothing to compare.
+
+`values` and `values-alone` are Dart only; Go and Rust have no cells for them, and they are not `n/a`. Unlike the other shapes of the axis, both have a second control. The loop writes through each value of the map into an object that the function reads by its own name. The class is `class Idle extends Iterable<int> { @override Iterator<int> get iterator => <int>[].iterator; }`, and nothing makes one.
 
 **`dep` (Go).** A closure of the program is given to a function of a dependency (`example.invalid/rbcalldep`, above), which calls it: does the place of that code, in a dependency or in the program, change a result? The axis has both types. `s` comes from the source and `k` is a constant:
 
@@ -1562,13 +1565,13 @@ In the `link-*` variants (Go) the object is put into a field of a holder, `type 
 | `link-impls` | a method of an interface with two implementations: `type S interface { Set(*obj) }`, `type B2 struct { o *obj }`, `Set` on `*B` and on `*B2`; `var x S = b`, `x.Set(o)`, and `var y S = &B2{}`, `y.Set(o2)`, so that both are in use | `b.o.a = s`; `sink(o.a)` | `sink(o2.a)` | `b.o.a = k` |
 | `link-global` | a method, and the object is a package variable: `b.set(g)` | `b.o.a = s`; `sink(g.a)` | `sink(g2.a)` | `b.o.a = k` |
 
-In the `begin-*` variants (Go) a method returns a new object that holds its receiver, as `Begin` of a database does, and a method of the new object writes into the receiver, which the program reads by its own name. `type DB struct { log T }`, `type Tx struct { d *DB }`, `func (d *DB) Begin() *Tx { return &Tx{d: d} }` and `func (x *Tx) Exec(v T) { x.d.log = v }`. Every body starts with `d := &DB{log: k2}` and `d2`, its like, then `s` and `k`, and ends with `sink(d.log)`; the control reads `d2.log` and the second passes `k` in place of `s`. In `origin--hold-method` a function makes the holder of its argument and a method of the holder writes, in `origin--self-*` a method returns its receiver itself, and in `origin--repack-method` a field of the receiver goes into the new struct:
+In the `begin-*` variants (Go) a method returns a new object that holds its receiver, as `Begin` of a database does, and a method of the new object writes into the receiver, which the program reads by its own name. `type DB struct { log T }`, `type Tx struct { d *DB }`, `func (d *DB) Begin() *Tx { return &Tx{d: d} }` and `func (x *Tx) Exec(v T) { x.d.log = v }`. Every body starts with `d := &DB{log: k2}` and `d2`, its like, then `s` and `k`, and ends with `sink(d.log)`; the control reads `d2.log` and the second passes `k` in place of `s`. In `origin--hold-method` a function makes the holder of its argument and a method of the holder writes, in `origin--self-*` a method returns its receiver itself, and in `origin--repack-method` a field of the receiver goes into the new struct. `begin-plain` repeats the shape of `origin--hold-method` with the types `DB` and `Tx`, as the comparison:
 
 | Variant | The calls | Flow | Control | Second control |
 |---|---|---|---|---|
 | `begin-local` | in the same function: `tx := d.Begin()` | `tx.Exec(s)`; `sink(d.log)` | `sink(d2.log)` | `tx.Exec(k)` |
 | `begin-fn` | in a function of their own: `func run(d *DB, v T) { tx := d.Begin(); tx.Exec(v) }` | `run(d, s)`; `sink(d.log)` | `sink(d2.log)` | `run(d, k)` |
-| `begin-chain` | in one expression, in parentheses as the other chains of the axis | `(d.Begin()).Exec(s)`; `sink(d.log)` | `sink(d2.log)` | `(d.Begin()).Exec(k)` |
+| `begin-chain` | in one expression, in parentheses as the other chains of the axis, for the reason given at `alias--ret-self-drop` | `(d.Begin()).Exec(s)`; `sink(d.log)` | `sink(d2.log)` | `(d.Begin()).Exec(k)` |
 | `begin-plain` | a function in place of the method, to compare: `func begin(d *DB) *Tx { return &Tx{d: d} }`, `tx := begin(d)` | `tx.Exec(s)`; `sink(d.log)` | `sink(d2.log)` | `tx.Exec(k)` |
 
 `name-defer` lists the implicit-call kind `defer`, `vals-getter-*` (Dart) list `getter`, `vals-reduce`, `range-key-foreach` and `send-*` (Dart) list `std-callback` and `put-chan-go` and `recv-any-*` (Go) list `go` and `bind-once` (Go) lists `std-callback`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
@@ -1611,15 +1614,15 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `defer` | 17 | — | — |
 | `callback` | 12 | 8 | — |
 | `late` | 8 | 7 | 9 |
-| `bystander` | 10 | 10 | 10 |
+| `bystander` | 10 | 12 | 10 |
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
 | `origin` | 156 | 41 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 517 | 347 | 270 |
-| fixtures | 481 | 329 | 251 |
+| cells | 517 | 349 | 270 |
+| fixtures | 481 | 331 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
