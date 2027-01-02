@@ -27,6 +27,9 @@ func TestBystanderPairsDifferInTheTypeOnly(t *testing.T) {
 				names = p.Variants
 			}
 		}
+		if len(names) == 0 {
+			t.Errorf("%s: the plan gives no names for the axis bystander", lang)
+		}
 		for _, name := range names {
 			if strings.HasSuffix(name, "-alone") {
 				continue
