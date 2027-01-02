@@ -1,0 +1,6 @@
+{"callee":"fixture.go:20:10 func-lit","fixture":"origin--bind-once","implicit":true,"kind":"std-callback","site":"fixture.go:20:2"}
+{"callee":"fixture.go:34:10 func-lit","fixture":"origin--bind-once","implicit":true,"kind":"std-callback","site":"fixture.go:34:2"}
+{"callee":"fixture.go:48:10 func-lit","fixture":"origin--bind-once","implicit":true,"kind":"std-callback","site":"fixture.go:48:2"}
+{"callee":"fixture.go:64:10 func-lit","fixture":"origin--bind-once","implicit":true,"kind":"std-callback","site":"fixture.go:64:2"}
+{"callee":"fixture.go:78:10 func-lit","fixture":"origin--bind-once","implicit":true,"kind":"std-callback","site":"fixture.go:78:2"}
+{"callee":"fixture.go:92:10 func-lit","fixture":"origin--bind-once","implicit":true,"kind":"std-callback","site":"fixture.go:92:2"}
