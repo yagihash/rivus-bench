@@ -16,80 +16,98 @@ func flow_int() {rt.P("fixture.go:13:6 flow_int")
 	s, k := source(), 20
 	_, _, _ = o2, s, k
 	c := make(chan any, 1)
-	go func() {rt.P("fixture.go:19:5 func-lit")
+	r := make(chan bool)
+	go func() {rt.P("fixture.go:20:5 func-lit")
 		c <- o
+		close(r)
 	}()
+	<-r
 	recvInt(c).(*objInt).a = s
 	sink(o.a)
 }
 
-func ctrl_int() {rt.P("fixture.go:26:6 ctrl_int")
+func ctrl_int() {rt.P("fixture.go:29:6 ctrl_int")
 	o := &objInt{a: 30}
 	o2 := &objInt{a: 30}
 	s, k := source(), 20
 	_, _, _ = o2, s, k
 	c := make(chan any, 1)
-	go func() {rt.P("fixture.go:32:5 func-lit")
+	r := make(chan bool)
+	go func() {rt.P("fixture.go:36:5 func-lit")
 		c <- o
+		close(r)
 	}()
+	<-r
 	recvInt(c).(*objInt).a = s
 	sink(o2.a)
 }
 
-func ctrl2_int() {rt.P("fixture.go:39:6 ctrl2_int")
+func ctrl2_int() {rt.P("fixture.go:45:6 ctrl2_int")
 	o := &objInt{a: 30}
 	o2 := &objInt{a: 30}
 	s, k := source(), 20
 	_, _, _ = o2, s, k
 	c := make(chan any, 1)
-	go func() {rt.P("fixture.go:45:5 func-lit")
+	r := make(chan bool)
+	go func() {rt.P("fixture.go:52:5 func-lit")
 		c <- o
+		close(r)
 	}()
+	<-r
 	recvInt(c).(*objInt).a = k
 	sink(o.a)
 }
 
 type objString struct{ a string }
 
-func recvString(c chan any) any {rt.P("fixture.go:54:6 recvString")
+func recvString(c chan any) any {rt.P("fixture.go:63:6 recvString")
 	return <-c
 }
 
-func flow_string() {rt.P("fixture.go:58:6 flow_string")
+func flow_string() {rt.P("fixture.go:67:6 flow_string")
 	o := &objString{a: "c30"}
 	o2 := &objString{a: "c30"}
 	s, k := sourceString(), "c20"
 	_, _, _ = o2, s, k
 	c := make(chan any, 1)
-	go func() {rt.P("fixture.go:64:5 func-lit")
+	r := make(chan bool)
+	go func() {rt.P("fixture.go:74:5 func-lit")
 		c <- o
+		close(r)
 	}()
+	<-r
 	recvString(c).(*objString).a = s
 	sinkString(o.a)
 }
 
-func ctrl_string() {rt.P("fixture.go:71:6 ctrl_string")
+func ctrl_string() {rt.P("fixture.go:83:6 ctrl_string")
 	o := &objString{a: "c30"}
 	o2 := &objString{a: "c30"}
 	s, k := sourceString(), "c20"
 	_, _, _ = o2, s, k
 	c := make(chan any, 1)
-	go func() {rt.P("fixture.go:77:5 func-lit")
+	r := make(chan bool)
+	go func() {rt.P("fixture.go:90:5 func-lit")
 		c <- o
+		close(r)
 	}()
+	<-r
 	recvString(c).(*objString).a = s
 	sinkString(o2.a)
 }
 
-func ctrl2_string() {rt.P("fixture.go:84:6 ctrl2_string")
+func ctrl2_string() {rt.P("fixture.go:99:6 ctrl2_string")
 	o := &objString{a: "c30"}
 	o2 := &objString{a: "c30"}
 	s, k := sourceString(), "c20"
 	_, _, _ = o2, s, k
 	c := make(chan any, 1)
-	go func() {rt.P("fixture.go:90:5 func-lit")
+	r := make(chan bool)
+	go func() {rt.P("fixture.go:106:5 func-lit")
 		c <- o
+		close(r)
 	}()
+	<-r
 	recvString(c).(*objString).a = k
 	sinkString(o.a)
 }
