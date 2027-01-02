@@ -1586,7 +1586,7 @@ In the `begin-*` variants (Go) a method returns a new object that holds its rece
 
 The variants make no implicit call. The axis is Go only: Dart and Rust have no table yet, so they have no cells, and it is not `n/a`.
 
-**`twice` (Go).** One place is written two times in a row and then read: first a string made from the parameter `x`, then `x` itself or a piece of it. Does the second write still carry the value, for a tool that takes the two writes as one or drops the second as a repeat? The axis has strings only. Each body starts with `s, k`, where `s` comes from the source and `k` is a constant, calls `f` and reads the place for the sink. `g` is `f` with a constant in the second write; the control calls `g` and the second control passes `k` in place of `s`. `type O struct { a string }`. The variants make no implicit call:
+**`twice` (Go and Dart).** One place is written two times in a row and then read: first a string made from the parameter `x`, then `x` itself or a piece of it. Does the second write still carry the value, for a tool that takes the two writes as one or drops the second as a repeat? The axis has strings only. Each body starts with `s, k`, where `s` comes from the source and `k` is a constant, calls `f` and reads the place for the sink. `g` is `f` with a constant in the second write; the control calls `g` and the second control passes `k` in place of `s`. `type O struct { a string }`. The variants make no implicit call. Go:
 
 | Variant | The place | `f`: first write, second write | Flow | Control | Second control |
 |---|---|---|---|---|---|
@@ -1596,6 +1596,16 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `setter` | a field that a method `set` writes, `b := &O{}` | `b.set("p" + x)`, `b.set(x)` | `f(b, s)`; `sink(b.a)` | `g(b, s)` | `f(b, k)` |
 | `fld-trim` | as `fld` | `b.a = strings.TrimSpace(x)`, `b.a = x` | `b := f(s)`; `sink(b.a)` | `b := g(s)` | `b := f(k)` |
 | `fld-cut` | as `fld` | `b.a = "p" + x`, `b.a = x[1:]` | `b := f(s)`; `sink(b.a)` | `b := g(s)` | `b := f(k)` |
+
+Dart has the same shapes, with `class O { String a = ''; }` and the same `f`, `g`, flow and controls. `ref` is `n/a`: Dart has no address of a variable. The others make no implicit call:
+
+| Variant | The place | `f`: first write, second write | Flow | Control | Second control |
+|---|---|---|---|---|---|
+| `fld` | a field of a local object that `f` returns | `b.a = 'p' + x`, `b.a = x` | `b = f(s)`; `sink(b.a)` | `b = g(s)` | `b = f(k)` |
+| `ptrfld` | a field of an object that is a field, `class H { final O o = O(); }` | `h.o.a = 'p' + x`, `h.o.a = x` | `f(h, s)`; `sink(h.o.a)` | `g(h, s)` | `f(h, k)` |
+| `setter` | a field that a method `set` writes | `b.set('p' + x)`, `b.set(x)` | `f(b, s)`; `sink(b.a)` | `g(b, s)` | `f(b, k)` |
+| `fld-trim` | as `fld` | `b.a = x.trim()`, `b.a = x` | `b = f(s)`; `sink(b.a)` | `b = g(s)` | `b = f(k)` |
+| `fld-cut` | as `fld` | `b.a = 'p' + x`, `b.a = x.substring(1)` | `b = f(s)`; `sink(b.a)` | `b = g(s)` | `b = f(k)` |
 
 Unlike the `overwrite` axis's `restore-self`, which writes back the value that was there, and its `ref`, which writes a constant, here both writes are made from the parameter.
 
@@ -1634,10 +1644,10 @@ Unlike the `overwrite` axis's `restore-self`, which writes back the value that w
 | `origin` | 156 | 41 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| `twice` | 6 | — | — |
-| cells | 523 | 349 | 270 |
-| fixtures | 487 | 331 | 251 |
-| `n/a` cells | 36 | 18 | 19 |
+| `twice` | 6 | 6 | — |
+| cells | 523 | 355 | 270 |
+| fixtures | 487 | 336 | 251 |
+| `n/a` cells | 36 | 19 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
 - **A pair.** A fixture has, for each of the types `int` and `string`, two functions, `flow_<type>` and `ctrl_<type>`, and, when its variant has a second control, a third, `ctrl2_<type>`. An axis may have one of the two types only, when its shape is natural with it: its table says `"type": "string"` (or `"int"`), each of its fixtures has that one pair, and `_meta.json` names it (`axis_types`: `{"<axis>": ["string"]}`; the key is absent when every axis has both). Each has its own `source()` and its own `sink()`; no helper holds either. A control is the flow with exactly one thing changed, so that the sink no longer depends on the source. A second control (`ctrl2` in the table) has the same rules and differs from the first, so that a pair can show two things that do not carry the value (another object is read; a safe value is written). The take runs each function with the four source values (§4): the sink of the flow changes with the source, and the sink of each control is called and does not change, or the take fails.

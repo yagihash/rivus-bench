@@ -58,7 +58,7 @@ var Plan = []PlanAxis{
 	{Axis: "origin", Variants: originVariants(), Langs: []string{"go", "dart", "rust"}, Only: originOnly()},
 	{Axis: "fnval", Variants: fnvalVariants(), Langs: []string{"go"}},
 	{Axis: "depfield", Variants: depfieldVariants(), Langs: []string{"go"}},
-	{Axis: "twice", Variants: twiceVariants(), Langs: []string{"go"}},
+	{Axis: "twice", Variants: twiceVariants(), Langs: []string{"go", "dart"}},
 }
 
 // overwriteVariants are the ways a variable that holds the source is, or is not, overwritten: by a constant in the same function (local),
@@ -1085,11 +1085,12 @@ func fnvalVariants() []string {
 	return []string{"nil-default", "pick", "callers"}
 }
 
-// twiceVariants are the ways one place is written two times in a row and then read, Go only: first a string made from the parameter, then the
+// twiceVariants are the ways one place is written two times in a row and then read: first a string made from the parameter, then the
 // parameter itself, so that a tool which treats the two writes as one, or drops the second as a repeat, is wrong. The place is a variable
-// through its address (ref), a field of a local struct (fld), a field behind a pointer (ptrfld) or a field that a setter writes (setter). In
-// fld-trim the first write is strings.TrimSpace of the parameter, and in fld-cut the second is the parameter without its first byte. The
-// control calls a function whose second write is a constant, and the second control passes a constant.
+// through its address (ref, n/a in Dart), a field of a local object (fld), a field of an object that is reached through another one
+// (ptrfld) or a field that a setter method writes (setter). In fld-trim the first write is the parameter trimmed, and in fld-cut the second
+// is the parameter without its first byte. The control calls a function whose second write is a constant, and the second control passes a
+// constant.
 func twiceVariants() []string {
 	return []string{"ref", "fld", "ptrfld", "setter", "fld-trim", "fld-cut"}
 }

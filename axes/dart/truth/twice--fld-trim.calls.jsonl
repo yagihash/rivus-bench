@@ -1,0 +1,5 @@
+{"callee":"fixture.dart:17:9 gString","fixture":"twice--fld-trim","implicit":false,"site":"fixture.dart:37:13"}
+{"callee":"fixture.dart:5:7 OString","derived":"static","fixture":"twice--fld-trim","implicit":false,"site":"fixture.dart:11:13"}
+{"callee":"fixture.dart:5:7 OString","derived":"static","fixture":"twice--fld-trim","implicit":false,"site":"fixture.dart:19:13"}
+{"callee":"fixture.dart:9:9 fString","fixture":"twice--fld-trim","implicit":false,"site":"fixture.dart:29:13"}
+{"callee":"fixture.dart:9:9 fString","fixture":"twice--fld-trim","implicit":false,"site":"fixture.dart:45:13"}
