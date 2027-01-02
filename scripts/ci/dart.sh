@@ -35,9 +35,9 @@ JSON
   dart compile kernel -o entry.dill entry.dart
 )
 
-# `dart.sh xmod` is the `axes-xmod-dart` xmod step (G17: a callee in another module); `dart.sh combos` is the `combos-dart` step; `dart.sh <shard> <shards>`
-# is a shard of the `dart` step (the default is `1 1`: that whole step, which is what no argument runs, as CI does); `dart.sh scale` is the
-# `dart` scale step, which the `dart` step does not run.
+# `dart.sh xmod` is the `axes-xmod-dart` xmod step (G17: a callee in another module), which is in the `dart` job; `dart.sh combos` is the
+# `combos-dart` step; `dart.sh <shard> <shards>` is a shard of the `dart` step (the default is `1 1`: that whole step, which is what no
+# argument runs, as CI does); `dart.sh scale` is the `dart` scale step, which the `dart` step does not run.
 if [ "${1:-}" = compile ]; then # that compile alone; in CI it is part of the `static` part of the `dart` step
   group "Compile the committed Dart fixtures"
   check_dart_compiles
