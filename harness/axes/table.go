@@ -791,8 +791,8 @@ func chanVariants() []string {
 // originVariants are the ways another name is made for an object: a value is written through that name and read by the
 // first one (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
-// and hold-copy: the original, after a write that stays in the copy; copy-back*: below), and the second control writes a
-// constant. Go has all but hold-plain, hold-opts, hold-dyn, hold-await, elem-method, reg-*, vals-*, keep-field and
+// and hold-copy: the original, after a write that stays in the copy; copy-back*: below; bind-*-read: below), and the second
+// control writes a constant. Go has all but hold-plain, hold-opts, hold-dyn, hold-await, elem-method, reg-*, vals-*, keep-field and
 // keep-completer; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method, pair-plain, pair-wrap, pair-outer,
 // reg-*, vals-*, keep-map, keep-field and keep-completer, and Rust the hold-* ones but hold-atomic, hold-opts, hold-dyn and
 // hold-await (originOnly).
@@ -943,7 +943,7 @@ func chanVariants() []string {
 // was kept. In map-init, to compare, the value is in the object before it is kept, and the program writes nothing after the call.
 // The control reads the object that the other call made, and the second control writes a constant, or passes one.
 // Dart has map too, and two of its own: a method keeps the object in a field of its receiver (field), or a Completer, on which
-// another method completes the kept one later while the program awaits the returned one (completer). There the control reads a
+// another method completes the kept one later before the program awaits the returned one (completer). There the control reads a
 // second receiver, and in completer it awaits the Completer that the second one returned.
 //
 // In the range-* variants the object goes into a container and a range loop takes it out again. It is the key of a map, and
@@ -953,6 +953,11 @@ func chanVariants() []string {
 // loop sends on a channel that it reaches through the keys, the channel field of a registered client (key-send) or the key itself
 // (key-chan), and the program receives from the registered channel. The control receives from a second channel, which is not
 // registered and holds a constant, and the second control sends a constant.
+//
+// In the bind-* variants no field of a holder gets the object: a pointer variable of the caller is bound to it, by a closure that
+// assigns the captured variable (closure), by a function that gets the variable's address (ptr), or by a closure that sync.Once
+// calls (once). The program writes through the variable and reads by the object's own name. The two *-read variants go the other
+// way, write by the object's name and read through the variable; their control writes to the second object.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -971,7 +976,8 @@ func originVariants() []string {
 		"new-iface-field", "new-iface-getter", "new-iface-elem", "new-ptr-field",
 		"keep-subs", "keep-ask", "keep-map", "keep-map-init", "keep-list", "keep-field", "keep-completer",
 		"range-key", "range-key-read", "range-key-hub", "range-val", "range-slice",
-		"range-key-send", "range-key-chan"}
+		"range-key-send", "range-key-chan",
+		"bind-closure", "bind-ptr", "bind-once", "bind-closure-read", "bind-ptr-read"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
