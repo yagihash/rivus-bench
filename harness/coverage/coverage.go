@@ -352,7 +352,7 @@ func Render(root string) ([]byte, error) {
 		}
 		out += "\n" + s
 	}
-	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + combosAsyncSection(sum) + combosDynSection(sum) + combosNestSection(sum) + combosTrySection(sum) + programsSection(sum) + axesSection(sum) + codegenSection(sum) + stdlibSection(sum)), nil
+	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + combosAsyncSection(sum) + combosDynSection(sum) + combosNestSection(sum) + combosTrySection(sum) + programsSection(sum) + axesSection(sum) + codegenSection(sum) + librarySection(sum) + stdlibSection(sum)), nil
 }
 
 // Counts is the number of rows per state.
@@ -440,6 +440,7 @@ type Summary struct {
 	CombosDyn   map[string]*ComboLang   `json:"combos_dyn,omitempty"`   // only the languages that have a combos/<lang>/dyn tree (G22)
 	Programs    map[string]*ProgLang    `json:"programs,omitempty"`     // only the languages that have a programs/<lang> tree
 	Codegen     map[string]*CodegenLang `json:"codegen,omitempty"`      // only the languages that have a codegen/<lang> tree (G29)
+	Library     map[string]*LibraryLang `json:"library,omitempty"`      // only the languages that have a library/<lang> tree
 	Axes        map[string]*AxisLang    `json:"axes,omitempty"`         // only the languages that have an axes/<lang> tree (G24)
 	Stdlib      map[string]*StdLang     `json:"stdlib,omitempty"`       // only the languages that have a stdlib/<lang> tree (G16)
 }
@@ -577,6 +578,14 @@ func BuildSummary(root string) (Summary, error) {
 			}
 			sum.Codegen[l.Lang] = cl
 		}
+		if ll, err := buildLibrary(root, l.Lang); err != nil {
+			return sum, err
+		} else if ll != nil {
+			if sum.Library == nil {
+				sum.Library = map[string]*LibraryLang{}
+			}
+			sum.Library[l.Lang] = ll
+		}
 		if sl, err := buildStdlib(root, l.Lang); err != nil {
 			return sum, err
 		} else if sl != nil {
@@ -631,7 +640,7 @@ func Write(root string) error {
 }
 
 // CheckSetNoTodo is the --no-todo check of one set of check-grammar -set <set> -no-todo: the cells of that set only (combos, combos-ret,
-// combos-async, combos-dyn, combos-nest, combos-try, programs, axes, codegen). It is the same rule as the parts of CheckCombosNoTodo and the
+// combos-async, combos-dyn, combos-nest, combos-try, programs, axes, codegen, library). It is the same rule as the parts of CheckCombosNoTodo and the
 // per-language check, so a set's job tightens nothing the language job did not already require. ok is false for a set with no such check
 // (combos-xmod is excepted above; stdlib has none).
 func CheckSetNoTodo(root, lang, set string) (errs []string, ok bool) {
@@ -642,6 +651,8 @@ func CheckSetNoTodo(root, lang, set string) (errs []string, ok bool) {
 		return CheckAxesNoTodo(root, lang), true
 	case "codegen":
 		return CheckCodegenNoTodo(root, lang), true
+	case "library":
+		return CheckLibraryNoTodo(root, lang), true
 	}
 	sum, err := BuildSummary(root)
 	if err != nil {
