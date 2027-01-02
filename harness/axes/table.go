@@ -802,9 +802,9 @@ func chanVariants() []string {
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
 // and hold-copy: the original, after a write that stays in the copy; copy-back*: below; bind-*-read: below), and the second
 // control writes a constant. Go has all but hold-plain, hold-opts, hold-dyn, hold-await, elem-method, reg-*, vals-*, keep-field and
-// keep-completer; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method, pair-plain, pair-wrap, pair-outer,
-// reg-*, vals-*, keep-map, keep-field and keep-completer, and Rust the hold-* ones but hold-atomic, hold-opts, hold-dyn and
-// hold-await (originOnly).
+// keep-completer and send-*; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method, pair-plain, pair-wrap,
+// pair-outer, reg-*, vals-*, range-key, range-key-foreach, range-key-entries, keep-map, keep-field, keep-completer and
+// send-*, and Rust the hold-* ones but hold-atomic, hold-opts, hold-dyn and hold-await (originOnly).
 //
 // In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
 // constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
@@ -967,6 +967,11 @@ func chanVariants() []string {
 // registered and holds a constant, and the second control sends a constant. Dart has key, and takes the key out in two other
 // ways: by the callback of forEach (key-foreach) and from the entries (key-entries).
 //
+// In the send-* variants (Dart) no field is written: a synchronous StreamController lies in a container, the program takes it
+// out, adds a value to it and listens on it by its own name. It comes out by a loop over a list (list), by an index (index),
+// by a loop over a set (set) or over the values of a map (map). The control listens on a second controller, which is in no
+// container and gets a constant, and the second control adds a constant.
+//
 // In the bind-* variants no field of a holder gets the object: a pointer variable of the caller is bound to it, by a closure that
 // assigns the captured variable (closure), by a function that gets the variable's address (ptr), or by a closure that sync.Once
 // calls (once). The program writes through the variable and reads by the object's own name. The two *-read variants go the other
@@ -1014,7 +1019,8 @@ func originVariants() []string {
 		"repack-arg", "repack-method", "repack-elem",
 		"put-any", "recv-any-fld", "recv-any-fn", "recv-any-arg", "recv-iface",
 		"any-map-1", "any-map-2", "any-map-loop",
-		"append-zero", "append-zero-var", "append-spare"}
+		"append-zero", "append-zero-var", "append-spare",
+		"send-list", "send-index", "send-set", "send-map"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
@@ -1044,7 +1050,7 @@ func originOnly() map[string][]string {
 		only[v] = []string{"dart"}
 	}
 	only["keep-map"] = []string{"go", "dart"}
-	for _, v := range []string{"keep-field", "keep-completer"} {
+	for _, v := range []string{"keep-field", "keep-completer", "send-list", "send-index", "send-set", "send-map"} {
 		only[v] = []string{"dart"}
 	}
 	return only
