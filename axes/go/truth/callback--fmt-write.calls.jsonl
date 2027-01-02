@@ -1,0 +1,6 @@
+{"callee":"fixture.go:14:13 WInt.Write","fixture":"callback--fmt-write","implicit":true,"kind":"std-callback","site":"fixture.go:25:9"}
+{"callee":"fixture.go:14:13 WInt.Write","fixture":"callback--fmt-write","implicit":true,"kind":"std-callback","site":"fixture.go:34:9"}
+{"callee":"fixture.go:14:13 WInt.Write","fixture":"callback--fmt-write","implicit":true,"kind":"std-callback","site":"fixture.go:41:9"}
+{"callee":"fixture.go:47:16 WString.Write","fixture":"callback--fmt-write","implicit":true,"kind":"std-callback","site":"fixture.go:58:9"}
+{"callee":"fixture.go:47:16 WString.Write","fixture":"callback--fmt-write","implicit":true,"kind":"std-callback","site":"fixture.go:67:9"}
+{"callee":"fixture.go:47:16 WString.Write","fixture":"callback--fmt-write","implicit":true,"kind":"std-callback","site":"fixture.go:74:9"}

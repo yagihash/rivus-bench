@@ -49,7 +49,7 @@ var Plan = []PlanAxis{
 	{Axis: "options", Variants: optionsVariants(), Langs: []string{"go"}},
 	{Axis: "writer", Variants: writerVariants(), Langs: []string{"go"}},
 	{Axis: "defer", Variants: deferVariants(), Langs: []string{"go"}},
-	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}, Only: map[string][]string{"reviver-decode": {"dart"}, "reviver-codec": {"dart"}}},
+	{Axis: "callback", Variants: callbackVariants(), Langs: []string{"go", "dart"}, Only: map[string][]string{"reviver-decode": {"dart"}, "reviver-codec": {"dart"}, "fmt-string-ptr": {"go"}, "fmt-string-slice": {"go"}, "fmt-string-map": {"go"}, "fmt-string-val": {"go"}, "fmt-error": {"go"}, "fmt-write": {"go"}}},
 	{Axis: "late", Variants: lateVariants(), Langs: []string{"go", "dart", "rust"}, Only: map[string][]string{"timer": {"rust"}, "when-complete": {"go", "rust"}}},
 	{Axis: "bystander", Variants: bystanderVariants(), Langs: []string{"go", "dart", "rust"}},
 	{Axis: "dep", Variants: depVariants(), Langs: []string{"go"}},
@@ -720,10 +720,13 @@ func deferVariants() []string {
 // the value (syncmap; Dart has no such type). The control gives the same function another container, or puts the source where the closure
 // does not read: for mapval and syncmap in the key, for mapkey in the value. In Dart only, the JSON decoder calls a reviver with each
 // value of the text it decodes, and the closure sinks the value of the key "a" (reviver-decode: jsonDecode; reviver-codec: a JsonCodec
-// made with the reviver); ctrl decodes a text of constants, and ctrl2 has the source under the other key. Rust has the shape too and has no table yet, so it has no
-// cells.
+// made with the reviver); ctrl decodes a text of constants, and ctrl2 has the source under the other key. In Go only, fmt calls a
+// method of the program, and the sink is in it (sink_in: decls): String on a pointer, slice, map or struct value (fmt-string-ptr,
+// -slice, -map, -val), Error on an error (fmt-error) and Write of a writer of the program (fmt-write). Their controls put the source
+// where the method does not read it (in fmt-write, write it to io.Discard) and, in ctrl2, have the constant in its place. Rust has
+// the shape too and has no table yet, so it has no cells.
 func callbackVariants() []string {
-	return []string{"slice-pred", "sort", "fold", "mapval", "mapkey", "syncmap", "reviver-decode", "reviver-codec"}
+	return []string{"slice-pred", "sort", "fold", "mapval", "mapkey", "syncmap", "reviver-decode", "reviver-codec", "fmt-string-ptr", "fmt-string-slice", "fmt-string-map", "fmt-string-val", "fmt-error", "fmt-write"}
 }
 
 // lateVariants are the ways a function is registered or started before the variable that it reads is assigned, and runs after that: a
