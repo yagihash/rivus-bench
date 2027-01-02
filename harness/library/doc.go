@@ -23,5 +23,7 @@
 // The plan (PlanFor) lists only the delivered cells. The one placement that is generated is `same`: the library and its visible caller
 // in one module.
 //
-// `harness gen-library -lang go` writes the trees. The truth is not taken yet.
+// `harness gen-library -lang go` writes the trees. `harness take-truth -lang go -set library` takes their truth, library/<lang>/truth/<id>.flow.jsonl
+// and library/<lang>/_meta.json, by running two programs for each fixture: the user's and the visible caller (take.go).
+// `harness check-grammar -lang go -set library` compares the trees with the truth without running them.
 package library
