@@ -8,9 +8,7 @@ type OInt struct{ a int }
 
 type HInt struct{ p *OInt }
 
-type H2Int HInt
-
-func flow_int() {rt.P("fixture.go:13:6 flow_int")
+func flow_int() {rt.P("fixture.go:11:6 flow_int")
 	o := &OInt{a: 30}
 	o2 := &OInt{a: 30}
 	h := HInt{p: o}
@@ -22,7 +20,7 @@ func flow_int() {rt.P("fixture.go:13:6 flow_int")
 	sink(o.a)
 }
 
-func ctrl_int() {rt.P("fixture.go:25:6 ctrl_int")
+func ctrl_int() {rt.P("fixture.go:23:6 ctrl_int")
 	o := &OInt{a: 30}
 	o2 := &OInt{a: 30}
 	h := HInt{p: o}
@@ -34,7 +32,7 @@ func ctrl_int() {rt.P("fixture.go:25:6 ctrl_int")
 	sink(o2.a)
 }
 
-func ctrl2_int() {rt.P("fixture.go:37:6 ctrl2_int")
+func ctrl2_int() {rt.P("fixture.go:35:6 ctrl2_int")
 	o := &OInt{a: 30}
 	o2 := &OInt{a: 30}
 	h := HInt{p: o}
@@ -50,9 +48,7 @@ type OString struct{ a string }
 
 type HString struct{ p *OString }
 
-type H2String HString
-
-func flow_string() {rt.P("fixture.go:55:6 flow_string")
+func flow_string() {rt.P("fixture.go:51:6 flow_string")
 	o := &OString{a: "c30"}
 	o2 := &OString{a: "c30"}
 	h := HString{p: o}
@@ -64,7 +60,7 @@ func flow_string() {rt.P("fixture.go:55:6 flow_string")
 	sinkString(o.a)
 }
 
-func ctrl_string() {rt.P("fixture.go:67:6 ctrl_string")
+func ctrl_string() {rt.P("fixture.go:63:6 ctrl_string")
 	o := &OString{a: "c30"}
 	o2 := &OString{a: "c30"}
 	h := HString{p: o}
@@ -76,7 +72,7 @@ func ctrl_string() {rt.P("fixture.go:67:6 ctrl_string")
 	sinkString(o2.a)
 }
 
-func ctrl2_string() {rt.P("fixture.go:79:6 ctrl2_string")
+func ctrl2_string() {rt.P("fixture.go:75:6 ctrl2_string")
 	o := &OString{a: "c30"}
 	o2 := &OString{a: "c30"}
 	h := HString{p: o}
