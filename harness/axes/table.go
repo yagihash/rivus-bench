@@ -32,7 +32,7 @@ var Plan = []PlanAxis{
 	{Axis: "index", Variants: indexVariants(), Only: indexOnly()},
 	{Axis: "recv", Variants: []string{"static", "local", "call"}},
 	{Axis: "alloc", Variants: []string{"local", "call"}},
-	{Axis: "overwrite", Variants: []string{"local", "call", "ref", "fmt-cond", "fmt-copy", "fn-cond", "len-cond", "noref-cond"}},
+	{Axis: "overwrite", Variants: overwriteVariants(), Only: map[string][]string{"restore": {"go"}, "restore-self": {"go"}}},
 	{Axis: "branch", Variants: branchVariants()},
 	{Axis: "closure", Variants: closureVariants(), Only: closureOnly()},
 	{Axis: "depth", Variants: depthVariants(), Langs: []string{"go", "dart", "rust"}, Only: depthOnly()},
@@ -58,6 +58,15 @@ var Plan = []PlanAxis{
 	{Axis: "origin", Variants: originVariants(), Langs: []string{"go", "dart", "rust"}, Only: originOnly()},
 	{Axis: "fnval", Variants: fnvalVariants(), Langs: []string{"go"}},
 	{Axis: "depfield", Variants: depfieldVariants(), Langs: []string{"go"}},
+}
+
+// overwriteVariants are the ways a variable that holds the source is, or is not, overwritten: by a constant in the same function (local),
+// through a call that returns its argument (call) or that writes through a reference (ref), after a reference is passed to a function that
+// does not keep it (fmt-cond, fmt-copy, fn-cond, len-cond, and noref-cond, which passes none), and by a function that writes back the value
+// that it read through its pointer parameter, so that the value survives (restore: a constant is written in between; restore-self: Go only,
+// the value is read and written back with nothing in between). The control of the last two calls a function that ends with a constant.
+func overwriteVariants() []string {
+	return []string{"local", "call", "ref", "fmt-cond", "fmt-copy", "fn-cond", "len-cond", "noref-cond", "restore", "restore-self"}
 }
 
 // sharedVariants are the ways a program takes the same shared object out again for each
