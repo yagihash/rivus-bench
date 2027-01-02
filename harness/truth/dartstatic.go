@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"maps"
@@ -88,13 +89,18 @@ func isPostfix(s string) bool {
 }
 
 // staticViaEntry is textViaEntry of the site in srcs[file], or, where that is an error, the answer of the analyzer (srcs are
-// all the sources of the fixture, by path).
+// all the sources of the fixture, by path). Where the analyzer gave no answer, its failure comes first in the error: the text
+// matching's message asks for a change of the template, which is not what is wrong then.
 func staticViaEntry(srcs map[string][]byte, file, text string, off int) (string, error) {
 	via, textErr := textViaEntry(srcs, file, text, off)
 	if textErr == nil {
 		return via, nil
 	}
 	via, err := analyzerViaEntry(srcs, file, text, off)
+	var down analyzerDown
+	if errors.As(err, &down) {
+		return "", fmt.Errorf("%w\nthe text match, which the analyzer was asked to replace: %w", err, textErr)
+	}
 	if err != nil {
 		return "", fmt.Errorf("%w; the analyzer: %w", textErr, err)
 	}
@@ -200,6 +206,19 @@ func analyzerViaEntry(srcs map[string][]byte, file, text string, off int) (strin
 	return viaEntry(a.Type, a.Name, a.Getter)
 }
 
+// analyzerDown is the failure of an analyzer that did not start or ended without an answer, with what it printed. An answer
+// that it cannot type the receiver is not one.
+type analyzerDown struct {
+	err    error
+	output string
+}
+
+func (e analyzerDown) Error() string {
+	return fmt.Sprintf("the Dart analyzer (receiver_types.dart) gave no answer (run `dart pub get` in grammar/dart first): %v\n%s", e.err, e.output)
+}
+
+func (e analyzerDown) Unwrap() error { return e.err }
+
 type dartTypeAnswer struct {
 	Type   string `json:"type"`
 	Name   string `json:"name"`
@@ -229,13 +248,13 @@ func (s *dartTypeServer) ask(srcs map[string][]byte, file string, offset int, aw
 	defer s.Unlock()
 	if s.cmd == nil {
 		if err := s.start(); err != nil {
-			return dartTypeAnswer{}, err
+			return dartTypeAnswer{}, analyzerDown{err: err}
 		}
 	}
 	a, err := s.exchange(srcs, file, offset, await)
 	if err != nil { // the process is of no more use: the next question starts another
 		s.stop()
-		return a, fmt.Errorf("receiver_types.dart (run `dart pub get` in grammar/dart first): %w\n%s", err, s.stderr.String())
+		return a, analyzerDown{err: err, output: s.stderr.String()}
 	}
 	return a, nil
 }
@@ -286,6 +305,9 @@ func (s *dartTypeServer) exchange(srcs map[string][]byte, file string, offset in
 	}
 	if err == nil {
 		err = json.Unmarshal(line, &a)
+	}
+	if err != nil && len(line) > 0 { // what it wrote on stdout in place of an answer
+		err = fmt.Errorf("%w in %q", err, line)
 	}
 	return a, err
 }
