@@ -73,11 +73,15 @@ func (u unit) emit() string { return "emit" + u.name }
 
 // Take takes the truth of the cells of the plan of lang whose id matches one of the globs only (all when it is empty); the files of the
 // others are copied from the committed truth, so that the result is the whole directory. The files are <id>.flow.jsonl. It is Go so far.
+// A glob that is malformed or matches no cell is an error.
 func Take(root, lang string, only []string) (map[string][]byte, error) {
 	if lang != "go" {
 		return nil, fmt.Errorf("library: no take for -lang %q yet", lang)
 	}
 	cells := PlanFor(lang)
+	if err := checkGlobs(cells, only); err != nil {
+		return nil, err
+	}
 	if _, errs := load(root, lang, cells); len(errs) > 0 { // refuses a placement that is not generated
 		return nil, errors.New(strings.Join(errs, "\n"))
 	}
@@ -133,6 +137,19 @@ func Take(root, lang string, only []string) (map[string][]byte, error) {
 		return nil, err
 	}
 	return files, nil
+}
+
+// checkGlobs fails on the first glob that is malformed or matches the id of no cell, so that a typing error is not a take of nothing.
+func checkGlobs(cells []Cell, globs []string) error {
+	for _, g := range globs {
+		if _, err := path.Match(g, ""); err != nil {
+			return fmt.Errorf("-only %q: %w", g, err)
+		}
+		if !slices.ContainsFunc(cells, func(c Cell) bool { ok, _ := path.Match(g, c.ID()); return ok }) {
+			return fmt.Errorf("-only %q: no fixture matches", g)
+		}
+	}
+	return nil
 }
 
 func takeFixture(root, lang, id, tmp string) ([]byte, error) {

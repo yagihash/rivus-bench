@@ -1,7 +1,6 @@
 package library
 
 import (
-	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -49,15 +48,10 @@ func TestTakeCtorMain(t *testing.T) {
 			t.Errorf("no %q in\n%s", want, got)
 		}
 	}
-	// a take that is limited to other fixtures keeps the committed files
 	for range 2 {
 		if err := WriteTruth(root, "go", files); err != nil {
 			t.Fatal(err)
 		}
-	}
-	kept, err := Take(root, "go", []string{"field--*"})
-	if err != nil || !maps.EqualFunc(files, kept, func(a, b []byte) bool { return string(a) == string(b) }) {
-		t.Fatalf("with -only: %v %v", kept, err)
 	}
 
 	meta, err := Meta(root, "go")
@@ -94,6 +88,25 @@ func TestTakeCtorMain(t *testing.T) {
 	check("is not what `harness gen-library` writes")
 }
 
+// A take that is limited to other fixtures keeps the committed files.
+func TestTakeOnlyKeepsOthers(t *testing.T) {
+	root := written(t, ctorTable)
+	plan(t, Cell{"ctor", Main}, Cell{"field", Main})
+	put(t, filepath.Join(TablesDir(root, "go"), "field.json"), []byte(ctorTable))
+	if err := Write(root, "go", generate(t, root)); err != nil {
+		t.Fatal(err)
+	}
+	put(t, filepath.Join(TruthDir(root, "go"), "ctor--main.flow.jsonl"), []byte("committed\n"))
+	files, err := Take(root, "go", []string{"field--*"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept, taken := string(files["ctor--main.flow.jsonl"]), string(files["field--main.flow.jsonl"])
+	if len(files) != 2 || kept != "committed\n" || strings.Count(taken, "\n") != 6 {
+		t.Errorf("files %q", files)
+	}
+}
+
 // Each check of the take fails on a table that is wrong in that way.
 func TestTakeErrors(t *testing.T) {
 	const off, on = `"off": ["gate.Run{F}(gate.New{F}(false))"]`, `"on": ["gate.Run{F}(gate.New{F}(true))"]`
@@ -119,6 +132,23 @@ func TestTakeErrors(t *testing.T) {
 				t.Errorf("error %v, want one with %q", err, c.want)
 			}
 		})
+	}
+}
+
+// A glob that is malformed or matches no fixture fails the take, also next to one that matches, and the error names it.
+func TestTakeBadGlob(t *testing.T) {
+	root := written(t, ctorTable)
+	for _, c := range []struct {
+		globs []string
+		want  string
+	}{
+		{[]string{"ctor[--"}, `-only "ctor[--": syntax error in pattern`},
+		{[]string{"ctro--*"}, `-only "ctro--*": no fixture matches`},
+		{[]string{"ctor--*", "ctro--*"}, `-only "ctro--*": no fixture matches`},
+	} {
+		if _, err := Take(root, "go", c.globs); err == nil || err.Error() != c.want {
+			t.Errorf("-only %q: error %v, want %q", c.globs, err, c.want)
+		}
 	}
 }
 
