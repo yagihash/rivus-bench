@@ -1482,7 +1482,17 @@ In the `repack-*` variants (Go) a function takes a pointer out of a field of its
 | `repack-method` | a method of the argument: `func (v *Q) h() *W`, alike, `w := q.h()` | `w.l.b = s`; `sink(q.p.b)` | `sink(q2.p.b)` | `w.l.b = k` |
 | `repack-elem` | gets a list: `func h(v []*Q) *W { return &W{l: v[0].p} }`, `w := h([]*Q{q, q2})` | `w.l.b = s`; `sink(q.p.b)` | `sink(q2.p.b)` | `w.l.b = k` |
 
-`name-defer` lists the implicit-call kind `defer`, `vals-getter-*` (Dart) list `getter`, `vals-reduce` (Dart) lists `std-callback` and `put-chan-go` (Go) lists `go` and `bind-once` (Go) lists `std-callback`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
+In `put-any` and the `recv-*` variants (Go) the program gets the object back as an `any` or an interface value, out of a list or a channel that another function or goroutine filled, and writes through it. The functions start as above, with `o`, `o2`, `s` and `k`, and end with `sink(o.a)`; the control reads `o2.a` and the second writes `k` in place of `s`. In the `recv-any-*` a goroutine sends: `c := make(chan any, 1)`, `go func() { c <- o }()`. In `put-slice`, `put-chan`, `put-chan-go` and `get-chan` the container holds pointers of the static type, in `origin--via-chan-ptr` the interface value is made by the program and holds a wrapper of the object, and in `origin--type-any-1` the `any` is a field that no other function or goroutine fills:
+
+| Variant | How the object comes back | Flow | Control | Second control |
+|---|---|---|---|---|
+| `put-any` | out of a `[]any` that a function filled: `func fill(q []any, o *obj) { q[0] = o }`; `q := make([]any, 1)`, `fill(q, o)` | `q[0].(*obj).a = s`; `sink(o.a)` | `sink(o2.a)` | `q[0].(*obj).a = k` |
+| `recv-any-fld` | received into a field first: `type B struct { v any }`; `b := &B{}`, `b.v = <-c` | `b.v.(*obj).a = s`; `sink(o.a)` | `sink(o2.a)` | `b.v.(*obj).a = k` |
+| `recv-any-fn` | received by a function: `func recv(c chan any) any { return <-c }` | `recv(c).(*obj).a = s`; `sink(o.a)` | `sink(o2.a)` | `recv(c).(*obj).a = k` |
+| `recv-any-arg` | received as an argument: `func setA(x any, v T) { x.(*obj).a = v }` | `setA(<-c, s)`; `sink(o.a)` | `sink(o2.a)` | `setA(<-c, k)` |
+| `recv-iface` | received as the interface whose method writes: `type P interface { put(T) }`, `func (x *obj) put(v T) { x.a = v }`, `func sendP(c chan P, o *obj) { c <- o }`; `c := make(chan P, 1)`, `sendP(c, o)` | `(<-c).put(s)`; `sink(o.a)` | `sink(o2.a)` | `(<-c).put(k)` |
+
+`name-defer` lists the implicit-call kind `defer`, `vals-getter-*` (Dart) list `getter`, `vals-reduce` (Dart) lists `std-callback` and `put-chan-go` and `recv-any-*` (Go) list `go` and `bind-once` (Go) lists `std-callback`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
 **`fnval` (Go).** A function value that the code names is mixed with one that comes from a package variable or a default: is the named function still followed when the other one is mixed in, and the other way round? The axis has both types. Each pair has `func run(x T) { sink(x) }` and `func safe(x T) { run(k) }` (the names carry the type: `runInt`, `safeString`): `safe` has the type of `run` and does not pass its argument on. The sink is in `run` (`sink_in: decls`); every body starts with `s, k`, where `s` comes from the source and `k` is a constant, and passes `s` to the function that is reached. The first control reaches `safe`, the second passes `k`. No package variable is written after its declaration.
 
@@ -1526,11 +1536,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 135 | 31 | 7 |
+| `origin` | 140 | 31 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 488 | 337 | 270 |
-| fixtures | 452 | 319 | 251 |
+| cells | 493 | 337 | 270 |
+| fixtures | 457 | 319 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
