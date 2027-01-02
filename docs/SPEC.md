@@ -1164,7 +1164,7 @@ In the `hold-*` variants a constructor holds something other than a pointer to a
 | `hold-method` | the write is in a method of the holder, `func (c *C) set(v T) { c.o.a = v }`: `c := mk(o)` | `c.set(s)`; `sink(o.a)` | `sink(o2.a)` | `c.set(k)` |
 | `hold-atomic` | an `atomic.Pointer` of std, with no function of the program: `var x atomic.Pointer[obj]`, `x.Store(o)`. Unlike `put-chan` and `put-slice`, std holds the object and the program puts it in itself | `x.Load().a = s`; `sink(o.a)` | `sink(o2.a)` | `x.Load().a = k` |
 
-Dart has the `hold-*` variants but `hold-atomic`, `elem-ret`, `elem-method`, `pair-plain`, `pair-wrap`, `pair-outer`, `reg-*` (with `reg-set-all`, `reg-set-add` and `reg-set-hub`), `vals-*`, `keep-map`, `keep-field` and `keep-completer` (all below) and no other of the axis; `hold-atomic` is Go only, `hold-plain` is not in Go, `hold-opts` is Dart only (Go has both shapes in `ctor-*`) and `hold-dyn` and `hold-await` are Dart only. `class Obj { T a; Obj(this.a); }`, `class C { Obj o; C(this.o); }` and `C mk(Obj o) => C(o)` (with a body, for the probe) unless the row says otherwise (`hold-dyn` has its own classes and no `mk`, and `hold-await` has `Obj` only, with no `C` and no `mk`); the functions start with `o = Obj(k2)` and `o2 = Obj(k2)` (`hold-dyn`: `It(k2)`):
+Dart has the `hold-*` variants but `hold-atomic`, `elem-ret`, `elem-method`, `pair-plain`, `pair-wrap`, `pair-outer`, `reg-*` (with `reg-set-all`, `reg-set-add` and `reg-set-hub`), `vals-*`, `range-key`, `range-key-foreach`, `range-key-entries`, `keep-map`, `keep-field` and `keep-completer` (all below) and no other of the axis; `hold-atomic` is Go only, `hold-plain` is not in Go, `hold-opts` is Dart only (Go has both shapes in `ctor-*`) and `hold-dyn` and `hold-await` are Dart only. `class Obj { T a; Obj(this.a); }`, `class C { Obj o; C(this.o); }` and `C mk(Obj o) => C(o)` (with a body, for the probe) unless the row says otherwise (`hold-dyn` has its own classes and no `mk`, and `hold-await` has `Obj` only, with no `C` and no `mk`); the functions start with `o = Obj(k2)` and `o2 = Obj(k2)` (`hold-dyn`: `It(k2)`):
 
 | Variant | What holds the object, or how it is used | Flow | Control | Second control |
 |---|---|---|---|---|
@@ -1472,6 +1472,14 @@ In the `range-*` variants (Go) the object is put into a container and a `range` 
 | `range-val` | the value of a map: `m := map[string]*obj{"a": o}` | `for _, x := range m { x.a = s }`; `sink(o.a)` | `sink(o2.a)` | `x.a = k` |
 | `range-slice` | an element of a slice: `l := []*obj{o}` | `for _, x := range l { x.a = s }`; `sink(o.a)` | `sink(o2.a)` | `x.a = k` |
 
+Dart has `range-key` too, and `range-key-foreach` and `range-key-entries`, and no other `range-*`. `class Obj { T a; Obj(this.a); }`, which has no `==` and no `hashCode` of its own, so a write to its field does not disturb the map; every body starts with `o = Obj(k2)`, `o2 = Obj(k2)`, `s`, `k` and `m = {o: true}`, and reads `o.a`. They differ from `combo--alias-key-values` and `combo--alias-key-values-iter`, which write through the values of a map, and from the `index--mapkey-*`, whose keys a function takes out and where nothing is written:
+
+| Variant | How the key comes out of the map | Flow | Control | Second control |
+|---|---|---|---|---|
+| `range-key` | a loop over the keys | `for (final x in m.keys) { x.a = s; }`; `sink(o.a)` | `sink(o2.a)` | `x.a = k` |
+| `range-key-foreach` | the callback of `forEach` | `m.forEach((x, v) { x.a = s; });`; `sink(o.a)` | `sink(o2.a)` | `x.a = k` |
+| `range-key-entries` | a loop over the entries | `for (final e in m.entries) { e.key.a = s; }`; `sink(o.a)` | `sink(o2.a)` | `e.key.a = k` |
+
 In `range-key-send` and `range-key-chan` no field is written: the value goes through a channel that the loop reaches through the keys of a map, and is received from the channel that was registered. A channel has room for one value, so nothing blocks and no goroutine is needed. A second channel, `c2` (of a second client in `range-key-send`), is not registered; the program sends `k` on it, so that the control does not block. `range-key-send` has `type Client struct { send chan T }` and `type Hub struct { clients map[*Client]bool }`, where `register(c)` does `h.clients[c] = true` and `all(v)` does `c.send <- v` for each key `c`; its bodies start with `c := &Client{send: make(chan T, 1)}` and `c2` alike, `s` and `k`, `_ = s` (the second control does not use `s`), `h := &Hub{clients: map[*Client]bool{}}`, `h.register(c)`, `c2.send <- k`, and then `h.all(s)`. In `range-key-chan` the key is the channel: `type Hub struct { subs map[chan T]struct{} }`, where `register(c)` does `h.subs[c] = struct{}{}` and `all(v)` does `c <- v` for each key `c`; its bodies are alike, with `c := make(chan T, 1)`. In `keep-subs`, above, the bus makes the channel and keeps it in a slice:
 
 | Variant | What the key is | Flow | Control | Second control |
@@ -1523,7 +1531,7 @@ In the `append-*` variants (Go) `append` to a slice that has room writes into th
 | `append-zero-var` | the same by a variable | `h := g[:0]`, `h = append(h, s)`; `sink(g[0])` | `h := g[:0:0]` | `h = append(h, k)` |
 | `append-spare` | past the length of `g := make([]T, 1, 2)` | `_ = append(g, s)`; `sink(g[:2][1])` | `_ = append(g[:1:1], s)` | `_ = append(g, k)` |
 
-`name-defer` lists the implicit-call kind `defer`, `vals-getter-*` (Dart) list `getter`, `vals-reduce` (Dart) lists `std-callback` and `put-chan-go` and `recv-any-*` (Go) list `go` and `bind-once` (Go) lists `std-callback`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
+`name-defer` lists the implicit-call kind `defer`, `vals-getter-*` (Dart) list `getter`, `vals-reduce` and `range-key-foreach` (Dart) list `std-callback` and `put-chan-go` and `recv-any-*` (Go) list `go` and `bind-once` (Go) lists `std-callback`; the other variants of the axis make no implicit call. Dart and Rust have no table for the variants that they lack, so they have no cells for them, and these are not `n/a`.
 
 **`fnval` (Go).** A function value that the code names is mixed with one that comes from a package variable or a default: is the named function still followed when the other one is mixed in, and the other way round? The axis has both types. Each pair has `func run(x T) { sink(x) }` and `func safe(x T) { run(k) }` (the names carry the type: `runInt`, `safeString`): `safe` has the type of `run` and does not pass its argument on. The sink is in `run` (`sink_in: decls`); every body starts with `s, k`, where `s` comes from the source and `k` is a constant, and passes `s` to the function that is reached. The first control reaches `safe`, the second passes `k`. No package variable is written after its declaration.
 
@@ -1567,11 +1575,11 @@ The variants make no implicit call. The axis is Go only: Dart and Rust have no t
 | `dep` | 4 | — | — |
 | `request` | 4 | — | — |
 | `chan` | 5 | — | 5 |
-| `origin` | 146 | 34 | 7 |
+| `origin` | 146 | 37 | 7 |
 | `fnval` | 3 | — | — |
 | `depfield` | 13 | — | — |
-| cells | 501 | 340 | 270 |
-| fixtures | 465 | 322 | 251 |
+| cells | 501 | 343 | 270 |
+| fixtures | 465 | 325 | 251 |
 | `n/a` cells | 36 | 18 | 19 |
 
 - **Layout.** `axes/<lang>/fixtures/<axis>--<variant>/` has the program, `axes/<lang>/truth/<axis>--<variant>.{flow,calls}.jsonl` the truth, and `axes/<lang>/_meta.json` the toolchain (as the base truth's), the axes with their variants, and the types (`types`; an axis that has one of them only is in `axis_types`, below). The fixtures are generated from `templates/<lang>/axes/<axis>.json`; `harness gen-axes -lang <l>` writes them and `harness take-truth -lang <l> -set axes [-only <fixture>]` takes the truth.
