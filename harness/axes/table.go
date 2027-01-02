@@ -801,10 +801,11 @@ func chanVariants() []string {
 // first one (copy-direct: the write is to the copy's own field, and the value is read through the copy; hold-copy: read
 // through the holder of the copy; name-*: below). The control reads a second object, which gets no other name (copy-direct
 // and hold-copy: the original, after a write that stays in the copy; copy-back*: below; bind-*-read: below), and the second
-// control writes a constant. Go has all but hold-plain, hold-opts, hold-dyn, hold-await, elem-method, reg-*, vals-*, keep-field and
-// keep-completer and send-*; Dart has the hold-* ones but hold-atomic, elem-ret, elem-method, pair-plain, pair-wrap,
-// pair-outer, reg-*, vals-*, range-key, range-key-foreach, range-key-entries, keep-map, keep-field, keep-completer and
-// send-*, and Rust the hold-* ones but hold-atomic, hold-opts, hold-dyn and hold-await (originOnly).
+// control writes a constant. Go has all but hold-plain, hold-opts, hold-dyn, hold-await, elem-method, reg-*, vals-*,
+// range-key-foreach, range-key-entries, keep-field, keep-completer and send-*; Dart has the hold-* ones but hold-atomic,
+// elem-ret, elem-method, pair-plain, pair-wrap, pair-outer, reg-*, vals-*, range-key, range-key-foreach,
+// range-key-entries, keep-map, keep-field, keep-completer and send-*, and Rust the hold-* ones but hold-atomic,
+// hold-opts, hold-dyn and hold-await (originOnly).
 //
 // In the ctor-* variants the object goes into another one through a function that makes it: a method that returns the
 // constructor's result (method); a function or method that takes the pointer out of the result and packs it again (repack,
@@ -996,6 +997,12 @@ func chanVariants() []string {
 // and the program reads the older slice. The append is to the empty start of a slice of two elements, as one expression (zero) or
 // by a variable (zero-var), or to a slice with a length of one and room for one more (spare). The control cuts the capacity by a
 // three-index slice, so append makes a new array and the value does not arrive.
+//
+// In the link-* variants (Go) a setter puts the object into a field of its receiver, and the call of the setter is less direct than a
+// method call: one setter calls another (two), a function is held in a variable (var) or is an argument (arg), a method value is
+// called (value), a method of an interface with two implementations, both in use, is called (impls), or the object is a package
+// variable (global). The program writes through the holder's field and reads by the object's own name; the control reads a second
+// object and the second control writes a constant.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -1020,7 +1027,8 @@ func originVariants() []string {
 		"put-any", "recv-any-fld", "recv-any-fn", "recv-any-arg", "recv-iface",
 		"any-map-1", "any-map-2", "any-map-loop",
 		"append-zero", "append-zero-var", "append-spare",
-		"send-list", "send-index", "send-set", "send-map"}
+		"send-list", "send-index", "send-set", "send-map",
+		"link-two", "link-var", "link-arg", "link-value", "link-impls", "link-global"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
