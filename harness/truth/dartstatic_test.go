@@ -197,6 +197,35 @@ func TestTypeServerRemovesItsDirectory(t *testing.T) {
 	}
 }
 
+// An analyzer that does not start is named first, with its output; the text matching's message comes after it. A script
+// stands for `dart`.
+func TestStaticViaEntryNamesAnalyzerFailureFirst(t *testing.T) {
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "dart"), []byte("#!/bin/sh\necho 'Creation failed: pub cache is read-only' >&2\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	dartTypes.Lock() // a process that an earlier test left running would answer in place of the script
+	if dartTypes.cmd != nil {
+		dartTypes.stop()
+	}
+	dartTypes.Unlock()
+	src := "void f() {\n  x.add(1);\n}\n"
+	off := strings.Index(src, ".add")
+	_, err := staticViaEntry(one(src), "f", src[off:], off)
+	if err == nil {
+		t.Fatal("no error")
+	}
+	msg := err.Error()
+	if !strings.HasPrefix(msg, "the Dart analyzer (receiver_types.dart) gave no answer (run `dart pub get` in grammar/dart first): ") {
+		t.Errorf("does not begin with the analyzer's failure: %s", msg)
+	}
+	out, text := strings.Index(msg, "pub cache is read-only"), strings.Index(msg, "no declaration of x before the call")
+	if out < 0 || text < out {
+		t.Errorf("want the analyzer's output, then the text matching's message: %s", msg)
+	}
+}
+
 // Named constructors and static methods of SDK classes give the class; getters of Stream are entries at an await site.
 func TestTextViaEntrySDKStaticsAndGetters(t *testing.T) {
 	src := `class Set {}
