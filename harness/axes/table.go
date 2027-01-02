@@ -998,11 +998,17 @@ func chanVariants() []string {
 // by a variable (zero-var), or to a slice with a length of one and room for one more (spare). The control cuts the capacity by a
 // three-index slice, so append makes a new array and the value does not arrive.
 //
-// In the link-* variants (Go) a setter puts the object into a field of its receiver, and the call of the setter is less direct than a
-// method call: one setter calls another (two), a function is held in a variable (var) or is an argument (arg), a method value is
-// called (value), a method of an interface with two implementations, both in use, is called (impls), or the object is a package
-// variable (global). The program writes through the holder's field and reads by the object's own name; the control reads a second
+// In the link-* variants (Go) the object is put into a field of a holder, mostly by a setter of it whose call is less direct than a
+// method call: one setter calls another (two), a method value is called (value), or a method of an interface with two
+// implementations, both in use, is called (impls). There are exceptions: in var and arg what is called is a plain function with no
+// receiver, held in a variable or passed as an argument, and global calls the method directly, where only the object differs: it is
+// a package variable. The program writes through the holder's field and reads by the object's own name; the control reads a second
 // object and the second control writes a constant.
+//
+// In the begin-* variants (Go) a method returns a new object that holds its receiver, as Begin of a database does, and a method of
+// the new object writes into the receiver, which the program reads by its own name. The two calls are in the same function (local),
+// in a function of their own (fn) or in one expression (chain); to compare, a plain function makes the new object (plain). The
+// control reads a second receiver and the second control writes a constant.
 func originVariants() []string {
 	return []string{"ctor-method", "ctor-repack", "ctor-repack-method", "ctor-val-repack", "ctor-val-addr", "ctor-ret-val", "ctor-method-wrap", "ctor-late-field", "ctor-opts", "copy-local", "copy-ret", "copy-field", "copy-direct", "copy-wrap", "copy-wrap-ptrs", "copy-wrap-vals", "copy-wrap-list", "copy-addr", "copy-inner", "copy-back", "copy-back-same",
 		"val-local", "val-arg", "val-ctor", "via-closure-ptr", "via-closure-val", "via-chan-ptr", "via-chan-val", "via-set-ptr", "via-set-val", "via-ctor-ptr", "via-ctor-val",
@@ -1028,7 +1034,8 @@ func originVariants() []string {
 		"any-map-1", "any-map-2", "any-map-loop",
 		"append-zero", "append-zero-var", "append-spare",
 		"send-list", "send-index", "send-set", "send-map",
-		"link-two", "link-var", "link-arg", "link-value", "link-impls", "link-global"}
+		"link-two", "link-var", "link-arg", "link-value", "link-impls", "link-global",
+		"begin-local", "begin-fn", "begin-chain", "begin-plain"}
 }
 
 // originOnly names the languages of the origin variants that not every language of the axis has.
