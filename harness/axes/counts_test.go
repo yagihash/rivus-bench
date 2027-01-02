@@ -34,7 +34,13 @@ func TestDocumentedCounts(t *testing.T) {
 	}
 	var cells, fixtures, na [3]int
 	shared, sharedVariants, dartVariants, goVariants, goDartVariants, goRustVariants := 0, 0, 0, 0, 0, 0
-	var dartOnly, goOnly, goDart, goRust, uneven []string
+	var dartOnly, goOnly, goDart, goRust, uneven, partly []string
+	// Of an axis of two languages that has variants not both have, each one's number.
+	part := func(axis string, total int, a string, an int, b string, bn int) {
+		if an != total || bn != total {
+			partly = append(partly, fmt.Sprintf("; %s has %d of the `%s` ones and %s %d", a, an, axis, b, bn))
+		}
+	}
 	for _, p := range Plan {
 		var n [3]int
 		for i, lang := range langs {
@@ -57,8 +63,10 @@ func TestDocumentedCounts(t *testing.T) {
 			goOnly, goVariants = append(goOnly, "`"+p.Axis+"`"), goVariants+len(p.Variants)
 		case n[0] > 0 && n[1] > 0 && n[2] == 0:
 			goDart, goDartVariants = append(goDart, "`"+p.Axis+"`"), goDartVariants+len(p.Variants)
+			part(p.Axis, len(p.Variants), "Go", n[0], "Dart", n[1])
 		case n[0] > 0 && n[1] == 0 && n[2] > 0:
 			goRust, goRustVariants = append(goRust, "`"+p.Axis+"`"), goRustVariants+len(p.Variants)
+			part(p.Axis, len(p.Variants), "Go", n[0], "Rust", n[2])
 		default:
 			t.Fatalf("%s: the README's sentence has no words for an axis of these languages", p.Axis)
 		}
@@ -93,7 +101,7 @@ func TestDocumentedCounts(t *testing.T) {
 		return strings.Join(names[:last], ", ") + " and " + names[last] + " axes"
 	}
 	want := fmt.Sprintf("%d axes and %d variants per language, Go and Dart's %s of %d more, Go and Rust's %s of %d more, Dart's %s of %d more and Go's %s of %d more", shared, sharedVariants,
-		axesNamed(goDart), goDartVariants, axesNamed(goRust), goRustVariants, axesNamed(dartOnly), dartVariants, axesNamed(goOnly), goVariants) + strings.Join(uneven, "")
+		axesNamed(goDart), goDartVariants, axesNamed(goRust), goRustVariants, axesNamed(dartOnly), dartVariants, axesNamed(goOnly), goVariants) + strings.Join(uneven, "") + strings.Join(partly, "") + ", SPEC §11)"
 	if !strings.Contains(read("README.md"), want) {
 		t.Errorf("README.md does not say %q", want)
 	}
