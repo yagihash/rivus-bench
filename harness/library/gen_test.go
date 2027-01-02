@@ -10,8 +10,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/yagihash/rivus-bench/harness/axes"
 )
 
 const ctorTable = `{
@@ -33,10 +31,9 @@ const ctorTable = `{
     "\t}",
     "}"
   ],
-  "ctrl": ["{SINK}(s)", "{SINK}({K})"],
   "ctrl2": ["return &Opts{F}{raw: raw}", "return &Opts{F}{raw: false}"],
-  "default": ["gate.Run{F}(gate.New{F}(false))"],
-  "user": ["gate.Run{F}(gate.New{F}(true))"]
+  "off": ["gate.Run{F}(gate.New{F}(false))"],
+  "on": ["gate.Run{F}(gate.New{F}(true))"]
 }`
 
 // plan delivers the cells for the test.
@@ -93,33 +90,37 @@ func generate(t *testing.T, root string) map[string][]byte {
 
 var probeRE = regexp.MustCompile(`rt\.P\("[^"]*"\)`)
 
-func TestGenerateCtorSame(t *testing.T) {
-	plan(t, Cell{"ctor", Same})
+func TestGenerateCtorMain(t *testing.T) {
+	plan(t, Cell{"ctor", Main})
 	root := tempRoot(t, ctorTable)
 	files := generate(t, root)
 
-	const fx, us = "library/go/fixtures/ctor--same/", "library/go/users/ctor--same/"
-	want := []string{fx + "gate/gate.go", fx + "go.mod", fx + "start/main.go", us + "fixture.go", us + "go.mod", us + "main.go"}
+	const fx = "library/go/fixtures/ctor--main/"
+	want := []string{fx + "gate/gate.go", fx + "go.mod", fx + "start/main.go"}
 	if got := slices.Sorted(maps.Keys(files)); !slices.Equal(got, want) {
 		t.Fatalf("files %q, want %q", got, want)
 	}
 	for _, c := range []struct{ file, text string }{
 		{fx + "go.mod", "module examplelib\n"},
-		{us + "go.mod", "examplelib => ../../fixtures/ctor--same\n"},
 		{fx + "gate/gate.go", `func RunFlowInt(o *OptsFlowInt) {rt.P("gate/gate.go:`},
-		{fx + "gate/gate.go", "sink(20)"},
-		{fx + "gate/gate.go", `sinkString("c20")`},
+		{fx + "gate/gate.go", "sink(s)"},
 		{fx + "gate/gate.go", "return &OptsCtrl2String{raw: false}"},
-		{fx + "start/main.go", "gate.RunCtrl2String(gate.NewCtrl2String(false))"},
-		{us + "fixture.go", "gate.RunFlowInt(gate.NewFlowInt(true))"},
-		{us + "fixture.go", `"RunCtrl2String": RunCtrl2String,`},
+		{fx + "gate/gate.go", "return &OptsCtrlString{raw: raw}"},
 	} {
 		if !strings.Contains(string(files[c.file]), c.text) {
 			t.Errorf("%s has no %q:\n%s", c.file, c.text, files[c.file])
 		}
 	}
-	if got := string(files[us+"main.go"]); got != axes.GoDriver {
-		t.Error("main.go is not the driver of the axes set")
+	main := probeRE.ReplaceAllString(string(files[fx+"start/main.go"]), "")
+	for _, text := range []string{
+		"func flowInt() {\n\tgate.RunFlowInt(gate.NewFlowInt(true))\n}",
+		"func ctrlInt() {\n\tgate.RunCtrlInt(gate.NewCtrlInt(false))\n}",
+		"func ctrl2String() {\n\tgate.RunCtrl2String(gate.NewCtrl2String(true))\n}",
+		"func main() {\n\tflowInt()\n\tctrlInt()\n\tctrl2Int()\n\tflowString()\n\tctrlString()\n\tctrl2String()\n}",
+	} {
+		if !strings.Contains(main, text) {
+			t.Errorf("start/main.go has no %q:\n%s", text, main)
+		}
 	}
 	// Without the probes, which are inside the braces, each file is as gofmt writes it.
 	for p, b := range files {
@@ -127,9 +128,6 @@ func TestGenerateCtorSame(t *testing.T) {
 			continue
 		}
 		plain := probeRE.ReplaceAll(b, nil)
-		if p == us+"main.go" { // the driver is not probed
-			plain = b
-		}
 		f, err := format.Source(plain)
 		if err != nil {
 			t.Errorf("%s: %v", p, err)
@@ -141,27 +139,25 @@ func TestGenerateCtorSame(t *testing.T) {
 	if err := Write(root, "go", files); err != nil {
 		t.Fatal(err)
 	}
-	for _, dir := range []string{fx, us} {
-		cmd := exec.Command("go", "build", "-buildvcs=false", "-mod=readonly", "-o", t.TempDir()+string(filepath.Separator), "./...")
-		cmd.Dir = filepath.Join(root, dir)
-		cmd.Env = append(os.Environ(), "GOWORK=off")
-		if b, err := cmd.CombinedOutput(); err != nil {
-			t.Errorf("build %s: %v\n%s", dir, err, b)
-		}
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-mod=readonly", "-o", t.TempDir()+string(filepath.Separator), "./...")
+	cmd.Dir = filepath.Join(root, fx)
+	cmd.Env = append(os.Environ(), "GOWORK=off")
+	if b, err := cmd.CombinedOutput(); err != nil {
+		t.Errorf("build: %v\n%s", err, b)
 	}
 }
 
 func TestTableErrors(t *testing.T) {
 	for _, c := range []struct{ name, old, new, want string }{
-		{"no line", `["{SINK}(s)", "{SINK}({K})"]`, `["{SINK}(x)", "{SINK}({K})"]`, "occurs 0 times"},
-		{"two lines", `["{SINK}(s)", "{SINK}({K})"]`, `["}", "{SINK}({K})"]`, "not once"},
-		{"itself", `["{SINK}(s)", "{SINK}({K})"]`, `["{SINK}(s)", "{SINK}(s)"]`, "with itself"},
-		{"not a pair", `["{SINK}(s)", "{SINK}({K})"]`, `["{SINK}(s)"]`, "is not [old line, new line]"},
-		{"unknown field", `"default"`, `"defaults"`, "unknown field"},
+		{"no line", `["return &Opts{F}{raw: raw}",`, `["return nil",`, "occurs 0 times"},
+		{"two lines", `["return &Opts{F}{raw: raw}",`, `["}",`, "not once"},
+		{"itself", `"return &Opts{F}{raw: false}"]`, `"return &Opts{F}{raw: raw}"]`, "with itself"},
+		{"not a pair", `, "return &Opts{F}{raw: false}"]`, `]`, "is not [old line, new line]"},
+		{"unknown field", `"off"`, `"offs"`, "unknown field"},
 		{"two lines in one", `"\ts := {SRC}"`, `"\ts := {SRC}\n"`, "is not one line"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			plan(t, Cell{"ctor", Same})
+			plan(t, Cell{"ctor", Main})
 			_, errs := Generate(tempRoot(t, strings.Replace(ctorTable, c.old, c.new, 1)), "go")
 			if got := strings.Join(errs, "\n"); !strings.Contains(got, c.want) {
 				t.Errorf("errors %q, want one with %q", got, c.want)
@@ -176,8 +172,8 @@ func TestPlanErrors(t *testing.T) {
 		cells      []Cell
 	}{
 		{"unknown placement", `placement "other" is not generated`, []Cell{{"ctor", "other"}}},
-		{"unknown way", `"knob": is not a way`, []Cell{{"ctor", Same}, {"knob", Same}}},
-		{"cell without a table", "has no table field.json", []Cell{{"ctor", Same}, {"field", Same}}},
+		{"unknown way", `"knob": is not a way`, []Cell{{"ctor", Main}, {"knob", Main}}},
+		{"cell without a table", "has no table field.json", []Cell{{"ctor", Main}, {"field", Main}}},
 		{"table without a cell", "no cell of the plan uses this table", nil},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -192,10 +188,10 @@ func TestPlanErrors(t *testing.T) {
 
 // A second generation gives the same bytes, and a second write leaves the trees as the first did, with nothing else in them.
 func TestGenerateAndWriteAreIdempotent(t *testing.T) {
-	plan(t, Cell{"ctor", Same})
+	plan(t, Cell{"ctor", Main})
 	root := tempRoot(t, ctorTable)
 	first := generate(t, root)
-	put(t, filepath.Join(Dir(root, "go"), "users", "gone--same", "fixture.go"), []byte("package main\n"))
+	put(t, filepath.Join(Dir(root, "go"), "fixtures", "gone--main", "start", "main.go"), []byte("package main\n"))
 	for range 2 {
 		files := generate(t, root)
 		if !maps.EqualFunc(first, files, func(a, b []byte) bool { return string(a) == string(b) }) {
@@ -219,7 +215,7 @@ func TestGenerateAndWriteAreIdempotent(t *testing.T) {
 			t.Fatalf("the tree has %q", got)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(Dir(root, "go"), "users", "gone--same")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(Dir(root, "go"), "fixtures", "gone--main")); !os.IsNotExist(err) {
 		t.Errorf("the stale directory is still there: %v", err)
 	}
 }

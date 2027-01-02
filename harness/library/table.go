@@ -14,14 +14,14 @@ import (
 	"unicode"
 )
 
-// Way is how a caller opens the setting that lets the value reach the sink.
+// Way is how a caller turns on the setting that lets the value reach the sink.
 type Way string
 
-// Placement is where the library and its visible caller are.
+// Placement is where the library and its callers are.
 type Placement string
 
-// Same is the placement with the library and its visible caller in one module.
-const Same Placement = "same"
+// Main is the placement with the library and one given main in one module.
+const Main Placement = "main"
 
 // Ways are the ways of the set, in order.
 var Ways = []Way{"ctor", "field", "mode", "arg", "setter", "option", "var"}
@@ -54,19 +54,18 @@ type Edit struct{ Old, New string }
 
 // Table is the checked table of one way.
 type Table struct {
-	Lib         []string // the text of one unit of the library
-	Ctrl, Ctrl2 Edit     // what makes the unit each of its controls
-	Default     []string // the calls of the visible caller, which leave the setting closed
-	User        []string // the calls of the user, which open it
+	Lib   []string // the text of one unit of the library
+	Ctrl2 Edit     // what makes the library of the unit ignore the setting
+	Off   []string // the calls that leave the setting off
+	On    []string // the calls that turn it on
 }
 
-// tableFile is a table as it is written: {"lib":[...],"ctrl":[old,new],"ctrl2":[old,new],"default":[...],"user":[...]}.
+// tableFile is a table as it is written: {"lib":[...],"ctrl2":[old,new],"off":[...],"on":[...]}.
 type tableFile struct {
-	Lib     []string `json:"lib"`
-	Ctrl    []string `json:"ctrl"`
-	Ctrl2   []string `json:"ctrl2"`
-	Default []string `json:"default"`
-	User    []string `json:"user"`
+	Lib   []string `json:"lib"`
+	Ctrl2 []string `json:"ctrl2"`
+	Off   []string `json:"off"`
+	On    []string `json:"on"`
 }
 
 // parseTable checks one table.
@@ -84,7 +83,7 @@ func parseTable(b []byte) (Table, []string) {
 	for _, l := range []struct {
 		name  string
 		lines []string
-	}{{"lib", f.Lib}, {"ctrl", f.Ctrl}, {"ctrl2", f.Ctrl2}, {"default", f.Default}, {"user", f.User}} {
+	}{{"lib", f.Lib}, {"ctrl2", f.Ctrl2}, {"off", f.Off}, {"on", f.On}} {
 		if len(l.lines) == 0 {
 			errs = append(errs, l.name+": is empty")
 		}
@@ -94,23 +93,16 @@ func parseTable(b []byte) (Table, []string) {
 			}
 		}
 	}
-	t := Table{Lib: f.Lib, Default: f.Default, User: f.User}
-	for _, c := range []struct {
-		name string
-		pair []string
-		to   *Edit
-	}{{"ctrl", f.Ctrl, &t.Ctrl}, {"ctrl2", f.Ctrl2, &t.Ctrl2}} {
-		if len(c.pair) != 2 {
-			errs = append(errs, c.name+": is not [old line, new line]")
-			continue
-		}
-		*c.to = Edit{c.pair[0], c.pair[1]}
-		if c.pair[0] == c.pair[1] {
-			errs = append(errs, fmt.Sprintf("%s: replaces %q with itself", c.name, c.pair[0]))
-		}
-		if n := len(matches(f.Lib, c.pair[0])); n != 1 {
-			errs = append(errs, fmt.Sprintf("%s: the line %q occurs %d times in lib, not once", c.name, c.pair[0], n))
-		}
+	t := Table{Lib: f.Lib, Off: f.Off, On: f.On}
+	if len(f.Ctrl2) != 2 {
+		return t, append(errs, "ctrl2: is not [old line, new line]")
+	}
+	t.Ctrl2 = Edit{f.Ctrl2[0], f.Ctrl2[1]}
+	if t.Ctrl2.Old == t.Ctrl2.New {
+		errs = append(errs, fmt.Sprintf("ctrl2: replaces %q with itself", t.Ctrl2.Old))
+	}
+	if n := len(matches(f.Lib, t.Ctrl2.Old)); n != 1 {
+		errs = append(errs, fmt.Sprintf("ctrl2: the line %q occurs %d times in lib, not once", t.Ctrl2.Old, n))
 	}
 	return t, errs
 }
@@ -174,7 +166,7 @@ func load(root, lang string, cells []Cell) (map[Way]Table, []string) {
 		} else if !seen[c.Way] {
 			errs = append(errs, fmt.Sprintf("%s: has no table %s.json", c.ID(), c.Way))
 		}
-		if c.Placement != Same {
+		if c.Placement != Main {
 			errs = append(errs, fmt.Sprintf("%s: the placement %q is not generated", c.ID(), c.Placement))
 		}
 	}

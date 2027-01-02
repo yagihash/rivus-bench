@@ -72,7 +72,7 @@ func Meta(root, lang string) ([]byte, error) {
 	return truth.Canon(m)
 }
 
-// CheckTree checks the tables, and that fixtures/ and users/ hold what a generation makes now and nothing else.
+// CheckTree checks the tables, and that fixtures/ holds what a generation makes now and nothing else.
 func CheckTree(root, lang string) []string {
 	files, errs := Generate(root, lang)
 	if len(errs) > 0 {
@@ -83,24 +83,22 @@ func CheckTree(root, lang string) []string {
 			errs = append(errs, filepath.ToSlash(p)+": is not what `harness gen-library` writes")
 		}
 	}
-	for _, tree := range trees {
-		dir := filepath.Join(Dir(root, lang), tree)
-		err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-			if err != nil {
-				if p == dir && os.IsNotExist(err) {
-					return nil
-				}
-				return err
-			}
-			rel, err := filepath.Rel(root, p)
-			if _, ok := files[rel]; !ok && !d.IsDir() {
-				errs = append(errs, filepath.ToSlash(rel)+": no table makes this file")
+	dir := fixturesDir(root, lang)
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if p == dir && os.IsNotExist(err) {
+				return nil
 			}
 			return err
-		})
-		if err != nil {
-			errs = append(errs, err.Error())
 		}
+		rel, err := filepath.Rel(root, p)
+		if _, ok := files[rel]; !ok && !d.IsDir() {
+			errs = append(errs, filepath.ToSlash(rel)+": no table makes this file")
+		}
+		return err
+	})
+	if err != nil {
+		errs = append(errs, err.Error())
 	}
 	return errs
 }

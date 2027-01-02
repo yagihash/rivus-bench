@@ -16,8 +16,7 @@ const (
 	rtModule = "github.com/yagihash/rivus-bench" // the root module, which holds the runtime
 	rtImport = "rt \"" + rtModule + "/harness/rt/go\""
 	libPath  = "examplelib"
-	userPath = "exampleuser"
-	toRoot   = "../../../.." // from library/<lang>/<tree>/<id>
+	toRoot   = "../../../.." // from library/<lang>/fixtures/<id>
 )
 
 // The types of a set's rows and the roles of its units, in the order they are written.
@@ -52,30 +51,25 @@ func readGoVersion(root string) (string, error) {
 	return string(m[1]), nil
 }
 
-// renderGo is the files of the fixture of the cell and of its user's program, each by path below its directory.
-func renderGo(goVersion string, c Cell, t Table) (fixture, user map[string][]byte, errs []string) {
-	var units, defaults, funcs, table []string
-	for _, typ := range types {
-		s, ok := axes.SlotsOf("go", typ)
+// renderGo is the files of a fixture of the table, each by path below its directory.
+func renderGo(goVersion string, t Table) (files map[string][]byte, errs []string) {
+	var libs, funcs, calls []string
+	for _, u := range units("go") {
+		s, ok := axes.SlotsOf("go", u.typ)
 		if !ok {
-			return nil, nil, []string{"no type slots for " + typ}
+			return nil, []string{"no type slots for " + u.typ}
 		}
-		for _, role := range roles {
-			name := role + s.N
-			fill := strings.NewReplacer("{F}", name, "{T}", s.T, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K)
-			lines := t.Lib
-			switch role {
-			case "Ctrl":
-				lines = t.Ctrl.apply(lines)
-			case "Ctrl2":
-				lines = t.Ctrl2.apply(lines)
-			}
-			units = append(units, fill.Replace(strings.Join(lines, "\n")))
-			defaults = append(defaults, fill.Replace(strings.Join(t.Default, "\n")))
-			fn := "Run" + name
-			funcs = append(funcs, fmt.Sprintf("func %s() {\n%s\n}", fn, fill.Replace(strings.Join(t.User, "\n"))))
-			table = append(table, fmt.Sprintf("%q: %s,", fn, fn))
+		fill := strings.NewReplacer("{F}", u.name, "{T}", s.T, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K)
+		lib, body := t.Lib, t.On
+		switch u.role {
+		case "Ctrl":
+			body = t.Off
+		case "Ctrl2":
+			lib = t.Ctrl2.apply(lib)
 		}
+		libs = append(libs, fill.Replace(strings.Join(lib, "\n")))
+		funcs = append(funcs, fmt.Sprintf("func %s() {\n%s\n}", u.mainFunc(), fill.Replace(strings.Join(body, "\n"))))
+		calls = append(calls, u.mainFunc()+"()")
 	}
 
 	// probed is a file in gofmt's form with the entry probes in it. A probe goes right after the opening brace, so the result is not
@@ -91,23 +85,14 @@ func renderGo(goVersion string, c Cell, t Table) (fixture, user map[string][]byt
 		return out
 	}
 
-	imports := "import (\n\t\"" + libPath + "/gate\"\n\n\t" + rtImport + "\n)\n\n"
-	gate := probed("gate/gate.go", "package gate\n\nimport (\n\t"+rtImport+"\n)\n\n"+strings.Join(units, "\n\n")+"\n")
-	main := probed("start/main.go", "package main\n\n"+imports+"func main() {\n"+strings.Join(defaults, "\n")+"\n}\n")
-	calls := probed("fixture.go", "package main\n\n"+imports+strings.Join(funcs, "\n\n")+
-		"\n\nvar flowVariants = map[string]func(){\n"+strings.Join(table, "\n")+"\n}\n")
+	gate := probed("gate/gate.go", "package gate\n\nimport (\n\t"+rtImport+"\n)\n\n"+strings.Join(libs, "\n\n")+"\n")
+	main := probed("start/main.go", "package main\n\nimport (\n\t\""+libPath+"/gate\"\n\n\t"+rtImport+"\n)\n\n"+
+		strings.Join(funcs, "\n\n")+"\n\nfunc main() {\n"+strings.Join(calls, "\n")+"\n}\n")
 
-	fixture = map[string][]byte{
+	return map[string][]byte{
 		"go.mod": []byte("module " + libPath + "\n\ngo " + goVersion + "\n\nrequire " + rtModule + " v0.0.0\n\nreplace " +
 			rtModule + " => " + toRoot + "\n"),
 		"gate/gate.go":  append(gate, wrappers...),
 		"start/main.go": main,
-	}
-	user = map[string][]byte{
-		"go.mod": []byte("module " + userPath + "\n\ngo " + goVersion + "\n\nrequire (\n\t" + libPath + " v0.0.0\n\t" + rtModule +
-			" v0.0.0\n)\n\nreplace (\n\t" + libPath + " => ../../fixtures/" + c.ID() + "\n\t" + rtModule + " => " + toRoot + "\n)\n"),
-		"fixture.go": calls,
-		"main.go":    []byte(axes.GoDriver),
-	}
-	return fixture, user, errs
+	}, errs
 }

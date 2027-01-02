@@ -10,13 +10,13 @@ import (
 	"slices"
 )
 
-// Dir is the tree of a language below the root: library/<lang>/{fixtures,users}.
+// Dir is the tree of a language below the root: library/<lang>.
 func Dir(root, lang string) string { return filepath.Join(root, "library", lang) }
 
-// trees are the directories of Dir that the generator owns: what it does not write there it removes.
-var trees = []string{"fixtures", "users"}
+// fixturesDir is the directory of Dir that the generator owns: what it does not write there it removes.
+func fixturesDir(root, lang string) string { return filepath.Join(Dir(root, lang), "fixtures") }
 
-// Generate renders the fixtures of the plan of lang and their users' programs: the files by path relative to the root. With an empty plan
+// Generate renders the fixtures of the plan of lang: the files by path relative to the root. With an empty plan
 // and no table it renders nothing.
 func Generate(root, lang string) (map[string][]byte, []string) {
 	if lang != "go" {
@@ -36,52 +36,48 @@ func Generate(root, lang string) (map[string][]byte, []string) {
 		return nil, []string{err.Error()}
 	}
 	for _, c := range cells {
-		fixture, user, ferrs := renderGo(goVersion, c, tables[c.Way])
+		fixture, ferrs := renderGo(goVersion, tables[c.Way])
 		for _, m := range ferrs {
 			errs = append(errs, c.ID()+": "+m)
 		}
-		for i, tree := range []map[string][]byte{fixture, user} {
-			for n, b := range tree {
-				files[filepath.Join("library", lang, trees[i], c.ID(), n)] = b
-			}
+		for n, b := range fixture {
+			files[filepath.Join("library", lang, "fixtures", c.ID(), n)] = b
 		}
 	}
 	return files, errs
 }
 
-// Write makes the trees of lang hold the generated files and nothing else. A file that is already as generated is not touched.
+// Write makes the fixtures of lang hold the generated files and nothing else. A file that is already as generated is not touched.
 func Write(root, lang string, files map[string][]byte) error {
-	for _, tree := range trees {
-		dir := filepath.Join(Dir(root, lang), tree)
-		var stale, dirs []string
-		err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-			if err != nil {
-				if p == dir && os.IsNotExist(err) {
-					return nil
-				}
-				return err
-			}
-			if d.IsDir() {
-				dirs = append(dirs, p)
+	dir := fixturesDir(root, lang)
+	var stale, dirs []string
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if p == dir && os.IsNotExist(err) {
 				return nil
 			}
-			rel, err := filepath.Rel(root, p)
-			if _, ok := files[rel]; !ok {
-				stale = append(stale, p)
-			}
-			return err
-		})
-		if err != nil {
 			return err
 		}
-		for _, p := range stale {
-			if err := os.Remove(p); err != nil {
-				return err
-			}
+		if d.IsDir() {
+			dirs = append(dirs, p)
+			return nil
 		}
-		for _, p := range slices.Backward(dirs) {
-			_ = os.Remove(p) // fails when it has something in it
+		rel, err := filepath.Rel(root, p)
+		if _, ok := files[rel]; !ok {
+			stale = append(stale, p)
 		}
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	for _, p := range stale {
+		if err := os.Remove(p); err != nil {
+			return err
+		}
+	}
+	for _, p := range slices.Backward(dirs) {
+		_ = os.Remove(p) // fails when it has something in it
 	}
 	for _, p := range slices.Sorted(maps.Keys(files)) {
 		to := filepath.Join(root, p)
